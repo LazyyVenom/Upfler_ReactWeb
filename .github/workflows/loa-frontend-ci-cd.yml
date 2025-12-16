@@ -2,7 +2,7 @@ name: LOA Frontend CI/CD
 
 on:
   push:
-    branches: [ master ]
+    branches: [master]
 
 jobs:
   deploy:
