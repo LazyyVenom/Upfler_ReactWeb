@@ -1,7 +1,7 @@
 import { BrowserRouter } from "react-router-dom";
-import HomeRoutes from "./routes/HomeRoutes";
+import { HomeRoutes } from "./routes/HomeRoutes.tsx";
 
-export default function Router() {
+export function Router() {
   return (
     <BrowserRouter>
       <HomeRoutes></HomeRoutes>

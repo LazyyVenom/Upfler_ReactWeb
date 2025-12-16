@@ -8,7 +8,7 @@ function Home() {
   return <div>SEEKHU BADE</div>;
 }
 
-export default function HomeRoutes() {
+export function HomeRoutes() {
   return (
     <Routes>
       <Route path="/lala" Component={Testing}></Route>
