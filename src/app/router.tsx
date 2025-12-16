@@ -1,8 +1,7 @@
 import { BrowserRouter } from "react-router-dom";
-import { HomeRoutes } from "./routes/HomeRoutes";
+import HomeRoutes from "./routes/HomeRoutes";
 
-
-export function Router() {
+export default function Router() {
   return (
     <BrowserRouter>
       <HomeRoutes></HomeRoutes>
