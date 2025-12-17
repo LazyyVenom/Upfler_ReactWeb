@@ -1,0 +1,7 @@
+.dark-theme {
+  --primary-bg: #000000;
+  --secondary-bg: #000000;
+  --primary-text-color: #fff;
+  --secondary-text-color: #fff;
+  --accent: #8a3d3d;
+}
