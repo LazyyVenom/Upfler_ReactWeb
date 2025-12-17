@@ -1,1 +1,17 @@
 @import "tailwindcss";
+
+:root {
+  --primary-bg: #fff;
+  --secondary-bg: #fff;
+  --primary-text: #000;
+  --secondary-text: #000;
+  --accent: #c88;
+}
+
+[dark-mode] {
+  --primary-bg: #000;
+  --secondary-bg: #000;
+  --primary-text: #fff;
+  --secondary-text: #fff;
+  --accent: #c8c;
+}
