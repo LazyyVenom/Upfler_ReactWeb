@@ -1,18 +1,10 @@
 import { Routes, Route } from "react-router-dom";
-
-function Testing() {
-  return <div>Lala Yadav</div>;
-}
-
-function Home() {
-  return <div>SEEKHU BADE</div>;
-}
+import HomePage from "../../pages/HomePage";
 
 export function HomeRoutes() {
   return (
     <Routes>
-      <Route path="/lala" Component={Testing}></Route>
-      <Route path="/" Component={Home}></Route>
+      <Route path="/" Component={HomePage}></Route>
     </Routes>
   );
 }
