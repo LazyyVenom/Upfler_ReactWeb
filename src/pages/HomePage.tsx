@@ -2,7 +2,7 @@ import LandingNavBar from "../components/LandingNavBar";
 
 function TempComponent() {
   return (
-    <div>
+    <div className="text-white bg-black">
       <div>Lalu Yadav Lalu Yadav Lalu Yadav</div>
       <div>Lalu Yadav Lalu Yadav Lalu Yadav</div>
       <div>Lalu Yadav Lalu Yadav Lalu Yadav</div>

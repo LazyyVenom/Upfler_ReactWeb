@@ -5,20 +5,30 @@ interface NavElementType {
 
 function Logo() {
   return (
-    <div className="flex row items-center gap-2">
+    <div className="flex row items-center gap-2 text-white">
       <img
         src="src/assets/logo_small.png"
         alt="Loa_Logo"
         width={25}
         height={25}
       />
-      LoA
+      Lore Of Ambition
     </div>
   );
 }
 
 function NavElement({ title, outlined = false }: NavElementType) {
-  return <div className={outlined ? "bg-zinc-600 p-1" : ""}>{title}</div>;
+  return (
+    <div
+      className={
+        outlined
+          ? "text-black py-0.5 px-2 bg-white rounded-xl"
+          : "text-zinc-400"
+      }
+    >
+      {title}
+    </div>
+  );
 }
 
 export default function LandingNavBar() {
@@ -26,7 +36,7 @@ export default function LandingNavBar() {
     <div className="top-0 left-0 right-0 fixed z-10">
       <div className="justify-items-center">
         <div className="max-w-3/4 min-w-3/4">
-          <div className="flex row justify-between px-5 py-1 mt-2 bg-zinc-400/80 items-center rounded-md">
+          <div className="flex row justify-between px-5 py-2 mt-2 bg-black/30 backdrop-blur-sm items-center rounded-2xl">
             <div>
               <Logo />
             </div>
