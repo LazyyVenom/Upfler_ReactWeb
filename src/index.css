@@ -19,3 +19,7 @@
 :root {
   font-family: monospace;
 }
+
+.custombg {
+  background: radial-gradient(circle at 50% 50%, rgba(73, 73, 73, 1), #000000);
+}

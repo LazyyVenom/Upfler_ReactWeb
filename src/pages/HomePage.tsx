@@ -3,7 +3,7 @@ import LandingSection from "../components/LandingSection";
 
 export function HomePage() {
   return (
-    <div className="bg-black flex flex-col items-center pt-15">
+    <div className="custombg flex flex-col items-center pt-15">
       <LandingNavBar />
       <section id="landing">
         <LandingSection />
