@@ -1,31 +1,13 @@
 import LandingNavBar from "../components/LandingNavBar";
-
-function TempComponent() {
-  return (
-    <div className="text-white bg-black">
-      <div>Lalu Yadav Lalu Yadav Lalu Yadav</div>
-      <div>Lalu Yadav Lalu Yadav Lalu Yadav</div>
-      <div>Lalu Yadav Lalu Yadav Lalu Yadav</div>
-      <div>Lalu Yadav Lalu Yadav Lalu Yadav</div>
-      <div>Lalu Yadav Lalu Yadav Lalu Yadav</div>
-      <div>Lalu Yadav Lalu Yadav Lalu Yadav</div>
-      <div>Lalu Yadav Lalu Yadav Lalu Yadav</div>
-      <div>Lalu Yadav Lalu Yadav Lalu Yadav</div>
-      <div>Lalu Yadav Lalu Yadav Lalu Yadav</div>
-      <div>Lalu Yadav Lalu Yadav Lalu Yadav</div>
-    </div>
-  );
-}
+import LandingSection from "../components/LandingSection";
 
 export function HomePage() {
   return (
-    <div>
+    <div className="bg-black flex flex-col items-center pt-15">
       <LandingNavBar />
-      <TempComponent />
-      <TempComponent />
-      <TempComponent />
-      <TempComponent />
-      <TempComponent />
+      <section id="landing">
+        <LandingSection />
+      </section>
     </div>
   );
 }
