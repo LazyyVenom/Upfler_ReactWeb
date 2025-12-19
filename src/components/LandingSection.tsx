@@ -1,11 +1,41 @@
 import { easeInOut, motion } from "motion/react";
+import { FaAccessibleIcon } from "react-icons/fa";
+
+type LandingFeatureShowCaseIconData = {
+  title: string;
+  icon: string;
+};
+
+function LandingFeatureShowCaseIcon({
+  title,
+  icon,
+}: LandingFeatureShowCaseIconData) {
+  return (
+    <div className="flex flex-col text-zinc-200 min-h-72 pt-12 items-center">
+      <div>{title}</div>
+      <div>{icon}</div>
+    </div>
+  );
+}
+
+function LandingFeatureShowCase() {
+  return (
+    <div className="flex flex-row gap-10">
+      <LandingFeatureShowCaseIcon title="Hello" icon="Hi" />
+      <LandingFeatureShowCaseIcon title="Hello" icon="Hi" />
+      <LandingFeatureShowCaseIcon title="Hello" icon="Hi" />
+      <LandingFeatureShowCaseIcon title="Hello" icon="Hi" />
+      <LandingFeatureShowCaseIcon title="Hello" icon="Hi" />
+    </div>
+  );
+}
 
 function LandingSection() {
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.5, ease: easeInOut }}
+      transition={{ duration: 1, ease: easeInOut }}
     >
       <div className="align-middle flex flex-col items-center">
         <img src="/src/assets/logo_gif.gif" alt="loa_logo" width={250} />
@@ -19,6 +49,7 @@ function LandingSection() {
           A place for people to grow and support others to grow as well. No
           brainrot no shit posting only progress
         </div>
+        <LandingFeatureShowCase />
       </div>
     </motion.div>
   );
