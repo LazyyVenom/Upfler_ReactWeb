@@ -39,7 +39,7 @@ function LandingSection() {
       transition={{ duration: 1, ease: easeInOut }}
     >
       <div className="align-middle flex flex-col items-center">
-        <img src="/src/assets/logo_gif.gif" alt="loa_logo" width={250} />
+        <img src="./assets/logo_gif.gif" alt="loa_logo" width={250} />
         <div className="text-center text-5xl font-semibold  text-white pt-6 pb-2">
           Lore Of Ambition
         </div>

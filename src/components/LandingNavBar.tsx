@@ -8,7 +8,7 @@ function Logo() {
   return (
     <div className="flex row items-center gap-2 text-white">
       <img
-        src="src/assets/logo_small.png"
+        src="./assets/logo_small.png"
         alt="Loa_Logo"
         width={25}
         height={25}
