@@ -24,8 +24,8 @@ function NavElement({ title, outlined = false, link }: NavElementType) {
       <div
         className={
           outlined
-            ? "text-black py-0.5 px-2 bg-white rounded-xl"
-            : "text-zinc-400"
+            ? "text-black py-0.5 px-2 bg-white rounded-xl text-sm"
+            : "text-zinc-400 text-sm"
         }
       >
         {title}
@@ -44,8 +44,9 @@ export default function LandingNavBar() {
               <Logo />
             </div>
             <div className="flex row justify-end-safe min-w-3/5 items-center gap-5">
-              <NavElement title="SignUp" link="/signup"/>
-              <NavElement title="Login" outlined link="/login"/>
+              <NavElement title="Features" link="/signup" />
+              <NavElement title="About" link="/signup" />
+              <NavElement title="Join" outlined link="/login" />
             </div>
           </div>
         </div>
