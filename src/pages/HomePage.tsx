@@ -1,10 +1,13 @@
 import LandingNavBar from "../components/LandingNavBar";
+import LandingSection from "../components/LandingSection";
 
 export function HomePage() {
   return (
-    <div>
+    <div className="bg-black flex flex-col items-center pt-15">
       <LandingNavBar />
-      
+      <section id="landing">
+        <LandingSection />
+      </section>
     </div>
   );
 }
