@@ -1,6 +1,7 @@
 interface NavElementType {
   title: string;
   outlined?: boolean;
+  link: string;
 }
 
 function Logo() {
@@ -17,17 +18,19 @@ function Logo() {
   );
 }
 
-function NavElement({ title, outlined = false }: NavElementType) {
+function NavElement({ title, outlined = false, link }: NavElementType) {
   return (
-    <div
-      className={
-        outlined
-          ? "text-black py-0.5 px-2 bg-white rounded-xl"
-          : "text-zinc-400"
-      }
-    >
-      {title}
-    </div>
+    <a href={link}>
+      <div
+        className={
+          outlined
+            ? "text-black py-0.5 px-2 bg-white rounded-xl"
+            : "text-zinc-400"
+        }
+      >
+        {title}
+      </div>
+    </a>
   );
 }
 
@@ -41,8 +44,8 @@ export default function LandingNavBar() {
               <Logo />
             </div>
             <div className="flex row justify-end-safe min-w-3/5 items-center gap-5">
-              <NavElement title="SignUp" />
-              <NavElement title="Login" outlined />
+              <NavElement title="SignUp" link="/signup"/>
+              <NavElement title="Login" outlined link="/login"/>
             </div>
           </div>
         </div>
