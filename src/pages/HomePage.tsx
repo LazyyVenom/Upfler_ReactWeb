@@ -8,6 +8,9 @@ export function HomePage() {
       <section id="landing">
         <LandingSection />
       </section>
+      <section id="features">
+        
+      </section>
     </div>
   );
 }
