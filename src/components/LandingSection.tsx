@@ -1,9 +1,10 @@
 import { easeInOut, motion } from "motion/react";
+import type { ReactElement } from "react";
 import { FaAccessibleIcon } from "react-icons/fa";
 
 type LandingFeatureShowCaseIconData = {
   title: string;
-  icon: string;
+  icon: ReactElement;
 };
 
 function LandingFeatureShowCaseIcon({
@@ -12,8 +13,8 @@ function LandingFeatureShowCaseIcon({
 }: LandingFeatureShowCaseIconData) {
   return (
     <div className="flex flex-col text-zinc-200 min-h-72 pt-12 items-center">
-      <div>{title}</div>
       <div>{icon}</div>
+      <div>{title}</div>
     </div>
   );
 }
@@ -21,11 +22,11 @@ function LandingFeatureShowCaseIcon({
 function LandingFeatureShowCase() {
   return (
     <div className="flex flex-row gap-10">
-      <LandingFeatureShowCaseIcon title="Hello" icon="Hi" />
-      <LandingFeatureShowCaseIcon title="Hello" icon="Hi" />
-      <LandingFeatureShowCaseIcon title="Hello" icon="Hi" />
-      <LandingFeatureShowCaseIcon title="Hello" icon="Hi" />
-      <LandingFeatureShowCaseIcon title="Hello" icon="Hi" />
+      <LandingFeatureShowCaseIcon title="Hello" icon={<FaAccessibleIcon />} />
+      <LandingFeatureShowCaseIcon title="Hello" icon={<FaAccessibleIcon />} />
+      <LandingFeatureShowCaseIcon title="Hello" icon={<FaAccessibleIcon />} />
+      <LandingFeatureShowCaseIcon title="Hello" icon={<FaAccessibleIcon />} />
+      <LandingFeatureShowCaseIcon title="Hello" icon={<FaAccessibleIcon />} />
     </div>
   );
 }
