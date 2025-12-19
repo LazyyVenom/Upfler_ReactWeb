@@ -9,11 +9,14 @@ function LandingSection() {
     >
       <div className="align-middle flex flex-col items-center">
         <img src="/src/assets/logo_gif.gif" alt="loa_logo" width={250} />
-        <div className="text-center text-5xl font-semibold  text-white">
-          Lore Of Ambition: Productive Social Media
+        <div className="text-center text-5xl font-semibold  text-white pt-6 pb-2">
+          Lore Of Ambition
         </div>
-        <div className="text-center max-w-2/3 text-xl text-zinc-400">
-          A place for people grow and support others to grow as well. No
+        <div className="text-center max-w-2/3 text-2xl text-zinc-100 py-1">
+          Productive Social Media:
+        </div>
+        <div className="text-center max-w-4/5 text-xl text-zinc-400 pb-5">
+          A place for people to grow and support others to grow as well. No
           brainrot no shit posting only progress
         </div>
       </div>
