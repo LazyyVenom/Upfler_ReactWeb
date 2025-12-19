@@ -1,4 +1,4 @@
-import logoSmall from "./assets/logo_small.png";
+import logoSmall from "../assets/logo_small.png";
 
 type NavElementType = {
   title: string;
@@ -9,12 +9,7 @@ type NavElementType = {
 function Logo() {
   return (
     <div className="flex row items-center gap-2 text-white">
-      <img
-        src={logoSmall}
-        alt="Loa_Logo"
-        width={25}
-        height={25}
-      />
+      <img src={logoSmall} alt="Loa_Logo" width={25} height={25} />
       Lore Of Ambition
     </div>
   );

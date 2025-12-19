@@ -1,7 +1,7 @@
 import { easeInOut, motion } from "motion/react";
 import type { ReactElement } from "react";
 import { FaAccessibleIcon } from "react-icons/fa";
-import logoGif from "./assets/logo_gif.gif";
+import logoGif from "../assets/logo_gif.gif";
 
 type LandingFeatureShowCaseIconData = {
   title: string;
