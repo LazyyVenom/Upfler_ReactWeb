@@ -1,14 +1,16 @@
-interface NavElementType {
+import logoSmall from "./assets/logo_small.png";
+
+type NavElementType = {
   title: string;
   outlined?: boolean;
   link: string;
-}
+};
 
 function Logo() {
   return (
     <div className="flex row items-center gap-2 text-white">
       <img
-        src="./assets/logo_small.png"
+        src={logoSmall}
         alt="Loa_Logo"
         width={25}
         height={25}
