@@ -80,13 +80,15 @@ function LandingSection() {
           brainrot no shit posting only progress
         </div>
         <LandingFeatureShowCase />
-        <motion.div
-          initial={{ scale: 1 }}
-          whileHover={{ scale: 1.1 }}
-          className="bg-white py-3 px-5 rounded-4xl border-2 border-amber-600"
-        >
-          Join Our Community
-        </motion.div>
+        <a href="/login">
+          <motion.div
+            initial={{ scale: 1 }}
+            whileHover={{ scale: 1.05 }}
+            className="bg-white py-3 px-5 rounded-4xl border-2 border-amber-600 flex flex-row gap-3 items-center text-md"
+          >
+            Join Our Community <FaFireAlt />
+          </motion.div>
+        </a>
       </div>
     </motion.div>
   );
