@@ -66,7 +66,7 @@ function LandingSection() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 1, ease: easeInOut }}
-      className="pb-15"
+      className="pb-15 pt-20"
     >
       <div className="align-middle flex flex-col items-center">
         <img src={logoGif} alt="loa_logo" width={250} />

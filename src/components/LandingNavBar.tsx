@@ -8,8 +8,8 @@ type NavElementType = {
 
 function Logo() {
   return (
-    <div className="flex row items-center gap-2 text-white">
-      <img src={logoSmall} alt="Loa_Logo" width={25} height={25} />
+    <div className="flex row items-center gap-2 text-white text-2xl">
+      <img src={logoSmall} alt="Loa_Logo" width={50} height={50} />
       Lore Of Ambition
     </div>
   );
@@ -21,8 +21,8 @@ function NavElement({ title, outlined = false, link }: NavElementType) {
       <div
         className={
           outlined
-            ? "text-black py-0.5 px-2 bg-white rounded-xl text-sm"
-            : "text-zinc-400 text-sm"
+            ? "text-black py-1 px-4 bg-white rounded-2xl text-xl"
+            : "text-zinc-400 text-xl"
         }
       >
         {title}
