@@ -30,12 +30,22 @@ function InputComponents({
   );
 }
 
-function LoginInputFields({ isLogin = true }: InputFieldsSetType) {
+function LoginInputFields() {
   return (
-    <div className="flex flex-col mt-4 gap-10 min-w-full">
+    <>
       <InputComponents label="Username or Email" input_id="user_id" />
       <InputComponents label="Password" input_id="password" is_password />
-      <button className="bg-zinc-800 text-white py-3 rounded-lg">Login</button>
+    </>
+  );
+}
+
+function AuthPageGen({ isLogin }: InputFieldsSetType) {
+  return (
+    <div className="flex flex-col mt-4 gap-10 min-w-full">
+      <LoginInputFields />
+      <button className="bg-zinc-800 text-white py-3 rounded-lg">
+        {isLogin ? "Login" : "Sign Up"}
+      </button>
       <a href="anubhavchoubey.com">
         <div className="border-2 border-dashed border-zinc-500 py-3 px-10 flex flex-row lg:gap-5 gap-3 items-center justify-center text-lg sm:text-xl md:text-2xl rounded-lg">
           <FaGoogle className="text-zinc-600" />
@@ -44,9 +54,12 @@ function LoginInputFields({ isLogin = true }: InputFieldsSetType) {
       </a>
       <div className="flex flex-row items-center text-lg sm:text-xl md:text-2xl justify-center lg:gap-3 gap-1">
         <p>
-          Don't Have An Account?
-          <a className="underline text-blue-500 pl-3" href="/signup">
-            Sign Up
+          {isLogin ? "Don't Have An Account?" : "Already Have An Account?"}
+          <a
+            className="underline text-blue-500 pl-3"
+            href={isLogin ? "/signup" : "/login"}
+          >
+            {isLogin ? "SignUp" : "LogIn"}
           </a>
         </p>
       </div>
@@ -63,7 +76,7 @@ function LoginPage() {
           <p>Ready To Continue Building Yourself!</p>
         </div>
         <hr />
-        <LoginInputFields isLogin />
+        <AuthPageGen isLogin />
       </div>
     </div>
   );
