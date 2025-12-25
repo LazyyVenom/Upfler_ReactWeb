@@ -66,6 +66,7 @@ function LandingSection() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 1, ease: easeInOut }}
+      className="pb-15 pt-20"
     >
       <div className="align-middle flex flex-col items-center">
         <img src={logoGif} alt="loa_logo" width={250} />
@@ -80,13 +81,15 @@ function LandingSection() {
           brainrot no shit posting only progress
         </div>
         <LandingFeatureShowCase />
-        <motion.div
-          initial={{ scale: 1 }}
-          whileHover={{ scale: 1.1 }}
-          className="bg-white py-3 px-5 rounded-4xl border-2 border-amber-600"
-        >
-          Join Our Community
-        </motion.div>
+        <a href="/login">
+          <motion.div
+            initial={{ scale: 1 }}
+            whileHover={{ scale: 1.05 }}
+            className="bg-white py-3 px-5 rounded-4xl border-2 border-amber-600 flex flex-row gap-3 items-center text-md"
+          >
+            Join Our Community <FaFireAlt />
+          </motion.div>
+        </a>
       </div>
     </motion.div>
   );
