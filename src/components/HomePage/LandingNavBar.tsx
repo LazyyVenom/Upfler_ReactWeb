@@ -1,4 +1,4 @@
-import logoSmall from "../assets/logo_small.png";
+import logoSmall from "../../assets/logo_small.png";
 
 type NavElementType = {
   title: string;

@@ -36,7 +36,7 @@ function AuthPageGen({ Inputs, isLogin }: InputFieldsSetType) {
             <p>
               {isLogin ? "Don't Have An Account?" : "Already Have An Account?"}
               <a
-                className="underline text-blue-500 pl-3"
+                className="underline text-blue-500 ml-3"
                 href={isLogin ? "/signup" : "/login"}
               >
                 {isLogin ? "SignUp" : "LogIn"}

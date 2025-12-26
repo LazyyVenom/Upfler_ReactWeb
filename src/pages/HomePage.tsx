@@ -4,9 +4,9 @@ import FeatureSection from "../components/HomePage/FeatureSection";
 
 export function HomePage() {
   return (
-    <div className="custombg flex flex-col items-center pt-25">
+    <div className="flex flex-col items-center pt-25">
       <LandingNavBar />
-      <section id="landing">
+      <section id="landing" className="custombg">
         <LandingSection />
       </section>
       <section id="features">

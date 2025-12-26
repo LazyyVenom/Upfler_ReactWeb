@@ -13,10 +13,10 @@ function SignupInputFields() {
         custom_placeholder="Create a Password"
       />
       <InputComponents
-        label="Cofirm Password"
+        label="Confirm Password"
         input_id="confirm_password"
         is_password
-        custom_placeholder="Enter Created Password"
+        custom_placeholder="Confirm Created Password"
       />
     </div>
   );
