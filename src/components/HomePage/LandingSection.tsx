@@ -5,7 +5,7 @@ import { FaFireAlt } from "react-icons/fa";
 import { PiBookmarkSimpleFill } from "react-icons/pi";
 import { FaBoltLightning } from "react-icons/fa6";
 import { FaWrench } from "react-icons/fa";
-import logoGif from "../assets/logo_gif.gif";
+import logoGif from "../../assets/logo_gif.gif";
 import type { IconBaseProps } from "react-icons";
 
 type LandingFeatureShowCaseIconData = {

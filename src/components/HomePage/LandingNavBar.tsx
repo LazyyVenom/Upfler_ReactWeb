@@ -1,4 +1,4 @@
-import logoSmall from "../assets/logo_small.png";
+import logoSmall from "../../assets/logo_small.png";
 
 type NavElementType = {
   title: string;
@@ -40,9 +40,10 @@ export default function LandingNavBar() {
             <div>
               <Logo />
             </div>
-            <div className="flex row justify-end-safe min-w-3/5 items-center gap-5">
+            <div className="row justify-end-safe min-w-3/5 items-center gap-5 hidden md:flex">
               <NavElement title="Features" link="#features" />
               <NavElement title="About" link="#about" />
+              <NavElement title="Pricing" link="#pricing" />
               <NavElement title="Join" outlined link="/login" />
             </div>
           </div>
