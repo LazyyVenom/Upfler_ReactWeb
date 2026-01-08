@@ -1,6 +1,5 @@
 import { easeInOut, motion } from "motion/react";
 import { cloneElement, type ReactElement } from "react";
-import { FaStickyNote } from "react-icons/fa";
 import { FaFireAlt } from "react-icons/fa";
 import { PiBookmarkSimpleFill } from "react-icons/pi";
 import { FaBoltLightning } from "react-icons/fa6";
@@ -51,11 +50,11 @@ function LandingFeatureShowCase() {
         icon={<FaBoltLightning />}
         hintText="Hello"
       />
-      <LandingFeatureShowCaseIcon
+      {/* <LandingFeatureShowCaseIcon
         title="Easy Journal"
         icon={<FaStickyNote />}
         hintText="Hello"
-      />
+      /> */}
     </div>
   );
 }
