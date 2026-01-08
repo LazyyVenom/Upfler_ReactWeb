@@ -1,6 +1,6 @@
 import LandingNavBar from "../components/HomePage/LandingNavBar";
 import LandingSection from "../components/HomePage/LandingSection";
-// import FeatureSection from "../components/HomePage/FeatureSection";
+import FeatureSection from "../components/HomePage/FeatureSection";
 
 export function HomePage() {
   return (
@@ -9,9 +9,9 @@ export function HomePage() {
       <section id="landing" className="custombg">
         <LandingSection />
       </section>
-      {/* <section id="features">
+      <section id="features">
         <FeatureSection />
-      </section> */}
+      </section>
     </div>
   );
 }
