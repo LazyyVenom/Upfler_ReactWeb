@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { FaGoogle } from "react-icons/fa";
+import { getApiUrl, endpoints } from "../config/api";
 
 type InputFieldsSetType = {
   Inputs: ReactElement;
@@ -21,7 +22,7 @@ function AuthPageGen({ Inputs, isLogin }: InputFieldsSetType) {
           </p>
         </div>
         <div className="flex flex-col mt-4 gap-10 min-w-full">
-          <a href="anubhavchoubey.com">
+          <a href={getApiUrl(endpoints.google_auth)}>
             <div className="border-2 border-dashed border-zinc-500 py-3 px-10 flex flex-row lg:gap-5 gap-3 items-center justify-center text-lg sm:text-xl md:text-2xl rounded-lg">
               <FaGoogle className="text-zinc-600" />
               <h2>{isLogin ? "Sign In With Google" : "Sign Up With Google"}</h2>
