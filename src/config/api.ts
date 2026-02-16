@@ -1,13 +1,15 @@
 import axios from "axios";
 
-const BASE_URL = "https://127.0.0.1:8000";
+const BASE_URL = "http://127.0.0.1:8000";
 
 export const endpoints = {
+  google_auth: "/auth/google",
+  refresh: "/auth/refresh-token",
+  login: "/auth/login",
+  register: "/auth/register",
   users: "/users",
   me: "/users/me",
   habits: "/habits",
-  google_auth: "/auth/google",
-  refresh: "/auth/refresh",
 };
 
 const api = axios.create({
@@ -22,7 +24,7 @@ api.interceptors.request.use(
     }
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
 let isRefreshing = false;
@@ -64,25 +66,24 @@ api.interceptors.response.use(
 
       const refreshToken = localStorage.getItem("refresh_token");
       try {
-        const { data } = await axios.post(
-          BASE_URL + endpoints.refresh,
-          { refresh_token: refreshToken }
-        );
+        const { data } = await axios.post(BASE_URL + endpoints.refresh, {
+          refresh_token: refreshToken,
+        });
         localStorage.setItem("access_token", data.access_token);
+        localStorage.setItem("refresh_token", data.refresh_token);
         api.defaults.headers.common["Authorization"] =
           "Bearer " + data.access_token;
         processQueue(null, data.access_token);
         return api(originalRequest);
       } catch (err) {
         processQueue(err, null);
-        // Optionally, logout user here
         return Promise.reject(err);
       } finally {
         isRefreshing = false;
       }
     }
     return Promise.reject(error);
-  }
+  },
 );
 
 export function getApiUrl(endpoint: string) {
