@@ -1,4 +1,4 @@
-import InputComponents from "../components/AuthComponents";
+import InputComponents from "../components/InputComponents";
 import AuthPageGen from "../components/AuthSection";
 
 function LoginInputFields() {

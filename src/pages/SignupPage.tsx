@@ -1,10 +1,11 @@
-import InputComponents from "../components/AuthComponents";
+import InputComponents from "../components/InputComponents";
 import AuthPageGen from "../components/AuthSection";
 
 function SignupInputFields() {
   return (
     <div className="flex flex-col gap-5">
-      <InputComponents label="Name" input_id="name" />
+      <InputComponents label="First Name" input_id="first_name" />
+      <InputComponents label="Last Name" input_id="last_name" />
       <InputComponents label="Email ID" input_id="email" />
       <InputComponents
         label="Password"

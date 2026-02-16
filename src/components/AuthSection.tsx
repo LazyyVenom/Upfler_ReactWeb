@@ -20,18 +20,22 @@ function AuthPageGen({ Inputs, isLogin }: InputFieldsSetType) {
               : "Ready To Start Your Progress!"}
           </p>
         </div>
-        <hr />
         <div className="flex flex-col mt-4 gap-10 min-w-full">
-          {Inputs}
-          <button className="bg-zinc-800 text-white py-3 rounded-lg">
-            {isLogin ? "Login" : "Sign Up"}
-          </button>
           <a href="anubhavchoubey.com">
             <div className="border-2 border-dashed border-zinc-500 py-3 px-10 flex flex-row lg:gap-5 gap-3 items-center justify-center text-lg sm:text-xl md:text-2xl rounded-lg">
               <FaGoogle className="text-zinc-600" />
               <h2>{isLogin ? "Sign In With Google" : "Sign Up With Google"}</h2>
             </div>
           </a>
+          <div className="flex flex-row items-center gap-2">
+            <hr className="grow border-zinc-300" />
+            <span className="px-5 text-zinc-500 text-2xl">OR</span>
+            <hr className="grow border-zinc-300" />
+          </div>
+          {Inputs}
+          <button className="bg-zinc-800 text-white py-3 rounded-lg">
+            {isLogin ? "Login" : "Sign Up"}
+          </button>
           <div className="flex flex-row items-center text-lg sm:text-xl md:text-2xl justify-center lg:gap-3 gap-1">
             <p>
               {isLogin ? "Don't Have An Account?" : "Already Have An Account?"}
