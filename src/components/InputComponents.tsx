@@ -16,8 +16,8 @@ function InputComponents({
   onChange,
 }: InputComponentsType) {
   return (
-    <div className="flex flex-col gap-3">
-      <label className="text-2xl text-zinc-600" htmlFor={input_id}>
+    <div className="flex flex-col gap-2 w-full">
+      <label className="text-2xl text-zinc-600 mb-1" htmlFor={input_id}>
         {label}:{" "}
       </label>
       <input
@@ -25,7 +25,7 @@ function InputComponents({
           custom_placeholder === "" ? "Enter Your " + label : custom_placeholder
         }
         id={input_id}
-        className="px-3 py-3 border-zinc-500 border text-xl rounded-lg"
+        className="px-3 py-3 border-zinc-500 border text-xl rounded-lg w-full focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all"
         type={is_password ? "password" : "text"}
         value={value}
         onChange={onChange}
