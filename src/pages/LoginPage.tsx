@@ -1,13 +1,20 @@
 import InputComponents from "../components/InputComponents";
 import AuthPageGen from "../components/AuthSection";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuthStore } from "../store/authStore";
 
 function LoginInputFields() {
   const [userId, setUserId] = useState("");
   const [password, setPassword] = useState("");
   const login = useAuthStore((state) => state.login);
+  const loading = useAuthStore((state) => state.loading);
+  const error = useAuthStore((state) => state.error);
+  const clearError = useAuthStore((state) => state.clearError);
+
+  useEffect(() => {
+    clearError();
+  }, [clearError]);
 
   function performLogin() {
     login(userId, password);
@@ -15,6 +22,11 @@ function LoginInputFields() {
 
   return (
     <div className="flex flex-col gap-5">
+      {error && (
+        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg text-base">
+          {error}
+        </div>
+      )}
       <InputComponents
         label="Username or Email"
         input_id="user_id"
@@ -33,10 +45,11 @@ function LoginInputFields() {
         }
       />
       <button
-        className="bg-zinc-800 text-white py-3 rounded-lg"
+        className="bg-zinc-800 text-white py-3 rounded-lg disabled:opacity-50 hover:bg-zinc-700 transition"
         onClick={performLogin}
+        disabled={loading}
       >
-        Log In
+        {loading ? "Logging in..." : "Log In"}
       </button>
     </div>
   );

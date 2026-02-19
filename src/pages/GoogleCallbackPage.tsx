@@ -17,11 +17,17 @@ const GoogleCallbackPage = () => {
       localStorage.setItem("refresh_token", refresh_token);
       setAccessToken(access_token);
       setRefreshToken(refresh_token);
-      navigate("/dashboard");
+      navigate("/dashboard", { replace: true });
+    } else {
+      navigate("/login", { replace: true });
     }
   }, [navigate, setAccessToken, setRefreshToken]);
 
-  return <div>Signing you in with Google...</div>;
+  return (
+    <div className="flex items-center justify-center min-h-screen bg-gray-50">
+      <p className="text-xl text-zinc-600">Signing you in with Google...</p>
+    </div>
+  );
 };
 
 export default GoogleCallbackPage;

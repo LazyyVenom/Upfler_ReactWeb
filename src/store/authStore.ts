@@ -9,6 +9,7 @@ interface AuthState {
   login: (identifier: string, password: string) => Promise<void>;
   register: (data: RegisterData) => Promise<void>;
   logout: () => void;
+  clearError: () => void;
   setAccessToken: (token: string) => void;
   setRefreshToken: (token: string) => void;
 }
@@ -75,8 +76,10 @@ export const useAuthStore = create<AuthState>((set) => ({
   logout: () => {
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
-    set({ accessToken: null, refreshToken: null });
+    set({ accessToken: null, refreshToken: null, error: null });
   },
+
+  clearError: () => set({ error: null }),
 
   setAccessToken: (token: string) => {
     set({ accessToken: token });
