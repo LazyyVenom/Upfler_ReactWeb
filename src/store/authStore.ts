@@ -17,7 +17,6 @@ interface RegisterData {
   first_name: string;
   last_name: string;
   email: string;
-  username: string;
   password: string;
 }
 
@@ -30,14 +29,13 @@ export const useAuthStore = create<AuthState>((set) => ({
   login: async (identifier, password) => {
     set({ loading: true, error: null });
     try {
-      const res = await api.post(endpoints.login || "/auth/login", {
+      const res = await api.post(endpoints.login, {
         identifier,
         password,
       });
       set({
         accessToken: res.data.access_token,
         refreshToken: res.data.refresh_token,
-        loading: false,
         error: null,
       });
       localStorage.setItem("access_token", res.data.access_token);
@@ -45,19 +43,19 @@ export const useAuthStore = create<AuthState>((set) => ({
     } catch (err: any) {
       set({
         error: err.response?.data?.detail || "Login failed",
-        loading: false,
       });
+    } finally {
+      set({ loading: false });
     }
   },
 
   register: async (data) => {
     set({ loading: true, error: null });
     try {
-      const res = await api.post(endpoints.register || "/auth/register", data);
+      const res = await api.post(endpoints.register, data);
       set({
         accessToken: res.data.access_token,
         refreshToken: res.data.refresh_token,
-        loading: false,
         error: null,
       });
       localStorage.setItem("access_token", res.data.access_token);
@@ -65,6 +63,9 @@ export const useAuthStore = create<AuthState>((set) => ({
     } catch (err: any) {
       set({
         error: err.response?.data?.detail || "Registration failed",
+      });
+    } finally {
+      set({
         loading: false,
       });
     }

@@ -1,13 +1,12 @@
 import type { ReactElement } from "react";
 import { FaGoogle } from "react-icons/fa";
 import { getApiUrl, endpoints } from "../services/api";
+import { useCallback } from "react";
 
 type InputFieldsSetType = {
   Inputs: ReactElement;
   isLogin?: boolean;
 };
-
-import { useCallback } from "react";
 
 function AuthPageGen({ Inputs, isLogin }: InputFieldsSetType) {
   const handleGoogleAuth = useCallback(() => {
@@ -42,9 +41,6 @@ function AuthPageGen({ Inputs, isLogin }: InputFieldsSetType) {
             <hr className="grow border-zinc-300" />
           </div>
           {Inputs}
-          <button className="bg-zinc-800 text-white py-3 rounded-lg">
-            {isLogin ? "Login" : "Sign Up"}
-          </button>
           <div className="flex flex-row items-center text-lg sm:text-xl md:text-2xl justify-center lg:gap-3 gap-1">
             <p>
               {isLogin ? "Don't Have An Account?" : "Already Have An Account?"}

@@ -3,6 +3,8 @@ type InputComponentsType = {
   input_id: string;
   is_password?: boolean;
   custom_placeholder?: string;
+  value?: string;
+  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
 };
 
 function InputComponents({
@@ -10,10 +12,12 @@ function InputComponents({
   input_id,
   is_password = false,
   custom_placeholder = "",
+  value,
+  onChange,
 }: InputComponentsType) {
   return (
     <div className="flex flex-col gap-3">
-      <label className="text-2xl text-zinc-600" htmlFor="password">
+      <label className="text-2xl text-zinc-600" htmlFor={input_id}>
         {label}:{" "}
       </label>
       <input
@@ -23,6 +27,8 @@ function InputComponents({
         id={input_id}
         className="px-3 py-3 border-zinc-500 border text-xl rounded-lg"
         type={is_password ? "password" : "text"}
+        value={value}
+        onChange={onChange}
       />
     </div>
   );
