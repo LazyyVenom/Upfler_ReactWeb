@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import api, { endpoints } from "../config/api";
+import api, { endpoints } from "../services/api";
 
 interface AuthState {
   accessToken: string | null;

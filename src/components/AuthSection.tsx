@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { FaGoogle } from "react-icons/fa";
-import { getApiUrl, endpoints } from "../config/api";
+import { getApiUrl, endpoints } from "../services/api";
 
 type InputFieldsSetType = {
   Inputs: ReactElement;
