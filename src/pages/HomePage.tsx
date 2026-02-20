@@ -5,7 +5,7 @@ import AboutSection from "../components/HomePage/AboutSection";
 
 export function HomePage() {
   return (
-    <div className="flex flex-col items-center pt-25">
+    <div className="flex flex-col items-center pt-25 bg-black">
       <LandingNavBar />
       <section id="landing" className="custombg">
         <LandingSection />
