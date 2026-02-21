@@ -37,7 +37,7 @@ const postButtons: PostButton[] = [
 function AddPost() {
   return (
     <div className="w-full flex justify-center py-6">
-      <div className="flex flex-row w-[95%] rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 p-6 gap-6 items-center transition-colors duration-200">
+      <div className="flex flex-row w-[95%] rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-6 py-4 gap-6 items-center transition-colors duration-200">
         <img
           width={40}
           height={40}
