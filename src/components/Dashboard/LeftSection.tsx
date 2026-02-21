@@ -10,12 +10,11 @@ import {
   FaBookmark,
   FaBookOpen,
   FaTasks,
-  FaChartBar,
-  FaUserCircle,
 } from "react-icons/fa";
 import SideBarElement from "./SideBarElement";
 import { useThemeStore } from "../../store/themeStore";
 import { useAccentColor } from "../../store/accentColorStore";
+import ProfileElement from "./ProfileElement";
 
 function LogoTitle() {
   return (
@@ -72,7 +71,7 @@ function LeftSection() {
         </button>
       </div>
       <SearchInspiration />
-      <nav className="flex flex-col gap-1 px-2 py-2">
+      <nav className="flex flex-col gap-1 px-2 py-2 flex-1">
         <SideBarElement title="Home" link="/" icon={<FaHome />} />
         <SideBarElement title="Groups" link="/" icon={<FaUsers />} />
         <SideBarElement title="Notifications" link="/" icon={<FaBell />} />
@@ -82,13 +81,10 @@ function LeftSection() {
         <SideBarElement title="Saved" link="/" icon={<FaBookmark />} />
         <SideBarElement title="Learnings" link="/" icon={<FaBookOpen />} />
         <SideBarElement title="Tasks" link="/" icon={<FaTasks />} />
-        <SideBarElement title="XP Bar" link="/" icon={<FaChartBar />} />
-        <SideBarElement
-          title="Profile & Stuff"
-          link="/"
-          icon={<FaUserCircle />}
-        />
       </nav>
+      <div className="flex flex-col px-2 pb-4 mt-auto items-end w-full">
+        <ProfileElement />
+      </div>
     </div>
   );
 }

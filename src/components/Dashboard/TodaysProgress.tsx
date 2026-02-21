@@ -47,7 +47,7 @@ function ProgressBar({
   const percent = Math.min((value / required_value) * 100, 100);
   const accentClass = accent === "rose" ? "bg-rose-400" : "bg-orange-400";
   return (
-    <div className="w-full bg-zinc-300 dark:bg-gray-700 rounded h-2 mt-1 mb-2">
+    <div className="w-full bg-zinc-300 dark:bg-zinc-700 rounded h-2 mt-1 mb-2">
       <div
         className={accentClass + " h-2 rounded"}
         style={{ width: `${percent}%`, transition: "width 0.3s" }}
