@@ -1,4 +1,5 @@
 import React from "react";
+import { useAccentColor } from "../../store/accentColorStore";
 
 interface Unit {
   name: string;
@@ -42,11 +43,13 @@ function ProgressBar({
   value: number;
   required_value: number;
 }) {
+  const { accent } = useAccentColor();
   const percent = Math.min((value / required_value) * 100, 100);
+  const accentClass = accent === "rose" ? "bg-rose-400" : "bg-orange-400";
   return (
     <div className="w-full bg-gray-700 rounded h-2 mt-1 mb-2">
       <div
-        className="bg-rose-400 h-2 rounded"
+        className={accentClass + " h-2 rounded"}
         style={{ width: `${percent}%`, transition: "width 0.3s" }}
       />
     </div>
@@ -69,7 +72,7 @@ function ProgressItem({ title, unit, value, required_value }: Progress) {
 
 const TodaysProgress: React.FC = () => {
   return (
-    <div className="w-full flex flex-col items-start p-4 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 shadow-sm mb-4 transition-colors duration-200">
+    <div className="w-full flex flex-col items-start p-4 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 mb-4 transition-colors duration-200">
       <div className="text-lg text-zinc-800 dark:text-zinc-100 mb-2">
         Today's Progress
       </div>

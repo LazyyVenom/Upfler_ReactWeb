@@ -6,15 +6,15 @@ import { useEffect } from "react";
 import { BsSun, BsMoonStarsFill } from "react-icons/bs";
 
 const PALETTE: { label: string; cssVar: string }[] = [
-  { label: "Page BG",       cssVar: "--color-bg-primary" },
-  { label: "Card BG",       cssVar: "--color-bg-card" },
-  { label: "Nav BG",        cssVar: "--color-bg-nav" },
-  { label: "Border",        cssVar: "--color-border" },
-  { label: "Text Primary",  cssVar: "--color-text-primary" },
-  { label: "Text Secondary",cssVar: "--color-text-secondary" },
-  { label: "Text Muted",    cssVar: "--color-text-muted" },
-  { label: "Accent",        cssVar: "--color-accent" },
-  { label: "Accent FG",     cssVar: "--color-accent-fg" },
+  { label: "Page BG", cssVar: "--color-bg-primary" },
+  { label: "Card BG", cssVar: "--color-bg-card" },
+  { label: "Nav BG", cssVar: "--color-bg-nav" },
+  { label: "Border", cssVar: "--color-border" },
+  { label: "Text Primary", cssVar: "--color-text-primary" },
+  { label: "Text Secondary", cssVar: "--color-text-secondary" },
+  { label: "Text Muted", cssVar: "--color-text-muted" },
+  { label: "Accent", cssVar: "--color-accent" },
+  { label: "Accent FG", cssVar: "--color-accent-fg" },
 ];
 
 function ThemeDemo() {
@@ -102,7 +102,9 @@ function Dashboard() {
     <div className="min-h-screen bg-zinc-100 dark:bg-zinc-950 transition-colors duration-200">
       {/* Nav */}
       <nav className="bg-white dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 px-6 py-4 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-zinc-800 dark:text-zinc-100">LOA</h1>
+        <h1 className="text-2xl font-bold text-zinc-800 dark:text-zinc-100">
+          LOA
+        </h1>
         <div className="flex items-center gap-3">
           {!loading && (
             <span className="text-zinc-600 dark:text-zinc-400 text-sm hidden sm:block">
@@ -135,27 +137,41 @@ function Dashboard() {
           <h2 className="text-3xl font-bold text-zinc-800 dark:text-zinc-100 mb-1">
             Welcome back{!loading && first_name ? `, ${first_name}` : ""}!
           </h2>
-          <p className="text-zinc-500 dark:text-zinc-400">Here's your account overview.</p>
+          <p className="text-zinc-500 dark:text-zinc-400">
+            Here's your account overview.
+          </p>
         </div>
 
         {/* User info card */}
         {loading ? (
-          <div className="text-zinc-400 dark:text-zinc-500">Loading your info...</div>
+          <div className="text-zinc-400 dark:text-zinc-500">
+            Loading your info...
+          </div>
         ) : (
-          <div className="bg-white dark:bg-zinc-800 rounded-xl shadow-sm border border-zinc-200 dark:border-zinc-700 divide-y divide-zinc-100 dark:divide-zinc-700">
+          <div className="bg-white dark:bg-zinc-800 rounded-xl border border-zinc-200 dark:border-zinc-700 divide-y divide-zinc-100 dark:divide-zinc-700">
             <div className="flex items-center justify-between px-6 py-4">
-              <span className="text-sm text-zinc-500 dark:text-zinc-400 font-medium">Full Name</span>
+              <span className="text-sm text-zinc-500 dark:text-zinc-400 font-medium">
+                Full Name
+              </span>
               <span className="text-zinc-800 dark:text-zinc-100 font-semibold">
                 {first_name} {last_name}
               </span>
             </div>
             <div className="flex items-center justify-between px-6 py-4">
-              <span className="text-sm text-zinc-500 dark:text-zinc-400 font-medium">Username</span>
-              <span className="text-zinc-800 dark:text-zinc-100 font-semibold">@{username}</span>
+              <span className="text-sm text-zinc-500 dark:text-zinc-400 font-medium">
+                Username
+              </span>
+              <span className="text-zinc-800 dark:text-zinc-100 font-semibold">
+                @{username}
+              </span>
             </div>
             <div className="flex items-center justify-between px-6 py-4">
-              <span className="text-sm text-zinc-500 dark:text-zinc-400 font-medium">Email</span>
-              <span className="text-zinc-800 dark:text-zinc-100 font-semibold">{email}</span>
+              <span className="text-sm text-zinc-500 dark:text-zinc-400 font-medium">
+                Email
+              </span>
+              <span className="text-zinc-800 dark:text-zinc-100 font-semibold">
+                {email}
+              </span>
             </div>
           </div>
         )}
