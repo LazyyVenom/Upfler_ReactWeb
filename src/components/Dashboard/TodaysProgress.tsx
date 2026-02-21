@@ -1,0 +1,83 @@
+import React from "react";
+
+interface Unit {
+  name: string;
+  min_value: number;
+  max_value: number;
+  abbrevation: string;
+}
+
+interface Progress {
+  title: string;
+  value: number;
+  required_value: number;
+  unit: Unit;
+}
+
+const progressList: Progress[] = [
+  {
+    title: "Pages Read",
+    value: 7,
+    required_value: 10,
+    unit: { name: "pages", min_value: 0, max_value: 20, abbrevation: "pg" },
+  },
+  {
+    title: "Exercise",
+    value: 20,
+    required_value: 30,
+    unit: { name: "minutes", min_value: 0, max_value: 60, abbrevation: "min" },
+  },
+  {
+    title: "Coding",
+    value: 2,
+    required_value: 3,
+    unit: { name: "hours", min_value: 0, max_value: 5, abbrevation: "hr" },
+  },
+];
+
+function ProgressBar({
+  value,
+  required_value,
+}: {
+  value: number;
+  required_value: number;
+}) {
+  const percent = Math.min((value / required_value) * 100, 100);
+  return (
+    <div className="w-full bg-gray-700 rounded h-2 mt-1 mb-2">
+      <div
+        className="bg-blue-400 h-2 rounded"
+        style={{ width: `${percent}%`, transition: "width 0.3s" }}
+      />
+    </div>
+  );
+}
+
+function ProgressItem({ title, unit, value, required_value }: Progress) {
+  return (
+    <div className="mb-3">
+      <div className="flex justify-between items-center">
+        <span className="text-sm text-white font-medium">{title}</span>
+        <span className="text-xs text-gray-300">
+          {value} / {required_value} {unit.abbrevation}
+        </span>
+      </div>
+      <ProgressBar value={value} required_value={required_value} />
+    </div>
+  );
+}
+
+const TodaysProgress: React.FC = () => {
+  return (
+    <div className="w-full flex flex-col items-start p-4 bg-[#23272f] rounded-xl border border-gray-700 shadow-sm mb-4">
+      <div className="text-lg text-white mb-2">Today's Progress</div>
+      <div className="w-full">
+        {progressList.map((progress, idx) => (
+          <ProgressItem key={idx} {...progress} />
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export default TodaysProgress;
