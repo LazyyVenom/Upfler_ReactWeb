@@ -47,7 +47,7 @@ function ProgressBar({
   const percent = Math.min((value / required_value) * 100, 100);
   const accentClass = accent === "rose" ? "bg-rose-400" : "bg-orange-400";
   return (
-    <div className="w-full bg-gray-700 rounded h-2 mt-1 mb-2">
+    <div className="w-full bg-zinc-300 dark:bg-gray-700 rounded h-2 mt-1 mb-2">
       <div
         className={accentClass + " h-2 rounded"}
         style={{ width: `${percent}%`, transition: "width 0.3s" }}
@@ -60,8 +60,8 @@ function ProgressItem({ title, unit, value, required_value }: Progress) {
   return (
     <div className="mb-3">
       <div className="flex justify-between items-center">
-        <span className="text-sm text-white font-medium">{title}</span>
-        <span className="text-xs text-gray-300">
+        <span className="text-sm dark:text-white font-medium">{title}</span>
+        <span className="text-xs text-zinc-500 dark:text-gray-300">
           {value} / {required_value} {unit.abbrevation}
         </span>
       </div>

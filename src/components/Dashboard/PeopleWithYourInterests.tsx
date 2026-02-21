@@ -1,6 +1,7 @@
 import React from "react";
 
 interface Person {
+  name: string;
   username: string;
   interests: string[];
   avatarUrl: string;
@@ -9,19 +10,22 @@ interface Person {
 
 const people: Person[] = [
   {
-    username: "Alice",
+    name: "Alice",
+    username: "Alice90",
     interests: ["React", "Fitness"],
     avatarUrl: "/sample.png",
     profileUrl: "https://example.com/users/alice",
   },
   {
-    username: "Bob",
+    name: "Bob",
+    username: "Bob21",
     interests: ["Writing", "Reading"],
     avatarUrl: "/sample.png",
     profileUrl: "https://example.com/users/bob",
   },
   {
-    username: "Charlie",
+    name: "Charlie",
+    username: "Charlie52",
     interests: ["Coding", "Exercise"],
     avatarUrl: "/sample.png",
     profileUrl: "https://example.com/users/charlie",
@@ -46,9 +50,11 @@ const PeopleWithYourInterests: React.FC = () => {
               href={person.profileUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:underline"
             >
-              {person.username}
+              <div className="flex flex-col gap-0">
+                <div>{person.name}</div>
+                <div className="text-xs text-zinc-500 dark:text-zinc-400">{person.username}</div>
+              </div>
             </a>
             <span className="text-xs text-zinc-500 dark:text-zinc-400 ml-2">
               ({person.interests.join(", ")})
