@@ -8,23 +8,28 @@ import {
 interface PostButton {
   label: string;
   icon: React.ReactNode;
+  value: string;
 }
 
 const postButtons: PostButton[] = [
   {
     label: "Today's Log",
-    icon: <FaBookOpen/>,
+    value: "log",
+    icon: <FaBookOpen />,
   },
   {
     label: "Learning",
-    icon: <FaGraduationCap/>,
+    value: "learning",
+    icon: <FaGraduationCap />,
   },
   {
     label: "Goal",
+    value: "goal",
     icon: <FaBullseye />,
   },
   {
     label: "Progress",
+    value: "progress",
     icon: <FaChartLine />,
   },
 ];
