@@ -46,7 +46,7 @@ function ProgressBar({
   return (
     <div className="w-full bg-gray-700 rounded h-2 mt-1 mb-2">
       <div
-        className="bg-blue-400 h-2 rounded"
+        className="bg-rose-400 h-2 rounded"
         style={{ width: `${percent}%`, transition: "width 0.3s" }}
       />
     </div>
@@ -69,8 +69,10 @@ function ProgressItem({ title, unit, value, required_value }: Progress) {
 
 const TodaysProgress: React.FC = () => {
   return (
-    <div className="w-full flex flex-col items-start p-4 bg-[#23272f] rounded-xl border border-gray-700 shadow-sm mb-4">
-      <div className="text-lg text-white mb-2">Today's Progress</div>
+    <div className="w-full flex flex-col items-start p-4 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 shadow-sm mb-4 transition-colors duration-200">
+      <div className="text-lg text-zinc-800 dark:text-zinc-100 mb-2">
+        Today's Progress
+      </div>
       <div className="w-full">
         {progressList.map((progress, idx) => (
           <ProgressItem key={idx} {...progress} />

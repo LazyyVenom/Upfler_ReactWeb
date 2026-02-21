@@ -12,9 +12,11 @@ const goals: Goals[] = [
 
 const YourGoals: React.FC = () => {
   return (
-    <div className="w-full flex flex-col items-start p-4 bg-[#23272f] rounded-xl border border-gray-700 shadow-sm mb-4">
-      <div className="text-lg text-white mb-2">Your Goals</div>
-      <ul className="list-disc pl-6 text-gray-200">
+    <div className="w-full flex flex-col items-start p-4 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 shadow-sm mb-4 transition-colors duration-200">
+      <div className="text-lg text-zinc-800 dark:text-zinc-100 mb-2">
+        Your Goals
+      </div>
+      <ul className="list-disc pl-6 text-zinc-700 dark:text-zinc-200">
         {goals.map((goal, idx) => (
           <li key={idx} className="mb-1 text-sm">
             {goal.title}
