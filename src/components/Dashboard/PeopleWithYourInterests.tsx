@@ -46,7 +46,7 @@ const PeopleWithYourInterests: React.FC = () => {
               href={person.profileUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold hover:underline"
+              className="hover:underline"
             >
               {person.username}
             </a>

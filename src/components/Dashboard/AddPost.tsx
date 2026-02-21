@@ -46,7 +46,7 @@ function AddPost() {
           className="rounded-full object-cover border-2 border-zinc-300 dark:border-zinc-600"
         />
         <div className="flex flex-col flex-1">
-          <div className="text-lg text-white mb-1">
+          <div className="text-lg dark:text-white mb-1">
             Share your thoughts or progress
           </div>
           <div className="flex flex-row flex-wrap gap-3 mt-2">
