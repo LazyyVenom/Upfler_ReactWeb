@@ -2,6 +2,11 @@ import LeftSection from "../components/Dashboard/LeftSection";
 import RightSection from "../components/Dashboard/RightSection";
 import MainSection from "../components/Dashboard/MainSection";
 
+// useEffect(() => {
+//     fetchUserData();
+//   }, [fetchUserData]);
+
+
 function Dashboard() {
   return (
     <div className="bg-zinc-100 dark:bg-zinc-950 text-zinc-800 dark:text-zinc-100 min-h-screen flex">

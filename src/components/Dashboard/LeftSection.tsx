@@ -16,6 +16,7 @@ import { useThemeStore } from "../../store/themeStore";
 import { useAccentColor } from "../../store/accentColorStore";
 import ProfileElement from "./ProfileElement";
 
+
 function LogoTitle() {
   return (
     <div className="flex w-full py-6 items-center gap-3 text-zinc-800 dark:text-zinc-100 text-lg justify-center border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 transition-colors duration-200">

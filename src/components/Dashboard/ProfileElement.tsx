@@ -1,14 +1,14 @@
 import { MdLogout } from "react-icons/md";
+import { useAuthStore } from "../../store/authStore";
+import { useNavigate } from "react-router-dom";
+import { useEffect } from "react";
+import { useUserDataStore } from "../../store/userDataStore";
 
 interface XpBarProps {
   cur_xp: number;
   required_xp: number;
   current_level: number;
   current_tier: string;
-}
-
-function logout() {
-  console.log("LOGGING OUT!");
 }
 
 function XpBar({
@@ -49,6 +49,13 @@ interface ProfileProps {
 }
 
 function Profile({ name, avatar_url, username }: ProfileProps) {
+  const logout = useAuthStore((state) => state.logout);
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    navigate("/login", { replace: true });
+  }
   return (
     <div className="flex flex-row justify-between w-full items-center">
       <a href={username}>
@@ -67,7 +74,7 @@ function Profile({ name, avatar_url, username }: ProfileProps) {
         </div>
       </a>
       <button
-        onClick={logout}
+        onClick={handleLogout}
         className="p-3 hover:cursor-pointer dark:text-zinc-100"
       >
         <MdLogout size={20} />
@@ -77,7 +84,20 @@ function Profile({ name, avatar_url, username }: ProfileProps) {
 }
 
 function ProfileElement() {
-  return (
+  const {
+    first_name,
+    last_name,
+    username,
+    loading,
+    avatar_url,
+    fetchUserData,
+  } = useUserDataStore();
+  useEffect(() => {
+    fetchUserData();
+  }, [fetchUserData]);
+  return loading ? (
+    <div>LOADING...</div>
+  ) : (
     <div className="flex flex-col items-center w-full gap-4">
       <hr className="w-full border-zinc-300 dark:border-zinc-700" />
       <XpBar
@@ -88,9 +108,9 @@ function ProfileElement() {
       />
       <hr className="w-full border-zinc-300 dark:border-zinc-700" />
       <Profile
-        name="Raju Raja"
-        avatar_url="/sample.png"
-        username="raju_the_king"
+        name={first_name + " " + last_name}
+        avatar_url={avatar_url ? avatar_url : "/sample.png"}
+        username={username}
       />
     </div>
   );
