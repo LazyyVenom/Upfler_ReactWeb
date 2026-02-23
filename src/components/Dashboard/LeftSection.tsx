@@ -16,10 +16,9 @@ import { useThemeStore } from "../../store/themeStore";
 import { useAccentColor } from "../../store/accentColorStore";
 import ProfileElement from "./ProfileElement";
 
-
 function LogoTitle() {
   return (
-    <div className="flex w-full py-6 items-center gap-3 text-zinc-800 dark:text-zinc-100 text-lg justify-center border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 transition-colors duration-200">
+    <div className="flex w-full py-4 items-center gap-3 text-zinc-800 dark:text-zinc-100 text-lg justify-center border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 transition-colors duration-200">
       <img
         src={logoSmall}
         alt="Loa_Logo"
@@ -37,10 +36,10 @@ function SearchInspiration() {
     <div className="flex w-full py-4 items-center justify-center">
       <div className="relative w-11/12 max-w-md">
         <div className="absolute inset-y-0 left-1 flex items-center pl-3 pointer-events-none">
-          <FaSearch className="w-5 h-5 text-zinc-400 dark:text-zinc-300" />
+          <FaSearch className="w-4 h-4 text-zinc-400 dark:text-zinc-300" />
         </div>
         <input
-          className="block w-full rounded-full border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 py-2 pl-10 pr-4 text-md text-zinc-800 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-400 focus:border-zinc-400 dark:focus:border-zinc-500 focus:outline-none"
+          className="block w-full rounded-full border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 py-2 pl-10 pr-4 text-sm text-zinc-800 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-400 focus:border-zinc-400 dark:focus:border-zinc-500 focus:outline-none"
           type="text"
           placeholder="Search Inspiration"
         />
@@ -62,13 +61,13 @@ function LeftSection() {
           onClick={toggleTheme}
           className="w-full py-2 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-100 font-medium mb-1 hover:bg-zinc-300 dark:hover:bg-zinc-700 transition"
         >
-          Toggle Theme (temp)
+          test dark | light
         </button>
         <button
           onClick={toggleAccent}
           className={`w-full py-2 rounded font-medium transition ${accent === "rose" ? "bg-rose-200 text-rose-800 hover:bg-rose-300" : "bg-orange-200 text-orange-800 hover:bg-orange-300"}`}
         >
-          Toggle Accent Color (temp)
+          test accent color
         </button>
       </div>
       <SearchInspiration />
