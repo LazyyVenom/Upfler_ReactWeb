@@ -10,6 +10,7 @@ export const endpoints = {
   users: "/users",
   me: "/users/me",
   habits: "/habits",
+  mine_xp: "/xp/me",
 };
 
 const api = axios.create({

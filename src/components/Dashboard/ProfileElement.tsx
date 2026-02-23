@@ -3,6 +3,7 @@ import { useAuthStore } from "../../store/authStore";
 import { useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 import { useUserDataStore } from "../../store/userDataStore";
+import { useXpDataStore } from "../../store/userXpStore";
 
 interface XpBarProps {
   cur_xp: number;
@@ -84,6 +85,10 @@ function Profile({ name, avatar_url, username }: ProfileProps) {
 }
 
 function ProfileElement() {
+  const { xp, level, required_xp, tier, fetchXpData } = useXpDataStore();
+  useEffect(() => {
+    fetchXpData();
+  }, [fetchXpData]);
   const {
     first_name,
     last_name,
@@ -101,10 +106,10 @@ function ProfileElement() {
     <div className="flex flex-col items-center w-full gap-4">
       <hr className="w-full border-zinc-300 dark:border-zinc-700" />
       <XpBar
-        cur_xp={80}
-        required_xp={100}
-        current_level={2}
-        current_tier="Apex"
+        cur_xp={xp}
+        required_xp={required_xp}
+        current_level={level}
+        current_tier={tier}
       />
       <hr className="w-full border-zinc-300 dark:border-zinc-700" />
       <Profile

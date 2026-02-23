@@ -24,7 +24,7 @@ const emptyXpData: XpData = {
   tier: "",
 };
 
-export const useUserDataStore = create<XpDataState>((set) => ({
+export const useXpDataStore = create<XpDataState>((set) => ({
   ...emptyXpData,
   loading: false,
   error: null,
@@ -32,7 +32,7 @@ export const useUserDataStore = create<XpDataState>((set) => ({
   fetchXpData: async () => {
     set({ loading: true, error: null });
     try {
-      const res = await api.get(endpoints.me);
+      const res = await api.get(endpoints.mine_xp);
       const data: XpData = res.data;
       set({
         xp: data.xp,
