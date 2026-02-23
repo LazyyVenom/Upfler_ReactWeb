@@ -11,6 +11,12 @@ export const endpoints = {
   me: "/users/me",
   habits: "/habits",
   mine_xp: "/xp/me",
+  tasks: "/tasks",
+  tasks_me: "/tasks/me",
+  tasks_complete: "/tasks/complete",
+  tasks_uncomplete: "/tasks/uncomplete",
+  goals: "/goals",
+  goals_me: "/goals/me",
 };
 
 const api = axios.create({
