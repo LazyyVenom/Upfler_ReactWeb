@@ -74,48 +74,46 @@ export const useTasksStore = create<TasksState>((set) => ({
   },
 
   completeTask: async (task_id) => {
-    // Optimistic UI update
     set((state) => ({
       tasks: state.tasks.map((t) =>
         t.id === task_id ? { ...t, completed: true } : t,
       ),
-      loading: true,
       error: null,
     }));
     try {
       const res = await api.patch(endpoints.tasks_complete, { task_id });
       set((state) => ({
         tasks: state.tasks.map((t) => (t.id === res.data.id ? res.data : t)),
-        loading: false,
       }));
     } catch (err: any) {
-      set({
+      set((state) => ({
         error: err.response?.data?.detail || "Failed to complete task",
-        loading: false,
-      });
+        tasks: state.tasks.map((t) =>
+          t.id === task_id ? { ...t, completed: false } : t,
+        ),
+      }));
     }
   },
 
   uncompleteTask: async (task_id) => {
-    // Optimistic UI update
     set((state) => ({
       tasks: state.tasks.map((t) =>
         t.id === task_id ? { ...t, completed: false } : t,
       ),
-      loading: true,
       error: null,
     }));
     try {
       const res = await api.patch(endpoints.tasks_uncomplete, { task_id });
       set((state) => ({
         tasks: state.tasks.map((t) => (t.id === res.data.id ? res.data : t)),
-        loading: false,
       }));
     } catch (err: any) {
-      set({
+      set((state) => ({
         error: err.response?.data?.detail || "Failed to mark task uncompleted",
-        loading: false,
-      });
+        tasks: state.tasks.map((t) =>
+          t.id === task_id ? { ...t, completed: true } : t,
+        ),
+      }));
     }
   },
 
