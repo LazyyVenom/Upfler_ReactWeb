@@ -72,15 +72,27 @@ function LeftSection() {
       </div>
       <SearchInspiration />
       <nav className="flex flex-col gap-1 px-2 py-2 flex-1">
-        <SideBarElement title="Home" link="/" icon={<FaHome />} />
-        <SideBarElement title="Groups" link="/" icon={<FaUsers />} />
-        <SideBarElement title="Notifications" link="/" icon={<FaBell />} />
+        <SideBarElement title="Home" link="/dashboard" icon={<FaHome />} />
+        <SideBarElement title="Groups" link="/groups" icon={<FaUsers />} />
+        <SideBarElement
+          title="Notifications"
+          link="/notifications"
+          icon={<FaBell />}
+        />
         <SideBarElement title="Your Habits" link="/habits" icon={<FaLeaf />} />
-        <SideBarElement title="Upgrade" link="/" icon={<FaStar />} />
-        <SideBarElement title="Leaderboards" link="/" icon={<FaTrophy />} />
-        <SideBarElement title="Saved" link="/" icon={<FaBookmark />} />
-        <SideBarElement title="Learnings" link="/" icon={<FaBookOpen />} />
-        <SideBarElement title="Tasks" link="/" icon={<FaTasks />} />
+        <SideBarElement title="Upgrade" link="/upgrade" icon={<FaStar />} />
+        <SideBarElement
+          title="Leaderboards"
+          link="/leaderboards"
+          icon={<FaTrophy />}
+        />
+        <SideBarElement title="Saved" link="/saved" icon={<FaBookmark />} />
+        <SideBarElement
+          title="Learnings"
+          link="/learnings"
+          icon={<FaBookOpen />}
+        />
+        <SideBarElement title="Tasks" link="/tasks" icon={<FaTasks />} />
       </nav>
       <div className="flex flex-col px-2 pb-4 mt-auto items-end w-full">
         <ProfileElement />

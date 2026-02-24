@@ -1,29 +1,37 @@
-import LeftSection from "../components/Dashboard/LeftSection";
-import RightSection from "../components/Dashboard/RightSection";
-import MainSection from "../components/Dashboard/MainSection";
+import DashboardLayout from "../layout/DashboardLayout";
+import UserFeed from "../components/Dashboard/UserFeed";
+import AddPost from "../components/Dashboard/AddPost";
+import TodaysProgress from "../components/Dashboard/TodaysProgress";
+import YourGoals from "../components/Dashboard/YourGoals";
+import YourTodaysTask from "../components/Dashboard/YourTodaysTask";
+import PeopleWithYourInterests from "../components/Dashboard/PeopleWithYourInterests";
 
-// useEffect(() => {
-//     fetchUserData();
-//   }, [fetchUserData]);
+function DashboardMainSection() {
+  return (
+    <>
+      <AddPost />
+      <UserFeed />
+    </>
+  );
+}
 
+function DashboardRightSection() {
+  return (
+    <>
+      <TodaysProgress />
+      <YourGoals />
+      <YourTodaysTask />
+      <PeopleWithYourInterests />
+    </>
+  );
+}
 
 function Dashboard() {
   return (
-    <div className="bg-zinc-100 dark:bg-zinc-950 text-zinc-800 dark:text-zinc-100 min-h-screen flex">
-      <div className="w-[15%]" />
-      <div className="w-[70%] flex h-screen">
-        <div className="w-[20%] h-full">
-          <LeftSection />
-        </div>
-        <div className="w-[55%] h-full overflow-y-auto">
-          <MainSection />
-        </div>
-        <div className="w-[25%] h-full">
-          <RightSection />
-        </div>
-      </div>
-      <div className="w-[15%]" />
-    </div>
+    <DashboardLayout
+      main={<DashboardMainSection />}
+      right={<DashboardRightSection />}
+    />
   );
 }
 

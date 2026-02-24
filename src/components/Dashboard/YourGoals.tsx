@@ -6,7 +6,6 @@ const YourGoals: React.FC = () => {
 
   useEffect(() => {
     fetchGoals();
-    // eslint-disable-next-line
   }, []);
 
   return (
