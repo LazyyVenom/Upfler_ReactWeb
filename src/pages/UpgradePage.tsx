@@ -1,4 +1,4 @@
-import DashboardLayout from "../layout/DashboardLayout";
+import DashboardBase from "../layout/DashboardBase";
 
 function UpgradeMainSection() {
   return (
@@ -19,7 +19,7 @@ function UpgradeRightSection() {
 
 function UpgradePage() {
   return (
-    <DashboardLayout
+    <DashboardBase
       main={<UpgradeMainSection />}
       right={<UpgradeRightSection />}
     />

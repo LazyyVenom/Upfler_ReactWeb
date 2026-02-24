@@ -1,4 +1,4 @@
-import DashboardLayout from "../layout/DashboardLayout";
+import DashboardBase from "../layout/DashboardBase";
 
 function LeaderboardsMainSection() {
   return (
@@ -19,7 +19,7 @@ function LeaderboardsRightSection() {
 
 function LeaderboardsPage() {
   return (
-    <DashboardLayout
+    <DashboardBase
       main={<LeaderboardsMainSection />}
       right={<LeaderboardsRightSection />}
     />

@@ -1,4 +1,4 @@
-import DashboardLayout from "../layout/DashboardLayout";
+import DashboardBase from "../layout/DashboardBase";
 
 function HabitTemplateMainSection() {
   return (
@@ -9,7 +9,6 @@ function HabitTemplateMainSection() {
       <p className="text-zinc-600 dark:text-zinc-300 mb-2">
         Here you can view and use habit templates to kickstart your routine.
       </p>
-      {/* Add template list or actions here */}
     </div>
   );
 }
@@ -20,7 +19,7 @@ function HabitTemplateRightSection() {
 
 function HabitTemplatePage() {
   return (
-    <DashboardLayout
+    <DashboardBase
       main={<HabitTemplateMainSection />}
       right={<HabitTemplateRightSection />}
     />

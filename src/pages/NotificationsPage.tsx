@@ -1,4 +1,4 @@
-import DashboardLayout from "../layout/DashboardLayout";
+import DashboardBase from "../layout/DashboardBase";
 
 function NotificationsMainSection() {
   return (
@@ -19,7 +19,7 @@ function NotificationsRightSection() {
 
 function NotificationsPage() {
   return (
-    <DashboardLayout
+    <DashboardBase
       main={<NotificationsMainSection />}
       right={<NotificationsRightSection />}
     />

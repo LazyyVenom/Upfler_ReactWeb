@@ -1,4 +1,4 @@
-import DashboardLayout from "../layout/DashboardLayout";
+import DashboardBase from "../layout/DashboardBase";
 
 function TasksMainSection() {
   return (
@@ -19,7 +19,7 @@ function TasksRightSection() {
 
 function TasksPage() {
   return (
-    <DashboardLayout
+    <DashboardBase
       main={<TasksMainSection />}
       right={<TasksRightSection />}
     />

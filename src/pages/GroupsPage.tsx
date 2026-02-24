@@ -1,4 +1,4 @@
-import DashboardLayout from "../layout/DashboardLayout";
+import DashboardBase from "../layout/DashboardBase";
 
 function GroupsMainSection() {
   return (
@@ -19,7 +19,7 @@ function GroupsRightSection() {
 
 function GroupsPage() {
   return (
-    <DashboardLayout
+    <DashboardBase
       main={<GroupsMainSection />}
       right={<GroupsRightSection />}
     />

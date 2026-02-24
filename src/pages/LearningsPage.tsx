@@ -1,4 +1,4 @@
-import DashboardLayout from "../layout/DashboardLayout";
+import DashboardBase from "../layout/DashboardBase";
 
 function LearningsMainSection() {
   return (
@@ -19,7 +19,7 @@ function LearningsRightSection() {
 
 function LearningsPage() {
   return (
-    <DashboardLayout
+    <DashboardBase
       main={<LearningsMainSection />}
       right={<LearningsRightSection />}
     />

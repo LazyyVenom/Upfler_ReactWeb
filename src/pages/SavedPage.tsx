@@ -1,4 +1,4 @@
-import DashboardLayout from "../layout/DashboardLayout";
+import DashboardBase from "../layout/DashboardBase";
 
 function SavedMainSection() {
   return (
@@ -19,7 +19,7 @@ function SavedRightSection() {
 
 function SavedPage() {
   return (
-    <DashboardLayout
+    <DashboardBase
       main={<SavedMainSection />}
       right={<SavedRightSection />}
     />
