@@ -75,7 +75,7 @@ function LeftSection() {
         <SideBarElement title="Home" link="/" icon={<FaHome />} />
         <SideBarElement title="Groups" link="/" icon={<FaUsers />} />
         <SideBarElement title="Notifications" link="/" icon={<FaBell />} />
-        <SideBarElement title="Your Habits" link="/" icon={<FaLeaf />} />
+        <SideBarElement title="Your Habits" link="/habits" icon={<FaLeaf />} />
         <SideBarElement title="Upgrade" link="/" icon={<FaStar />} />
         <SideBarElement title="Leaderboards" link="/" icon={<FaTrophy />} />
         <SideBarElement title="Saved" link="/" icon={<FaBookmark />} />
