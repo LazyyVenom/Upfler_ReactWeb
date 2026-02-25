@@ -15,6 +15,7 @@ import LearningsPage from "../pages/LearningsPage";
 import TasksPage from "../pages/TasksPage";
 import DashboardLayout from "../layout/DashboardLayout";
 import DashboardPage from "../pages/DashboardPage";
+import HabitTemplateModal from "../components/Dashboard/Habits/HabitTemplateModal";
 
 export function Router() {
   return (
@@ -29,7 +30,9 @@ export function Router() {
         <Route element={<ProtectedRoute />}>
           <Route element={<DashboardLayout />}>
             <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/habits" element={<HabitTemplatePage />} />
+            <Route path="/habits" element={<HabitTemplatePage />}>
+              <Route path=":habit_id" element={<HabitTemplateModal />} />
+            </Route>
             <Route path="/groups" element={<GroupsPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/upgrade" element={<UpgradePage />} />

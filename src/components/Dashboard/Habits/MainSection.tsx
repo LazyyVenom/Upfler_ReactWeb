@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useUserHabitDataStore } from "../../../store/userHabitProgressStore";
+import { Outlet } from "react-router-dom";
 
 function HabitTemplateMainSectionChild() {
   const { user_habits, loading, error, fetchUserHabit } =
@@ -47,6 +48,7 @@ function HabitTemplateMainSectionChild() {
           ))}
         </ul>
       )}
+      <Outlet />
     </>
   );
 }
