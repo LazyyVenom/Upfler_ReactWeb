@@ -69,8 +69,8 @@ function Profile({ name, avatar_url, username }: ProfileProps) {
             className="rounded-full object-cover border-2 border-zinc-300 dark:border-zinc-600"
           />
           <div className="flex flex-col gap-0 overflow-hidden">
-            <div className="text-lg">{name}</div>
-            <div className="text-sm">@{username}</div>
+            <div className="text-md">{name}</div>
+            <div className="text-sm text-zinc-500 dark:text-zinc-300">@{username}</div>
           </div>
         </div>
       </a>

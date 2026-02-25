@@ -73,14 +73,14 @@ function LeftSection() {
       <SearchInspiration />
       <nav className="flex flex-col gap-1 px-2 py-2 flex-1">
         <SideBarElement title="Home" link="/dashboard" icon={<FaHome />} />
-        <SideBarElement title="Groups" link="/groups" icon={<FaUsers />} />
+        <SideBarElement title="Your Habits" link="/habits" icon={<FaLeaf />} />
+        <SideBarElement title="Tasks" link="/tasks" icon={<FaTasks />} />
         <SideBarElement
           title="Notifications"
           link="/notifications"
           icon={<FaBell />}
         />
-        <SideBarElement title="Your Habits" link="/habits" icon={<FaLeaf />} />
-        <SideBarElement title="Upgrade" link="/upgrade" icon={<FaStar />} />
+        <SideBarElement title="Groups" link="/groups" icon={<FaUsers />} />
         <SideBarElement
           title="Leaderboards"
           link="/leaderboards"
@@ -92,7 +92,7 @@ function LeftSection() {
           link="/learnings"
           icon={<FaBookOpen />}
         />
-        <SideBarElement title="Tasks" link="/tasks" icon={<FaTasks />} />
+        <SideBarElement title="Upgrade" link="/upgrade" icon={<FaStar />} />
       </nav>
       <div className="flex flex-col px-2 pb-4 mt-auto items-end w-full">
         <ProfileElement />

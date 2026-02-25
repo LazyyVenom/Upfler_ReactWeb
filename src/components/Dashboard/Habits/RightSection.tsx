@@ -1,4 +1,7 @@
 import RightSideWrapper from "../common/RightSideWrapper";
+import { useTemplateDataStore } from "../../../store/habitTemplateStore";
+import React from "react";
+import SearchInput from "../common/SearchInput";
 
 interface HabitTemplateSmallProps {
   name: string;
@@ -29,46 +32,62 @@ function HabitTemplateSmall({
 }
 
 function YourHabitTemplates() {
+  const { yourTemplates, error, fetchYourTemplates } = useTemplateDataStore();
+  React.useEffect(() => {
+    fetchYourTemplates();
+  }, [fetchYourTemplates]);
+
+  if (error) return <div className="text-red-500">{error}</div>;
+
   return (
     <div className="flex flex-col gap-2">
-      <HabitTemplateSmall
-        name="Read Book"
-        category="Learning"
-        icon_url="https://cdn-icons-png.flaticon.com/512/29/29302.png"
-      />
-      <HabitTemplateSmall
-        name="Morning Run"
-        category="Fitness"
-        icon_url="https://cdn-icons-png.flaticon.com/512/1048/1048953.png"
-      />
-      <HabitTemplateSmall
-        name="Meditation"
-        category="Wellness"
-        icon_url="https://cdn-icons-png.flaticon.com/512/3062/3062634.png"
-      />
+      {yourTemplates.length === 0 ? (
+        <div>No templates found.</div>
+      ) : (
+        yourTemplates.map((tpl) => (
+          <HabitTemplateSmall
+            key={tpl.id}
+            name={tpl.name}
+            category={tpl.category_name}
+            icon_url={tpl.icon_url}
+          />
+        ))
+      )}
     </div>
   );
 }
 
+// Placeholder: Replace with actual logic for templates user has taken
 function HabitTemplatesYouTaken() {
+  const [search, setSearch] = React.useState("");
+  const { templates, fetchTemplates } = useTemplateDataStore();
+
+  React.useEffect(() => {
+    fetchTemplates(undefined, search);
+  }, [search, fetchTemplates]);
+
   return (
-    <div className="flex flex-col gap-2">
-      <HabitTemplateSmall
-        name="Read Book"
-        category="Learning"
-        icon_url="https://cdn-icons-png.flaticon.com/512/29/29302.png"
+    <>
+      <SearchInput
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        placeholder="Search habits..."
       />
-      <HabitTemplateSmall
-        name="Morning Run"
-        category="Fitness"
-        icon_url="https://cdn-icons-png.flaticon.com/512/1048/1048953.png"
-      />
-      <HabitTemplateSmall
-        name="Meditation"
-        category="Wellness"
-        icon_url="https://cdn-icons-png.flaticon.com/512/3062/3062634.png"
-      />
-    </div>
+      <div className="flex flex-col gap-2">
+        {templates.length === 0 ? (
+          <div>No templates found.</div>
+        ) : (
+          templates.map((tpl) => (
+            <HabitTemplateSmall
+              key={tpl.id}
+              name={tpl.name}
+              category={tpl.category_name}
+              icon_url={tpl.icon_url}
+            />
+          ))
+        )}
+      </div>
+    </>
   );
 }
 
@@ -77,14 +96,14 @@ function HabitTemplateRightSection() {
     <div className="flex flex-col">
       <div>
         <RightSideWrapper
-          heading="Your Templates"
-          children={<YourHabitTemplates />}
+          heading="Start New Habit"
+          children={<HabitTemplatesYouTaken />}
         />
       </div>
       <div>
         <RightSideWrapper
-          heading="Habits You Taken"
-          children={<HabitTemplatesYouTaken />}
+          heading="Your Templates"
+          children={<YourHabitTemplates />}
         />
       </div>
     </div>
