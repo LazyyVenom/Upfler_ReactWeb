@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
-import { useAccentColor } from "../../store/accentColorStore";
-import { useTasksStore } from "../../store/tasksStore";
+import { useAccentColor } from "../../../store/accentColorStore";
+import { useTasksStore } from "../../../store/tasksStore";
 
 const YourTodaysTask: React.FC = () => {
   const { accent } = useAccentColor();

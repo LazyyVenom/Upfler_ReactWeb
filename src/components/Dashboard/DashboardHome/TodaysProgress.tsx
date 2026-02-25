@@ -1,5 +1,5 @@
 import React from "react";
-import { useAccentColor } from "../../store/accentColorStore";
+import { useAccentColor } from "../../../store/accentColorStore";
 
 interface Unit {
   name: string;

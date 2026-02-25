@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { useGoalsStore } from "../../store/goalsStore";
+import { useGoalsStore } from "../../../store/goalsStore";
 
 const YourGoals: React.FC = () => {
   const { goals, loading, error, fetchGoals } = useGoalsStore();

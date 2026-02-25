@@ -1,12 +1,45 @@
-import { BrowserRouter } from "react-router-dom";
-import { HomeRoutes } from "./routes/HomeRoutes";
-import DashboardRoutes from "./routes/DashboardRoutes";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import HomePage from "../pages/HomePage";
+import LoginPage from "../pages/LoginPage";
+import SignupPage from "../pages/SignupPage";
+import GoogleCallbackPage from "../pages/GoogleCallbackPage";
+import { PublicOnlyRoute } from "../components/PublicOnlyRoute";
+import { ProtectedRoute } from "../components/ProtectedRoute";
+import HabitTemplatePage from "../pages/HabitTemplatePage";
+import GroupsPage from "../pages/GroupsPage";
+import NotificationsPage from "../pages/NotificationsPage";
+import UpgradePage from "../pages/UpgradePage";
+import LeaderboardsPage from "../pages/LeaderboardsPage";
+import SavedPage from "../pages/SavedPage";
+import LearningsPage from "../pages/LearningsPage";
+import TasksPage from "../pages/TasksPage";
+import DashboardLayout from "../layout/DashboardLayout";
+import DashboardPage from "../pages/DashboardPage";
 
 export function Router() {
   return (
     <BrowserRouter>
-      <HomeRoutes></HomeRoutes>
-      <DashboardRoutes></DashboardRoutes>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/google-callback" element={<GoogleCallbackPage />} />
+        <Route element={<PublicOnlyRoute />}>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<SignupPage />} />
+        </Route>
+        <Route element={<ProtectedRoute />}>
+          <Route element={<DashboardLayout />}>
+            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/habits" element={<HabitTemplatePage />} />
+            <Route path="/groups" element={<GroupsPage />} />
+            <Route path="/notifications" element={<NotificationsPage />} />
+            <Route path="/upgrade" element={<UpgradePage />} />
+            <Route path="/leaderboards" element={<LeaderboardsPage />} />
+            <Route path="/saved" element={<SavedPage />} />
+            <Route path="/learnings" element={<LearningsPage />} />
+            <Route path="/tasks" element={<TasksPage />} />
+          </Route>
+        </Route>
+      </Routes>
     </BrowserRouter>
   );
 }

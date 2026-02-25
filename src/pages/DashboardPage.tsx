@@ -1,10 +1,10 @@
-import UserFeed from "../components/Dashboard/UserFeed";
-import AddPost from "../components/Dashboard/AddPost";
-import TodaysProgress from "../components/Dashboard/TodaysProgress";
-import YourGoals from "../components/Dashboard/YourGoals";
-import YourTodaysTask from "../components/Dashboard/YourTodaysTask";
-import PeopleWithYourInterests from "../components/Dashboard/PeopleWithYourInterests";
+import UserFeed from "../components/Dashboard/DashboardHome/UserFeed";
+import AddPost from "../components/Dashboard/DashboardHome/AddPost";
+import PeopleWithYourInterests from "../components/Dashboard/DashboardHome/PeopleWithYourInterests";
 import DashboardBase from "../layout/DashboardBase";
+import TodaysProgress from "../components/Dashboard/DashboardHome/TodaysProgress";
+import YourGoals from "../components/Dashboard/DashboardHome/YourGoals";
+import YourTodaysTask from "../components/Dashboard/DashboardHome/YourTodaysTask";
 
 function DashboardMainSection() {
   return (
