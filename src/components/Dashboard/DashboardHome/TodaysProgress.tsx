@@ -73,9 +73,11 @@ function ProgressItem({ title, unit, value, required_value }: Progress) {
 
 const TodaysProgressChild: React.FC = () => {
   return (
-    <div className="w-full">
+    <div className="w-19/20 flex flex-col items-center justify-center align-middle mx-auto">
       {progressList.map((progress, idx) => (
-        <ProgressItem key={idx} {...progress} />
+        <div className="w-full max-w-xs">
+          <ProgressItem key={idx} {...progress} />
+        </div>
       ))}
     </div>
   );

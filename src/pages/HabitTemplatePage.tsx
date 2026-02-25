@@ -1,8 +1,10 @@
 import DashboardBase from "../layout/DashboardBase";
 import { useEffect, useState } from "react";
 import { useTemplateDataStore } from "../store/habitTemplateStore";
+import HabitTemplateRightSection from "../components/Dashboard/Habits/RightSection";
+import MainSectionWrapper from "../components/Dashboard/common/MainSectionWrapper";
 
-function HabitTemplateMainSection() {
+function HabitTemplateMainSectionChild() {
   const { templates, loading, error, fetchTemplates, createTemplate } =
     useTemplateDataStore();
   const [showForm, setShowForm] = useState(false);
@@ -49,10 +51,7 @@ function HabitTemplateMainSection() {
   };
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4 text-zinc-800 dark:text-zinc-100">
-        Habit Template
-      </h1>
+    <>
       <p className="text-zinc-600 dark:text-zinc-300 mb-2">
         Here you can view and use habit templates to kickstart your routine.
       </p>
@@ -156,27 +155,19 @@ function HabitTemplateMainSection() {
           ))}
         </ul>
       )}
-    </div>
-  );
-}
-
-function HabitTemplateRightSection() {
-  return (
-    <div className="flex flex-col">
-      <div>
-        <div className=" text-2xl">Your Templates</div>
-      </div>
-      <div>
-        <div className=" text-2xl">Popular Templates</div>
-      </div>
-    </div>
+    </>
   );
 }
 
 function HabitTemplatePage() {
   return (
     <DashboardBase
-      main={<HabitTemplateMainSection />}
+      main={
+        <MainSectionWrapper
+          heading="Habit Template"
+          children={<HabitTemplateMainSectionChild />}
+        />
+      }
       right={<HabitTemplateRightSection />}
     />
   );
