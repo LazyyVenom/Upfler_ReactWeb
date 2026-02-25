@@ -1,5 +1,6 @@
 import React from "react";
 import { useAccentColor } from "../../../store/accentColorStore";
+import RightSideWrapper from "../common/RightSideWrapper";
 
 interface Unit {
   name: string;
@@ -70,19 +71,23 @@ function ProgressItem({ title, unit, value, required_value }: Progress) {
   );
 }
 
-const TodaysProgress: React.FC = () => {
+const TodaysProgressChild: React.FC = () => {
   return (
-    <div className="w-full flex flex-col items-start p-4 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 mb-4 transition-colors duration-200">
-      <div className="text-lg text-zinc-800 dark:text-zinc-100 mb-2">
-        Today's Progress
-      </div>
-      <div className="w-full">
-        {progressList.map((progress, idx) => (
-          <ProgressItem key={idx} {...progress} />
-        ))}
-      </div>
+    <div className="w-full">
+      {progressList.map((progress, idx) => (
+        <ProgressItem key={idx} {...progress} />
+      ))}
     </div>
   );
 };
+
+function TodaysProgress() {
+  return (
+    <RightSideWrapper
+      children={<TodaysProgressChild />}
+      heading="Today's Progress"
+    />
+  );
+}
 
 export default TodaysProgress;

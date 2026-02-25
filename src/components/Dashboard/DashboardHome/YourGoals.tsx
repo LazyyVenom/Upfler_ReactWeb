@@ -1,7 +1,8 @@
 import React, { useEffect } from "react";
 import { useGoalsStore } from "../../../store/goalsStore";
+import RightSideWrapper from "../common/RightSideWrapper";
 
-const YourGoals: React.FC = () => {
+const YourGoalsChild: React.FC = () => {
   const { goals, loading, error, fetchGoals } = useGoalsStore();
 
   useEffect(() => {
@@ -9,10 +10,7 @@ const YourGoals: React.FC = () => {
   }, []);
 
   return (
-    <div className="w-full flex flex-col items-start p-4 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 mb-4 transition-colors duration-200">
-      <div className="text-lg text-zinc-800 dark:text-zinc-100 mb-2">
-        Your Goals
-      </div>
+    <>
       {loading && <div className="text-xs text-zinc-400">Loading...</div>}
       {error && <div className="text-xs text-red-500">{error}</div>}
       <ul className="list-disc pl-6 text-zinc-700 dark:text-zinc-200">
@@ -25,8 +23,17 @@ const YourGoals: React.FC = () => {
           </li>
         ))}
       </ul>
-    </div>
+    </>
   );
 };
+
+function YourGoals() {
+  return (
+    <RightSideWrapper
+      children={<YourGoalsChild />}
+      heading="Goals You Mentioned"
+    />
+  );
+}
 
 export default YourGoals;
