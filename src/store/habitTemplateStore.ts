@@ -11,45 +11,67 @@ interface TemplateData {
   unit_abbreviation: string;
 }
 
-interface TemplateDataState extends TemplateData {
+interface TemplateDataState {
+  templates: TemplateData[];
   loading: boolean;
   error: string | null;
-  fetchTemplateData: () => Promise<void>;
-  clearTemplateData: () => void;
+  fetchTemplates: (categoryId?: string) => Promise<void>;
+  clearTemplates: () => void;
+  createTemplate: (payload: CreateTemplatePayload) => Promise<void>;
 }
 
-const emptyTemplateData: TemplateData = {
-  id: "",
-  category_name: "",
-  name: "",
-  icon_url: "",
-  habit_type: "",
-  unit_name: "",
-  unit_abbreviation: "",
-};
+interface CreateTemplatePayload {
+  category_id: string;
+  name: string;
+  icon_id?: string | null;
+  habit_type: string;
+  is_approved?: boolean;
+  unit_id: string;
+}
+
+const emptyTemplates: TemplateData[] = [];
 
 export const useTemplateDataStore = create<TemplateDataState>((set) => ({
-  ...emptyTemplateData,
+  templates: emptyTemplates,
   loading: false,
   error: null,
 
-  fetchTemplateData: async () => {
+  fetchTemplates: async (categoryId?: string) => {
     set({ loading: true, error: null });
     try {
-      const res = await api.get(endpoints.mine_xp);
-      const data: TemplateData = res.data;
+      const res = await api.get(
+        categoryId
+          ? endpoints.habits_templates +
+              `?category_id=${encodeURIComponent(categoryId)}`
+          : endpoints.habits_templates,
+      );
       set({
-        ...data,
+        templates: res.data.items,
         loading: false,
         error: null,
       });
     } catch (err: any) {
       set({
-        error: err.response?.data?.detail || "Failed to load XP data",
+        error: err.response?.data?.detail || "Failed to load templates",
         loading: false,
       });
     }
   },
-
-  clearTemplateData: () => set({ ...emptyTemplateData, error: null }),
+  createTemplate: async (payload: CreateTemplatePayload) => {
+    set({ loading: true, error: null });
+    try {
+      const dataToSend = {
+        ...payload,
+      };
+      await api.post(endpoints.habits_templates, dataToSend);
+      await useTemplateDataStore.getState().fetchTemplates();
+      set({ loading: false, error: null });
+    } catch (err: any) {
+      set({
+        error: err.response?.data?.detail || "Failed to create template",
+        loading: false,
+      });
+    }
+  },
+  clearTemplates: () => set({ templates: emptyTemplates, error: null }),
 }));
