@@ -59,7 +59,7 @@ function Profile({ name, avatar_url, username }: ProfileProps) {
   }
   return (
     <div className="flex flex-row justify-between w-full items-center">
-      <a href={username}>
+      <a href={`/u/${username}`}>
         <div className="flex flex-row gap-2">
           <img
             width={40}
@@ -70,7 +70,9 @@ function Profile({ name, avatar_url, username }: ProfileProps) {
           />
           <div className="flex flex-col gap-0 overflow-hidden">
             <div className="text-md">{name}</div>
-            <div className="text-sm text-zinc-500 dark:text-zinc-300">@{username}</div>
+            <div className="text-sm text-zinc-500 dark:text-zinc-300">
+              @{username}
+            </div>
           </div>
         </div>
       </a>
