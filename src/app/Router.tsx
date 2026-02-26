@@ -16,6 +16,7 @@ import TasksPage from "../pages/TasksPage";
 import DashboardLayout from "../layout/DashboardLayout";
 import DashboardPage from "../pages/DashboardPage";
 import HabitTemplateModal from "../components/Dashboard/Habits/HabitTemplateModal";
+import NotFoundPage from "../pages/NotFoundPage";
 import HabitTemplateCreateModal from "../components/Dashboard/Habits/HabitTemplateCreateModal";
 
 export function Router() {
@@ -44,6 +45,7 @@ export function Router() {
             <Route path="/tasks" element={<TasksPage />} />
           </Route>
         </Route>
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>
   );
