@@ -38,7 +38,7 @@ function HabitTemplateMainSectionChild() {
           {habits.map((habit) => (
             <li
               key={habit.template_id}
-              className="border rounded p-4 bg-white dark:bg-zinc-800 shadow"
+              className="border rounded p-4 bg-white dark:bg-zinc-800"
             >
               <div className="font-semibold text-lg">{habit.name}</div>
               <div className="text-sm text-zinc-600 dark:text-zinc-300">

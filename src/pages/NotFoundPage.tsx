@@ -11,13 +11,13 @@ function NotFoundPage() {
           </p>
           <a
             href="/"
-            className="px-6 py-3 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white font-medium shadow hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors duration-200"
+            className="px-6 py-3 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white font-medium hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors duration-200"
           >
             Go Home
           </a>
           <a
             href="/dashboard"
-            className="px-6 py-3 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white font-medium shadow hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors duration-200"
+            className="px-6 py-3 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white font-medium hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors duration-200"
           >
             Go To Dashboard
           </a>

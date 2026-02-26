@@ -37,10 +37,11 @@ function HabitTemplateSmall({
 }
 
 function YourHabitTemplates() {
-  const { yourTemplates, error, fetchYourTemplates } = useTemplateDataStore();
+  const { yourTemplates, error, fetchYourTemplates, templates } =
+    useTemplateDataStore();
   React.useEffect(() => {
     fetchYourTemplates();
-  }, [fetchYourTemplates]);
+  }, [fetchYourTemplates, templates]);
 
   if (error) return <div className="text-red-500">{error}</div>;
 
