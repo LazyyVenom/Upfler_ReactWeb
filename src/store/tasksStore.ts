@@ -29,12 +29,18 @@ interface TasksState {
   createTask: (task: TaskCreationRequest) => Promise<void>;
   completeTask: (task_id: string) => Promise<void>;
   uncompleteTask: (task_id: string) => Promise<void>;
+  deleteTask: (task_id: string) => Promise<void>;
   clearTasks: () => void;
 }
 
 const initialState: Omit<
   TasksState,
-  "fetchTasks" | "createTask" | "completeTask" | "clearTasks" | "uncompleteTask"
+  | "fetchTasks"
+  | "createTask"
+  | "completeTask"
+  | "clearTasks"
+  | "uncompleteTask"
+  | "deleteTask"
 > = {
   tasks: [],
   loading: false,
@@ -61,10 +67,10 @@ export const useTasksStore = create<TasksState>((set) => ({
     set({ loading: true, error: null });
     try {
       const res = await api.post(endpoints.tasks, task);
-      set((state) => ({
-        tasks: [res.data, ...state.tasks],
+      set({
+        tasks: [res.data, ...useTasksStore.getState().tasks],
         loading: false,
-      }));
+      });
     } catch (err: any) {
       set({
         error: err.response?.data?.detail || "Failed to create task",
@@ -74,50 +80,75 @@ export const useTasksStore = create<TasksState>((set) => ({
   },
 
   completeTask: async (task_id) => {
-    set((state) => ({
-      tasks: state.tasks.map((t) =>
-        t.id === task_id ? { ...t, completed: true } : t,
-      ),
+    set({
+      tasks: useTasksStore
+        .getState()
+        .tasks.map((t) => (t.id === task_id ? { ...t, completed: true } : t)),
       error: null,
-    }));
+    });
     try {
       const res = await api.patch(`${endpoints.tasks}/${task_id}`, {
         completed: true,
       });
-      set((state) => ({
-        tasks: state.tasks.map((t) => (t.id === res.data.id ? res.data : t)),
-      }));
+      set({
+        tasks: useTasksStore
+          .getState()
+          .tasks.map((t) => (t.id === res.data.id ? res.data : t)),
+      });
     } catch (err: any) {
-      set((state) => ({
+      set({
         error: err.response?.data?.detail || "Failed to complete task",
-        tasks: state.tasks.map((t) =>
-          t.id === task_id ? { ...t, completed: false } : t,
-        ),
-      }));
+        tasks: useTasksStore
+          .getState()
+          .tasks.map((t) =>
+            t.id === task_id ? { ...t, completed: false } : t,
+          ),
+      });
     }
   },
 
   uncompleteTask: async (task_id) => {
-    set((state) => ({
-      tasks: state.tasks.map((t) =>
-        t.id === task_id ? { ...t, completed: false } : t,
-      ),
+    set({
+      tasks: useTasksStore
+        .getState()
+        .tasks.map((t) => (t.id === task_id ? { ...t, completed: false } : t)),
       error: null,
-    }));
+    });
     try {
       const res = await api.patch(`${endpoints.tasks}/${task_id}`, {
         completed: false,
       });
-      set((state) => ({
-        tasks: state.tasks.map((t) => (t.id === res.data.id ? res.data : t)),
-      }));
+      set({
+        tasks: useTasksStore
+          .getState()
+          .tasks.map((t) => (t.id === res.data.id ? res.data : t)),
+      });
     } catch (err: any) {
-      set((state) => ({
+      set({
         error: err.response?.data?.detail || "Failed to mark task uncompleted",
-        tasks: state.tasks.map((t) =>
-          t.id === task_id ? { ...t, completed: true } : t,
-        ),
-      }));
+        tasks: useTasksStore
+          .getState()
+          .tasks.map((t) => (t.id === task_id ? { ...t, completed: true } : t)),
+      });
+    }
+  },
+
+  deleteTask: async (task_id) => {
+    set({
+      tasks: useTasksStore.getState().tasks.filter((t) => t.id !== task_id),
+      error: null,
+    });
+    try {
+      const res = await api.delete(`${endpoints.tasks}/${task_id}`, {});
+      if (res.status !== 204) {
+        set({
+          error: "Something went wrong yaar",
+        });
+      }
+    } catch (err: any) {
+      set({
+        error: err.response?.data?.detail || "Failed to delete task",
+      });
     }
   },
 
