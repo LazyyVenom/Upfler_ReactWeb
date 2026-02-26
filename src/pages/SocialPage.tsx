@@ -1,29 +1,29 @@
 import DashboardBase from "../layout/DashboardBase";
 
-function GroupsMainSection() {
+function SocialMainSection() {
   return (
     <div className="p-6">
       <h1 className="text-2xl font-bold mb-4 text-zinc-800 dark:text-zinc-100">
-        Groups
+        Social
       </h1>
       <p className="text-zinc-600 dark:text-zinc-300 mb-2">
-        Explore and join groups to connect with others.
+        Explore and join social to connect with others.
       </p>
     </div>
   );
 }
 
-function GroupsRightSection() {
+function SocialRightSection() {
   return null;
 }
 
-function GroupsPage() {
+function SocialPage() {
   return (
     <DashboardBase
-      main={<GroupsMainSection />}
-      right={<GroupsRightSection />}
+      main={<SocialMainSection />}
+      right={<SocialRightSection />}
     />
   );
 }
 
-export default GroupsPage;
+export default SocialPage;

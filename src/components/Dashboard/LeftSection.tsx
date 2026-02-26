@@ -80,7 +80,7 @@ function LeftSection() {
           link="/notifications"
           icon={<FaBell />}
         />
-        <SideBarElement title="Groups" link="/groups" icon={<FaUsers />} />
+        <SideBarElement title="Social" link="/social" icon={<FaUsers />} />
         <SideBarElement
           title="Leaderboards"
           link="/leaderboards"

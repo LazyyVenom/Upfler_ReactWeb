@@ -6,7 +6,7 @@ import GoogleCallbackPage from "../pages/GoogleCallbackPage";
 import { PublicOnlyRoute } from "../components/PublicOnlyRoute";
 import { ProtectedRoute } from "../components/ProtectedRoute";
 import HabitTemplatePage from "../pages/HabitTemplatePage";
-import GroupsPage from "../pages/GroupsPage";
+import SocialPage from "../pages/SocialPage";
 import NotificationsPage from "../pages/NotificationsPage";
 import UpgradePage from "../pages/UpgradePage";
 import LeaderboardsPage from "../pages/LeaderboardsPage";
@@ -18,6 +18,7 @@ import DashboardPage from "../pages/DashboardPage";
 import HabitTemplateModal from "../components/Dashboard/Habits/HabitTemplateModal";
 import NotFoundPage from "../pages/NotFoundPage";
 import HabitTemplateCreateModal from "../components/Dashboard/Habits/HabitTemplateCreateModal";
+import UserPage from "../pages/UserPage";
 
 export function Router() {
   return (
@@ -36,7 +37,7 @@ export function Router() {
               <Route path="create" element={<HabitTemplateCreateModal />} />
               <Route path=":habit_id" element={<HabitTemplateModal />} />
             </Route>
-            <Route path="/groups" element={<GroupsPage />} />
+            <Route path="/social" element={<SocialPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/upgrade" element={<UpgradePage />} />
             <Route path="/leaderboards" element={<LeaderboardsPage />} />
@@ -45,6 +46,7 @@ export function Router() {
             <Route path="/tasks" element={<TasksPage />} />
           </Route>
         </Route>
+        <Route path="/u/:username" element={<UserPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>
