@@ -33,9 +33,9 @@ export const useUserHabitDataStore = create<UserHabitProgressState>((set) => ({
     try {
       const res = await api.get(
         categoryId
-          ? endpoints.user_habits +
+          ? endpoints.user_habits_me +
               `?category_id=${encodeURIComponent(categoryId)}`
-          : endpoints.user_habits,
+          : endpoints.user_habits_me,
       );
       set({
         user_habits: res.data.items as UserHabitProgress[],
