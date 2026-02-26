@@ -32,10 +32,6 @@ export const useUserHabitDataStore = create<UserHabitProgressState>((set) => ({
     set({ loading: true, error: null });
     try {
       const res = await api.get(endpoints.habits_me);
-      if (typeof window !== "undefined") {
-        // eslint-disable-next-line no-console
-        console.log("API response for user_habits:", res.data);
-      }
       set({
         user_habits: Array.isArray(res.data) ? res.data : [],
         loading: false,

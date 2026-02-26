@@ -11,14 +11,6 @@ function HabitTemplateMainSectionChild() {
     fetchUserHabit();
   }, [fetchUserHabit]);
 
-  // Debug log for troubleshooting
-  if (typeof window !== "undefined") {
-    // eslint-disable-next-line no-console
-    console.log("user_habits from store:", user_habits);
-    // eslint-disable-next-line no-console
-    console.log("habits array:", habits);
-  }
-
   return (
     <>
       <p className="text-zinc-600 dark:text-zinc-300 mb-2">
