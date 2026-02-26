@@ -11,6 +11,14 @@ function HabitTemplateMainSectionChild() {
     fetchUserHabit();
   }, [fetchUserHabit]);
 
+  // Debug log for troubleshooting
+  if (typeof window !== "undefined") {
+    // eslint-disable-next-line no-console
+    console.log("user_habits from store:", user_habits);
+    // eslint-disable-next-line no-console
+    console.log("habits array:", habits);
+  }
+
   return (
     <>
       <p className="text-zinc-600 dark:text-zinc-300 mb-2">
@@ -22,10 +30,10 @@ function HabitTemplateMainSectionChild() {
           {typeof error === "string" ? error : JSON.stringify(error)}
         </div>
       )}
-      {!loading && !error && habits.length === 0 && (
+      {!loading && !error && Array.isArray(habits) && habits.length === 0 && (
         <div className="text-zinc-500">No progress found.</div>
       )}
-      {!loading && !error && habits.length > 0 && (
+      {!loading && !error && Array.isArray(habits) && habits.length > 0 && (
         <ul className="mt-4 space-y-2">
           {habits.map((habit) => (
             <li

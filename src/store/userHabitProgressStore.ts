@@ -28,17 +28,16 @@ export const useUserHabitDataStore = create<UserHabitProgressState>((set) => ({
   loading: false,
   error: null,
 
-  fetchUserHabit: async (categoryId?: string) => {
+  fetchUserHabit: async () => {
     set({ loading: true, error: null });
     try {
-      const res = await api.get(
-        categoryId
-          ? endpoints.user_habits_me +
-              `?category_id=${encodeURIComponent(categoryId)}`
-          : endpoints.user_habits_me,
-      );
+      const res = await api.get(endpoints.user_habits_me);
+      if (typeof window !== "undefined") {
+        // eslint-disable-next-line no-console
+        console.log("API response for user_habits:", res.data);
+      }
       set({
-        user_habits: res.data.items as UserHabitProgress[],
+        user_habits: Array.isArray(res.data) ? res.data : [],
         loading: false,
         error: null,
       });

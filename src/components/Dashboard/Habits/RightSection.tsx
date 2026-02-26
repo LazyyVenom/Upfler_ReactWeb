@@ -11,7 +11,6 @@ interface HabitTemplateSmallProps {
   icon_url: string;
 }
 
-
 function HabitTemplateSmall({
   template_id,
   name,
@@ -46,21 +45,26 @@ function YourHabitTemplates() {
   if (error) return <div className="text-red-500">{error}</div>;
 
   return (
-    <div className="flex flex-col gap-2">
-      {yourTemplates.length === 0 ? (
-        <div>No templates found.</div>
-      ) : (
-        yourTemplates.map((tpl) => (
-          <HabitTemplateSmall
-            key={tpl.id}
-            name={tpl.name}
-            template_id={tpl.id}
-            category={tpl.category_name}
-            icon_url={tpl.icon_url}
-          />
-        ))
-      )}
-    </div>
+    <>
+      <Link to="/habits/create">
+        <div>Create New Template</div>
+      </Link>
+      <div className="flex flex-col gap-2">
+        {yourTemplates.length === 0 ? (
+          <div>No templates found.</div>
+        ) : (
+          yourTemplates.map((tpl) => (
+            <HabitTemplateSmall
+              key={tpl.id}
+              name={tpl.name}
+              template_id={tpl.id}
+              category={tpl.category_name}
+              icon_url={tpl.icon_url}
+            />
+          ))
+        )}
+      </div>
+    </>
   );
 }
 
