@@ -81,7 +81,9 @@ export const useTasksStore = create<TasksState>((set) => ({
       error: null,
     }));
     try {
-      const res = await api.patch(endpoints.tasks_complete, { task_id });
+      const res = await api.patch(`${endpoints.tasks}/${task_id}`, {
+        completed: true,
+      });
       set((state) => ({
         tasks: state.tasks.map((t) => (t.id === res.data.id ? res.data : t)),
       }));
@@ -103,7 +105,9 @@ export const useTasksStore = create<TasksState>((set) => ({
       error: null,
     }));
     try {
-      const res = await api.patch(endpoints.tasks_uncomplete, { task_id });
+      const res = await api.patch(`${endpoints.tasks}/${task_id}`, {
+        completed: false,
+      });
       set((state) => ({
         tasks: state.tasks.map((t) => (t.id === res.data.id ? res.data : t)),
       }));

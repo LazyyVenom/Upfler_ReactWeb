@@ -40,7 +40,8 @@ function HabitTemplateModal() {
   const handleTakeHabit = async () => {
     setFeedback("");
     try {
-      await api.patch(`${endpoints.user_habits}/${habit_id}/take`, {
+      await api.post(`${endpoints.habits}`, {
+        template_id: habit_id,
         publishing_type: publishingType,
         target_value: targetValue,
         target_type: targetType,
