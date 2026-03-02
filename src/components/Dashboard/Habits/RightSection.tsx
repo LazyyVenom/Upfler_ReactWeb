@@ -11,7 +11,7 @@ interface HabitTemplateSmallProps {
   icon_url: string;
 }
 
-function HabitTemplateSmall({
+export function HabitTemplateSmall({
   template_id,
   name,
   category,

@@ -24,7 +24,7 @@ function ProgressBar({
   );
 }
 
-function ProgressItem({
+export function ProgressItem({
   name,
   value,
   target_value,

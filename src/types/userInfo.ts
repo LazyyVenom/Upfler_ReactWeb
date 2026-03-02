@@ -19,6 +19,7 @@ export type UserInfo = {
   bio: string;
   avatar_url: string;
   country_code: string;
+  mine?: boolean;
   xp_status: XpData;
   user_progress: UserHabitProgress[];
   habit_templates: TemplateData[];
