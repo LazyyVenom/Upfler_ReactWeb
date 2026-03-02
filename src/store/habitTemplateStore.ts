@@ -1,15 +1,6 @@
 import { create } from "zustand";
 import api, { endpoints } from "../services/api";
-
-interface TemplateData {
-  id: string;
-  category_name: string;
-  name: string;
-  icon_url: string;
-  habit_type: string;
-  unit_name: string;
-  unit_abbreviation: string;
-}
+import type { TemplateData } from "../types/habits";
 
 interface TemplateDataState {
   templates: TemplateData[];

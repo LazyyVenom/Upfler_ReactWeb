@@ -1,17 +1,6 @@
 import { create } from "zustand";
 import api, { endpoints } from "../services/api";
-
-interface UserHabitProgress {
-  template_id: string;
-  name: string;
-  value: number;
-  streak: number;
-  target_value: number;
-  unit_name: string;
-  unit_abbreviation: string;
-  min_value: number;
-  target_type: string;
-}
+import type { UserHabitProgress } from "../types/habits";
 
 interface UserHabitProgressState {
   user_habits: UserHabitProgress[];

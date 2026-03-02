@@ -1,8 +1,27 @@
+import type { UserHabitProgress, TemplateData } from "./habits";
+import type { XpData } from "./xpStatus";
+
+export type SocialProfile = {
+  id: string;
+  platform: string;
+  url: string;
+};
+
+export type Interest = {
+  id: string;
+  name: string;
+  icon_url: string;
+};
+
 export type UserInfo = {
+  name: string;
   username: string;
-  mine?: boolean;
-  bio?: string;
-  socialProfiles?: { platform: string; url: string }[];
-  interests?: string[];
-  habits?: string[];
+  bio: string;
+  avatar_url: string;
+  country_code: string;
+  xp_status: XpData;
+  user_progress: UserHabitProgress[];
+  habit_templates: TemplateData[];
+  interests: Interest[];
+  social_profiles: SocialProfile[];
 };

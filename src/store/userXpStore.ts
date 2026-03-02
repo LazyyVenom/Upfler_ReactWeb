@@ -1,13 +1,6 @@
 import { create } from "zustand";
 import api, { endpoints } from "../services/api";
-
-interface XpData {
-  xp: number;
-  level: number;
-  required_xp: number;
-  level_name: string;
-  tier: string;
-}
+import type { XpData } from "../types/xpStatus";
 
 interface XpDataState extends XpData {
   loading: boolean;
