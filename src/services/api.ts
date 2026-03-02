@@ -8,6 +8,7 @@ export const endpoints = {
   login: "/auth/login",
   register: "/auth/register",
   users: "/users",
+  user_profile: "/users/profile",
   me: "/users/me",
   habits: "/habits",
   habits_me: "/habits/me",
