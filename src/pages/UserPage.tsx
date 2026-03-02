@@ -165,7 +165,7 @@ function UserPageMainSection({ userInfo }: { userInfo: UserInfo }) {
     <div className="flex flex-col gap-5 w-[70%] pr-6">
       {/* Profile header */}
       <div className="flex items-center gap-4">
-        <div className="h-16 w-16 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center text-xl font-semibold overflow-hidden shrink-0">
+        <div className="h-16 w-16 rounded-full bg-linear-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center text-xl font-semibold overflow-hidden shrink-0">
           {userInfo.avatar_url ? (
             <img
               src={userInfo.avatar_url}
