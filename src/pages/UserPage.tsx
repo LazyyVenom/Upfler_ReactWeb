@@ -6,9 +6,7 @@ import fetchUserInfo from "../services/fetchUserInfo";
 function UserPage() {
   const { username } = useParams<{ username: string }>();
   console.log(username);
-  const [userInfo, setUserInfo] = useState<UserInfo | null>(
-    username ? { username } : null,
-  );
+  const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
 
   useEffect(() => {
     if (!username) return;
@@ -30,8 +28,8 @@ function UserPage() {
       <div className="mb-4">
         <strong>Social Profiles:</strong>
         <ul className="list-disc ml-6">
-          {userInfo.socialProfiles?.length ? (
-            userInfo.socialProfiles.map((profile, idx) => (
+          {userInfo.social_profiles?.length ? (
+            userInfo.social_profiles.map((profile, idx) => (
               <li key={idx}>
                 <a
                   href={profile.url}
@@ -61,8 +59,8 @@ function UserPage() {
       <div>
         <strong>Habits:</strong>
         <span className="ml-2">
-          {userInfo.habits?.length ? (
-            userInfo.habits.join(", ")
+          {userInfo.user_progress?.length ? (
+            userInfo.user_progress.join(", ")
           ) : (
             <span className="italic">Not added.</span>
           )}
