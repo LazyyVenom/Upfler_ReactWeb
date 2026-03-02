@@ -58,9 +58,9 @@ function UserPageRightSection({
   is_owner: boolean;
 }) {
   return (
-    <div className="flex flex-col w-[30%] gap-4">
+    <div className="flex flex-col w-[30%]">
       {is_owner && (
-        <div className="flex gap-2">
+        <div className="flex gap-2 mb-4">
           <Link
             to="/dashboard"
             className="flex-1 text-center px-3 py-2 text-sm font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition"
@@ -182,6 +182,14 @@ function UserPageMainSection({ userInfo }: { userInfo: UserInfo }) {
           </div>
           <div className="text-zinc-500 dark:text-zinc-400">
             @{userInfo.username}
+          </div>
+          <div className="flex flex-row gap-4 text-zinc-500 dark:text-zinc-400">
+            <Link to={`/u/${userInfo.username}/followers`}>
+              Followers {userInfo.followers}
+            </Link>
+            <Link to={`/u/${userInfo.username}/following`}>
+              Following {userInfo.following}
+            </Link>
           </div>
           {userInfo.country_code && (
             <div className="text-sm text-zinc-400">{userInfo.country_code}</div>
