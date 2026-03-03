@@ -1,190 +1,10 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import type { UserInfo } from "../types/userInfo";
-import type { UserHabitProgress, TemplateData } from "../types/habits";
 import fetchUserInfo from "../services/fetchUserInfo";
-import RightSideWrapper from "../components/Dashboard/common/RightSideWrapper";
-import { ProgressItem } from "../components/Dashboard/DashboardHome/TodaysProgress";
-import { HabitTemplateSmall } from "../components/Dashboard/Habits/RightSection";
-import SocialProfiles from "../components/SocialProfiles";
-import { BsThreeDots } from "react-icons/bs";
-import { DarkButton, OutlineButton } from "../components/UI/Buttons";
-import XpBar from "../components/UserProfilePage/XpBar";
-import InterestChips from "../components/UserProfilePage/InterestsChips";
-
-function HabitProgress({ user_habits }: { user_habits: UserHabitProgress[] }) {
-  return (
-    <div className="w-19/20 flex flex-col items-center justify-center align-middle mx-auto">
-      {user_habits.map((habit: UserHabitProgress) => (
-        <div className="w-full" key={habit.template_id}>
-          <ProgressItem
-            name={habit.name}
-            value={habit.value}
-            target_value={habit.target_value}
-            unit_abbreviation={habit.unit_abbreviation}
-          />
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function UserTemplates({
-  habit_templates,
-}: {
-  habit_templates: TemplateData[];
-}) {
-  return (
-    <div className="flex flex-col gap-2">
-      {habit_templates.length === 0 ? (
-        <div>No templates found.</div>
-      ) : (
-        habit_templates.map((tpl) => (
-          <HabitTemplateSmall
-            key={tpl.id}
-            name={tpl.name}
-            template_id={tpl.id}
-            category={tpl.category_name}
-            icon_url={tpl.icon_url}
-          />
-        ))
-      )}
-    </div>
-  );
-}
-
-function UserPageRightSection({
-  user_habits,
-  habit_templates,
-  is_owner,
-}: {
-  user_habits: UserHabitProgress[];
-  habit_templates: TemplateData[];
-  is_owner: boolean;
-}) {
-  return (
-    <div className="flex flex-col w-[30%] border border-zinc-200 dark:border-zinc-700 p-4 ml-4 rounded-2xl">
-      <RightSideWrapper
-        heading="Habits Progress"
-        is_owner={is_owner}
-        edit_redirect="/habits"
-      >
-        <HabitProgress user_habits={user_habits} />
-      </RightSideWrapper>
-      <RightSideWrapper
-        heading="Habit Templates"
-        is_owner={is_owner}
-        edit_redirect="/habits"
-      >
-        <UserTemplates habit_templates={habit_templates} />
-      </RightSideWrapper>
-    </div>
-  );
-}
-
-function UserPageMainSection({
-  userInfo,
-  is_owner,
-}: {
-  userInfo: UserInfo;
-  is_owner: boolean;
-}) {
-  return (
-    <div className="flex flex-col gap-4 w-[70%] p-6 border border-zinc-200 dark:border-zinc-700 rounded-2xl">
-      {/* Profile header */}
-      <div className="flex flex-row items-center justify-between w-full">
-        <div className="flex flex-row items-center justify-start gap-6 w-full">
-          <div className="h-28 w-28 rounded-full flex items-center justify-center overflow-hidden shrink-0 bg-zinc-700 dark:bg-zinc-200">
-            <img
-              src={userInfo.avatar_url}
-              alt={userInfo.username}
-              className="h-full w-full object-cover"
-              draggable="false"
-            />
-          </div>
-          <div className="flex flex-col w-[50%]">
-            <div className="text-3xl font-bold">{userInfo.name}</div>
-            <div className="text-md text-zinc-500 dark:text-zinc-400">
-              @{userInfo.username}
-            </div>
-            <div className="flex flex-row gap-3 text-md text-zinc-500 dark:text-zinc-400">
-              <Link
-                to={`/u/${userInfo.username}/followers`}
-                className="hover:text-zinc-800 dark:hover:text-zinc-200 transition"
-              >
-                <span className="font-semibold text-zinc-800 dark:text-zinc-200">
-                  {userInfo.followers}
-                </span>{" "}
-                Followers
-              </Link>
-              <div className="text-zinc-300 dark:text-zinc-500">|</div>
-              <Link
-                to={`/u/${userInfo.username}/following`}
-                className="hover:text-zinc-800 dark:hover:text-zinc-200 transition"
-              >
-                <span className="font-semibold text-zinc-800 dark:text-zinc-200">
-                  {userInfo.following}
-                </span>{" "}
-                Following
-              </Link>
-            </div>
-            <div className="w-full mt-2">
-              <XpBar
-                xp={userInfo.xp_status.xp}
-                required_xp={userInfo.xp_status.required_xp}
-                level={userInfo.xp_status.level}
-                level_name={userInfo.xp_status.level_name}
-                tier={userInfo.xp_status.tier}
-              />
-            </div>
-          </div>
-        </div>
-        <div className="flex flex-col items-center gap-3 shrink-0">
-          {!is_owner ? (
-            <div className="flex flex-row items-center gap-2">
-              <DarkButton>Follow</DarkButton>
-              <OutlineButton>Compare</OutlineButton>
-              <button
-                className="h-8 w-8 flex items-center justify-center rounded-full border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 transition"
-                title="More options"
-                aria-label="More options"
-              >
-                <BsThreeDots />
-              </button>
-            </div>
-          ) : (
-            <Link
-              to={`/u/${userInfo.username}/edit`}
-              className="px-4 py-1.5 text-sm font-medium rounded-xl border border-zinc-300 dark:border-zinc-600 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition"
-            >
-              Edit Profile
-            </Link>
-          )}
-          <SocialProfiles profiles={userInfo.social_profiles ?? []} />
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-2 mt-2">
-        {/* Bio */}
-        {userInfo.bio && (
-          <div className="p-4 border border-zinc-200 dark:border-zinc-700 rounded-2xl">
-            <p className="text-md text-zinc-700 dark:text-zinc-300">
-              {userInfo.bio}
-            </p>
-          </div>
-        )}
-
-        {/* Interests */}
-        {userInfo.interests.length !== 0 && (
-          <div className="flex flex-col p-4 gap-2 border border-zinc-200 dark:border-zinc-700 rounded-2xl">
-            <div className="text-md">Interests</div>
-            <InterestChips interests={userInfo.interests ?? []} />
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
+import { flattenPublished } from "../utils/publishTypeHandler";
+import UserPageMainSection from "../components/UserProfilePage/MainSection";
+import UserPageRightSection from "../components/UserProfilePage/RightSection";
 
 function UserPage() {
   const { username } = useParams<{ username: string }>();
@@ -209,16 +29,23 @@ function UserPage() {
     : 0;
   console.log(xp_percent);
   const is_owner = Boolean(userInfo.mine);
-  const user_habits = Object.values(userInfo.user_progress).flat();
+  const user_habits = flattenPublished(userInfo.user_progress);
   const user_habit_templates = userInfo.habit_templates;
+  const goals = flattenPublished(userInfo.goals);
+  const tasks = flattenPublished(userInfo.tasks);
 
   return (
     <div className="flex flex-row w-full">
-      <UserPageMainSection userInfo={userInfo} is_owner={is_owner} />
+      <UserPageMainSection
+        userInfo={userInfo}
+        is_owner={is_owner}
+        goals={goals}
+      />
       <UserPageRightSection
         is_owner={is_owner}
         user_habits={user_habits}
         habit_templates={user_habit_templates}
+        tasks={tasks}
       />
     </div>
   );

@@ -1,5 +1,6 @@
 import type { UserHabitProgress, TemplateData } from "./habits";
 import type { XpData } from "./xpStatus";
+import type { PublishingType } from "./publishing_types";
 
 export type SocialProfile = {
   id: string;
@@ -16,12 +17,14 @@ export type Interest = {
 export type UserGoal = {
   id: string;
   title: string;
+  publishing_type?: PublishingType;
 };
 
 export type UserTask = {
   title: string;
   completed: boolean;
   end_time: string;
+  publishing_type?: PublishingType;
 };
 
 export type UserInfo = {
@@ -36,10 +39,10 @@ export type UserInfo = {
   followers: number;
   following: number;
   xp_status: XpData;
-  user_progress: Record<string, UserHabitProgress[]>;
   habit_templates: TemplateData[];
   interests: Interest[];
   social_profiles: SocialProfile[];
+  user_progress: Record<string, UserHabitProgress[]>;
   goals: Record<string, UserGoal[]>;
   tasks: Record<string, UserTask[]>;
 };

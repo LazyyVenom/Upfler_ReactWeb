@@ -1,3 +1,5 @@
+import type { PublishingType } from "./publishing_types";
+
 export type UserHabitProgress = {
   template_id: string;
   name: string;
@@ -8,8 +10,8 @@ export type UserHabitProgress = {
   unit_abbreviation: string;
   min_value: number;
   target_type: string;
+  publishing_type?: PublishingType;
 };
-
 
 export type TemplateData = {
   id: string;
@@ -19,4 +21,4 @@ export type TemplateData = {
   habit_type: string;
   unit_name: string;
   unit_abbreviation: string;
-}
+};

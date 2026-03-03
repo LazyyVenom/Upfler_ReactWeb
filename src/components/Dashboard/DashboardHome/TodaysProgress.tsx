@@ -1,6 +1,8 @@
 import React, { useEffect } from "react";
 import RightSideWrapper from "../common/RightSideWrapper";
 import { useUserHabitDataStore } from "../../../store/userHabitProgressStore";
+import type { PublishingType } from "../../../types/publishing_types";
+import PublishingTypeBadge from "../../UI/PublishingTypeBadge";
 
 function ProgressBar({
   value,
@@ -26,16 +28,23 @@ export function ProgressItem({
   value,
   target_value,
   unit_abbreviation,
+  publishing_type,
 }: {
   name: string;
   value: number;
   target_value: number;
   unit_abbreviation: string;
+  publishing_type?: PublishingType | null;
 }) {
   return (
     <div className="mb-3">
       <div className="flex justify-between items-center">
-        <span className="text-sm dark:text-white font-medium">{name}</span>
+        <div className="flex items-center gap-1.5">
+          <span className="text-sm dark:text-white font-medium">{name}</span>
+          {publishing_type && (
+            <PublishingTypeBadge publishing_type={publishing_type} />
+          )}
+        </div>
         <span className="text-xs text-zinc-500 dark:text-gray-300">
           {value} / {target_value} {unit_abbreviation}
         </span>
