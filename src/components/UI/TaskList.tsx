@@ -37,11 +37,13 @@ function TaskList({
                 : undefined
             }
             readOnly={!onToggle || !task.id}
-            className="shrink-0"
+            className="shrink-0 accent-black dark:accent-white"
           />
           <span
             className={
-              task.completed ? "line-through text-zinc-400 dark:text-zinc-600" : ""
+              task.completed
+                ? "line-through text-zinc-400 dark:text-zinc-600"
+                : ""
             }
           >
             {task.title}

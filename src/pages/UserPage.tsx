@@ -28,20 +28,32 @@ function UserPage() {
   const handleFollow = useCallback(async () => {
     if (!username) return;
     setYouFollow(true);
+    setUserInfo((prev) =>
+      prev ? { ...prev, followers: prev.followers + 1 } : prev,
+    );
     try {
       await followUser(username);
     } catch {
       setYouFollow(false);
+      setUserInfo((prev) =>
+        prev ? { ...prev, followers: prev.followers - 1 } : prev,
+      );
     }
   }, [username]);
 
   const handleUnfollow = useCallback(async () => {
     if (!username) return;
     setYouFollow(false);
+    setUserInfo((prev) =>
+      prev ? { ...prev, followers: Math.max(0, prev.followers - 1) } : prev,
+    );
     try {
       await unfollowUser(username);
     } catch {
       setYouFollow(true);
+      setUserInfo((prev) =>
+        prev ? { ...prev, followers: prev.followers + 1 } : prev,
+      );
     }
   }, [username]);
 

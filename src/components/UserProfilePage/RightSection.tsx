@@ -1,9 +1,11 @@
+import { useEffect } from "react";
 import RightSideWrapper from "../../components/Dashboard/common/RightSideWrapper";
 import { ProgressItem } from "../../components/Dashboard/DashboardHome/TodaysProgress";
 import { HabitTemplateSmall } from "../../components/Dashboard/Habits/RightSection";
 import type { UserHabitProgress, TemplateData } from "../../types/habits";
 import type { UserTask } from "../../types/userInfo";
 import TaskList from "../UI/TaskList";
+import { useTasksStore } from "../../store/tasksStore";
 
 function UserTasks({
   tasks,
@@ -12,7 +14,55 @@ function UserTasks({
   tasks: UserTask[];
   is_owner: boolean;
 }) {
-  return <TaskList tasks={tasks} showBadge={is_owner} />;
+  const {
+    tasks: storeTasks,
+    loading,
+    fetchTasks,
+    completeTask,
+    uncompleteTask,
+  } = useTasksStore();
+
+  useEffect(() => {
+    if (is_owner) fetchTasks({});
+  }, [is_owner]);
+
+  if (is_owner) {
+    const today = new Date();
+    const startOfDay = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate(),
+    );
+    const endOfDay = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate(),
+      23,
+      59,
+      59,
+      999,
+    );
+    const todaysTasks = storeTasks.filter((t) => {
+      const created = new Date(t.created_at);
+      return created >= startOfDay && created <= endOfDay;
+    });
+
+    return (
+      <>
+        {loading && <div className="text-xs text-zinc-400">Loading...</div>}
+        <TaskList
+          tasks={todaysTasks}
+          onToggle={(id, completed) =>
+            completed ? uncompleteTask(id) : completeTask(id)
+          }
+          showBadge
+          emptyText={loading ? "" : "No tasks for today!"}
+        />
+      </>
+    );
+  }
+
+  return <TaskList tasks={tasks} showBadge={false} />;
 }
 
 function HabitProgress({
