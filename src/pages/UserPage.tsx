@@ -194,7 +194,7 @@ function UserPageMainSection({
             </div>
           </div>
         </div>
-        <div className="flex flex-col items-end gap-3 shrink-0">
+        <div className="flex flex-col items-center gap-3 shrink-0">
           {!is_owner ? (
             <div className="flex flex-row items-center gap-2">
               <DarkButton>Follow</DarkButton>
