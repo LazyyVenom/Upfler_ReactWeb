@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import type { UserInfo, Interest } from "../types/userInfo";
+import type { UserInfo } from "../types/userInfo";
 import type { UserHabitProgress, TemplateData } from "../types/habits";
 import fetchUserInfo from "../services/fetchUserInfo";
 import RightSideWrapper from "../components/Dashboard/common/RightSideWrapper";
@@ -9,6 +9,8 @@ import { HabitTemplateSmall } from "../components/Dashboard/Habits/RightSection"
 import SocialProfiles from "../components/SocialProfiles";
 import { BsThreeDots } from "react-icons/bs";
 import { DarkButton, OutlineButton } from "../components/UI/Buttons";
+import XpBar from "../components/UserProfilePage/XpBar";
+import InterestChips from "../components/UserProfilePage/InterestsChips";
 
 function HabitProgress({ user_habits }: { user_habits: UserHabitProgress[] }) {
   return (
@@ -80,63 +82,6 @@ function UserPageRightSection({
   );
 }
 
-function InterestChips({ interests }: { interests: Interest[] }) {
-  if (interests.length === 0)
-    return <p className="text-sm text-zinc-500 italic">No interests added.</p>;
-  return (
-    <div className="flex flex-wrap gap-2">
-      {interests.map((interest: Interest) => (
-        <span
-          key={interest.id}
-          className="px-3 py-1 text-sm rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300"
-        >
-          {interest.name}
-        </span>
-      ))}
-    </div>
-  );
-}
-
-function XpBar({
-  xp,
-  required_xp,
-  level,
-  level_name,
-  tier,
-}: {
-  xp: number;
-  required_xp: number;
-  level: number;
-  level_name: string;
-  tier: string;
-}) {
-  const percent =
-    required_xp > 0 ? Math.min(100, Math.round((xp / required_xp) * 100)) : 0;
-  return (
-    <div className="w-full flex flex-col gap-1">
-      <div className="flex items-baseline justify-between">
-        <span className="text-sm font-semibold">
-          {level_name} &middot; {tier}
-        </span>
-        <span className="text-sm text-zinc-500 dark:text-zinc-400">
-          (Level {level})
-        </span>
-      </div>
-      <div className="flex items-center gap-2">
-        <div className="flex-1 h-2.5 rounded-full bg-zinc-200 dark:bg-zinc-700 overflow-hidden">
-          <div
-            className="h-full bg-black dark:bg-zinc-100 rounded-full"
-            style={{ width: `${percent}%`, transition: "width 0.3s" }}
-          />
-        </div>
-        <span className="text-xs text-zinc-500 dark:text-zinc-400 shrink-0">
-          {xp} / {required_xp || "?"} XP
-        </span>
-      </div>
-    </div>
-  );
-}
-
 function UserPageMainSection({
   userInfo,
   is_owner,
@@ -145,7 +90,7 @@ function UserPageMainSection({
   is_owner: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-6 w-[70%] p-6 border border-zinc-200 dark:border-zinc-700 rounded-2xl">
+    <div className="flex flex-col gap-4 w-[70%] p-6 border border-zinc-200 dark:border-zinc-700 rounded-2xl">
       {/* Profile header */}
       <div className="flex flex-row items-center justify-between w-full">
         <div className="flex flex-row items-center justify-start gap-6 w-full">
@@ -220,18 +165,22 @@ function UserPageMainSection({
       </div>
 
       {/* Bio */}
-      <div>
-        <p className="text-sm text-zinc-700 dark:text-zinc-300">
-          {userInfo.bio || <span className="italic">---</span>}
-        </p>
-      </div>
+      <div className="flex flex-col gap-2 ml-6 mt-2">
+        {userInfo.bio && (
+          <div className="p-4 border border-zinc-200 dark:border-zinc-700 rounded-2xl">
+            <p className="text-md text-zinc-700 dark:text-zinc-300">
+              {userInfo.bio}
+            </p>
+          </div>
+        )}
 
-      {/* Interests */}
-      <div>
-        <div className="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">
-          Interests
-        </div>
-        <InterestChips interests={userInfo.interests ?? []} />
+        {/* Interests */}
+        {userInfo.interests.length !== 0 && (
+          <div className="flex flex-col p-4 gap-2 border border-zinc-200 dark:border-zinc-700 rounded-2xl">
+            <div className="text-md">Interests</div>
+            <InterestChips interests={userInfo.interests ?? []} />
+          </div>
+        )}
       </div>
     </div>
   );
