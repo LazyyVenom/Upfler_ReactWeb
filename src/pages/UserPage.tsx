@@ -154,7 +154,7 @@ function UserPageMainSection({
             </div>
           ) : (
             <Link
-              to="/dashboard"
+              to={`/u/${userInfo.username}/edit`}
               className="px-4 py-1.5 text-sm font-medium rounded-xl border border-zinc-300 dark:border-zinc-600 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition"
             >
               Edit Profile
@@ -164,8 +164,8 @@ function UserPageMainSection({
         </div>
       </div>
 
-      {/* Bio */}
-      <div className="flex flex-col gap-2 ml-6 mt-2">
+      <div className="flex flex-col gap-2 mt-2">
+        {/* Bio */}
         {userInfo.bio && (
           <div className="p-4 border border-zinc-200 dark:border-zinc-700 rounded-2xl">
             <p className="text-md text-zinc-700 dark:text-zinc-300">
