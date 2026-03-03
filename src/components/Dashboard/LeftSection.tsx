@@ -13,7 +13,6 @@ import {
 } from "react-icons/fa";
 import SideBarElement from "./SideBarElement";
 import { useThemeStore } from "../../store/themeStore";
-import { useAccentColor } from "../../store/accentColorStore";
 import ProfileElement from "./ProfileElement";
 
 function LogoTitle() {
@@ -50,8 +49,6 @@ function SearchInspiration() {
 
 function LeftSection() {
   const { toggleTheme } = useThemeStore();
-  const accent = useAccentColor((state) => state.accent);
-  const toggleAccent = useAccentColor((state) => state.toggleAccent);
 
   return (
     <div className="h-full min-w-55 max-w-xs flex flex-col border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 transition-colors duration-200">
@@ -62,12 +59,6 @@ function LeftSection() {
           className="w-full py-2 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-100 font-medium mb-1 hover:bg-zinc-300 dark:hover:bg-zinc-700 transition"
         >
           test dark | light
-        </button>
-        <button
-          onClick={toggleAccent}
-          className={`w-full py-2 rounded font-medium transition ${accent === "rose" ? "bg-rose-200 text-rose-800 hover:bg-rose-300" : "bg-orange-200 text-orange-800 hover:bg-orange-300"}`}
-        >
-          test accent color
         </button>
       </div>
       <SearchInspiration />

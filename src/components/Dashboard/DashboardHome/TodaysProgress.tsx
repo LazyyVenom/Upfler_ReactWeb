@@ -1,5 +1,4 @@
 import React, { useEffect } from "react";
-import { useAccentColor } from "../../../store/accentColorStore";
 import RightSideWrapper from "../common/RightSideWrapper";
 import { useUserHabitDataStore } from "../../../store/userHabitProgressStore";
 
@@ -10,14 +9,12 @@ function ProgressBar({
   value: number;
   required_value: number;
 }) {
-  const { accent } = useAccentColor();
   const percent =
     required_value > 0 ? Math.min((value / required_value) * 100, 100) : 0;
-  const accentClass = accent === "rose" ? "bg-rose-400" : "bg-orange-400";
   return (
     <div className="w-full bg-zinc-300 dark:bg-zinc-700 rounded h-2 mt-1 mb-2">
       <div
-        className={accentClass + " h-2 rounded"}
+        className={"bg-black h-2 rounded"}
         style={{ width: `${percent}%`, transition: "width 0.3s" }}
       />
     </div>

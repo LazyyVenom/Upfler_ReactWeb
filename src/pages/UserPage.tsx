@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import type { UserInfo, SocialProfile, Interest } from "../types/userInfo";
+import type { UserInfo, Interest } from "../types/userInfo";
 import type { UserHabitProgress, TemplateData } from "../types/habits";
 import fetchUserInfo from "../services/fetchUserInfo";
 import RightSideWrapper from "../components/Dashboard/common/RightSideWrapper";
 import { ProgressItem } from "../components/Dashboard/DashboardHome/TodaysProgress";
 import { HabitTemplateSmall } from "../components/Dashboard/Habits/RightSection";
+import SocialProfiles from "../components/SocialProfiles";
+import { BsThreeDots } from "react-icons/bs";
 
 function HabitProgress({ user_habits }: { user_habits: UserHabitProgress[] }) {
   return (
@@ -58,7 +60,7 @@ function UserPageRightSection({
   is_owner: boolean;
 }) {
   return (
-    <div className="flex flex-col w-[30%]">
+    <div className="flex flex-col w-[30%] border border-zinc-200 dark:border-zinc-700 p-4 ml-4 rounded-2xl">
       {is_owner && (
         <div className="flex gap-2 mb-4">
           <Link
@@ -81,28 +83,6 @@ function UserPageRightSection({
       <RightSideWrapper heading="Habit Templates">
         <UserTemplates habit_templates={habit_templates} />
       </RightSideWrapper>
-    </div>
-  );
-}
-
-function SocialProfiles({ profiles }: { profiles: SocialProfile[] }) {
-  if (profiles.length === 0)
-    return (
-      <p className="text-sm text-zinc-500 italic">No social profiles linked.</p>
-    );
-  return (
-    <div className="flex flex-wrap gap-2">
-      {profiles.map((profile: SocialProfile) => (
-        <a
-          key={profile.id}
-          href={profile.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="px-3 py-1 text-sm rounded-full border border-zinc-300 dark:border-zinc-700 text-blue-600 dark:text-blue-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
-        >
-          {profile.platform}
-        </a>
-      ))}
     </div>
   );
 }
@@ -140,79 +120,113 @@ function XpBar({
   const percent =
     required_xp > 0 ? Math.min(100, Math.round((xp / required_xp) * 100)) : 0;
   return (
-    <div className="w-full">
-      <div className="flex justify-between text-sm mb-1">
-        <span className="font-medium">Level {level}</span>
-        <span className="text-zinc-500 dark:text-zinc-400">
+    <div className="w-full flex flex-col gap-1">
+      <div className="flex items-baseline justify-between">
+        <span className="text-sm font-semibold">
           {level_name} &middot; {tier}
         </span>
+        <span className="text-sm text-zinc-500 dark:text-zinc-400">
+          (Level {level})
+        </span>
       </div>
-      <div className="w-full h-2 rounded-full bg-zinc-200 dark:bg-zinc-700 overflow-hidden">
-        <div
-          className="h-full bg-blue-600 rounded-full"
-          style={{ width: `${percent}%`, transition: "width 0.3s" }}
-        />
-      </div>
-      <div className="mt-1 text-xs text-zinc-500">
-        {xp} / {required_xp || "?"} XP
+      <div className="flex items-center gap-2">
+        <div className="flex-1 h-2.5 rounded-full bg-zinc-200 dark:bg-zinc-700 overflow-hidden">
+          <div
+            className="h-full bg-black dark:bg-zinc-100 rounded-full"
+            style={{ width: `${percent}%`, transition: "width 0.3s" }}
+          />
+        </div>
+        <span className="text-xs text-zinc-500 dark:text-zinc-400 shrink-0">
+          {xp} / {required_xp || "?"} XP
+        </span>
       </div>
     </div>
   );
 }
 
-function UserPageMainSection({ userInfo }: { userInfo: UserInfo }) {
+function UserPageMainSection({
+  userInfo,
+  is_owner,
+}: {
+  userInfo: UserInfo;
+  is_owner: boolean;
+}) {
   return (
-    <div className="flex flex-col gap-5 w-[70%] pr-6">
+    <div className="flex flex-col gap-6 w-[70%] p-6 border border-zinc-200 dark:border-zinc-700 rounded-2xl">
       {/* Profile header */}
-      <div className="flex items-center gap-4">
-        <div className="h-16 w-16 rounded-full bg-linear-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center text-xl font-semibold overflow-hidden shrink-0">
-          {userInfo.avatar_url ? (
+      <div className="flex flex-row items-center justify-between w-full">
+        <div className="flex flex-row items-center justify-start gap-6 w-full">
+          <div className="h-28 w-28 rounded-full flex items-center justify-center overflow-hidden shrink-0 bg-zinc-700 dark:bg-zinc-200">
             <img
               src={userInfo.avatar_url}
               alt={userInfo.username}
               className="h-full w-full object-cover"
+              draggable="false"
             />
-          ) : (
-            userInfo.name?.slice(0, 2).toUpperCase()
-          )}
+          </div>
+          <div className="flex flex-col w-[50%]">
+            <div className="text-3xl font-bold">{userInfo.name}</div>
+            <div className="text-md text-zinc-500 dark:text-zinc-400">
+              @{userInfo.username}
+            </div>
+            <div className="flex flex-row gap-3 text-md text-zinc-500 dark:text-zinc-400">
+              <Link
+                to={`/u/${userInfo.username}/followers`}
+                className="hover:text-zinc-800 dark:hover:text-zinc-200 transition"
+              >
+                <span className="font-semibold text-zinc-800 dark:text-zinc-200">
+                  {userInfo.followers}
+                </span>{" "}
+                Followers
+              </Link>
+              <div className="text-zinc-300 dark:text-zinc-500">|</div>
+              <Link
+                to={`/u/${userInfo.username}/following`}
+                className="hover:text-zinc-800 dark:hover:text-zinc-200 transition"
+              >
+                <span className="font-semibold text-zinc-800 dark:text-zinc-200">
+                  {userInfo.following}
+                </span>{" "}
+                Following
+              </Link>
+            </div>
+            <div className="w-full mt-2">
+              <XpBar
+                xp={userInfo.xp_status.xp}
+                required_xp={userInfo.xp_status.required_xp}
+                level={userInfo.xp_status.level}
+                level_name={userInfo.xp_status.level_name}
+                tier={userInfo.xp_status.tier}
+              />
+            </div>
+          </div>
         </div>
         <div>
-          <div className="text-xl font-bold">
-            {userInfo.name || userInfo.username}
-          </div>
-          <div className="text-zinc-500 dark:text-zinc-400">
-            @{userInfo.username}
-          </div>
-          <div className="flex flex-row gap-4 text-zinc-500 dark:text-zinc-400">
-            <Link to={`/u/${userInfo.username}/followers`}>
-              Followers {userInfo.followers}
-            </Link>
-            <Link to={`/u/${userInfo.username}/following`}>
-              Following {userInfo.following}
-            </Link>
-          </div>
-          {userInfo.country_code && (
-            <div className="text-sm text-zinc-400">{userInfo.country_code}</div>
+          {!is_owner && (
+            <div className="flex flex-row justify-around">
+              <button className="px-4 py-1.5 text-sm rounded-xl text-white dark:text-black bg-zinc-600 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-300 transition">
+                Follow
+              </button>
+              <button className="px-4 py-1.5 text-sm rounded-xl border border-zinc-500 hover:bg-zinc-200 dark:border-zinc-400 dark:hover:bg-zinc-600 transition">
+                Compare
+              </button>
+              <button
+                className="h-8 w-8 flex items-center justify-center rounded-full  border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 transition"
+                title="More options"
+                aria-label="More options"
+              >
+                <BsThreeDots />
+              </button>
+            </div>
           )}
+          <SocialProfiles profiles={userInfo.social_profiles ?? []} />
         </div>
       </div>
 
-      {/* XP */}
-      <XpBar
-        xp={userInfo.xp_status.xp}
-        required_xp={userInfo.xp_status.required_xp}
-        level={userInfo.xp_status.level}
-        level_name={userInfo.xp_status.level_name}
-        tier={userInfo.xp_status.tier}
-      />
-
       {/* Bio */}
       <div>
-        <div className="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1">
-          Bio
-        </div>
         <p className="text-sm text-zinc-700 dark:text-zinc-300">
-          {userInfo.bio || <span className="italic">No bio provided.</span>}
+          {userInfo.bio || <span className="italic">---</span>}
         </p>
       </div>
 
@@ -222,14 +236,6 @@ function UserPageMainSection({ userInfo }: { userInfo: UserInfo }) {
           Interests
         </div>
         <InterestChips interests={userInfo.interests ?? []} />
-      </div>
-
-      {/* Social Profiles */}
-      <div>
-        <div className="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">
-          Social Profiles
-        </div>
-        <SocialProfiles profiles={userInfo.social_profiles ?? []} />
       </div>
     </div>
   );
@@ -263,7 +269,7 @@ function UserPage() {
 
   return (
     <div className="flex flex-row w-full">
-      <UserPageMainSection userInfo={userInfo} />
+      <UserPageMainSection userInfo={userInfo} is_owner={is_owner} />
       <UserPageRightSection
         is_owner={is_owner}
         user_habits={user_habits}

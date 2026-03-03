@@ -1,15 +1,8 @@
 import React, { useEffect } from "react";
-import { useAccentColor } from "../../../store/accentColorStore";
 import { useTasksStore } from "../../../store/tasksStore";
 import RightSideWrapper from "../common/RightSideWrapper";
 
 const YourTodaysTaskChild: React.FC = () => {
-  const { accent } = useAccentColor();
-  const accentClass =
-    accent === "rose"
-      ? "accent-rose-400 text-rose-500"
-      : "accent-orange-400 text-orange-500";
-
   const { tasks, loading, error, fetchTasks, completeTask, uncompleteTask } =
     useTasksStore();
 
@@ -60,14 +53,9 @@ const YourTodaysTaskChild: React.FC = () => {
               type="checkbox"
               checked={task.completed}
               onChange={() => handleCheck(task.id, task.completed || false)}
-              className={
-                "mr-2 " +
-                (accent === "rose" ? "accent-rose-400" : "accent-orange-400")
-              }
+              className="mr-2 "
             />
-            <span
-              className={task.completed ? `line-through ${accentClass}` : ""}
-            >
+            <span className={task.completed ? `line-through` : ""}>
               {task.title}
             </span>
           </li>
