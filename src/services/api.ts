@@ -19,6 +19,7 @@ export const endpoints = {
   tasks_me: "/tasks/me",
   goals: "/goals",
   goals_me: "/goals/me",
+  follows: "/follows",
 };
 
 const api = axios.create({

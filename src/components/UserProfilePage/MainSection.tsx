@@ -38,16 +38,29 @@ function UserPageMainSection({
   userInfo,
   is_owner,
   goals,
+  youFollow,
+  followsYou,
+  onFollow,
+  onUnfollow,
 }: {
   userInfo: UserInfo;
   is_owner: boolean;
   goals: UserGoal[];
+  youFollow: boolean;
+  followsYou: boolean;
+  onFollow: () => void;
+  onUnfollow: () => void;
 }) {
+  const followLabel = youFollow
+    ? "Following"
+    : followsYou
+      ? "Follow Back"
+      : "Follow";
   return (
     <div className="flex flex-col gap-4 w-[70%] p-6 border border-zinc-200 dark:border-zinc-700 rounded-2xl">
       {/* Profile header */}
       <div className="flex flex-row items-center justify-between w-full">
-        <div className="flex flex-row items-center justify-start gap-6 w-full">
+        <div className="flex flex-row items-center justify-start gap-6 min-w-3/5">
           <div className="h-28 w-28 rounded-full flex items-center justify-center overflow-hidden shrink-0 bg-zinc-700 dark:bg-zinc-200">
             <img
               src={userInfo.avatar_url}
@@ -56,7 +69,7 @@ function UserPageMainSection({
               draggable="false"
             />
           </div>
-          <div className="flex flex-col w-[50%]">
+          <div className="flex flex-col flex-1 min-w-0">
             <div className="text-3xl font-bold">{userInfo.name}</div>
             <div className="text-md text-zinc-500 dark:text-zinc-400">
               @{userInfo.username}
@@ -96,7 +109,13 @@ function UserPageMainSection({
         <div className="flex flex-col items-center gap-3 shrink-0">
           {!is_owner ? (
             <div className="flex flex-row items-center gap-2">
-              <DarkButton>Follow</DarkButton>
+              <DarkButton
+                isActive={youFollow}
+                onClick={youFollow ? onUnfollow : onFollow}
+                className="w-32"
+              >
+                {followLabel}
+              </DarkButton>
               <OutlineButton>Compare</OutlineButton>
               <button
                 className="h-8 w-8 flex items-center justify-center rounded-full border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 transition"

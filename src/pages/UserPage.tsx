@@ -1,21 +1,48 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useParams } from "react-router-dom";
 import type { UserInfo } from "../types/userInfo";
 import fetchUserInfo from "../services/fetchUserInfo";
 import { flattenPublished } from "../utils/publishTypeHandler";
 import UserPageMainSection from "../components/UserProfilePage/MainSection";
 import UserPageRightSection from "../components/UserProfilePage/RightSection";
+import { followUser, unfollowUser } from "../services/fetchSocial";
 
 function UserPage() {
   const { username } = useParams<{ username: string }>();
   console.log(username);
   const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
+  const [youFollow, setYouFollow] = useState(false);
+  const [followsYou, setFollowsYou] = useState(false);
 
   useEffect(() => {
     if (!username) return;
     fetchUserInfo(username)
-      .then((data) => setUserInfo(data))
+      .then((data) => {
+        setUserInfo(data);
+        setYouFollow(Boolean(data.you_follow));
+        setFollowsYou(Boolean(data.follows_you));
+      })
       .catch(() => setUserInfo(null));
+  }, [username]);
+
+  const handleFollow = useCallback(async () => {
+    if (!username) return;
+    setYouFollow(true);
+    try {
+      await followUser(username);
+    } catch {
+      setYouFollow(false);
+    }
+  }, [username]);
+
+  const handleUnfollow = useCallback(async () => {
+    if (!username) return;
+    setYouFollow(false);
+    try {
+      await unfollowUser(username);
+    } catch {
+      setYouFollow(true);
+    }
   }, [username]);
 
   if (!userInfo) {
@@ -40,6 +67,10 @@ function UserPage() {
         userInfo={userInfo}
         is_owner={is_owner}
         goals={goals}
+        youFollow={youFollow}
+        followsYou={followsYou}
+        onFollow={handleFollow}
+        onUnfollow={handleUnfollow}
       />
       <UserPageRightSection
         is_owner={is_owner}

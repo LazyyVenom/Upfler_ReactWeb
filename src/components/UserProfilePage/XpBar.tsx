@@ -16,7 +16,7 @@ function XpBar({
   return (
     <div className="w-full flex flex-col gap-1">
       <div className="flex items-baseline justify-between">
-        <span className="text-sm font-semibold">
+        <span className="text-sm">
           {level_name} &middot; {tier}
         </span>
         <span className="text-sm text-zinc-500 dark:text-zinc-400">
