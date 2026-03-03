@@ -209,7 +209,7 @@ function UserPage() {
     : 0;
   console.log(xp_percent);
   const is_owner = Boolean(userInfo.mine);
-  const user_habits = userInfo.user_progress;
+  const user_habits = Object.values(userInfo.user_progress).flat();
   const user_habit_templates = userInfo.habit_templates;
 
   return (
