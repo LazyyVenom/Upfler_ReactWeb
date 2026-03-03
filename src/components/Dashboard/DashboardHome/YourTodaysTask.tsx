@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { useTasksStore } from "../../../store/tasksStore";
 import RightSideWrapper from "../common/RightSideWrapper";
+import TaskList from "../../UI/TaskList";
 
 const YourTodaysTaskChild: React.FC = () => {
   const { tasks, loading, error, fetchTasks, completeTask, uncompleteTask } =
@@ -43,24 +44,11 @@ const YourTodaysTaskChild: React.FC = () => {
     <>
       {loading && <div className="text-xs text-zinc-400">Loading...</div>}
       {error && <div className="text-xs text-red-500">{error}</div>}
-      <ul className="pl-2 text-zinc-700 dark:text-zinc-200">
-        {todaysTasks.length === 0 && !loading && (
-          <li className="text-xs text-zinc-400">No tasks for today!</li>
-        )}
-        {todaysTasks.map((task, _) => (
-          <li key={task.id} className="mb-2 text-sm flex items-center">
-            <input
-              type="checkbox"
-              checked={task.completed}
-              onChange={() => handleCheck(task.id, task.completed || false)}
-              className="mr-2 "
-            />
-            <span className={task.completed ? `line-through` : ""}>
-              {task.title}
-            </span>
-          </li>
-        ))}
-      </ul>
+      <TaskList
+        tasks={todaysTasks}
+        onToggle={(id, completed) => handleCheck(id, completed)}
+        emptyText={loading ? "" : "No tasks for today!"}
+      />
     </>
   );
 };

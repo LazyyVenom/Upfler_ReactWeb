@@ -1,9 +1,9 @@
-import PublishingTypeBadge from "../../components/UI/PublishingTypeBadge";
 import RightSideWrapper from "../../components/Dashboard/common/RightSideWrapper";
 import { ProgressItem } from "../../components/Dashboard/DashboardHome/TodaysProgress";
 import { HabitTemplateSmall } from "../../components/Dashboard/Habits/RightSection";
 import type { UserHabitProgress, TemplateData } from "../../types/habits";
 import type { UserTask } from "../../types/userInfo";
+import TaskList from "../UI/TaskList";
 
 function UserTasks({
   tasks,
@@ -12,35 +12,7 @@ function UserTasks({
   tasks: UserTask[];
   is_owner: boolean;
 }) {
-  if (tasks.length === 0)
-    return <p className="text-sm text-zinc-500 italic">No tasks found.</p>;
-  return (
-    <ul className="flex flex-col gap-1.5">
-      {tasks.map((task, i) => (
-        <li key={i} className="flex items-center gap-2 text-sm">
-          <span
-            className={`h-1.5 w-1.5 rounded-full shrink-0 ${
-              task.completed
-                ? "bg-zinc-400 dark:bg-zinc-500"
-                : "border border-zinc-400 dark:border-zinc-500"
-            }`}
-          />
-          <span
-            className={`flex-1 ${
-              task.completed
-                ? "line-through text-zinc-400 dark:text-zinc-600"
-                : "text-zinc-700 dark:text-zinc-300"
-            }`}
-          >
-            {task.title}
-          </span>
-          {is_owner && task.publishing_type && (
-            <PublishingTypeBadge publishing_type={task.publishing_type} />
-          )}
-        </li>
-      ))}
-    </ul>
-  );
+  return <TaskList tasks={tasks} showBadge={is_owner} />;
 }
 
 function HabitProgress({
