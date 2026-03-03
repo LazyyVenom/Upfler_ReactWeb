@@ -8,6 +8,7 @@ import { ProgressItem } from "../components/Dashboard/DashboardHome/TodaysProgre
 import { HabitTemplateSmall } from "../components/Dashboard/Habits/RightSection";
 import SocialProfiles from "../components/SocialProfiles";
 import { BsThreeDots } from "react-icons/bs";
+import { DarkButton, OutlineButton } from "../components/UI/Buttons";
 
 function HabitProgress({ user_habits }: { user_habits: UserHabitProgress[] }) {
   return (
@@ -61,26 +62,18 @@ function UserPageRightSection({
 }) {
   return (
     <div className="flex flex-col w-[30%] border border-zinc-200 dark:border-zinc-700 p-4 ml-4 rounded-2xl">
-      {is_owner && (
-        <div className="flex gap-2 mb-4">
-          <Link
-            to="/dashboard"
-            className="flex-1 text-center px-3 py-2 text-sm font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition"
-          >
-            Edit Profile
-          </Link>
-          <Link
-            to="/habits"
-            className="flex-1 text-center px-3 py-2 text-sm font-medium rounded-lg border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
-          >
-            Manage Habits
-          </Link>
-        </div>
-      )}
-      <RightSideWrapper heading="Habits Progress">
+      <RightSideWrapper
+        heading="Habits Progress"
+        is_owner={is_owner}
+        edit_redirect="/habits"
+      >
         <HabitProgress user_habits={user_habits} />
       </RightSideWrapper>
-      <RightSideWrapper heading="Habit Templates">
+      <RightSideWrapper
+        heading="Habit Templates"
+        is_owner={is_owner}
+        edit_redirect="/habits"
+      >
         <UserTemplates habit_templates={habit_templates} />
       </RightSideWrapper>
     </div>
@@ -201,23 +194,26 @@ function UserPageMainSection({
             </div>
           </div>
         </div>
-        <div>
-          {!is_owner && (
-            <div className="flex flex-row justify-around">
-              <button className="px-4 py-1.5 text-sm rounded-xl text-white dark:text-black bg-zinc-600 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-300 transition">
-                Follow
-              </button>
-              <button className="px-4 py-1.5 text-sm rounded-xl border border-zinc-500 hover:bg-zinc-200 dark:border-zinc-400 dark:hover:bg-zinc-600 transition">
-                Compare
-              </button>
+        <div className="flex flex-col items-end gap-3 shrink-0">
+          {!is_owner ? (
+            <div className="flex flex-row items-center gap-2">
+              <DarkButton>Follow</DarkButton>
+              <OutlineButton>Compare</OutlineButton>
               <button
-                className="h-8 w-8 flex items-center justify-center rounded-full  border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 transition"
+                className="h-8 w-8 flex items-center justify-center rounded-full border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 transition"
                 title="More options"
                 aria-label="More options"
               >
                 <BsThreeDots />
               </button>
             </div>
+          ) : (
+            <Link
+              to="/dashboard"
+              className="px-4 py-1.5 text-sm font-medium rounded-xl border border-zinc-300 dark:border-zinc-600 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition"
+            >
+              Edit Profile
+            </Link>
           )}
           <SocialProfiles profiles={userInfo.social_profiles ?? []} />
         </div>

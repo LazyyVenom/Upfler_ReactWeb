@@ -14,7 +14,7 @@ function ProgressBar({
   return (
     <div className="w-full bg-zinc-300 dark:bg-zinc-700 rounded h-2 mt-1 mb-2">
       <div
-        className={"bg-black h-2 rounded"}
+        className="bg-zinc-800 dark:bg-zinc-100 h-2 rounded"
         style={{ width: `${percent}%`, transition: "width 0.3s" }}
       />
     </div>
