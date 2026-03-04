@@ -141,6 +141,7 @@ function UserPageMainSection({
         {/* Bio */}
         {userInfo.bio && (
           <div className="p-4 border border-zinc-200 dark:border-zinc-700 rounded-2xl">
+            <div className="text-lg">Bio</div>
             <p className="text-md text-zinc-700 dark:text-zinc-300">
               {userInfo.bio}
             </p>
@@ -150,7 +151,7 @@ function UserPageMainSection({
         {/* Interests */}
         {userInfo.interests.length !== 0 && (
           <div className="flex flex-col p-4 gap-2 border border-zinc-200 dark:border-zinc-700 rounded-2xl">
-            <div className="text-md">Interests</div>
+            <div className="text-lg">Interests</div>
             <InterestChips interests={userInfo.interests ?? []} />
           </div>
         )}
@@ -158,7 +159,7 @@ function UserPageMainSection({
         {/* Goals */}
         {goals.length !== 0 && (
           <div className="flex flex-col p-4 gap-2 border border-zinc-200 dark:border-zinc-700 rounded-2xl">
-            <div className="text-md">Goals</div>
+            <div className="text-lg">Goals</div>
             <UserGoals goals={goals} is_owner={is_owner} />
           </div>
         )}
