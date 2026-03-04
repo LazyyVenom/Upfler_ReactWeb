@@ -1,0 +1,72 @@
+import { IoFlame } from "react-icons/io5";
+import type { UserHabitProgress } from "../../../types/habits";
+
+interface HabitItemProps {
+  habit: UserHabitProgress;
+}
+
+function ProgressBar({ value, target }: { value: number; target: number }) {
+  const percent = target > 0 ? Math.min((value / target) * 100, 100) : 0;
+  const isComplete = percent >= 100;
+  return (
+    <div className="w-full bg-zinc-200 dark:bg-zinc-700 rounded-full h-2 my-1 overflow-hidden">
+      <div
+        className={`h-full rounded-full transition-all duration-300 ${
+          isComplete ? "bg-emerald-500" : "bg-zinc-800 dark:bg-zinc-100"
+        }`}
+        style={{ width: `${percent}%` }}
+      />
+    </div>
+  );
+}
+
+function HabitItem({ habit }: HabitItemProps) {
+  const percent =
+    habit.target_value > 0
+      ? Math.min(Math.round((habit.value / habit.target_value) * 100), 100)
+      : 0;
+  const isComplete = percent >= 100;
+
+  return (
+    <li className="border border-zinc-200 dark:border-zinc-700 rounded-xl p-4 bg-white dark:bg-zinc-800 flex flex-col gap-2">
+      {/* Header */}
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="font-semibold text-zinc-900 dark:text-zinc-100 text-base leading-tight">
+            {habit.name}
+          </span>
+          {habit.streak > 0 && (
+            <span className="inline-flex items-center gap-1 text-xs font-medium px-1.5 py-0.5 rounded-full border border-orange-300 dark:border-orange-700 text-orange-500 dark:text-orange-400 leading-none">
+              <IoFlame size={10} />
+              {habit.streak}
+            </span>
+          )}
+        </div>
+        <span
+          className={`text-xs font-medium px-2 py-0.5 rounded-full shrink-0 ${
+            isComplete
+              ? "bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400"
+              : "bg-zinc-100 dark:bg-zinc-700 text-zinc-500 dark:text-zinc-400"
+          }`}
+        >
+          {isComplete ? "Done" : `${percent}%`}
+        </span>
+      </div>
+
+      {/* Progress bar */}
+      <div>
+        <ProgressBar value={habit.value} target={habit.target_value} />
+        <div className="flex justify-between text-xs text-zinc-500 dark:text-zinc-400">
+          <span>
+            {habit.value} {habit.unit_abbreviation}
+          </span>
+          <span>
+            {habit.target_value} {habit.unit_abbreviation}
+          </span>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+export default HabitItem;

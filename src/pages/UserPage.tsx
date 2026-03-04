@@ -74,23 +74,26 @@ function UserPage() {
   const tasks = flattenPublished(userInfo.tasks);
 
   return (
-    <div className="flex flex-row w-full">
-      <UserPageMainSection
-        userInfo={userInfo}
-        is_owner={is_owner}
-        goals={goals}
-        youFollow={youFollow}
-        followsYou={followsYou}
-        onFollow={handleFollow}
-        onUnfollow={handleUnfollow}
-      />
-      <UserPageRightSection
-        is_owner={is_owner}
-        user_habits={user_habits}
-        habit_templates={user_habit_templates}
-        tasks={tasks}
-      />
-    </div>
+    <>
+      <title>{`${userInfo.name}`}</title>
+      <div className="flex flex-row w-full">
+        <UserPageMainSection
+          userInfo={userInfo}
+          is_owner={is_owner}
+          goals={goals}
+          youFollow={youFollow}
+          followsYou={followsYou}
+          onFollow={handleFollow}
+          onUnfollow={handleUnfollow}
+        />
+        <UserPageRightSection
+          is_owner={is_owner}
+          user_habits={user_habits}
+          habit_templates={user_habit_templates}
+          tasks={tasks}
+        />
+      </div>
+    </>
   );
 }
 
