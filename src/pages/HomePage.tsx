@@ -1,17 +1,21 @@
 import LandingNavBar from "../components/HomePage/LandingNavBar";
 import LandingSection from "../components/HomePage/LandingSection";
-// import FeatureSection from "../components/HomePage/FeatureSection";
+import FeatureSection from "../components/HomePage/FeatureSection";
+import AboutSection from "../components/HomePage/AboutSection";
 
 export function HomePage() {
   return (
-    <div className="flex flex-col items-center pt-25">
+    <div className="flex flex-col items-center pt-25 bg-black">
       <LandingNavBar />
       <section id="landing" className="custombg">
         <LandingSection />
       </section>
-      {/* <section id="features">
+      <section id="about">
+        <AboutSection />
+      </section>
+      <section id="features">
         <FeatureSection />
-      </section> */}
+      </section>
     </div>
   );
 }
