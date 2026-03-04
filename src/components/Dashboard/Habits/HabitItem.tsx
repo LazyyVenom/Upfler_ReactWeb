@@ -12,7 +12,9 @@ function ProgressBar({ value, target }: { value: number; target: number }) {
     <div className="w-full bg-zinc-200 dark:bg-zinc-700 rounded-full h-2 my-1 overflow-hidden">
       <div
         className={`h-full rounded-full transition-all duration-300 ${
-          isComplete ? "bg-emerald-500" : "bg-zinc-800 dark:bg-zinc-100"
+          isComplete
+            ? "dark:bg-emerald-200 bg-emerald-700"
+            : "bg-zinc-800 dark:bg-zinc-100"
         }`}
         style={{ width: `${percent}%` }}
       />
@@ -36,7 +38,7 @@ function HabitItem({ habit }: HabitItemProps) {
             {habit.name}
           </span>
           {habit.streak > 0 && (
-            <span className="inline-flex items-center gap-1 text-xs font-medium px-1.5 py-0.5 rounded-full border border-orange-300 dark:border-orange-700 text-orange-500 dark:text-orange-400 leading-none">
+            <span className="inline-flex items-center gap-1 text-xs font-medium px-1.5 py-0.5 rounded-full border border-orange-600 dark:border-orange-300 text-orange-600 dark:text-orange-300  leading-none">
               <IoFlame size={10} />
               {habit.streak}
             </span>
@@ -45,7 +47,7 @@ function HabitItem({ habit }: HabitItemProps) {
         <span
           className={`text-xs font-medium px-2 py-0.5 rounded-full shrink-0 ${
             isComplete
-              ? "bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400"
+              ? "bg-emerald-100 dark:bg-emerald-800 text-emerald-800 dark:text-emerald-200 border dark:border-emerald-200 border-emerald-800"
               : "bg-zinc-100 dark:bg-zinc-700 text-zinc-500 dark:text-zinc-400"
           }`}
         >
