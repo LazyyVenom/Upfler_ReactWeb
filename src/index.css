@@ -10,40 +10,49 @@
 
 /* ─── Light theme tokens ───────────────────────── */
 :root {
-  --color-bg-primary:    #f4f4f5;
-  --color-bg-secondary:  #fafafa;
-  --color-bg-card:       #ffffff;
-  --color-bg-nav:        #ffffff;
+  --color-bg-primary: #f4f4f5;
+  --color-bg-secondary: #fafafa;
+  --color-bg-card: #ffffff;
+  --color-bg-nav: #ffffff;
 
-  --color-text-primary:   #18181b;
+  --color-text-primary: #18181b;
   --color-text-secondary: #52525b;
-  --color-text-muted:     #a1a1aa;
+  --color-text-muted: #a1a1aa;
 
-  --color-border:        #e4e4e7;
+  --color-border: #e4e4e7;
   --color-border-subtle: #f4f4f5;
 
-  --color-accent:        #18181b;
-  --color-accent-fg:     #ffffff;
-  --color-accent-hover:  #27272a;
+  --color-accent: #18181b;
+  --color-accent-fg: #ffffff;
+  --color-accent-hover: #27272a;
 }
 
 /* ─── Dark theme tokens ────────────────────────── */
 .dark {
-  --color-bg-primary:    #09090b;
-  --color-bg-secondary:  #111111;
-  --color-bg-card:       #27272a;
-  --color-bg-nav:        #18181b;
+  --color-bg-primary: #09090b;
+  --color-bg-secondary: #111111;
+  --color-bg-card: #27272a;
+  --color-bg-nav: #18181b;
 
-  --color-text-primary:   #fafafa;
+  --color-text-primary: #fafafa;
   --color-text-secondary: #a1a1aa;
-  --color-text-muted:     #71717a;
+  --color-text-muted: #71717a;
 
-  --color-border:        #3f3f46;
+  --color-border: #3f3f46;
   --color-border-subtle: #27272a;
 
-  --color-accent:        #e4e4e7;
-  --color-accent-fg:     #18181b;
-  --color-accent-hover:  #f4f4f5;
+  --color-accent: #e4e4e7;
+  --color-accent-fg: #18181b;
+  --color-accent-hover: #f4f4f5;
+}
+
+/* ─── Hide Scrollbar ────────────────────────────── */
+* {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+*::-webkit-scrollbar {
+  display: none; /* Chrome/Safari/Opera */
 }
 
 /* ─── Utilities ─────────────────────────────────── */
