@@ -13,8 +13,8 @@ export function DarkButton({
   ...props
 }: ButtonProps) {
   const activeStyles = isActive
-    ? "text-white dark:text-white bg-zinc-800 hover:bg-zinc-600 dark:bg-zinc-400 dark:hover:bg-zinc-500"
-    : "text-white dark:text-black bg-zinc-600 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-300";
+    ? "text-white dark:text-black bg-zinc-600 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-300"
+    : "text-white dark:text-white bg-zinc-800 hover:bg-zinc-600 dark:bg-zinc-400 dark:hover:bg-zinc-500";
 
   return (
     <button
