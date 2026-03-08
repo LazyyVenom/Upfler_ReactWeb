@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 
 interface HabitStatsResponse {
   habit_id: string;
@@ -11,6 +11,109 @@ interface HabitStatsResponse {
 
 interface HeatmapProps {
   stats: HabitStatsResponse;
+  loading?: boolean;
+}
+
+// ── Pixel font (5 rows tall, rows map to Sun=0…Sat=6) ─────────────────────────
+const PIXEL_FONT: Record<string, number[][]> = {
+  L: [
+    [1, 0, 0, 0],
+    [1, 0, 0, 0],
+    [1, 0, 0, 0],
+    [1, 0, 0, 0],
+    [1, 1, 1, 1],
+  ],
+  O: [
+    [0, 1, 1, 0],
+    [1, 0, 0, 1],
+    [1, 0, 0, 1],
+    [1, 0, 0, 1],
+    [0, 1, 1, 0],
+  ],
+  A: [
+    [0, 1, 1, 0],
+    [1, 0, 0, 1],
+    [1, 1, 1, 1],
+    [1, 0, 0, 1],
+    [1, 0, 0, 1],
+  ],
+  D: [
+    [1, 1, 1, 0],
+    [1, 0, 0, 1],
+    [1, 0, 0, 1],
+    [1, 0, 0, 1],
+    [1, 1, 1, 0],
+  ],
+  I: [
+    [1, 1, 1],
+    [0, 1, 0],
+    [0, 1, 0],
+    [0, 1, 0],
+    [1, 1, 1],
+  ],
+  N: [
+    [1, 0, 0, 1],
+    [1, 1, 0, 1],
+    [1, 0, 1, 1],
+    [1, 0, 0, 1],
+    [1, 0, 0, 1],
+  ],
+  G: [
+    [0, 1, 1, 0],
+    [1, 0, 0, 0],
+    [1, 0, 1, 1],
+    [1, 0, 0, 1],
+    [0, 1, 1, 0],
+  ],
+  ".": [[0], [0], [0], [0], [1]],
+};
+
+function generateLoadingData(
+  startDate: Date,
+  endDate: Date,
+): Record<string, number> {
+  const paddedStart = new Date(startDate);
+  paddedStart.setDate(paddedStart.getDate() - paddedStart.getDay());
+
+  const msPerWeek = 7 * 24 * 60 * 60 * 1000;
+  const totalWeeks =
+    Math.ceil((endDate.getTime() - paddedStart.getTime()) / msPerWeek) + 1;
+
+  const text = "LOADING...";
+  let totalCols = 0;
+  for (const ch of text) {
+    const letter = PIXEL_FONT[ch];
+    if (letter) totalCols += letter[0].length + 1;
+  }
+  totalCols = Math.max(0, totalCols - 1);
+
+  const startCol = Math.max(2, Math.floor((totalWeeks - totalCols) / 2));
+  const startRow = 1; // Mon–Fri band
+
+  const cellMap: Record<string, number> = {};
+  let col = startCol;
+  for (const ch of text) {
+    const letter = PIXEL_FONT[ch];
+    if (!letter) {
+      col += 2;
+      continue;
+    }
+    for (let r = 0; r < letter.length; r++) {
+      for (let c = 0; c < letter[r].length; c++) {
+        if (letter[r][c]) cellMap[`${col + c}_${startRow + r}`] = 4;
+      }
+    }
+    col += letter[0].length + 1;
+  }
+
+  const data: Record<string, number> = {};
+  for (const [key, value] of Object.entries(cellMap)) {
+    const [wStr, dStr] = key.split("_");
+    const date = new Date(paddedStart);
+    date.setDate(date.getDate() + parseInt(wStr) * 7 + parseInt(dStr));
+    data[date.toISOString().split("T")[0]] = value;
+  }
+  return data;
 }
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -56,14 +159,24 @@ function toYMD(date: Date): string {
   return date.toISOString().split("T")[0];
 }
 
-function Heatmap({ stats }: HeatmapProps) {
+function Heatmap({ stats, loading = false }: HeatmapProps) {
   const [tooltip, setTooltip] = useState<{
     x: number;
     y: number;
     text: string;
   } | null>(null);
-  const start = new Date(stats.start_date);
-  const end = new Date(stats.end_date);
+
+  const loadingData = useMemo(() => {
+    if (!loading) return null;
+    const start = new Date(stats.start_date);
+    const end = new Date(stats.end_date);
+    return generateLoadingData(start, end);
+  }, [loading, stats.start_date, stats.end_date]);
+
+  const activeStats = loading ? { ...stats, data: loadingData! } : stats;
+
+  const start = new Date(activeStats.start_date);
+  const end = new Date(activeStats.end_date);
 
   // Pad start back to Sunday of its week
   const paddedStart = addDays(start, -start.getDay());
@@ -86,7 +199,7 @@ function Heatmap({ stats }: HeatmapProps) {
     weeks.push(allDays.slice(i, i + 7));
   }
 
-  const max = Math.max(0, ...Object.values(stats.data));
+  const max = Math.max(0, ...Object.values(activeStats.data));
 
   // Month labels: place label at the first week a new month starts
   const monthLabels: { weekIdx: number; label: string }[] = [];
@@ -148,7 +261,7 @@ function Heatmap({ stats }: HeatmapProps) {
             <div key={wi} className="flex flex-col gap-1 mr-1">
               {week.map((day) => {
                 const ymd = toYMD(day);
-                const value = stats.data[ymd] ?? 0;
+                const value = activeStats.data[ymd] ?? 0;
                 const intensity = getIntensity(value, max);
                 const isOutOfRange = day < start || day > end;
                 return (
@@ -174,7 +287,6 @@ function Heatmap({ stats }: HeatmapProps) {
             </div>
           ))}
         </div>
-
       </div>
     </div>
   );
