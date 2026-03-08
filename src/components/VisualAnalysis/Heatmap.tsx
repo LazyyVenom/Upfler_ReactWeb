@@ -39,7 +39,7 @@ function getIntensity(value: number, max: number): number {
 }
 
 const intensityClass: Record<number, string> = {
-  0: "bg-zinc-150 dark:bg-zinc-800",
+  0: "bg-zinc-150 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700",
   1: "bg-zinc-300 dark:bg-zinc-600",
   2: "bg-zinc-400 dark:bg-zinc-500",
   3: "bg-zinc-500 dark:bg-zinc-400",
