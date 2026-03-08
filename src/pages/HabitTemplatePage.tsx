@@ -1,6 +1,5 @@
 import DashboardBase from "../layout/DashboardBase";
 import HabitTemplateRightSection from "../components/Dashboard/Habits/RightSection";
-import MainSectionWrapper from "../components/Dashboard/common/MainSectionWrapper";
 import HabitTemplateMainSectionChild from "../components/Dashboard/Habits/MainSection";
 import Heatmap from "../components/VisualAnalysis/Heatmap";
 
@@ -29,25 +28,33 @@ const sampleStats = {
   streak: 0,
 };
 
+function HabitTemplateMainSection() {
+  return (
+    <>
+      <div className="w-full flex justify-center py-6">
+        <div className="flex flex-col w-[95%] rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 p-6 transition-colors duration-200">
+          <div className="text-2xl font-bold pb-4 text-zinc-800 dark:text-zinc-100">
+            Your Habits
+          </div>
+          <HabitTemplateMainSectionChild />
+        </div>
+      </div>
+      <div className="flex justify-center pb-6">
+        <div className="flex flex-col w-[95%] rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 p-6 transition-colors duration-200">
+          <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-3">
+            Activity
+          </h3>
+          <Heatmap stats={sampleStats} />
+        </div>
+      </div>
+    </>
+  );
+}
+
 function HabitTemplatePage() {
   return (
     <DashboardBase
-      main={
-        <MainSectionWrapper
-          heading="Your Habits"
-          children={
-            <div className="flex flex-col gap-6">
-              <HabitTemplateMainSectionChild />
-              <div className="border border-zinc-200 dark:border-zinc-700 rounded-xl p-4 bg-white dark:bg-zinc-800">
-                <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-3">
-                  Activity
-                </h3>
-                <Heatmap stats={sampleStats} />
-              </div>
-            </div>
-          }
-        />
-      }
+      main={<HabitTemplateMainSection />}
       right={<HabitTemplateRightSection />}
     />
   );

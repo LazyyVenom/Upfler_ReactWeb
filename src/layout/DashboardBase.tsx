@@ -8,7 +8,7 @@ interface Props {
 function DashboardBase({ main, right }: Props) {
   return (
     <>
-      <div className="w-[75%] h-full overflow-y-auto">
+      <div className="w-full h-full overflow-y-auto">
         <div className="flex flex-col gap-2 h-full bg-white dark:bg-zinc-900 transition-colors duration-200">
           {main}
         </div>

@@ -115,7 +115,7 @@ function Heatmap({ stats }: HeatmapProps) {
       )}
       <div className="inline-flex flex-col gap-1 min-w-max">
         {/* Month labels */}
-        <div className="flex ml-8">
+        <div className="flex ml-12">
           {weeks.map((_, wi) => {
             const ml = monthLabels.find((m) => m.weekIdx === wi);
             return (
@@ -175,21 +175,6 @@ function Heatmap({ stats }: HeatmapProps) {
           ))}
         </div>
 
-        {/* Legend */}
-        <div className="flex items-center gap-1.5 mt-1 ml-8 self-end">
-          <span className="text-[10px] text-zinc-400 dark:text-zinc-500">
-            Less
-          </span>
-          {[0, 1, 2, 3, 4].map((lvl) => (
-            <div
-              key={lvl}
-              className={`w-4 h-4 rounded-sm ${intensityClass[lvl]}`}
-            />
-          ))}
-          <span className="text-[10px] text-zinc-400 dark:text-zinc-500">
-            More
-          </span>
-        </div>
       </div>
     </div>
   );
