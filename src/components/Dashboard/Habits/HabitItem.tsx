@@ -9,6 +9,7 @@ interface HabitItemProps {
   habit: UserHabitProgress;
 }
 
+
 function ProgressBar({ value, target }: { value: number; target: number }) {
   const percent = target > 0 ? Math.min((value / target) * 100, 100) : 0;
   return (
