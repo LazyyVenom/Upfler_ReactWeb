@@ -4,7 +4,7 @@ function ComingSoonPage() {
       <div className="text-6xl">Coming Soon....</div>
       <div className="text-2xl">
         Ready to grow and change your life with community that supports instead
-        of judging!
+        of judging! A Place for great people to grow and be!
       </div>
     </div>
   );
