@@ -25,6 +25,12 @@
   --color-accent: #18181b;
   --color-accent-fg: #ffffff;
   --color-accent-hover: #27272a;
+
+  --ui-ghost: #f4f4f5;
+  --ui-subtle: #e4e4e7;
+  --ui-muted: #a1a1aa;
+  --ui-strong: #3f3f46;
+  --ui-bold: #18181b;
 }
 
 /* ─── Dark theme tokens ────────────────────────── */
@@ -44,6 +50,12 @@
   --color-accent: #e4e4e7;
   --color-accent-fg: #18181b;
   --color-accent-hover: #f4f4f5;
+
+  --ui-ghost: #18181b;
+  --ui-subtle: #27272a;
+  --ui-muted: #71717a;
+  --ui-strong: #d1d5db;
+  --ui-bold: #fafafa;
 }
 
 /* ─── Hide Scrollbar ────────────────────────────── */
@@ -62,4 +74,12 @@
     rgba(61, 61, 61, 1) 0%,
     rgba(0, 0, 0, 1) 65%
   );
+}
+
+@theme {
+  --color-ui-ghost: var(--ui-ghost);
+  --color-ui-subtle: var(--ui-subtle);
+  --color-ui-muted: var(--ui-muted);
+  --color-ui-strong: var(--ui-strong);
+  --color-ui-bold: var(--ui-bold);
 }
