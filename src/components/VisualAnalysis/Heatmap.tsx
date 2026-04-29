@@ -142,11 +142,11 @@ function getIntensity(value: number, max: number): number {
 }
 
 const intensityClass: Record<number, string> = {
-  0: "bg-zinc-150 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700",
-  1: "bg-zinc-300 dark:bg-zinc-600",
-  2: "bg-zinc-400 dark:bg-zinc-500",
-  3: "bg-zinc-500 dark:bg-zinc-400",
-  4: "bg-zinc-700 dark:bg-zinc-200",
+  0: "bg-ui-hover border border-ui-border",
+  1: "bg-ui-active",
+  2: "bg-ui-text-muted",
+  3: "bg-ui-text-secondary",
+  4: "bg-ui-bold",
 };
 
 function addDays(date: Date, n: number): Date {
@@ -220,7 +220,7 @@ function Heatmap({ stats, loading = false }: HeatmapProps) {
     <div className="overflow-x-auto relative">
       {tooltip && (
         <div
-          className="fixed z-50 px-2 py-1 text-[11px] font-medium rounded-md bg-zinc-800 dark:bg-zinc-100 text-zinc-100 dark:text-zinc-800 shadow-md pointer-events-none whitespace-nowrap"
+          className="fixed z-50 px-2 py-1 text-[11px] font-medium rounded-md bg-ui-bold text-ui-text-inverse shadow-md pointer-events-none whitespace-nowrap"
           style={{ left: tooltip.x + 10, top: tooltip.y - 28 }}
         >
           {tooltip.text}
@@ -234,7 +234,7 @@ function Heatmap({ stats, loading = false }: HeatmapProps) {
             return (
               <div
                 key={wi}
-                className="w-4 mr-1 text-[10px] text-zinc-400 dark:text-zinc-500 leading-none"
+                className="w-4 mr-1 text-[10px] text-ui-text-faded leading-none"
               >
                 {ml ? ml.label : ""}
               </div>
@@ -249,7 +249,7 @@ function Heatmap({ stats, loading = false }: HeatmapProps) {
             {DAYS.map((d, i) => (
               <div
                 key={d}
-                className="w-6 h-4 text-[10px] text-zinc-400 dark:text-zinc-500 leading-none flex items-center"
+                className="w-6 h-4 text-[10px] text-ui-text-faded leading-none flex items-center"
               >
                 {i % 2 === 1 ? d : ""}
               </div>

@@ -14,8 +14,8 @@ function SideBarElement({ title, link, icon }: SideBarElementProp) {
       className={({ isActive }) =>
         `flex w-full items-center gap-3 text-base px-4 py-2 rounded-lg transition-colors focus:outline-none ` +
         (isActive
-          ? "dark:text-zinc-800 text-zinc-100 dark:bg-zinc-200 bg-zinc-700"
-          : "text-zinc-800 dark:text-zinc-100 hover:bg-zinc-200 hover:dark:bg-zinc-700")
+          ? "text-ui-text-inverse bg-ui-bold"
+          : "text-ui-text hover:bg-ui-active")
       }
       tabIndex={0}
     >

@@ -14,9 +14,9 @@ function ProgressBar({
   const percent =
     required_value > 0 ? Math.min((value / required_value) * 100, 100) : 0;
   return (
-    <div className="w-full bg-zinc-300 dark:bg-zinc-700 rounded h-2 mt-1 mb-2">
+    <div className="w-full bg-ui-active rounded h-2 mt-1 mb-2">
       <div
-        className="bg-zinc-800 dark:bg-zinc-100 h-2 rounded"
+        className="bg-ui-bold h-2 rounded"
         style={{ width: `${percent}%`, transition: "width 0.3s" }}
       />
     </div>
@@ -40,12 +40,12 @@ export function ProgressItem({
     <div className="mb-3">
       <div className="flex justify-between items-center">
         <div className="flex items-center gap-1.5">
-          <span className="text-sm dark:text-white font-medium">{name}</span>
+          <span className="text-sm font-medium">{name}</span>
           {publishing_type && (
             <PublishingTypeBadge publishing_type={publishing_type} />
           )}
         </div>
-        <span className="text-xs text-zinc-500 dark:text-gray-300">
+        <span className="text-xs text-ui-text-muted">
           {value} / {target_value} {unit_abbreviation}
         </span>
       </div>
@@ -63,14 +63,14 @@ const TodaysProgressChild: React.FC = () => {
   }, [fetchUserHabit]);
 
   if (loading) {
-    return <div className="text-zinc-500">Loading progress...</div>;
+    return <div className="text-ui-text-muted">Loading progress...</div>;
   }
   if (error) {
     return <div className="text-red-500">{error}</div>;
   }
 
   if (!user_habits || user_habits.length === 0) {
-    return <div className="text-zinc-500">No progress found.</div>;
+    return <div className="text-ui-text-muted">No progress found.</div>;
   }
 
   return (

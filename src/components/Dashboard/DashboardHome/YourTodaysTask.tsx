@@ -42,7 +42,7 @@ const YourTodaysTaskChild: React.FC = () => {
 
   return (
     <>
-      {loading && <div className="text-xs text-zinc-400">Loading...</div>}
+      {loading && <div className="text-xs text-ui-text-faded">Loading...</div>}
       {error && <div className="text-xs text-red-500">{error}</div>}
       <TaskList
         tasks={todaysTasks}

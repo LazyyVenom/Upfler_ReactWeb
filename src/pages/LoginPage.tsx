@@ -45,7 +45,7 @@ function LoginInputFields() {
         }
       />
       <button
-        className="bg-zinc-800 text-white py-3 rounded-lg disabled:opacity-50 hover:bg-zinc-700 transition"
+        className="bg-ui-bold text-ui-text-inverse py-3 rounded-lg disabled:opacity-50 hover:bg-ui-accent-bold transition"
         onClick={performLogin}
         disabled={loading}
       >

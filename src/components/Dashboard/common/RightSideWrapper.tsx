@@ -16,9 +16,9 @@ function RightSideWrapper({
   edit_redirect,
 }: RightSideWrapperProps) {
   return (
-    <div className="w-full flex flex-col items-start p-4 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 mb-4 transition-colors duration-200">
+    <div className="w-full flex flex-col items-start p-4 rounded-xl border border-ui-border bg-ui-surface-raised mb-4 transition-colors duration-200">
       <div className="flex items-center justify-between w-full mb-2">
-        <div className="text-lg text-zinc-800 dark:text-zinc-100">
+        <div className="text-lg text-ui-text">
           {heading}
         </div>
         {is_owner && edit_redirect && (

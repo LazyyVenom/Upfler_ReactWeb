@@ -16,7 +16,7 @@ function PublishingTypeBadge({
 }) {
   const { icon, label } = CONFIG[publishing_type];
   return (
-    <span className="inline-flex items-center gap-1 text-xs font-medium px-1.5 py-0.75 rounded-full border border-zinc-300 dark:border-zinc-600 text-zinc-500 dark:text-zinc-400 leading-none">
+    <span className="inline-flex items-center gap-1 text-xs font-medium px-1.5 py-0.75 rounded-full border border-ui-border-bold text-ui-text-muted leading-none">
       {icon}
       {label}
     </span>

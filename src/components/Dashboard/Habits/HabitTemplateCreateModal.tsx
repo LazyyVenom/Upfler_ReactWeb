@@ -97,7 +97,7 @@ function HabitTemplateCreateModal({ onClose }: { onClose?: () => void }) {
           <button
             type="submit"
             disabled={loading}
-            className="px-4 py-2 bg-amber-500 text-white rounded hover:bg-amber-600 transition"
+            className="px-4 py-2 bg-amber-500 text-ui-text-inverse rounded hover:bg-amber-600 transition"
           >
             {loading ? "Creating..." : "Create"}
           </button>

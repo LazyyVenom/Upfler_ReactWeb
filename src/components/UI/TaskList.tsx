@@ -22,10 +22,10 @@ function TaskList({
   emptyText = "No tasks found.",
 }: TaskListProps) {
   if (tasks.length === 0)
-    return <p className="text-sm text-zinc-500 italic">{emptyText}</p>;
+    return <p className="text-sm text-ui-text-muted italic">{emptyText}</p>;
 
   return (
-    <ul className="pl-2 text-zinc-700 dark:text-zinc-200">
+    <ul className="pl-2 text-ui-text-secondary">
       {tasks.map((task, i) => (
         <li key={task.id ?? i} className="mb-2 text-sm flex items-center gap-2">
           <input
@@ -42,7 +42,7 @@ function TaskList({
           <span
             className={
               task.completed
-                ? "line-through text-zinc-400 dark:text-zinc-600"
+                ? "line-through text-ui-text-faded"
                 : ""
             }
           >

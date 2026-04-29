@@ -18,7 +18,7 @@ function LandingFeatureShowCaseIcon({
   icon,
 }: LandingFeatureShowCaseIconData) {
   return (
-    <div className="flex flex-col text-zinc-200 items-center">
+    <div className="flex flex-col text-ui-text-secondary items-center">
       {cloneElement(icon, {
         size: 20,
       })}
@@ -69,13 +69,13 @@ function LandingSection() {
     >
       <div className="align-middle flex flex-col items-center">
         <img src={logoGif} alt="loa_logo" width={250} />
-        <div className="text-center text-3xl sm:text-5xl font-semibold  text-white pt-6 pb-2">
+        <div className="text-center text-3xl sm:text-5xl font-semibold  text-ui-text-inverse pt-6 pb-2">
           Lore Of Ambition
         </div>
-        <div className="text-center max-w-2/3 text-xl sm:text-2xl text-zinc-100 py-1">
+        <div className="text-center max-w-2/3 text-xl sm:text-2xl text-ui-text py-1">
           Productive Social Media:
         </div>
-        <div className="text-center max-w-4/5 text-md sm:text-xl text-zinc-400 pb-5">
+        <div className="text-center max-w-4/5 text-md sm:text-xl text-ui-text-faded pb-5">
           A place for people to grow and support others to grow as well. No
           brainrot no shit posting only progress
         </div>
@@ -84,7 +84,7 @@ function LandingSection() {
           <motion.div
             initial={{ scale: 1 }}
             whileHover={{ scale: 1.05 }}
-            className="bg-white py-3 px-5 rounded-4xl border-2 border-amber-600 flex flex-row gap-3 items-center text-md"
+            className="bg-ui-surface py-3 px-5 rounded-4xl border-2 border-amber-600 flex flex-row gap-3 items-center text-md"
           >
             Join Our Community <FaFireAlt />
           </motion.div>

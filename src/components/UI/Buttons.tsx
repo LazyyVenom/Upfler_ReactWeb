@@ -13,8 +13,8 @@ export function DarkButton({
   ...props
 }: ButtonProps) {
   const activeStyles = isActive
-    ? "text-white dark:text-black bg-zinc-600 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-300"
-    : "text-white dark:text-white bg-zinc-800 hover:bg-zinc-600 dark:bg-zinc-400 dark:hover:bg-zinc-500";
+    ? "text-ui-text-inverse bg-ui-accent hover:bg-ui-accent-bold"
+    : "text-ui-text-inverse bg-ui-bold hover:bg-ui-accent-bold";
 
   return (
     <button
@@ -36,8 +36,8 @@ export function OutlineButton({
   return (
     <button
       className={`px-4 py-1.5 text-sm font-medium rounded-xl
-        border border-zinc-300 dark:border-zinc-600
-        hover:bg-zinc-100 dark:hover:bg-zinc-700
+        border border-ui-border-bold
+        hover:bg-ui-hover
         transition disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
       {...props}
     >

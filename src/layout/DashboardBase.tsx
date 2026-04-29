@@ -9,12 +9,12 @@ function DashboardBase({ main, right }: Props) {
   return (
     <>
       <div className="w-full h-full overflow-y-auto">
-        <div className="flex flex-col gap-2 h-full bg-white dark:bg-zinc-900 transition-colors duration-200">
+        <div className="flex flex-col gap-2 h-full bg-ui-surface transition-colors duration-200">
           {main}
         </div>
       </div>
       <div className="w-[25%] h-full">
-        <div className="h-full p-4 flex flex-col border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 transition-colors duration-200">
+        <div className="h-full p-4 flex flex-col border border-ui-border-subtle bg-ui-surface transition-colors duration-200">
           {right}
         </div>
       </div>

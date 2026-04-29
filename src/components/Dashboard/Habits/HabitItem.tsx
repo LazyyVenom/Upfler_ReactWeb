@@ -13,9 +13,9 @@ interface HabitItemProps {
 function ProgressBar({ value, target }: { value: number; target: number }) {
   const percent = target > 0 ? Math.min((value / target) * 100, 100) : 0;
   return (
-    <div className="w-full bg-zinc-200 dark:bg-zinc-700 rounded-full h-2 my-1 overflow-hidden">
+    <div className="w-full bg-ui-active rounded-full h-2 my-1 overflow-hidden">
       <div
-        className={`h-full rounded-full transition-all duration-300 ${"bg-zinc-800 dark:bg-zinc-100"}`}
+        className={`h-full rounded-full transition-all duration-300 ${"bg-ui-bold"}`}
         style={{ width: `${percent}%` }}
       />
     </div>
@@ -65,12 +65,12 @@ function HabitItem({ habit }: HabitItemProps) {
     <>
       {showModal && (
         <Modal onClose={() => setShowModal(false)}>
-          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 mb-4">
+          <h2 className="text-base font-semibold text-ui-text mb-4">
             Log: {habit.name}
           </h2>
           <div className="flex flex-col gap-3 text-left mb-2">
             <div>
-              <label className="text-xs text-zinc-500 dark:text-zinc-400 mb-1 block">
+              <label className="text-xs text-ui-text-muted mb-1 block">
                 Value ({habit.unit_abbreviation})
               </label>
               <input
@@ -78,11 +78,11 @@ function HabitItem({ habit }: HabitItemProps) {
                 value={logValue}
                 onChange={(e) => setLogValue(e.target.value)}
                 placeholder={`e.g. ${habit.target_value}`}
-                className="w-full px-3 py-1.5 text-sm rounded-lg border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-zinc-400"
+                className="w-full px-3 py-1.5 text-sm rounded-lg border border-ui-border-bold bg-ui-surface-raised text-ui-text focus:outline-none focus:ring-1 focus:ring-ui-border-bold"
               />
             </div>
             <div>
-              <label className="text-xs text-zinc-500 dark:text-zinc-400 mb-1 block">
+              <label className="text-xs text-ui-text-muted mb-1 block">
                 Note (optional)
               </label>
               <input
@@ -90,7 +90,7 @@ function HabitItem({ habit }: HabitItemProps) {
                 value={logNote}
                 onChange={(e) => setLogNote(e.target.value)}
                 placeholder="Add a note..."
-                className="w-full px-3 py-1.5 text-sm rounded-lg border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-zinc-400"
+                className="w-full px-3 py-1.5 text-sm rounded-lg border border-ui-border-bold bg-ui-surface-raised text-ui-text focus:outline-none focus:ring-1 focus:ring-ui-border-bold"
               />
             </div>
             {error && <p className="text-xs text-red-500">{error}</p>}
@@ -104,13 +104,13 @@ function HabitItem({ habit }: HabitItemProps) {
           </DarkButton>
         </Modal>
       )}
-      <li className="border border-zinc-200 dark:border-zinc-700 rounded-xl p-4 bg-white dark:bg-zinc-800 flex flex-col gap-2">
+      <li className="border border-ui-border rounded-xl p-4 bg-ui-surface-raised flex flex-col gap-2">
         {/* Header */}
         <div className="flex flex-row">
           <div className="w-[90%]">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-semibold text-zinc-900 dark:text-zinc-100 text-base leading-tight">
+                <span className="font-semibold text-ui-text text-base leading-tight">
                   {habit.name}
                 </span>
                 {habit.streak > 0 && (
@@ -124,7 +124,7 @@ function HabitItem({ habit }: HabitItemProps) {
                 className={`text-xs font-medium px-2 py-0.5 rounded-full shrink-0 ${
                   isComplete
                     ? "bg-emerald-100 dark:bg-emerald-800 text-emerald-800 dark:text-emerald-200 border dark:border-emerald-200 border-emerald-800"
-                    : "bg-zinc-100 dark:bg-zinc-700 text-zinc-500 dark:text-zinc-400"
+                    : "bg-ui-hover text-ui-text-muted"
                 }`}
               >
                 {isComplete ? "Done" : `${percent}%`}
@@ -133,7 +133,7 @@ function HabitItem({ habit }: HabitItemProps) {
             {/* Progress bar */}
             <div>
               <ProgressBar value={habit.value} target={habit.target_value} />
-              <div className="flex justify-between text-xs text-zinc-500 dark:text-zinc-400">
+              <div className="flex justify-between text-xs text-ui-text-muted">
                 <span>
                   {habit.value} {habit.unit_abbreviation}
                 </span>

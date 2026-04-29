@@ -17,7 +17,7 @@ import ProfileElement from "./ProfileElement";
 
 function LogoTitle() {
   return (
-    <div className="flex w-full py-4 items-center gap-3 text-zinc-800 dark:text-zinc-100 text-lg justify-center border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 transition-colors duration-200">
+    <div className="flex w-full py-4 items-center gap-3 text-ui-text text-lg justify-center border-b border-ui-border-subtle bg-ui-surface transition-colors duration-200">
       <img
         src={logoSmall}
         alt="Loa_Logo"
@@ -35,10 +35,10 @@ function SearchInspiration() {
     <div className="flex w-full py-4 items-center justify-center">
       <div className="relative w-11/12 max-w-md">
         <div className="absolute inset-y-0 left-1 flex items-center pl-3 pointer-events-none">
-          <FaSearch className="w-4 h-4 text-zinc-400 dark:text-zinc-300" />
+          <FaSearch className="w-4 h-4 text-ui-text-faded" />
         </div>
         <input
-          className="block w-full rounded-full border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 py-2 pl-10 pr-4 text-sm text-zinc-800 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-400 focus:border-zinc-400 dark:focus:border-zinc-500 focus:outline-none"
+          className="block w-full rounded-full border border-ui-border-bold bg-ui-surface-inset py-2 pl-10 pr-4 text-sm text-ui-text placeholder-ui-text-faded focus:border-ui-border-bold focus:outline-none"
           type="text"
           placeholder="Search Inspiration"
         />
@@ -51,12 +51,12 @@ function LeftSection() {
   const { toggleTheme } = useThemeStore();
 
   return (
-    <div className="h-full min-w-55 max-w-xs flex flex-col border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 transition-colors duration-200">
+    <div className="h-full min-w-55 max-w-xs flex flex-col border border-ui-border-subtle bg-ui-surface transition-colors duration-200">
       <LogoTitle />
       <div className="flex flex-col gap-2 px-4 py-2">
         <button
           onClick={toggleTheme}
-          className="w-full py-2 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-100 font-medium mb-1 hover:bg-zinc-300 dark:hover:bg-zinc-700 transition"
+          className="w-full py-2 rounded bg-ui-active text-ui-text font-medium mb-1 hover:bg-ui-active transition"
         >
           test dark | light
         </button>

@@ -25,12 +25,12 @@ function Modal({ onClose, children, className = "" }: ModalProps) {
       onClick={handleOverlayClick}
     >
       <div
-        className={`bg-white dark:bg-zinc-800 p-8 rounded-lg min-w-75 text-center border-2 dark:border-zinc-600 border-amber-300 ${className}`}
+        className={`bg-ui-surface-raised p-8 rounded-lg min-w-75 text-center border-2 border-amber-300 ${className}`}
       >
         {children}
         <button
           onClick={onClose}
-          className="mt-6 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition"
+          className="mt-6 px-4 py-2 bg-blue-600 text-ui-text-inverse rounded hover:bg-blue-700 transition"
         >
           Close
         </button>

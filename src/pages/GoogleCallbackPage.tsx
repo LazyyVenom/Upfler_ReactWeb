@@ -24,8 +24,8 @@ const GoogleCallbackPage = () => {
   }, [navigate, setAccessToken, setRefreshToken]);
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-50">
-      <p className="text-xl text-zinc-600">Signing you in with Google...</p>
+    <div className="flex items-center justify-center min-h-screen bg-ui-base">
+      <p className="text-xl text-ui-text-secondary">Signing you in with Google...</p>
     </div>
   );
 };

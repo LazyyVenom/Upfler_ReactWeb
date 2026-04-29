@@ -20,10 +20,10 @@ function SearchInput({
     >
       <div className="relative">
         <div className="absolute inset-y-0 left-1 flex items-center pl-3 pointer-events-none">
-          <FaSearch className="w-4 h-4 text-zinc-400 dark:text-zinc-300" />
+          <FaSearch className="w-4 h-4 text-ui-text-faded" />
         </div>
         <input
-          className="block w-full rounded-full border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 py-2 pl-10 pr-4 text-sm text-zinc-800 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-400 focus:border-zinc-400 dark:focus:border-zinc-500 focus:outline-none"
+          className="block w-full rounded-full border border-ui-border-bold bg-ui-surface-inset py-2 pl-10 pr-4 text-sm text-ui-text placeholder-ui-text-faded focus:border-ui-border-bold focus:outline-none"
           type="text"
           value={value}
           onChange={onChange}

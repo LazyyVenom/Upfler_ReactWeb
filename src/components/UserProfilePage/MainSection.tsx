@@ -15,15 +15,15 @@ function UserGoals({
   is_owner: boolean;
 }) {
   if (goals.length === 0)
-    return <p className="text-sm text-zinc-500 italic">No goals set.</p>;
+    return <p className="text-sm text-ui-text-muted italic">No goals set.</p>;
   return (
     <ul className="flex flex-col gap-1.5">
       {goals.map((goal) => (
         <li
           key={goal.id}
-          className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300"
+          className="flex items-center gap-2 text-sm text-ui-text-secondary"
         >
-          <span className="h-1.5 w-1.5 rounded-full bg-zinc-400 dark:bg-zinc-500 shrink-0" />
+          <span className="h-1.5 w-1.5 rounded-full bg-ui-text-muted shrink-0" />
           <span className="flex-1">{goal.title}</span>
           {is_owner && goal.publishing_type && (
             <PublishingTypeBadge publishing_type={goal.publishing_type} />
@@ -57,11 +57,11 @@ function UserPageMainSection({
       ? "Follow Back"
       : "Follow";
   return (
-    <div className="flex flex-col gap-4 w-[70%] p-6 border border-zinc-200 dark:border-zinc-700 rounded-2xl">
+    <div className="flex flex-col gap-4 w-[70%] p-6 border border-ui-border rounded-2xl">
       {/* Profile header */}
       <div className="flex flex-row items-center justify-between w-full">
         <div className="flex flex-row items-center justify-start gap-6 min-w-3/5">
-          <div className="h-28 w-28 rounded-full flex items-center justify-center overflow-hidden shrink-0 bg-zinc-700 dark:bg-zinc-200">
+          <div className="h-28 w-28 rounded-full flex items-center justify-center overflow-hidden shrink-0 bg-ui-bold">
             <img
               src={userInfo.avatar_url}
               alt={userInfo.username}
@@ -71,25 +71,25 @@ function UserPageMainSection({
           </div>
           <div className="flex flex-col flex-1 min-w-0">
             <div className="text-3xl font-bold">{userInfo.name}</div>
-            <div className="text-md text-zinc-500 dark:text-zinc-400">
+            <div className="text-md text-ui-text-muted">
               @{userInfo.username}
             </div>
-            <div className="flex flex-row gap-3 text-md text-zinc-500 dark:text-zinc-400">
+            <div className="flex flex-row gap-3 text-md text-ui-text-muted">
               <Link
                 to={`/u/${userInfo.username}/followers`}
-                className="hover:text-zinc-800 dark:hover:text-zinc-200 transition"
+                className="hover:text-ui-text transition"
               >
-                <span className="font-semibold text-zinc-800 dark:text-zinc-200">
+                <span className="font-semibold text-ui-text">
                   {userInfo.followers}
                 </span>{" "}
                 Followers
               </Link>
-              <div className="text-zinc-300 dark:text-zinc-500">|</div>
+              <div className="text-ui-text-faded">|</div>
               <Link
                 to={`/u/${userInfo.username}/following`}
-                className="hover:text-zinc-800 dark:hover:text-zinc-200 transition"
+                className="hover:text-ui-text transition"
               >
-                <span className="font-semibold text-zinc-800 dark:text-zinc-200">
+                <span className="font-semibold text-ui-text">
                   {userInfo.following}
                 </span>{" "}
                 Following
@@ -118,7 +118,7 @@ function UserPageMainSection({
               </DarkButton>
               <OutlineButton>Compare</OutlineButton>
               <button
-                className="h-8 w-8 flex items-center justify-center rounded-full border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 transition"
+                className="h-8 w-8 flex items-center justify-center rounded-full border border-ui-border hover:bg-ui-hover text-ui-text-secondary transition"
                 title="More options"
                 aria-label="More options"
               >
@@ -128,7 +128,7 @@ function UserPageMainSection({
           ) : (
             <Link
               to={`/u/${userInfo.username}/edit`}
-              className="px-4 py-1.5 text-sm font-medium rounded-xl border border-zinc-300 dark:border-zinc-600 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition"
+              className="px-4 py-1.5 text-sm font-medium rounded-xl border border-ui-border-bold hover:bg-ui-hover transition"
             >
               Edit Profile
             </Link>
@@ -140,9 +140,9 @@ function UserPageMainSection({
       <div className="flex flex-col gap-2 mt-2">
         {/* Bio */}
         {userInfo.bio && (
-          <div className="p-4 border border-zinc-200 dark:border-zinc-700 rounded-2xl">
+          <div className="p-4 border border-ui-border rounded-2xl">
             <div className="text-lg">Bio</div>
-            <p className="text-md text-zinc-700 dark:text-zinc-300">
+            <p className="text-md text-ui-text-secondary">
               {userInfo.bio}
             </p>
           </div>
@@ -150,7 +150,7 @@ function UserPageMainSection({
 
         {/* Interests */}
         {userInfo.interests.length !== 0 && (
-          <div className="flex flex-col p-4 gap-2 border border-zinc-200 dark:border-zinc-700 rounded-2xl">
+          <div className="flex flex-col p-4 gap-2 border border-ui-border rounded-2xl">
             <div className="text-lg">Interests</div>
             <InterestChips interests={userInfo.interests ?? []} />
           </div>
@@ -158,7 +158,7 @@ function UserPageMainSection({
 
         {/* Goals */}
         {goals.length !== 0 && (
-          <div className="flex flex-col p-4 gap-2 border border-zinc-200 dark:border-zinc-700 rounded-2xl">
+          <div className="flex flex-col p-4 gap-2 border border-ui-border rounded-2xl">
             <div className="text-lg">Goals</div>
             <UserGoals goals={goals} is_owner={is_owner} />
           </div>

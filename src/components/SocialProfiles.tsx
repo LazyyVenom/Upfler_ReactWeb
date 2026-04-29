@@ -40,7 +40,7 @@ const PLATFORM_MAP: Record<string, { icon: IconType; label: string }> = {
 function SocialProfiles({ profiles }: { profiles: SocialProfile[] }) {
   if (profiles.length === 0)
     return (
-      <p className="text-sm text-zinc-500 italic">No social profiles linked.</p>
+      <p className="text-sm text-ui-text-muted italic">No social profiles linked.</p>
     );
 
   return (
@@ -60,10 +60,10 @@ function SocialProfiles({ profiles }: { profiles: SocialProfile[] }) {
             title={label}
             aria-label={label}
             className="h-9 w-9 flex items-center justify-center rounded-full
-              border border-zinc-200 dark:border-zinc-700
-              text-zinc-600 dark:text-zinc-300
-              hover:bg-zinc-100 dark:hover:bg-zinc-800
-              hover:text-zinc-900 dark:hover:text-white
+              border border-ui-border
+              text-ui-text-secondary
+              hover:bg-ui-hover
+              hover:text-ui-text
               transition text-base"
           >
             <Icon />

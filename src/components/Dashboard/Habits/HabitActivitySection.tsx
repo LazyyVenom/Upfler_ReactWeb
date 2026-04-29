@@ -97,9 +97,9 @@ function HabitActivitySection() {
 
   return (
     <div className="flex justify-center pb-6">
-      <div className="flex flex-col w-[95%] rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 p-6 transition-colors duration-200">
+      <div className="flex flex-col w-[95%] rounded-2xl border border-ui-border bg-ui-surface-raised p-6 transition-colors duration-200">
         {habits.length > 0 && (
-          <div className="flex gap-2 overflow-x-auto pb-3 mb-4 border-b border-zinc-200 dark:border-zinc-700">
+          <div className="flex gap-2 overflow-x-auto pb-3 mb-4 border-b border-ui-border">
             {habits.map((habit) => (
               <button
                 key={habit.template_id}
@@ -107,8 +107,8 @@ function HabitActivitySection() {
                 disabled={transitioning}
                 className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
                   selectedId === habit.template_id
-                    ? "bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900"
-                    : "bg-zinc-100 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-600"
+                    ? "bg-ui-bold text-ui-text-inverse"
+                    : "bg-ui-hover text-ui-text-secondary hover:bg-ui-active"
                 }`}
               >
                 {habit.name}
@@ -118,16 +118,16 @@ function HabitActivitySection() {
         )}
 
         <div className="flex items-center gap-2 mb-3">
-          <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+          <h3 className="text-sm font-semibold text-ui-text-secondary">
             Activity
             {!transitioning && activeHabit && (
-              <span className="ml-1 font-normal text-zinc-400 dark:text-zinc-500">
+              <span className="ml-1 font-normal text-ui-text-faded">
                 — {activeHabit.name}
               </span>
             )}
           </h3>
           {transitioning && (
-            <span className="text-xs text-zinc-400 dark:text-zinc-500 animate-pulse">
+            <span className="text-xs text-ui-text-faded animate-pulse">
               loading…
             </span>
           )}

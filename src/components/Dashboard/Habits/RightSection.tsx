@@ -19,15 +19,15 @@ export function HabitTemplateSmall({
 }: HabitTemplateSmallProps) {
   return (
     <Link to={`/habits/${template_id}`}>
-      <div className="flex items-center gap-3 p-2 border border-zinc-200 dark:border-zinc-700 rounded-xl bg-white dark:bg-zinc-800">
+      <div className="flex items-center gap-3 p-2 border border-ui-border rounded-xl bg-ui-surface-raised">
         {icon_url && (
           <img src={icon_url} alt="icon" className="w-8 h-8 rounded" />
         )}
         <div className="flex flex-col">
-          <span className="font-medium text-zinc-800 dark:text-zinc-100 text-sm">
+          <span className="font-medium text-ui-text text-sm">
             {name}
           </span>
-          <span className="text-xs text-zinc-500 dark:text-zinc-300">
+          <span className="text-xs text-ui-text-muted">
             {category}
           </span>
         </div>

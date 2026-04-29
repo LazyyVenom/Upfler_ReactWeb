@@ -3,10 +3,10 @@ import DashboardBase from "../layout/DashboardBase";
 function LearningsMainSection() {
   return (
     <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4 text-zinc-800 dark:text-zinc-100">
+      <h1 className="text-2xl font-bold mb-4 text-ui-text">
         Learnings
       </h1>
-      <p className="text-zinc-600 dark:text-zinc-300 mb-2">
+      <p className="text-ui-text-secondary mb-2">
         Track your learnings and progress.
       </p>
     </div>

@@ -11,11 +11,11 @@ const YourGoalsChild: React.FC = () => {
 
   return (
     <>
-      {loading && <div className="text-xs text-zinc-400">Loading...</div>}
+      {loading && <div className="text-xs text-ui-text-faded">Loading...</div>}
       {error && <div className="text-xs text-red-500">{error}</div>}
-      <ul className="list-disc pl-6 text-zinc-700 dark:text-zinc-200">
+      <ul className="list-disc pl-6 text-ui-text-secondary">
         {goals.length === 0 && !loading && (
-          <li className="text-xs text-zinc-400">No goals found!</li>
+          <li className="text-xs text-ui-text-faded">No goals found!</li>
         )}
         {goals.map((goal) => (
           <li key={goal.id} className="mb-1 text-sm">

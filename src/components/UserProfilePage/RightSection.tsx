@@ -49,7 +49,7 @@ function UserTasks({
 
     return (
       <>
-        {loading && <div className="text-xs text-zinc-400">Loading...</div>}
+        {loading && <div className="text-xs text-ui-text-faded">Loading...</div>}
         <TaskList
           tasks={todaysTasks}
           onToggle={(id, completed) =>
@@ -125,7 +125,7 @@ function UserPageRightSection({
   is_owner: boolean;
 }) {
   return (
-    <div className="flex flex-col w-[30%] border border-zinc-200 dark:border-zinc-700 p-4 ml-4 rounded-2xl">
+    <div className="flex flex-col w-[30%] border border-ui-border p-4 ml-4 rounded-2xl">
       <RightSideWrapper
         heading="Habits Progress"
         is_owner={is_owner}

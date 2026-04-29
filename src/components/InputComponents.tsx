@@ -21,7 +21,7 @@ function InputComponents({
 }: InputComponentsType) {
   return (
     <div className="flex flex-col gap-2 w-full">
-      <label className="text-2xl text-zinc-600 mb-1" htmlFor={input_id}>
+      <label className="text-2xl text-ui-text-secondary mb-1" htmlFor={input_id}>
         {label}:{" "}
       </label>
       <input
@@ -32,7 +32,7 @@ function InputComponents({
         className={`px-3 py-3 border text-xl rounded-lg w-full focus:outline-none focus:ring-2 transition-all ${
           error
             ? "border-red-400 focus:ring-red-300"
-            : "border-zinc-500 focus:ring-zinc-400"
+            : "border-ui-border-bold focus:ring-ui-border-bold"
         }`}
         type={is_password ? "password" : "text"}
         value={value}

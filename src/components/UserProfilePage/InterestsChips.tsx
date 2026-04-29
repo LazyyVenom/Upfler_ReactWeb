@@ -2,13 +2,13 @@ import type { Interest } from "../../types/userInfo";
 
 function InterestChips({ interests }: { interests: Interest[] }) {
   if (interests.length === 0)
-    return <p className="text-sm text-zinc-500 italic">No interests added.</p>;
+    return <p className="text-sm text-ui-text-muted italic">No interests added.</p>;
   return (
     <div className="flex flex-wrap gap-2">
       {interests.map((interest: Interest) => (
         <span
           key={interest.id}
-          className="flex items-center gap-1.5 px-3 py-1 text-sm rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300"
+          className="flex items-center gap-1.5 px-3 py-1 text-sm rounded-full bg-ui-hover text-ui-text-secondary"
         >
           <img
             src={interest.icon_url}

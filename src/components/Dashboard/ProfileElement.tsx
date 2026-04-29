@@ -22,18 +22,18 @@ function XpBar({
   return (
     <div className="flex flex-col items-center w-full gap-0">
       <div className="flex flex-row items-center justify-center gap-1">
-        <span className="text-lg font-semibold text-zinc-700 dark:text-zinc-100 text-center">
+        <span className="text-lg font-semibold text-ui-text text-center">
           {current_tier}
         </span>
-        <span className="text-sm font-semibold text-zinc-700 dark:text-zinc-100 text-center">
+        <span className="text-sm font-semibold text-ui-text text-center">
           (LVL {current_level})
         </span>
       </div>
-      <div className="w-full flex items-center justify-center gap-2 text-xs dark:text-zinc-300">
+      <div className="w-full flex items-center justify-center gap-2 text-xs">
         <span>{cur_xp}XP</span>
-        <div className="w-32 bg-zinc-300 dark:bg-zinc-700 rounded h-2 overflow-hidden">
+        <div className="w-32 bg-ui-active rounded h-2 overflow-hidden">
           <div
-            className="bg-zinc-800 dark:bg-white h-2 rounded transition-all"
+            className="bg-ui-bold h-2 rounded transition-all"
             style={{ width: `${percent}%` }}
           />
         </div>
@@ -66,11 +66,11 @@ function Profile({ name, avatar_url, username }: ProfileProps) {
             height={40}
             src={avatar_url}
             alt="Sample Avatar"
-            className="rounded-full object-cover border-2 border-zinc-300 dark:border-zinc-600"
+            className="rounded-full object-cover border-2 border-ui-border-bold"
           />
           <div className="flex flex-col gap-0 overflow-hidden">
             <div className="text-md">{name}</div>
-            <div className="text-sm text-zinc-500 dark:text-zinc-300">
+            <div className="text-sm text-ui-text-muted">
               @{username}
             </div>
           </div>
@@ -78,7 +78,7 @@ function Profile({ name, avatar_url, username }: ProfileProps) {
       </a>
       <button
         onClick={handleLogout}
-        className="p-3 hover:cursor-pointer dark:text-zinc-100"
+        className="p-3 hover:cursor-pointer "
       >
         <MdLogout size={20} />
       </button>
@@ -106,14 +106,14 @@ function ProfileElement() {
     <div>LOADING...</div>
   ) : (
     <div className="flex flex-col items-center w-full gap-4">
-      <hr className="w-full border-zinc-300 dark:border-zinc-700" />
+      <hr className="w-full border-ui-border-bold" />
       <XpBar
         cur_xp={xp}
         required_xp={required_xp}
         current_level={level}
         current_tier={tier}
       />
-      <hr className="w-full border-zinc-300 dark:border-zinc-700" />
+      <hr className="w-full border-ui-border-bold" />
       <Profile
         name={first_name + " " + last_name}
         avatar_url={avatar_url ? avatar_url : "/sample.png"}

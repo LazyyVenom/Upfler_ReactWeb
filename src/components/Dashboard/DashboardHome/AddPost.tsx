@@ -37,23 +37,23 @@ const postButtons: PostButton[] = [
 function AddPost() {
   return (
     <div className="w-full flex justify-center py-6">
-      <div className="flex flex-row w-[95%] rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-6 py-4 gap-6 items-center transition-colors duration-200">
+      <div className="flex flex-row w-[95%] rounded-2xl border border-ui-border bg-ui-surface-raised px-6 py-4 gap-6 items-center transition-colors duration-200">
         <img
           width={40}
           height={40}
           src="/sample.png"
           alt="Sample Avatar"
-          className="rounded-full object-cover border-2 border-zinc-300 dark:border-zinc-600"
+          className="rounded-full object-cover border-2 border-ui-border-bold"
         />
         <div className="flex flex-col flex-1">
-          <div className="text-sm dark:text-white mb-1">
+          <div className="text-sm mb-1">
             Share your progress...
           </div>
           <div className="flex flex-row flex-wrap gap-3 mt-2">
             {postButtons.map((btn) => (
               <button
                 key={btn.label}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors text-sm font-medium text-zinc-800 dark:text-zinc-100`}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg border border-ui-border bg-ui-surface-raised hover:bg-ui-hover transition-colors text-sm font-medium text-ui-text`}
               >
                 {btn.icon} {btn.label}
               </button>

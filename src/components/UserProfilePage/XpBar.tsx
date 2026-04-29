@@ -19,18 +19,18 @@ function XpBar({
         <span className="text-sm">
           {level_name} &middot; {tier}
         </span>
-        <span className="text-sm text-zinc-500 dark:text-zinc-400">
+        <span className="text-sm text-ui-text-muted">
           (Level {level})
         </span>
       </div>
       <div className="flex items-center gap-2">
-        <div className="flex-1 h-2.5 rounded-full bg-zinc-200 dark:bg-zinc-700 overflow-hidden">
+        <div className="flex-1 h-2.5 rounded-full bg-ui-active overflow-hidden">
           <div
-            className="h-full bg-black dark:bg-zinc-100 rounded-full"
+            className="h-full bg-ui-bold rounded-full"
             style={{ width: `${percent}%`, transition: "width 0.3s" }}
           />
         </div>
-        <span className="text-xs text-zinc-500 dark:text-zinc-400 shrink-0">
+        <span className="text-xs text-ui-text-muted shrink-0">
           {xp} / {required_xp || "?"} XP
         </span>
       </div>

@@ -92,8 +92,8 @@ function HabitTemplateModal() {
                     key={opt.value}
                     className={`px-3 py-1 rounded-full border cursor-pointer transition-all ${
                       publishingType === opt.value
-                        ? "bg-blue-600 text-white border-blue-600"
-                        : "bg-white text-blue-600 border-blue-600 hover:bg-blue-100"
+                        ? "bg-blue-600 text-ui-text-inverse border-blue-600"
+                        : "bg-ui-surface text-blue-600 border-blue-600 hover:bg-blue-100"
                     }`}
                   >
                     <input
@@ -130,8 +130,8 @@ function HabitTemplateModal() {
                     key={opt.value}
                     className={`px-3 py-1 rounded-full border cursor-pointer transition-all ${
                       targetType === opt.value
-                        ? "bg-green-600 text-white border-green-600"
-                        : "bg-white text-green-600 border-green-600 hover:bg-green-100"
+                        ? "bg-green-600 text-ui-text-inverse border-green-600"
+                        : "bg-ui-surface text-green-600 border-green-600 hover:bg-green-100"
                     }`}
                   >
                     <input
@@ -149,7 +149,7 @@ function HabitTemplateModal() {
             </div>
 
             <button
-              className="mt-2 px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition"
+              className="mt-2 px-4 py-2 bg-green-600 text-ui-text-inverse rounded hover:bg-green-700 transition"
               onClick={handleTakeHabit}
             >
               Take this Habit Template
@@ -160,7 +160,7 @@ function HabitTemplateModal() {
           </div>
         </>
       ) : (
-        <p className="text-gray-500">Loading habit template details...</p>
+        <p className="text-ui-text-muted">Loading habit template details...</p>
       )}
     </Modal>
   );
