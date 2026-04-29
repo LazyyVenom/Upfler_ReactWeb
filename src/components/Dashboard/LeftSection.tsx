@@ -25,7 +25,7 @@ function LogoTitle() {
         height={30}
         className="rounded-full"
       />
-      <span className="tracking-wide">Lore Of Ambition</span>
+      <span className="tracking-wide">Upfler</span>
     </div>
   );
 }

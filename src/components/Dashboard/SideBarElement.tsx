@@ -12,7 +12,7 @@ function SideBarElement({ title, link, icon }: SideBarElementProp) {
     <NavLink
       to={link}
       className={({ isActive }) =>
-        `flex w-full items-center gap-3 text-base px-4 py-2 rounded-lg transition-colors focus:outline-none ` +
+        `flex w-full items-center gap-3 text-lg px-4 py-2 rounded-lg transition-colors focus:outline-none ` +
         (isActive
           ? "text-ui-text-inverse bg-ui-bold"
           : "text-ui-text hover:bg-ui-active")

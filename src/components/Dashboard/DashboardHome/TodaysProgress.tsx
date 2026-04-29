@@ -66,7 +66,7 @@ const TodaysProgressChild: React.FC = () => {
     return <div className="text-ui-text-muted">Loading progress...</div>;
   }
   if (error) {
-    return <div className="text-red-500">{error}</div>;
+    return <div className="text-red-500 text-xs">{error}</div>;
   }
 
   if (!user_habits || user_habits.length === 0) {

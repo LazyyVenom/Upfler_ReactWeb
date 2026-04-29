@@ -35,26 +35,26 @@ const people: Person[] = [
 
 const PeopleWithYourInterestsChild: React.FC = () => {
   return (
-    <ul className="pl-2 text-ui-text-secondary w-full">
+    <ul className="text-ui-text-secondary w-full">
       {people.map((person, idx) => (
-        <li key={idx} className="mb-3 text-sm flex items-center gap-3">
-          <img
-            src={person.avatarUrl}
-            alt={person.username + " avatar"}
-            className="w-8 h-8 rounded-full object-cover border border-ui-border-bold"
-          />
-          <a href={person.profileUrl} target="_blank" rel="noopener noreferrer">
-            <div className="flex flex-col gap-0">
+        <a href={person.profileUrl} target="_blank" rel="noopener noreferrer">
+          <li
+            key={idx}
+            className="mb-3 text-md flex items-center gap-3 border border-ui-border rounded-2xl px-3 py-2"
+          >
+            <img
+              src={person.avatarUrl}
+              alt={person.username + " avatar"}
+              className="w-10 h-10 rounded-full object-cover flex flex-row"
+            />
+            <div className="flex flex-col justify-start">
               <div>{person.name}</div>
-              <div className="text-xs text-ui-text-muted">
-                {person.username}
+              <div className="text-sm text-ui-text-muted">
+                @{person.username}
               </div>
             </div>
-          </a>
-          <span className="text-xs text-ui-text-muted ml-2">
-            ({person.interests.join(", ")})
-          </span>
-        </li>
+          </li>
+        </a>
       ))}
     </ul>
   );
@@ -64,7 +64,7 @@ function PeopleWithYourInterests() {
   return (
     <RightSideWrapper
       children={<PeopleWithYourInterestsChild />}
-      heading="People With Your Interests"
+      heading="Cool People"
     />
   );
 }
