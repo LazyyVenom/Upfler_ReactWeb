@@ -69,8 +69,8 @@ function LandingSection() {
     >
       <div className="align-middle flex flex-col items-center">
         <img src={logoGif} alt="loa_logo" width={250} />
-        <div className="text-center text-3xl sm:text-5xl font-semibold  text-ui-text-inverse pt-6 pb-2">
-          Lore Of Ambition
+        <div className="text-center text-3xl sm:text-5xl font-semibold text-ui-text pt-6 pb-2">
+          UpFler
         </div>
         <div className="text-center max-w-2/3 text-xl sm:text-2xl text-ui-text py-1">
           Productive Social Media:
@@ -84,7 +84,7 @@ function LandingSection() {
           <motion.div
             initial={{ scale: 1 }}
             whileHover={{ scale: 1.05 }}
-            className="bg-ui-surface py-3 px-5 rounded-4xl border-2 border-amber-600 flex flex-row gap-3 items-center text-md"
+            className="py-3 px-5 rounded-4xl border-2 border-amber-600 flex flex-row gap-3 items-center text-md text-ui-text"
           >
             Join Our Community <FaFireAlt />
           </motion.div>

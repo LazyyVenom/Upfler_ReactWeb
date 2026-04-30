@@ -16,7 +16,7 @@ function getInitialTheme(): Theme {
       ? "dark"
       : "light";
   } catch {
-    return "light";
+    return "dark";
   }
 }
 

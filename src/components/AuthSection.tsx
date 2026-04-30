@@ -17,7 +17,7 @@ function AuthPageGen({ Inputs, isLogin }: InputFieldsSetType) {
     <div className="px-10 py-20 lg:py-40 md:py-20 md:px-50 lg:px-80">
       <div className="bg-ui-surface flex flex-col lg:p-23 md:p-10 p-7 lg:text-3xl text-2xl gap-3 rounded-xl">
         <div className="flex flex-col py-5 gap-2">
-          <h1 className="text-4xl lg:text-5xl font-bold">
+          <h1 className="text-4xl lg:text-5xl font-bold text-ui-text">
             {isLogin ? "Welcome Back" : "Hey There"}
           </h1>
           <p>

@@ -13,7 +13,7 @@ function DashboardBase({ main, right }: Props) {
           {main}
         </div>
       </div>
-      <div className="w-[25%] h-full">
+      <div className="w-[40%] h-full">
         <div className="h-full p-4 flex flex-col border border-ui-border-subtle bg-ui-surface transition-colors duration-200">
           {right}
         </div>

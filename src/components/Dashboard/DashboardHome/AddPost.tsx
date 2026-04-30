@@ -46,9 +46,7 @@ function AddPost() {
           className="rounded-full object-cover border-2 border-ui-border-bold"
         />
         <div className="flex flex-col flex-1">
-          <div className="text-sm mb-1">
-            Share your progress...
-          </div>
+          <div className="text-md mb-1">Share your progress...</div>
           <div className="flex flex-row flex-wrap gap-3 mt-2">
             {postButtons.map((btn) => (
               <button
