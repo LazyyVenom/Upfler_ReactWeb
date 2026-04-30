@@ -3,26 +3,36 @@ import AuthPageGen from "../components/AuthSection";
 import { useAuthStore } from "../store/authStore";
 import { useState, useEffect } from "react";
 
-type Fields = "firstName" | "lastName" | "username" | "email" | "password" | "confirmPassword";
+type Fields =
+  | "firstName"
+  | "lastName"
+  | "username"
+  | "email"
+  | "password"
+  | "confirmPassword";
 
 function validate(
   field: Fields,
   value: string,
-  extra?: { password?: string }
+  extra?: { password?: string },
 ): string | null {
   switch (field) {
     case "firstName":
     case "lastName": {
       const label = field === "firstName" ? "First name" : "Last name";
       if (!value.trim()) return `${label} is required`;
-      if (!/^[A-Za-z]+$/.test(value.trim())) return `${label} can only contain letters`;
-      if (value.trim().length < 2) return `${label} must be at least 2 characters`;
+      if (!/^[A-Za-z]+$/.test(value.trim()))
+        return `${label} can only contain letters`;
+      if (value.trim().length < 2)
+        return `${label} must be at least 2 characters`;
       return null;
     }
     case "username":
       if (!value.trim()) return "Username is required";
-      if (value.trim().length < 3) return "Username must be at least 3 characters";
-      if (value.trim().length > 20) return "Username must be 20 characters or fewer";
+      if (value.trim().length < 3)
+        return "Username must be at least 3 characters";
+      if (value.trim().length > 20)
+        return "Username must be 20 characters or fewer";
       if (!/^[A-Za-z0-9_]+$/.test(value.trim()))
         return "Username can only contain letters, numbers, and underscores";
       return null;
@@ -34,9 +44,12 @@ function validate(
     case "password":
       if (!value) return "Password is required";
       if (value.length < 8) return "Password must be at least 8 characters";
-      if (!/[A-Z]/.test(value)) return "Password must contain at least one uppercase letter";
-      if (!/[a-z]/.test(value)) return "Password must contain at least one lowercase letter";
-      if (!/[0-9]/.test(value)) return "Password must contain at least one number";
+      if (!/[A-Z]/.test(value))
+        return "Password must contain at least one uppercase letter";
+      if (!/[a-z]/.test(value))
+        return "Password must contain at least one lowercase letter";
+      if (!/[0-9]/.test(value))
+        return "Password must contain at least one number";
       return null;
     case "confirmPassword":
       if (!value) return "Please confirm your password";
@@ -81,9 +94,16 @@ function SignupInputFields() {
 
   function performRegister() {
     setSubmitAttempted(true);
-    const allFields: Fields[] = ["firstName", "lastName", "username", "email", "password", "confirmPassword"];
-    const hasError = allFields.some((f) =>
-      validate(f, fields[f], { password: fields.password }) !== null
+    const allFields: Fields[] = [
+      "firstName",
+      "lastName",
+      "username",
+      "email",
+      "password",
+      "confirmPassword",
+    ];
+    const hasError = allFields.some(
+      (f) => validate(f, fields[f], { password: fields.password }) !== null,
     );
     if (hasError) return;
     register({
@@ -159,10 +179,10 @@ function SignupInputFields() {
       />
       <button
         className="bg-ui-bold text-ui-text-inverse py-3 rounded-lg hover:cursor-pointer disabled:opacity-50 hover:bg-ui-accent-bold transition"
-        onClick={performRegister}
+        // onClick={performRegister}
         disabled={loading}
       >
-        {loading ? "Creating Account..." : "Sign Up"}
+        {loading ? "Creating Account..." : "Will Start Later"}
       </button>
     </div>
   );
