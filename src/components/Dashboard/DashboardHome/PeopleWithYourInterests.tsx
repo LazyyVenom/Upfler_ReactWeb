@@ -37,24 +37,29 @@ const PeopleWithYourInterestsChild: React.FC = () => {
   return (
     <ul className="text-ui-text-secondary w-full">
       {people.map((person, idx) => (
-        <a href={person.profileUrl} target="_blank" rel="noopener noreferrer">
-          <li
-            key={idx}
-            className="mb-3 text-md flex items-center gap-3 border border-ui-border rounded-2xl px-3 py-2"
-          >
-            <img
-              src={person.avatarUrl}
-              alt={person.username + " avatar"}
-              className="w-10 h-10 rounded-full object-cover flex flex-row"
-            />
-            <div className="flex flex-col justify-start">
-              <div>{person.name}</div>
-              <div className="text-sm text-ui-text-muted">
-                @{person.username}
+        <li
+          key={idx}
+          className="mb-2 text-md flex justify-between border border-ui-border rounded-2xl px-3 py-2"
+        >
+          <a href={person.profileUrl} target="_blank" rel="noopener noreferrer">
+            <div className="flex gap-2">
+              <img
+                src={person.avatarUrl}
+                alt={person.username + " avatar"}
+                className="w-10 h-10 rounded-full object-cover flex flex-row"
+              />
+              <div className="flex flex-col justify-start">
+                <div>{person.name}</div>
+                <div className="text-sm text-ui-text-muted">
+                  @{person.username}
+                </div>
               </div>
             </div>
-          </li>
-        </a>
+          </a>
+          <div className="flex items-center my-2 px-3 text-sm text-ui-text-inverse bg-amber-50 rounded-full">
+            Follow
+          </div>
+        </li>
       ))}
     </ul>
   );

@@ -38,7 +38,7 @@ function SearchInspiration() {
           <FaSearch className="w-4 h-4 text-ui-text-faded" />
         </div>
         <input
-          className="block w-full rounded-full border border-ui-border-bold bg-ui-surface-inset py-2 pl-10 pr-4 text-sm text-ui-text placeholder-ui-text-faded focus:border-ui-border-bold focus:outline-none"
+          className="block w-full rounded-full border border-ui-border-bold bg-ui-surface-inset py-2 pl-10 pr-4 text-sm placeholder-ui-text-faded focus:border-ui-text-muted focus:outline-none"
           type="text"
           placeholder="Search Inspiration"
         />
