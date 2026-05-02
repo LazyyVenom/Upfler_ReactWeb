@@ -14,7 +14,6 @@ interface HeatmapProps {
   loading?: boolean;
 }
 
-// ── Pixel font (5 rows tall, rows map to Sun=0…Sat=6) ─────────────────────────
 const PIXEL_FONT: Record<string, number[][]> = {
   L: [
     [1, 0, 0, 0],
@@ -178,22 +177,18 @@ function Heatmap({ stats, loading = false }: HeatmapProps) {
   const start = new Date(activeStats.start_date);
   const end = new Date(activeStats.end_date);
 
-  // Pad start back to Sunday of its week
   const paddedStart = addDays(start, -start.getDay());
 
-  // Build list of all days from paddedStart to end
   const allDays: Date[] = [];
   let cur = paddedStart;
   while (cur <= end) {
     allDays.push(new Date(cur));
     cur = addDays(cur, 1);
   }
-  // Ensure last week is complete (pad to Saturday)
   while (allDays[allDays.length - 1].getDay() !== 6) {
     allDays.push(addDays(allDays[allDays.length - 1], 1));
   }
 
-  // Group into weeks (columns)
   const weeks: Date[][] = [];
   for (let i = 0; i < allDays.length; i += 7) {
     weeks.push(allDays.slice(i, i + 7));
@@ -201,7 +196,6 @@ function Heatmap({ stats, loading = false }: HeatmapProps) {
 
   const max = Math.max(0, ...Object.values(activeStats.data));
 
-  // Month labels: place label at the first week a new month starts
   const monthLabels: { weekIdx: number; label: string }[] = [];
   weeks.forEach((week, wi) => {
     const firstDay = week[0];
@@ -226,7 +220,7 @@ function Heatmap({ stats, loading = false }: HeatmapProps) {
           {tooltip.text}
         </div>
       )}
-      <div className="inline-flex flex-col gap-1 min-w-max">
+      <div className="inline-flex flex-col gap-1 w-full">
         {/* Month labels */}
         <div className="flex ml-12">
           {weeks.map((_, wi) => {

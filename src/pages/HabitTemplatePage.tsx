@@ -1,9 +1,8 @@
 import DashboardBase from "../layout/DashboardBase";
 import HabitTemplateRightSection from "../components/Dashboard/Habits/RightSection";
 import HabitTemplateMainSectionChild from "../components/Dashboard/Habits/MainSection";
-import HabitActivitySection from "../components/Dashboard/Habits/HabitActivitySection";
+// import HabitActivitySection from "../components/Dashboard/Habits/HabitActivitySection";
 
-// ── Page sections ─────────────────────────────────────────────────────────────
 function HabitTemplateMainSection() {
   return (
     <>
@@ -15,7 +14,7 @@ function HabitTemplateMainSection() {
           <HabitTemplateMainSectionChild />
         </div>
       </div>
-      <HabitActivitySection />
+      {/* <HabitActivitySection /> */}
     </>
   );
 }

@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import Heatmap from "../../VisualAnalysis/Heatmap";
 import { useUserHabitDataStore } from "../../../store/userHabitProgressStore";
 
-// ── Seeded PRNG — deterministic, unique per habit ────────────────────────────
 function seededRandom(seed: number) {
   let s = seed | 0;
   return () => {
