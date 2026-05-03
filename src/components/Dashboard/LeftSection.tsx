@@ -51,7 +51,7 @@ function LeftSection() {
   const { toggleTheme } = useThemeStore();
 
   return (
-    <div className="h-full min-w-55 max-w-xs flex flex-col border border-ui-border-subtle bg-ui-surface transition-colors duration-200">
+    <div className="h-full min-w-55 flex flex-col border border-ui-border-subtle bg-ui-surface transition-colors duration-200">
       <LogoTitle />
       <div className="flex flex-col gap-2 px-4 py-2">
         <button
