@@ -9,8 +9,8 @@ type NavElementType = {
 function Logo() {
   return (
     <div className="flex row items-center gap-2 text-ui-text-inverse text-2xl">
-      <img src={logoSmall} alt="Loa_Logo" width={50} height={50} />
-      Lore Of Ambition
+      <img src={logoSmall} alt="UpFler Logo" width={50} height={50} />
+      UpFler
     </div>
   );
 }

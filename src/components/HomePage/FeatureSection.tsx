@@ -43,7 +43,7 @@ function FeatureSection() {
   return (
     <div className="flex flex-col p-20 text-ui-text-inverse text-2xl min-w-full justify-center items-center">
       <h1 className="text-4xl font-semibold pb-10">
-        Why Use Lore Of Ambition?
+        Why Use UpFler?
       </h1>
       <div className="flex flex-col">
         <FeatureItem

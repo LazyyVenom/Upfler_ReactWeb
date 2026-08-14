@@ -179,7 +179,7 @@ function SignupInputFields() {
       />
       <button
         className="bg-ui-bold text-ui-text-inverse py-3 rounded-lg hover:cursor-pointer disabled:opacity-50 hover:bg-ui-accent-bold transition"
-        // onClick={performRegister}
+        onClick={performRegister}
         disabled={loading}
       >
         {loading ? "Creating Account..." : "Will Start Later"}

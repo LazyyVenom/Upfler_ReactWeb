@@ -68,7 +68,7 @@ function LandingSection() {
       className="pb-15 pt-20"
     >
       <div className="align-middle flex flex-col items-center">
-        <img src={logoGif} alt="loa_logo" width={250} />
+        <img src={logoGif} alt="UpFler Logo" width={250} />
         <div className="text-center text-3xl sm:text-5xl font-semibold text-ui-text pt-6 pb-2">
           UpFler
         </div>
