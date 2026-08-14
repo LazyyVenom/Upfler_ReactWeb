@@ -240,7 +240,7 @@ export default function FeatureSection() {
                   href="/login"
                   className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3.5 rounded-xl font-medium text-base text-zinc-300 hover:text-white border border-zinc-700 hover:border-zinc-500 transition-all"
                 >
-                  Sign In
+                  Log In
                 </a>
               </div>
             </div>

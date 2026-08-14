@@ -41,12 +41,12 @@ export default function LandingNavBar() {
               )}
             </button>
 
-            {/* Sign In Link */}
+            {/* Log In Link */}
             <a
               href="/login"
               className="text-xs sm:text-sm font-medium px-3 py-1.5 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-50 transition-colors"
             >
-              Sign In
+              Log In
             </a>
 
             {/* Join CTA */}

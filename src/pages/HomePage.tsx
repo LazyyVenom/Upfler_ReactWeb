@@ -18,7 +18,7 @@ export function HomePage() {
           <span>© {new Date().getFullYear()} UpFler.</span>
           <div className="flex items-center gap-4">
             <a href="/login" className="hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors">
-              Sign In
+              Log In
             </a>
             <a href="/signup" className="hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors">
               Get Started

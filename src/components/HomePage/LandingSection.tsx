@@ -67,7 +67,7 @@ export default function LandingSection() {
             href="/login"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-2xl border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 font-semibold text-base hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-all active:scale-95"
           >
-            <span>Sign In</span>
+            <span>Log In</span>
             <FiArrowRight className="w-4 h-4" />
           </a>
 
