@@ -23,7 +23,7 @@ body,
 
 /* ─── Light theme tokens ───────────────────────── */
 :root {
-  --ui-base: #f4f4f5;
+  --ui-base: #fafafa;
   --ui-surface: #ffffff;
   --ui-surface-raised: #ffffff;
   --ui-surface-overlay: #e4e4e7;
@@ -43,9 +43,6 @@ body,
   --ui-border-subtle: #f4f4f5;
   --ui-border-bold: #a1a1aa;
 
-  --ui-accent: #18181b;
-  --ui-accent-muted: color-mix(in srgb, #18181b 10%, transparent);
-  --ui-accent-bold: #27272a;
 
   --ui-success: #22c55e;
   --ui-warning: #eab308;
@@ -75,9 +72,6 @@ body,
   --ui-border-subtle: #27272a;
   --ui-border-bold: #52525b;
 
-  --ui-accent: #e4e4e7;
-  --ui-accent-muted: color-mix(in srgb, #e4e4e7 10%, transparent);
-  --ui-accent-bold: #f4f4f5;
 
   --ui-success: #4ade80;
   --ui-warning: #facc15;
@@ -120,10 +114,6 @@ body,
   --color-ui-border-subtle: var(--ui-border-subtle);
   --color-ui-border-bold: var(--ui-border-bold);
 
-  /* Accent */
-  --color-ui-accent: var(--ui-accent);
-  --color-ui-accent-muted: var(--ui-accent-muted);
-  --color-ui-accent-bold: var(--ui-accent-bold);
 
   /* Status */
   --color-ui-success: var(--ui-success);

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuthStore } from "../store/authStore";
+import { useAuthStore } from "@/features/auth/store/authStore";
 
 const GoogleCallbackPage = () => {
   const navigate = useNavigate();
@@ -25,7 +25,9 @@ const GoogleCallbackPage = () => {
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-ui-base">
-      <p className="text-xl text-ui-text-secondary">Logging you in with Google...</p>
+      <p className="text-xl text-ui-text-secondary">
+        Logging you in with Google...
+      </p>
     </div>
   );
 };

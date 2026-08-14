@@ -1,57 +1,74 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import HomePage from "../pages/HomePage";
-import LoginPage from "../pages/LoginPage";
-import SignupPage from "../pages/SignupPage";
-import GoogleCallbackPage from "../pages/GoogleCallbackPage";
-import { PublicOnlyRoute } from "../components/PublicOnlyRoute";
-import { ProtectedRoute } from "../components/ProtectedRoute";
-import HabitTemplatePage from "../pages/HabitTemplatePage";
-import SocialPage from "../pages/SocialPage";
-import NotificationsPage from "../pages/NotificationsPage";
-import UpgradePage from "../pages/UpgradePage";
-import LeaderboardsPage from "../pages/LeaderboardsPage";
-import SavedPage from "../pages/SavedPage";
-import LearningsPage from "../pages/LearningsPage";
-import TasksPage from "../pages/TasksPage";
-import DashboardLayout from "../layout/DashboardLayout";
-import DashboardPage from "../pages/DashboardPage";
-import HabitTemplateModal from "../components/Dashboard/Habits/HabitTemplateModal";
-import NotFoundPage from "../pages/NotFoundPage";
-import HabitTemplateCreateModal from "../components/Dashboard/Habits/HabitTemplateCreateModal";
-import UserPage from "../pages/UserPage";
-import OtherPageLayout from "../layout/OtherPageLayout";
+import { PublicOnlyRoute } from "@/core/guards/PublicOnlyRoute";
+import { ProtectedRoute } from "@/core/guards/ProtectedRoute";
+import ErrorBoundary from "@/shared/components/ErrorBoundary/ErrorBoundary";
+import PageSkeleton from "@/shared/components/PageSkeleton/PageSkeleton";
+
+const HomePage = lazy(() => import("@/pages/HomePage"));
+const LoginPage = lazy(() => import("@/pages/LoginPage"));
+const SignupPage = lazy(() => import("@/pages/SignupPage"));
+const GoogleCallbackPage = lazy(() => import("@/pages/GoogleCallbackPage"));
+const DashboardPage = lazy(() => import("@/pages/DashboardPage"));
+const HabitTemplatePage = lazy(() => import("@/pages/HabitTemplatePage"));
+const TasksPage = lazy(() => import("@/pages/TasksPage"));
+const SocialPage = lazy(() => import("@/pages/SocialPage"));
+const NotificationsPage = lazy(() => import("@/pages/NotificationsPage"));
+const UpgradePage = lazy(() => import("@/pages/UpgradePage"));
+const LeaderboardsPage = lazy(() => import("@/pages/LeaderboardsPage"));
+const SavedPage = lazy(() => import("@/pages/SavedPage"));
+const LearningsPage = lazy(() => import("@/pages/LearningsPage"));
+const UserPage = lazy(() => import("@/pages/UserPage"));
+const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
+
+const DashboardLayout = lazy(
+  () => import("@/layout/DashboardLayout/DashboardLayout"),
+);
+const OtherPageLayout = lazy(
+  () => import("@/layout/ProfileLayout/ProfileLayout"),
+);
+const HabitTemplateModal = lazy(
+  () => import("@/features/habits/components/HabitTemplateModal"),
+);
+const HabitTemplateCreateModal = lazy(
+  () => import("@/features/habits/components/HabitTemplateCreateModal"),
+);
 
 export function Router() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/google-callback" element={<GoogleCallbackPage />} />
-        <Route element={<PublicOnlyRoute />}>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/signup" element={<SignupPage />} />
-        </Route>
-        <Route element={<ProtectedRoute />}>
-          <Route element={<DashboardLayout />}>
-            <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/habits" element={<HabitTemplatePage />}>
-              <Route path="create" element={<HabitTemplateCreateModal />} />
-              <Route path=":habit_id" element={<HabitTemplateModal />} />
+      <ErrorBoundary>
+        <Suspense fallback={<PageSkeleton />}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/google-callback" element={<GoogleCallbackPage />} />
+            <Route element={<PublicOnlyRoute />}>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/signup" element={<SignupPage />} />
             </Route>
-            <Route path="/social" element={<SocialPage />} />
-            <Route path="/notifications" element={<NotificationsPage />} />
-            <Route path="/upgrade" element={<UpgradePage />} />
-            <Route path="/leaderboards" element={<LeaderboardsPage />} />
-            <Route path="/saved" element={<SavedPage />} />
-            <Route path="/learnings" element={<LearningsPage />} />
-            <Route path="/tasks" element={<TasksPage />} />
-          </Route>
-        </Route>
-        <Route element={<OtherPageLayout />}>
-          <Route path="/u/:username" element={<UserPage />} />
-        </Route>
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+            <Route element={<ProtectedRoute />}>
+              <Route element={<DashboardLayout />}>
+                <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/habits" element={<HabitTemplatePage />}>
+                  <Route path="create" element={<HabitTemplateCreateModal />} />
+                  <Route path=":habit_id" element={<HabitTemplateModal />} />
+                </Route>
+                <Route path="/social" element={<SocialPage />} />
+                <Route path="/notifications" element={<NotificationsPage />} />
+                <Route path="/upgrade" element={<UpgradePage />} />
+                <Route path="/leaderboards" element={<LeaderboardsPage />} />
+                <Route path="/saved" element={<SavedPage />} />
+                <Route path="/learnings" element={<LearningsPage />} />
+                <Route path="/tasks" element={<TasksPage />} />
+              </Route>
+            </Route>
+            <Route element={<OtherPageLayout />}>
+              <Route path="/u/:username" element={<UserPage />} />
+            </Route>
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
+      </ErrorBoundary>
     </BrowserRouter>
   );
 }

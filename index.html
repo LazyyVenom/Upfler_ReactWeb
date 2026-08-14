@@ -18,22 +18,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>UpFler</title>
     <script>
+      // Anti-FOUC only: paints the correct background before React boots.
+      // themeStore owns the favicon and theme-color from initTheme() onward.
       (function () {
         try {
-          var t = localStorage.getItem("theme");
-          var isDark = t !== "light";
-          if (isDark) {
+          if (localStorage.getItem("theme") !== "light") {
             document.documentElement.classList.add("dark");
-          } else {
-            document.documentElement.classList.remove("dark");
-          }
-          var fav = document.getElementById("favicon-svg");
-          if (fav) {
-            fav.href = isDark ? "/upfler-icon-light.svg" : "/upfler-icon.svg";
-          }
-          var themeMeta = document.getElementById("theme-color-meta");
-          if (themeMeta) {
-            themeMeta.content = isDark ? "#09090b" : "#f4f4f5";
           }
         } catch (e) {}
       })();

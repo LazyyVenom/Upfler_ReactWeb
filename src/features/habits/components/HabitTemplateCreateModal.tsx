@@ -1,0 +1,117 @@
+import React, { useState } from "react";
+import { useTemplateDataStore } from "@/features/habits/store/habitTemplateStore";
+import Modal from "@/shared/components/Modal/Modal";
+import { DarkButton } from "@/shared/components/Button/Buttons";
+import { useNavigate } from "react-router-dom";
+import { validateHabitTemplate } from "@/features/habits/validation/habitTemplateSchema";
+
+function HabitTemplateCreateModal({ onClose }: { onClose?: () => void }) {
+  const [name, setName] = useState("");
+  const [categoryId, setCategoryId] = useState("");
+  const [habitType, setHabitType] = useState("");
+  const [unitId, setUnitId] = useState("");
+  const [iconId, setIconId] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const createTemplate = useTemplateDataStore((s) => s.createTemplate);
+  const loading = useTemplateDataStore((s) => s.loading);
+  const error = useTemplateDataStore((s) => s.error);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+    const invalid = validateHabitTemplate({
+      name,
+      category_id: categoryId,
+      habit_type: habitType,
+      unit_id: unitId,
+    });
+    if (invalid) {
+      setErrorMsg(invalid);
+      return;
+    }
+    try {
+      await createTemplate({
+        name,
+        category_id: categoryId,
+        habit_type: habitType,
+        unit_id: unitId,
+        icon_id: iconId,
+      });
+      if (onClose) onClose();
+    } catch {
+      // error surfaced through the store
+    }
+  };
+
+  return (
+    <Modal
+      onClose={
+        onClose ||
+        (() => {
+          navigate("/habits");
+        })
+      }
+      className="max-w-lg w-full"
+      label="Create habit template"
+    >
+      <h2 className="text-xl font-bold mb-4">Create Habit Template</h2>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label className="block mb-1">Name:</label>
+          <input
+            className="w-full border rounded px-2 py-1"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
+        </div>
+        <div>
+          <label className="block mb-1">Category ID:</label>
+          <input
+            className="w-full border rounded px-2 py-1"
+            value={categoryId}
+            onChange={(e) => setCategoryId(e.target.value)}
+            required
+          />
+        </div>
+        <div>
+          <label className="block mb-1">Habit Type:</label>
+          <input
+            className="w-full border rounded px-2 py-1"
+            value={habitType}
+            onChange={(e) => setHabitType(e.target.value)}
+            required
+          />
+        </div>
+        <div>
+          <label className="block mb-1">Unit ID:</label>
+          <input
+            className="w-full border rounded px-2 py-1"
+            value={unitId}
+            onChange={(e) => setUnitId(e.target.value)}
+            required
+          />
+        </div>
+        <div>
+          <label className="block mb-1">Icon ID (optional):</label>
+          <input
+            className="w-full border rounded px-2 py-1"
+            value={iconId ?? ""}
+            onChange={(e) => setIconId(e.target.value || null)}
+          />
+        </div>
+        {(errorMsg || error) && (
+          <div className="text-ui-danger text-sm">{errorMsg || error}</div>
+        )}
+        <div className="flex justify-center gap-4 mt-4">
+          <DarkButton type="submit" disabled={loading}>
+            {loading ? "Creating..." : "Create"}
+          </DarkButton>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+export default HabitTemplateCreateModal;

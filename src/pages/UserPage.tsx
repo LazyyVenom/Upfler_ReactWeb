@@ -1,11 +1,11 @@
 import { useEffect, useState, useCallback } from "react";
 import { useParams } from "react-router-dom";
-import type { UserInfo } from "../types/userInfo";
-import fetchUserInfo from "../services/fetchUserInfo";
-import { flattenPublished } from "../utils/publishTypeHandler";
-import UserPageMainSection from "../components/UserProfilePage/MainSection";
-import UserPageRightSection from "../components/UserProfilePage/RightSection";
-import { followUser, unfollowUser } from "../services/fetchSocial";
+import type { UserInfo } from "@/features/profile/types/userInfo";
+import fetchUserInfo from "@/features/profile/services/userProfileApi";
+import { flattenPublished } from "@/shared/utils/publishTypeHandler";
+import UserPageMainSection from "@/features/profile/components/ProfileMainSection";
+import UserPageRightSection from "@/features/profile/components/ProfileRightSection";
+import { followUser, unfollowUser } from "@/features/social/services/socialApi";
 
 function UserPage() {
   const { username } = useParams<{ username: string }>();

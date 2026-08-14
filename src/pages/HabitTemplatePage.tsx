@@ -1,7 +1,6 @@
-import DashboardBase from "../layout/DashboardBase";
-import HabitTemplateRightSection from "../components/Dashboard/Habits/RightSection";
-import HabitTemplateMainSectionChild from "../components/Dashboard/Habits/MainSection";
-// import HabitActivitySection from "../components/Dashboard/Habits/HabitActivitySection";
+import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
+import HabitTemplateRightSection from "@/features/habits/components/HabitsRightSection";
+import HabitTemplateMainSectionChild from "@/features/habits/components/HabitsMainSection";
 
 function HabitTemplateMainSection() {
   return (
@@ -14,7 +13,6 @@ function HabitTemplateMainSection() {
           <HabitTemplateMainSectionChild />
         </div>
       </div>
-      {/* <HabitActivitySection /> */}
     </>
   );
 }
