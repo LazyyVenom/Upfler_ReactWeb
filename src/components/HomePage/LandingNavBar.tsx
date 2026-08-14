@@ -9,7 +9,7 @@ export default function LandingNavBar() {
   return (
     <header className="w-full fixed top-0 left-0 right-0 z-50 px-4 sm:px-6 pt-4">
       <div className="max-w-5xl mx-auto">
-        <div className="flex items-center justify-between px-4 sm:px-6 py-2.5 rounded-2xl bg-white/70 dark:bg-zinc-900/70 backdrop-blur-xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm transition-colors duration-200">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-2.5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 transition-colors duration-200">
           {/* Brand Logo */}
           <a
             href="/"
@@ -27,13 +27,6 @@ export default function LandingNavBar() {
 
           {/* Right Controls */}
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* Feed Link */}
-            <a
-              href="/social"
-              className="text-xs sm:text-sm font-medium px-3 py-1.5 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-50 transition-colors"
-            >
-              Feed
-            </a>
 
             {/* Theme Toggle */}
             <button

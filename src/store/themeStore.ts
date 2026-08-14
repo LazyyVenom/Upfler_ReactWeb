@@ -30,6 +30,12 @@ function applyTheme(theme: Theme) {
   if (faviconSvg) {
     faviconSvg.href = theme === "dark" ? "/upfler-icon-light.svg" : "/upfler-icon.svg";
   }
+
+  // Dynamically update theme-color meta for browser chrome and overscroll areas
+  const themeMeta = document.getElementById("theme-color-meta") as HTMLMetaElement | null;
+  if (themeMeta) {
+    themeMeta.content = theme === "dark" ? "#09090b" : "#f4f4f5";
+  }
 }
 
 // Apply immediately on module load to avoid flash
