@@ -2,7 +2,9 @@ import { motion } from "motion/react";
 import { FaFireAlt, FaWrench, FaBolt } from "react-icons/fa";
 import { PiBookmarkSimpleFill } from "react-icons/pi";
 import { FiArrowRight } from "react-icons/fi";
-import logoGif from "../../assets/logo_gif.gif";
+import { useThemeStore } from "../../store/themeStore";
+import upflerIconDark from "../../assets/icons/upfler-icon.svg";
+import upflerIconLight from "../../assets/icons/upfler-icon-light.svg";
 import type { ReactElement } from "react";
 
 interface FeaturePillProps {
@@ -20,6 +22,8 @@ function FeaturePill({ title, icon }: FeaturePillProps) {
 }
 
 export default function LandingSection() {
+  const { theme } = useThemeStore();
+
   return (
     <div className="flex flex-col items-center justify-center text-center px-4 py-8 sm:py-12 max-w-3xl mx-auto">
       {/* Centered Logo */}
@@ -29,11 +33,11 @@ export default function LandingSection() {
         transition={{ duration: 0.5 }}
         className="relative mb-4"
       >
-        <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-3xl overflow-hidden border border-zinc-200 dark:border-zinc-800 shadow-2xl bg-zinc-100 dark:bg-zinc-900 flex items-center justify-center p-3">
+        <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-3xl overflow-hidden shadow-2xl transition-transform hover:scale-105 duration-300">
           <img
-            src={logoGif}
+            src={theme === "dark" ? upflerIconLight : upflerIconDark}
             alt="UpFler Logo"
-            className="w-full h-full object-contain filter contrast-125 dark:brightness-110"
+            className="w-full h-full object-contain"
           />
         </div>
       </motion.div>
@@ -87,15 +91,25 @@ export default function LandingSection() {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.3 }}
-        className="flex flex-col items-center gap-3 w-full max-w-xs"
+        className="flex flex-col items-center gap-3 w-full max-w-md"
       >
-        <a
-          href="/signup"
-          className="w-full inline-flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-2xl bg-zinc-950 dark:bg-zinc-50 text-zinc-50 dark:text-zinc-950 font-semibold text-base shadow-lg hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-all active:scale-95 group"
-        >
-          <span>Join Our Community</span>
-          <FaFireAlt className="w-4 h-4 group-hover:scale-110 transition-transform" />
-        </a>
+        <div className="flex flex-col sm:flex-row items-center gap-3 w-full justify-center">
+          <a
+            href="/signup"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-2xl bg-zinc-950 dark:bg-zinc-50 text-zinc-50 dark:text-zinc-950 font-semibold text-base shadow-lg hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-all active:scale-95 group"
+          >
+            <span>Join Our Community</span>
+            <FaFireAlt className="w-4 h-4 group-hover:scale-110 transition-transform" />
+          </a>
+
+          <a
+            href="/social"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-2xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 font-semibold text-base hover:bg-zinc-200/70 dark:hover:bg-zinc-800 transition-all active:scale-95"
+          >
+            <span>Open Feed</span>
+            <FiArrowRight className="w-4 h-4" />
+          </a>
+        </div>
 
         <a
           href="/login"

@@ -24,6 +24,12 @@ function applyTheme(theme: Theme) {
   } else {
     document.documentElement.classList.remove("dark");
   }
+
+  // Dynamically update favicon based on theme
+  const faviconSvg = document.getElementById("favicon-svg") as HTMLLinkElement | null;
+  if (faviconSvg) {
+    faviconSvg.href = theme === "dark" ? "/upfler-icon-light.svg" : "/upfler-icon.svg";
+  }
 }
 
 // Apply immediately on module load to avoid flash

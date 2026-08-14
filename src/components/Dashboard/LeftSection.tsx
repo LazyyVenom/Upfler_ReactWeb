@@ -1,4 +1,5 @@
-import logoSmall from "../../assets/logo_small.png";
+import upflerIconDark from "../../assets/icons/upfler-icon.svg";
+import upflerIconLight from "../../assets/icons/upfler-icon-light.svg";
 import {
   FaSearch,
   FaHome,
@@ -16,16 +17,17 @@ import { useThemeStore } from "../../store/themeStore";
 import ProfileElement from "./ProfileElement";
 
 function LogoTitle() {
+  const { theme } = useThemeStore();
   return (
     <div className="flex w-full py-4 items-center gap-3 text-ui-text text-lg justify-center border-b border-ui-border-subtle bg-ui-surface transition-colors duration-200">
       <img
-        src={logoSmall}
-        alt="Loa_Logo"
+        src={theme === "dark" ? upflerIconLight : upflerIconDark}
+        alt="UpFler Logo"
         width={30}
         height={30}
-        className="rounded-full"
+        className="rounded-lg shadow-xs"
       />
-      <span className="tracking-wide">Upfler</span>
+      <span className="font-bold tracking-wide">UpFler</span>
     </div>
   );
 }

@@ -11,17 +11,24 @@
     />
     <meta name="author" content="Anubhav Choubey" />
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
+    <link id="favicon-svg" rel="icon" type="image/svg+xml" href="/upfler-icon-light.svg" />
+    <link rel="icon" type="image/png" href="/icon-light-256.png" sizes="256x256" />
+    <link rel="apple-touch-icon" href="/icon-light-180.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>UpFler</title>
     <script>
       (function () {
         try {
           var t = localStorage.getItem("theme");
-          if (t === "light") {
-            document.documentElement.classList.remove("dark");
-          } else {
+          var isDark = t !== "light";
+          if (isDark) {
             document.documentElement.classList.add("dark");
+          } else {
+            document.documentElement.classList.remove("dark");
+          }
+          var fav = document.getElementById("favicon-svg");
+          if (fav) {
+            fav.href = isDark ? "/upfler-icon-light.svg" : "/upfler-icon.svg";
           }
         } catch (e) {}
       })();

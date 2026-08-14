@@ -1,6 +1,7 @@
 import { FiSun, FiMoon, FiArrowRight } from "react-icons/fi";
 import { useThemeStore } from "../../store/themeStore";
-import logoSmall from "../../assets/logo_small.png";
+import upflerIconDark from "../../assets/icons/upfler-icon.svg";
+import upflerIconLight from "../../assets/icons/upfler-icon-light.svg";
 
 export default function LandingNavBar() {
   const { theme, toggleTheme } = useThemeStore();
@@ -14,11 +15,11 @@ export default function LandingNavBar() {
             href="/"
             className="flex items-center gap-2.5 text-zinc-950 dark:text-zinc-50 font-bold tracking-tight text-lg"
           >
-            <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
+            <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center shadow-xs">
               <img
-                src={logoSmall}
+                src={theme === "dark" ? upflerIconLight : upflerIconDark}
                 alt="UpFler Logo"
-                className="w-6 h-6 object-contain"
+                className="w-8 h-8 object-contain"
               />
             </div>
             <span>UpFler</span>
@@ -26,6 +27,14 @@ export default function LandingNavBar() {
 
           {/* Right Controls */}
           <div className="flex items-center gap-2 sm:gap-3">
+            {/* Feed Link */}
+            <a
+              href="/social"
+              className="text-xs sm:text-sm font-medium px-3 py-1.5 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-50 transition-colors"
+            >
+              Feed
+            </a>
+
             {/* Theme Toggle */}
             <button
               onClick={toggleTheme}
