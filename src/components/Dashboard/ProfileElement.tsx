@@ -70,16 +70,11 @@ function Profile({ name, avatar_url, username }: ProfileProps) {
           />
           <div className="flex flex-col gap-0 overflow-hidden">
             <div className="text-md">{name}</div>
-            <div className="text-sm text-ui-text-muted">
-              @{username}
-            </div>
+            <div className="text-sm text-ui-text-muted">@{username}</div>
           </div>
         </div>
       </a>
-      <button
-        onClick={handleLogout}
-        className="p-3 hover:cursor-pointer "
-      >
+      <button onClick={handleLogout} className="p-3 hover:cursor-pointer ">
         <MdLogout size={20} />
       </button>
     </div>

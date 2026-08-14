@@ -56,7 +56,7 @@ const PeopleWithYourInterestsChild: React.FC = () => {
               </div>
             </div>
           </a>
-          <div className="flex items-center my-2 px-3 text-sm text-ui-text-inverse bg-amber-50 rounded-full">
+          <div className="flex items-center my-2 px-3 text-sm text-ui-text-inverse bg-ui-accent-bold rounded-full">
             Follow
           </div>
         </li>
