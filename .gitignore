@@ -29,3 +29,6 @@ docs/
 .agents/
 .brain/
 
+# Things uploading for AI
+for_ai/
+stuff/

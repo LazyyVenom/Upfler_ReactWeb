@@ -1,54 +1,63 @@
+import { FiSun, FiMoon, FiArrowRight } from "react-icons/fi";
+import { useThemeStore } from "../../store/themeStore";
 import logoSmall from "../../assets/logo_small.png";
 
-type NavElementType = {
-  title: string;
-  outlined?: boolean;
-  link: string;
-};
-
-function Logo() {
-  return (
-    <div className="flex row items-center gap-2 text-ui-text-inverse text-2xl">
-      <img src={logoSmall} alt="UpFler Logo" width={50} height={50} />
-      UpFler
-    </div>
-  );
-}
-
-function NavElement({ title, outlined = false, link }: NavElementType) {
-  return (
-    <a href={link}>
-      <div
-        className={
-          outlined
-            ? "text-ui-text py-1 px-4 bg-ui-surface rounded-2xl text-xl"
-            : "text-ui-text-faded text-xl"
-        }
-      >
-        {title}
-      </div>
-    </a>
-  );
-}
-
 export default function LandingNavBar() {
+  const { theme, toggleTheme } = useThemeStore();
+
   return (
-    <div className="top-0 left-0 right-0 fixed z-10">
-      <div className="justify-items-center">
-        <div className="min-w-full max-w-full md:max-w-3/4 md:min-w-3/4">
-          <div className="flex row justify-between px-5 py-2 mt-2 bg-ui-bold/30 backdrop-blur-sm items-center rounded-2xl">
-            <div>
-              <Logo />
+    <header className="w-full fixed top-0 left-0 right-0 z-50 px-4 sm:px-6 pt-4">
+      <div className="max-w-5xl mx-auto">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-2.5 rounded-2xl bg-white/70 dark:bg-zinc-900/70 backdrop-blur-xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm transition-colors duration-200">
+          {/* Brand Logo */}
+          <a
+            href="/"
+            className="flex items-center gap-2.5 text-zinc-950 dark:text-zinc-50 font-bold tracking-tight text-lg"
+          >
+            <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
+              <img
+                src={logoSmall}
+                alt="UpFler Logo"
+                className="w-6 h-6 object-contain"
+              />
             </div>
-            <div className="row justify-end-safe min-w-3/5 items-center gap-5 hidden md:flex">
-              <NavElement title="Features" link="#features" />
-              <NavElement title="About" link="#about" />
-              <NavElement title="Pricing" link="#pricing" />
-              <NavElement title="Join" outlined link="/login" />
-            </div>
+            <span>UpFler</span>
+          </a>
+
+          {/* Right Controls */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            {/* Theme Toggle */}
+            <button
+              onClick={toggleTheme}
+              aria-label="Toggle color theme"
+              className="p-2 rounded-xl text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-50 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all border border-transparent hover:border-zinc-200 dark:hover:border-zinc-700 cursor-pointer"
+            >
+              {theme === "dark" ? (
+                <FiSun className="w-4 h-4" />
+              ) : (
+                <FiMoon className="w-4 h-4" />
+              )}
+            </button>
+
+            {/* Sign In Link */}
+            <a
+              href="/login"
+              className="text-xs sm:text-sm font-medium px-3 py-1.5 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-50 transition-colors"
+            >
+              Sign In
+            </a>
+
+            {/* Join CTA */}
+            <a
+              href="/signup"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-zinc-950 dark:bg-zinc-50 text-zinc-50 dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-all shadow-sm active:scale-95"
+            >
+              <span>Join</span>
+              <FiArrowRight className="w-3.5 h-3.5" />
+            </a>
           </div>
         </div>
       </div>
-    </div>
+    </header>
   );
 }

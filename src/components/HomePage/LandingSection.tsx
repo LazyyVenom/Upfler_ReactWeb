@@ -1,97 +1,110 @@
-import { easeInOut, motion } from "motion/react";
-import { cloneElement, type ReactElement } from "react";
-import { FaFireAlt } from "react-icons/fa";
+import { motion } from "motion/react";
+import { FaFireAlt, FaWrench, FaBolt } from "react-icons/fa";
 import { PiBookmarkSimpleFill } from "react-icons/pi";
-import { FaBoltLightning } from "react-icons/fa6";
-import { FaWrench } from "react-icons/fa";
+import { FiArrowRight } from "react-icons/fi";
 import logoGif from "../../assets/logo_gif.gif";
-import type { IconBaseProps } from "react-icons";
+import type { ReactElement } from "react";
 
-type LandingFeatureShowCaseIconData = {
+interface FeaturePillProps {
   title: string;
-  icon: ReactElement<IconBaseProps>;
-  hintText: string;
-};
+  icon: ReactElement;
+}
 
-function LandingFeatureShowCaseIcon({
-  title,
-  icon,
-}: LandingFeatureShowCaseIconData) {
+function FeaturePill({ title, icon }: FeaturePillProps) {
   return (
-    <div className="flex flex-col text-ui-text-secondary items-center">
-      {cloneElement(icon, {
-        size: 20,
-      })}
-      <div className="pt-4">{title}</div>
+    <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs sm:text-sm font-medium text-zinc-700 dark:text-zinc-300 shadow-sm transition-transform hover:scale-105">
+      <span className="text-zinc-900 dark:text-zinc-100">{icon}</span>
+      <span>{title}</span>
     </div>
   );
 }
 
-function LandingFeatureShowCase() {
+export default function LandingSection() {
   return (
-    <div className="flex flex-row flex-wrap items-center gap-4 sm:gap-10 pb-20 pt-10">
-      <LandingFeatureShowCaseIcon
-        title="Simple"
-        icon={<PiBookmarkSimpleFill />}
-        hintText="Hello"
-      />
-      <LandingFeatureShowCaseIcon
-        title="Effective"
-        icon={<FaWrench />}
-        hintText="Hello"
-      />
-      <LandingFeatureShowCaseIcon
-        title="Motivating"
-        icon={<FaFireAlt />}
-        hintText="Hello"
-      />
-      <LandingFeatureShowCaseIcon
-        title="Quick"
-        icon={<FaBoltLightning />}
-        hintText="Hello"
-      />
-      {/* <LandingFeatureShowCaseIcon
-        title="Easy Journal"
-        icon={<FaStickyNote />}
-        hintText="Hello"
-      /> */}
-    </div>
-  );
-}
+    <div className="flex flex-col items-center justify-center text-center px-4 py-8 sm:py-12 max-w-3xl mx-auto">
+      {/* Centered Logo */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.5 }}
+        className="relative mb-4"
+      >
+        <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-3xl overflow-hidden border border-zinc-200 dark:border-zinc-800 shadow-2xl bg-zinc-100 dark:bg-zinc-900 flex items-center justify-center p-3">
+          <img
+            src={logoGif}
+            alt="UpFler Logo"
+            className="w-full h-full object-contain filter contrast-125 dark:brightness-110"
+          />
+        </div>
+      </motion.div>
 
-function LandingSection() {
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 1, ease: easeInOut }}
-      className="pb-15 pt-20"
-    >
-      <div className="align-middle flex flex-col items-center">
-        <img src={logoGif} alt="UpFler Logo" width={250} />
-        <div className="text-center text-3xl sm:text-5xl font-semibold text-ui-text pt-6 pb-2">
-          UpFler
-        </div>
-        <div className="text-center max-w-2/3 text-xl sm:text-2xl text-ui-text py-1">
-          Productive Social Media:
-        </div>
-        <div className="text-center max-w-4/5 text-md sm:text-xl text-ui-text-faded pb-5">
-          A place for people to grow and support others to grow as well. No
-          brainrot no shit posting only progress
-        </div>
-        <LandingFeatureShowCase />
-        <a href="/login">
-          <motion.div
-            initial={{ scale: 1 }}
-            whileHover={{ scale: 1.05 }}
-            className="py-3 px-5 rounded-4xl border-2 border-amber-600 flex flex-row gap-3 items-center text-md text-ui-text"
-          >
-            Join Our Community <FaFireAlt />
-          </motion.div>
+      {/* Main Title */}
+      <motion.h1
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.1 }}
+        className="text-4xl sm:text-6xl font-extrabold tracking-tight text-zinc-950 dark:text-zinc-50"
+      >
+        UpFler
+      </motion.h1>
+
+      {/* Subtitle */}
+      <motion.p
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.15 }}
+        className="text-lg sm:text-2xl font-semibold text-zinc-800 dark:text-zinc-200 mt-2"
+      >
+        Productive Social Media
+      </motion.p>
+
+      {/* Tagline / Value proposition */}
+      <motion.p
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.2 }}
+        className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 mt-3 max-w-xl leading-relaxed"
+      >
+        A place for people to grow, build daily habits, and support each other.
+        No brainrot, no doomscrolling, only progress.
+      </motion.p>
+
+      {/* 4 Feature Pills */}
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.25 }}
+        className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5 my-8"
+      >
+        <FeaturePill title="Simple" icon={<PiBookmarkSimpleFill className="w-3.5 h-3.5" />} />
+        <FeaturePill title="Effective" icon={<FaWrench className="w-3.5 h-3.5" />} />
+        <FeaturePill title="Motivating" icon={<FaFireAlt className="w-3.5 h-3.5" />} />
+        <FeaturePill title="Quick" icon={<FaBolt className="w-3.5 h-3.5" />} />
+      </motion.div>
+
+      {/* Main Call To Action */}
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.3 }}
+        className="flex flex-col items-center gap-3 w-full max-w-xs"
+      >
+        <a
+          href="/signup"
+          className="w-full inline-flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-2xl bg-zinc-950 dark:bg-zinc-50 text-zinc-50 dark:text-zinc-950 font-semibold text-base shadow-lg hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-all active:scale-95 group"
+        >
+          <span>Join Our Community</span>
+          <FaFireAlt className="w-4 h-4 group-hover:scale-110 transition-transform" />
         </a>
-      </div>
-    </motion.div>
+
+        <a
+          href="/login"
+          className="inline-flex items-center gap-1 text-xs text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors pt-1"
+        >
+          <span>Already have an account? Sign in</span>
+          <FiArrowRight className="w-3 h-3" />
+        </a>
+      </motion.div>
+    </div>
   );
 }
-
-export default LandingSection;
