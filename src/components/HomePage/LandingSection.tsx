@@ -31,7 +31,7 @@ export default function LandingSection() {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.1 }}
-        className="text-4xl sm:text-6xl font-extrabold tracking-tight text-zinc-950 dark:text-zinc-50"
+        className="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50"
       >
         UpFler
       </motion.h1>
@@ -41,7 +41,7 @@ export default function LandingSection() {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.15 }}
-        className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 mt-3 max-w-xl leading-relaxed"
+        className="text-base sm:text-lg text-zinc-700 dark:text-zinc-300 mt-2.5 max-w-xl leading-relaxed"
       >
         A place for people to grow, build daily habits, and support each other.
         No brainrot, no doomscrolling, only progress.
