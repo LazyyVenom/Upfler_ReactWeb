@@ -16,6 +16,7 @@ import SideBarElement from "@/layout/DashboardLayout/SideBarElement";
 import { useThemeStore } from "@/shared/store/themeStore";
 import ProfileElement from "@/layout/DashboardLayout/ProfileElement";
 import ThemeToggle from "@/shared/components/ThemeToggle/ThemeToggle";
+import AccentPicker from "@/shared/components/AccentPicker/AccentPicker";
 
 function LogoTitle() {
   const theme = useThemeStore((s) => s.theme);
@@ -81,7 +82,8 @@ function LeftSection() {
       <div className="flex flex-col px-2 pb-4 mt-auto items-end w-full">
         <ProfileElement />
       </div>
-      <div className="flex justify-center pb-4">
+      <div className="flex flex-col items-center gap-3 pb-4">
+        <AccentPicker className="px-2" />
         <ThemeToggle />
       </div>
     </div>

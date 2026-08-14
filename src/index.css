@@ -43,6 +43,11 @@ body,
   --ui-border-subtle: #f4f4f5;
   --ui-border-bold: #a1a1aa;
 
+  /* Per-user accent — overwritten on :root at runtime by accentStore */
+  --ui-accent: #6366f1;
+  --ui-accent-contrast: #ffffff;
+  --ui-accent-hover: color-mix(in srgb, var(--ui-accent) 85%, #000);
+  --ui-accent-muted: color-mix(in srgb, var(--ui-accent) 12%, transparent);
 
   --ui-success: #22c55e;
   --ui-warning: #eab308;
@@ -72,6 +77,9 @@ body,
   --ui-border-subtle: #27272a;
   --ui-border-bold: #52525b;
 
+  /* Accent value itself is theme-independent; only the hover shade flips */
+  --ui-accent-hover: color-mix(in srgb, var(--ui-accent) 85%, #fff);
+  --ui-accent-muted: color-mix(in srgb, var(--ui-accent) 18%, transparent);
 
   --ui-success: #4ade80;
   --ui-warning: #facc15;
@@ -87,8 +95,6 @@ body,
 *::-webkit-scrollbar {
   display: none; /* Chrome/Safari/Opera */
 }
-
-
 
 @theme {
   /* Backgrounds */
@@ -114,6 +120,11 @@ body,
   --color-ui-border-subtle: var(--ui-border-subtle);
   --color-ui-border-bold: var(--ui-border-bold);
 
+  /* Per-user accent */
+  --color-ui-accent: var(--ui-accent);
+  --color-ui-accent-contrast: var(--ui-accent-contrast);
+  --color-ui-accent-hover: var(--ui-accent-hover);
+  --color-ui-accent-muted: var(--ui-accent-muted);
 
   /* Status */
   --color-ui-success: var(--ui-success);

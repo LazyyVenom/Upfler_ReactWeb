@@ -33,7 +33,7 @@ function XpBar({
           <span>{xp}XP</span>
           <div className="w-32 bg-ui-active rounded h-2 overflow-hidden">
             <div
-              className="bg-ui-bold h-2 rounded transition-all"
+              className="bg-ui-accent h-2 rounded transition-all"
               style={{ width: `${percent}%` }}
             />
           </div>
@@ -54,7 +54,7 @@ function XpBar({
       <div className="flex items-center gap-2">
         <div className="flex-1 h-2.5 rounded-full bg-ui-active overflow-hidden">
           <div
-            className="h-full bg-ui-bold rounded-full"
+            className="h-full bg-ui-accent rounded-full"
             style={{ width: `${percent}%`, transition: "width 0.3s" }}
           />
         </div>

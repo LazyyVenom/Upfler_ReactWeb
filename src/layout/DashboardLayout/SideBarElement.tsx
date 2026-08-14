@@ -14,7 +14,7 @@ function SideBarElement({ title, link, icon }: SideBarElementProp) {
       className={({ isActive }) =>
         `flex w-full items-center gap-3 text-lg px-4 py-2 rounded-lg transition-colors focus:outline-none ` +
         (isActive
-          ? "text-ui-text-inverse bg-ui-bold"
+          ? "text-ui-accent-contrast bg-ui-accent"
           : "text-ui-text hover:bg-ui-active")
       }
       tabIndex={0}
