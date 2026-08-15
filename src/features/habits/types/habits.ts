@@ -17,7 +17,7 @@ export type TemplateData = {
   id: string;
   category_name: string;
   name: string;
-  icon_url: string;
+  icon_url: string | null;
   habit_type: string;
   unit_name: string;
   unit_abbreviation: string;

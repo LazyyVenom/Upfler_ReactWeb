@@ -8,9 +8,15 @@ const GoogleCallbackPage = () => {
   const setRefreshToken = useAuthStore((state) => state.setRefreshToken);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(window.location.hash.slice(1));
     const access_token = params.get("access_token");
     const refresh_token = params.get("refresh_token");
+
+    window.history.replaceState(
+      null,
+      "",
+      window.location.pathname + window.location.search,
+    );
 
     if (access_token && refresh_token) {
       localStorage.setItem("access_token", access_token);

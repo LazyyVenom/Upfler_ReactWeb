@@ -48,11 +48,13 @@ function HabitTemplateModal() {
       {habitDetails ? (
         <>
           <div className="flex items-center gap-3 mb-4 justify-center">
-            <img
-              src={habitDetails.icon_url}
-              alt={habitDetails.name}
-              className="w-8 h-8 object-contain"
-            />
+            {habitDetails.icon_url && (
+              <img
+                src={habitDetails.icon_url}
+                alt={habitDetails.name}
+                className="w-8 h-8 object-contain"
+              />
+            )}
             <span className="font-semibold text-lg">{habitDetails.name}</span>
           </div>
           <div className="mb-2">
@@ -102,7 +104,9 @@ function HabitTemplateModal() {
             </div>
 
             <input
-              type="text"
+              type="number"
+              min="0"
+              step="any"
               className="border rounded px-2 py-1 mb-2 w-64"
               placeholder="Target Value"
               value={targetValue}

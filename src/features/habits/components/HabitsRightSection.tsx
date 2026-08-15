@@ -8,7 +8,7 @@ interface HabitTemplateSmallProps {
   template_id: string;
   name: string;
   category: string;
-  icon_url: string;
+  icon_url: string | null;
 }
 
 export function HabitTemplateSmall({
