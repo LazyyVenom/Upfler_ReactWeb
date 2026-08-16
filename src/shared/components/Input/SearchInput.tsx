@@ -11,19 +11,17 @@ interface SearchInputProps {
 function SearchInput({
   value,
   onChange,
-  placeholder = "Search",
+  placeholder = "Search...",
   className = "",
 }: SearchInputProps) {
   return (
-    <div
-      className={`flex w-full mb-2 items-center justify-center ${className}`}
-    >
-      <div className="relative">
-        <div className="absolute inset-y-0 left-1 flex items-center pl-3 pointer-events-none">
-          <FaSearch className="w-4 h-4 text-ui-text-faded" />
+    <div className={`flex w-full mb-3 items-center ${className}`}>
+      <div className="relative w-full">
+        <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+          <FaSearch className="w-3.5 h-3.5 text-ui-text-muted" />
         </div>
         <input
-          className="block w-full rounded-full border border-ui-border-bold bg-ui-surface-inset py-2 pl-10 pr-4 text-sm text-ui-text placeholder-ui-text-faded focus:border-ui-border-bold focus:outline-none"
+          className="block w-full rounded-xl border border-ui-border bg-ui-surface-inset py-2 pl-9 pr-3 text-xs text-ui-text placeholder-ui-text-muted focus:border-ui-accent focus:outline-hidden transition-colors"
           type="text"
           value={value}
           onChange={onChange}

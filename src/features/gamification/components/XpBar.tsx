@@ -20,47 +20,40 @@ function XpBar({
 
   if (variant === "compact") {
     return (
-      <div className="flex flex-col items-center w-full gap-0">
-        <div className="flex flex-row items-center justify-center gap-1">
-          <span className="text-lg font-semibold text-ui-text text-center">
-            {tier}
+      <div className="flex flex-col w-full gap-1.5">
+        <div className="flex items-center justify-between text-xs font-semibold text-ui-text-muted">
+          <span className="text-ui-text-heading text-xs font-bold truncate">
+            {tier} (LVL {level})
           </span>
-          <span className="text-sm font-semibold text-ui-text text-center">
-            (LVL {level})
+          <span className="text-2xs font-medium shrink-0">
+            {xp} / {required_xp || 50} XP
           </span>
         </div>
-        <div className="w-full flex items-center justify-center gap-2 text-xs">
-          <span>{xp}XP</span>
-          <div className="w-32 bg-ui-active rounded h-2 overflow-hidden">
-            <div
-              className="bg-ui-accent h-2 rounded transition-all"
-              style={{ width: `${percent}%` }}
-            />
-          </div>
-          <span>{required_xp}XP</span>
+        <div className="w-full bg-ui-surface rounded-full h-1.5 overflow-hidden border border-ui-border">
+          <div
+            className="bg-ui-accent h-full rounded-full transition-all duration-300"
+            style={{ width: `${percent}%` }}
+          />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="w-full flex flex-col gap-1">
-      <div className="flex items-baseline justify-between">
-        <span className="text-sm">
-          {level_name} &middot; {tier}
+    <div className="w-full flex flex-col gap-1.5">
+      <div className="flex items-baseline justify-between text-xs">
+        <span className="font-semibold text-ui-text-heading">
+          {level_name || tier} &middot; LVL {level}
         </span>
-        <span className="text-sm text-ui-text-muted">(Level {level})</span>
-      </div>
-      <div className="flex items-center gap-2">
-        <div className="flex-1 h-2.5 rounded-full bg-ui-active overflow-hidden">
-          <div
-            className="h-full bg-ui-accent rounded-full"
-            style={{ width: `${percent}%`, transition: "width 0.3s" }}
-          />
-        </div>
-        <span className="text-xs text-ui-text-muted shrink-0">
+        <span className="text-ui-text-muted">
           {xp} / {required_xp || "?"} XP
         </span>
+      </div>
+      <div className="w-full h-2 rounded-full bg-ui-surface overflow-hidden border border-ui-border">
+        <div
+          className="h-full bg-ui-accent rounded-full transition-all duration-300"
+          style={{ width: `${percent}%` }}
+        />
       </div>
     </div>
   );

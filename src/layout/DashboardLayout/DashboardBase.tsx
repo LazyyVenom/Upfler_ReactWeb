@@ -7,18 +7,17 @@ interface Props {
 
 function DashboardBase({ main, right }: Props) {
   return (
-    <>
-      <div className="flex-1 min-w-0 h-full overflow-y-auto">
-        <div className="flex flex-col gap-2 h-full bg-ui-surface transition-colors duration-200">
-          {main}
-        </div>
-      </div>
-      <div className="w-[40%] shrink-0 h-full overflow-y-auto">
-        <div className="min-h-full p-4 flex flex-col border border-ui-border-subtle bg-ui-surface transition-colors duration-200">
-          {right}
-        </div>
-      </div>
-    </>
+    <div className="flex-1 min-w-0 h-full flex gap-3.5 lg:gap-4.5 overflow-hidden">
+      {/* Middle Partition: Main Feed & Content */}
+      <main className="flex-1 min-w-0 h-full rounded-2xl border border-ui-border bg-ui-surface overflow-y-auto shadow-2xs p-4 sm:p-5 flex flex-col gap-4">
+        {main}
+      </main>
+
+      {/* Right Partition: Widgets Sidebar */}
+      <aside className="w-80 xl:w-88 shrink-0 h-full rounded-2xl border border-ui-border bg-ui-surface p-4 flex flex-col gap-4 shadow-2xs overflow-y-auto">
+        {right}
+      </aside>
+    </div>
   );
 }
 

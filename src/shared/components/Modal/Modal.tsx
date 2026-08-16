@@ -1,17 +1,25 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { IoClose } from "react-icons/io5";
 
 interface ModalProps {
   onClose: () => void;
   children: React.ReactNode;
   className?: string;
   label: string;
+  showCloseButton?: boolean;
 }
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 
-function Modal({ onClose, children, className = "", label }: ModalProps) {
+function Modal({
+  onClose,
+  children,
+  className = "",
+  label,
+  showCloseButton = true,
+}: ModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -57,7 +65,7 @@ function Modal({ onClose, children, className = "", label }: ModalProps) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 sm:p-6 overflow-y-auto"
       onClick={handleOverlayClick}
     >
       <div
@@ -65,15 +73,19 @@ function Modal({ onClose, children, className = "", label }: ModalProps) {
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        className={`bg-ui-surface-raised p-8 rounded-lg min-w-75 text-center border border-ui-border ${className}`}
+        className={`bg-ui-surface p-6 sm:p-7 rounded-2xl border border-ui-border shadow-2xl relative transition-all max-h-[90vh] overflow-y-auto ${className}`}
       >
+        {showCloseButton && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close dialog"
+            className="absolute top-4 right-4 p-2 text-ui-text-muted hover:text-ui-text hover:bg-ui-hover rounded-xl transition-colors cursor-pointer"
+          >
+            <IoClose size={20} />
+          </button>
+        )}
         {children}
-        <button
-          onClick={onClose}
-          className="mt-6 px-4 py-2 bg-ui-bold text-ui-text-inverse rounded hover:opacity-90 transition-opacity"
-        >
-          Close
-        </button>
       </div>
     </div>,
     document.body,

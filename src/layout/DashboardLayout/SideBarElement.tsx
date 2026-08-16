@@ -12,15 +12,15 @@ function SideBarElement({ title, link, icon }: SideBarElementProp) {
     <NavLink
       to={link}
       className={({ isActive }) =>
-        `flex w-full items-center gap-3 text-lg px-4 py-2 rounded-lg transition-colors focus:outline-none ` +
+        `flex w-full items-center gap-3 text-sm px-3.5 py-2.5 rounded-xl transition-all font-medium cursor-pointer ` +
         (isActive
-          ? "text-ui-accent-contrast bg-ui-accent"
-          : "text-ui-text hover:bg-ui-active")
+          ? "text-ui-accent-contrast bg-ui-accent font-semibold shadow-xs"
+          : "text-ui-text-muted hover:text-ui-text hover:bg-ui-hover")
       }
       tabIndex={0}
     >
-      {icon && <span className={`text-lg flex items-center`}>{icon}</span>}
-      <span>{title}</span>
+      {icon && <span className="text-base shrink-0">{icon}</span>}
+      <span className="truncate">{title}</span>
     </NavLink>
   );
 }

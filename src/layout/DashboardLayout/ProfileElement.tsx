@@ -8,7 +8,7 @@ import XpBar from "@/features/gamification/components/XpBar";
 
 interface ProfileProps {
   name: string;
-  avatar_url: string;
+  avatar_url?: string | null;
   username: string;
 }
 
@@ -20,25 +20,47 @@ function Profile({ name, avatar_url, username }: ProfileProps) {
     logout();
     navigate("/login", { replace: true });
   }
+
+  const getInitials = (n: string) => {
+    const parts = n.trim().split(" ");
+    if (parts.length >= 2 && parts[0] && parts[1]) {
+      return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+    }
+    return n.slice(0, 2).toUpperCase() || "UP";
+  };
+
   return (
-    <div className="flex flex-row justify-between w-full items-center">
-      <Link to={`/u/${username}`}>
-        <div className="flex flex-row gap-2">
-          <img
-            width={40}
-            height={40}
-            src={avatar_url}
-            alt="Sample Avatar"
-            className="rounded-full object-cover border-2 border-ui-border-bold"
-          />
-          <div className="flex flex-col gap-0 overflow-hidden">
-            <div className="text-md">{name}</div>
-            <div className="text-sm text-ui-text-muted">@{username}</div>
-          </div>
+    <div className="flex flex-row justify-between w-full items-center gap-2">
+      <Link
+        to={`/u/${username}`}
+        className="flex flex-row items-center gap-2.5 min-w-0 flex-1 group"
+      >
+        <div className="w-9 h-9 rounded-full bg-ui-surface border border-ui-border flex items-center justify-center font-bold text-xs text-ui-text-heading shrink-0 overflow-hidden group-hover:border-ui-accent transition-colors">
+          {avatar_url ? (
+            <img
+              src={avatar_url}
+              alt={name}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <span>{getInitials(name || username)}</span>
+          )}
+        </div>
+        <div className="flex flex-col min-w-0">
+          <span className="text-xs font-bold text-ui-text-heading group-hover:text-ui-accent transition-colors truncate">
+            {name || `@${username}`}
+          </span>
+          <span className="text-2xs text-ui-text-muted truncate">
+            @{username}
+          </span>
         </div>
       </Link>
-      <button onClick={handleLogout} className="p-3 hover:cursor-pointer ">
-        <MdLogout size={20} />
+      <button
+        onClick={handleLogout}
+        title="Sign out"
+        className="p-1.5 text-ui-text-muted hover:text-ui-danger hover:bg-ui-active rounded-lg transition-colors cursor-pointer shrink-0"
+      >
+        <MdLogout size={16} />
       </button>
     </div>
   );
@@ -50,6 +72,7 @@ function ProfileElement() {
   const required_xp = useXpDataStore((s) => s.required_xp);
   const tier = useXpDataStore((s) => s.tier);
   const fetchXpData = useXpDataStore((s) => s.fetchXpData);
+
   useEffect(() => {
     fetchXpData();
   }, [fetchXpData]);
@@ -57,30 +80,29 @@ function ProfileElement() {
   const first_name = useUserDataStore((s) => s.first_name);
   const last_name = useUserDataStore((s) => s.last_name);
   const username = useUserDataStore((s) => s.username);
-  const loading = useUserDataStore((s) => s.loading);
   const avatar_url = useUserDataStore((s) => s.avatar_url);
   const fetchUserData = useUserDataStore((s) => s.fetchUserData);
+
   useEffect(() => {
     fetchUserData();
   }, [fetchUserData]);
-  return loading ? (
-    <div>LOADING...</div>
-  ) : (
-    <div className="flex flex-col items-center w-full gap-4">
-      <hr className="w-full border-ui-border-bold" />
-      <XpBar
-        variant="compact"
-        xp={xp}
-        required_xp={required_xp}
-        level={level}
-        tier={tier}
-      />
-      <hr className="w-full border-ui-border-bold" />
+
+  return (
+    <div className="w-full flex flex-col gap-2.5 rounded-xl border border-ui-border bg-ui-surface-raised p-2.5 shadow-2xs">
       <Profile
-        name={first_name + " " + last_name}
-        avatar_url={avatar_url ? avatar_url : "/sample.png"}
-        username={username}
+        name={[first_name, last_name].filter(Boolean).join(" ")}
+        avatar_url={avatar_url}
+        username={username || "user"}
       />
+      <div className="w-full pt-2 border-t border-ui-border">
+        <XpBar
+          variant="compact"
+          xp={xp}
+          required_xp={required_xp}
+          level={level}
+          tier={tier}
+        />
+      </div>
     </div>
   );
 }

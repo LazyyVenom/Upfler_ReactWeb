@@ -2,14 +2,15 @@ import { useEffect, useState } from "react";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import { Outlet } from "react-router-dom";
 import HabitItem from "@/features/habits/components/HabitItem";
+import { UnderlineTabs, type TabItem } from "@/shared/components/Tabs";
 
 type TabFilter = "ALL" | "DAILY" | "WEEKLY" | "MONTHLY";
 
-const TABS: { label: string; value: TabFilter }[] = [
-  { label: "All", value: "ALL" },
-  { label: "Daily", value: "DAILY" },
-  { label: "Weekly", value: "WEEKLY" },
-  { label: "Monthly", value: "MONTHLY" },
+const TABS: { label: string; key: TabFilter }[] = [
+  { label: "All", key: "ALL" },
+  { label: "Daily", key: "DAILY" },
+  { label: "Weekly", key: "WEEKLY" },
+  { label: "Monthly", key: "MONTHLY" },
 ];
 
 function HabitTemplateMainSectionChild() {
@@ -34,37 +35,21 @@ function HabitTemplateMainSectionChild() {
       ? habits.length
       : habits.filter((h) => h.target_type?.toUpperCase() === value).length;
 
+  const tabsWithCounts: TabItem<TabFilter>[] = TABS.map((t) => ({
+    key: t.key,
+    label: t.label,
+    count: countFor(t.key),
+  }));
+
   return (
     <>
-      {/* Tab bar */}
-      <div className="flex gap-1 border-b border-ui-border mb-4">
-        {TABS.map((tab) => {
-          const count = countFor(tab.value);
-          const isActive = activeTab === tab.value;
-          return (
-            <button
-              key={tab.value}
-              onClick={() => setActiveTab(tab.value)}
-              className={`flex items-center gap-1.5 px-4 py-2 text-sm font-medium transition-colors border-b-2 ${
-                isActive
-                  ? "border-ui-bold text-ui-text"
-                  : "border-transparent text-ui-text-muted hover:text-ui-text-secondary"
-              }`}
-            >
-              {tab.label}
-              <span
-                className={`text-xs leading-none px-1.5 py-0.5 rounded-full ${
-                  isActive
-                    ? "bg-ui-bold text-ui-text-inverse"
-                    : "bg-ui-active text-ui-text-muted"
-                }`}
-              >
-                {count}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      {/* Reusable Underline Tab bar */}
+      <UnderlineTabs<TabFilter>
+        tabs={tabsWithCounts}
+        activeKey={activeTab}
+        onChange={setActiveTab}
+        className="mb-4"
+      />
 
       {loading && <div className="text-ui-text-muted">Loading progress...</div>}
       {error && (

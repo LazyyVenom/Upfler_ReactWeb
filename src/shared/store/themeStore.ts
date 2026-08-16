@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { useAccentStore } from "./accentStore";
 
 type Theme = "light" | "dark";
 
@@ -59,12 +60,14 @@ export const useThemeStore = create<ThemeState>((set) => ({
       const next: Theme = state.theme === "light" ? "dark" : "light";
       localStorage.setItem("theme", next);
       applyTheme(next);
+      useAccentStore.getState().reapplyAccent(next);
       return { theme: next };
     }),
 
   setTheme: (theme) => {
     localStorage.setItem("theme", theme);
     applyTheme(theme);
+    useAccentStore.getState().reapplyAccent(theme);
     set({ theme });
   },
 }));

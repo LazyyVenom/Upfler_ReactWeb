@@ -15,6 +15,8 @@ interface AccentState {
   setAccent: (accent: AccentId) => Promise<void>;
   /** Server told us what it is — apply without echoing it back. */
   hydrateAccent: (accent: string | null | undefined) => void;
+  /** Re-apply accent whenever the theme toggles between light and dark */
+  reapplyAccent: (themeMode?: "light" | "dark") => void;
 }
 
 function readStoredAccent(): AccentId {
@@ -26,8 +28,13 @@ function readStoredAccent(): AccentId {
   }
 }
 
-function applyAccent(accent: AccentId) {
-  const { value, contrast } = ACCENTS[accent];
+function getCurrentTheme(): "light" | "dark" {
+  return document.documentElement.classList.contains("dark") ? "dark" : "light";
+}
+
+export function applyAccent(accent: AccentId, themeMode?: "light" | "dark") {
+  const mode = themeMode ?? getCurrentTheme();
+  const { value, contrast } = ACCENTS[accent][mode];
   const root = document.documentElement;
   root.style.setProperty("--ui-accent", value);
   root.style.setProperty("--ui-accent-contrast", contrast);
@@ -69,5 +76,9 @@ export const useAccentStore = create<AccentState>((set, get) => ({
     } catch {
       // ignore
     }
+  },
+
+  reapplyAccent: (themeMode) => {
+    applyAccent(get().accent, themeMode);
   },
 }));

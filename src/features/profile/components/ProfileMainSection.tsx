@@ -6,6 +6,8 @@ import InterestChips from "@/features/profile/components/InterestsChips";
 import type { UserGoal, UserInfo } from "@/features/profile/types/userInfo";
 import { Link } from "react-router-dom";
 import PublishingTypeBadge from "@/shared/components/Badge/PublishingTypeBadge";
+import AccentPicker from "@/shared/components/AccentPicker/AccentPicker";
+import ThemeToggle from "@/shared/components/ThemeToggle/ThemeToggle";
 
 function UserGoals({
   goals,
@@ -137,19 +139,43 @@ function UserPageMainSection({
         </div>
       </div>
 
-      <div className="flex flex-col gap-2 mt-2">
+      <div className="flex flex-col gap-3 mt-2">
         {/* Bio */}
         {userInfo.bio && (
           <div className="p-4 border border-ui-border rounded-2xl">
-            <div className="text-lg">Bio</div>
-            <p className="text-md text-ui-text-secondary">{userInfo.bio}</p>
+            <div className="text-lg font-semibold text-ui-text-heading">
+              Bio
+            </div>
+            <p className="text-sm text-ui-text-secondary mt-1">
+              {userInfo.bio}
+            </p>
+          </div>
+        )}
+
+        {/* Appearance & Theme (for profile owner) */}
+        {is_owner && (
+          <div className="flex flex-col p-4 gap-3 border border-ui-border rounded-2xl bg-ui-surface">
+            <div className="flex items-center justify-between">
+              <span className="text-lg font-semibold text-ui-text-heading">
+                Appearance & Theme
+              </span>
+              <ThemeToggle />
+            </div>
+            <div className="flex flex-col gap-2">
+              <span className="text-xs text-ui-text-muted">
+                Accent Color
+              </span>
+              <AccentPicker />
+            </div>
           </div>
         )}
 
         {/* Interests */}
         {userInfo.interests.length !== 0 && (
           <div className="flex flex-col p-4 gap-2 border border-ui-border rounded-2xl">
-            <div className="text-lg">Interests</div>
+            <div className="text-lg font-semibold text-ui-text-heading">
+              Interests
+            </div>
             <InterestChips interests={userInfo.interests ?? []} />
           </div>
         )}
@@ -157,7 +183,9 @@ function UserPageMainSection({
         {/* Goals */}
         {goals.length !== 0 && (
           <div className="flex flex-col p-4 gap-2 border border-ui-border rounded-2xl">
-            <div className="text-lg">Goals</div>
+            <div className="text-lg font-semibold text-ui-text-heading">
+              Goals
+            </div>
             <UserGoals goals={goals} is_owner={is_owner} />
           </div>
         )}
