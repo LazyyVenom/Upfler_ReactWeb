@@ -88,10 +88,12 @@ function HabitProgress({
       {user_habits.map((habit: UserHabitProgress) => (
         <ProgressItem
           key={habit.template_id}
+          template_id={habit.template_id}
           name={habit.name}
           value={habit.value}
           target_value={habit.target_value}
           unit_abbreviation={habit.unit_abbreviation}
+          streak={habit.streak}
           publishing_type={is_owner ? habit.publishing_type : null}
         />
       ))}

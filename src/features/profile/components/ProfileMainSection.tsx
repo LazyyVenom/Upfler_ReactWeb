@@ -1,6 +1,7 @@
 import SocialProfiles from "@/features/social/components/SocialProfiles";
 import { BsThreeDots } from "react-icons/bs";
-import { DarkButton, OutlineButton } from "@/shared/components/Button/Buttons";
+import { OutlineButton } from "@/shared/components/Button/Buttons";
+import FollowButton from "@/shared/components/Button/FollowButton";
 import XpBar from "@/features/gamification/components/XpBar";
 import InterestChips from "@/features/profile/components/InterestsChips";
 import type { UserGoal, UserInfo } from "@/features/profile/types/userInfo";
@@ -63,12 +64,6 @@ function UserPageMainSection({
   onFollow: () => void;
   onUnfollow: () => void;
 }) {
-  const followLabel = youFollow
-    ? "Following"
-    : followsYou
-      ? "Follow Back"
-      : "Follow";
-
   const getInitials = (n: string) => {
     const parts = n.trim().split(" ");
     if (parts.length >= 2 && parts[0] && parts[1]) {
@@ -146,14 +141,12 @@ function UserPageMainSection({
         <div className="flex flex-col items-start sm:items-end gap-2.5 shrink-0">
           {!is_owner ? (
             <div className="flex items-center gap-2">
-              <DarkButton
-                isActive={youFollow}
-                onClick={youFollow ? onUnfollow : onFollow}
-                className="px-4 py-1.5 text-xs"
-              >
-                {followLabel}
-              </DarkButton>
-              <OutlineButton className="px-3 py-1.5 text-xs">
+              <FollowButton
+                isFollowing={youFollow}
+                followsYou={followsYou}
+                onToggle={youFollow ? onUnfollow : onFollow}
+              />
+              <OutlineButton className="px-3 py-1.5 text-xs font-medium">
                 Compare
               </OutlineButton>
               <button

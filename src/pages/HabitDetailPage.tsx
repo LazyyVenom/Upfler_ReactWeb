@@ -1,0 +1,91 @@
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import {
+  fetchHabitTemplate,
+  takeHabitTemplate,
+  type HabitTemplateDetails,
+} from "@/features/habits/services/habitsApi";
+import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
+import { HabitDetailMainSection } from "@/features/habits/components/HabitDetailMainSection";
+import { HabitDetailRightSection } from "@/features/habits/components/HabitDetailRightSection";
+import type { PublishingType } from "@/shared/types/publishing_types";
+
+function HabitDetailPage() {
+  const { habit_id } = useParams<{ habit_id: string }>();
+  const [template, setTemplate] = useState<HabitTemplateDetails | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchUserHabit = useUserHabitDataStore((s) => s.fetchUserHabit);
+
+  useEffect(() => {
+    let isCancelled = false;
+    if (!habit_id) return;
+
+    fetchHabitTemplate(habit_id)
+      .then((data) => {
+        if (!isCancelled) {
+          setTemplate(data);
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (!isCancelled) {
+          setError("Habit template not found.");
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [habit_id]);
+
+  const handleAdopt = async (
+    targetValue: number,
+    targetType: string,
+    publishingType: PublishingType,
+  ) => {
+    if (!habit_id) return;
+    await takeHabitTemplate({
+      template_id: habit_id,
+      target_value: String(targetValue),
+      target_type: targetType,
+      publishing_type: publishingType,
+    });
+    // Refresh user habits
+    await fetchUserHabit();
+  };
+
+  if (loading) {
+    return (
+      <div className="flex-1 h-full rounded-2xl border border-ui-border bg-ui-surface flex items-center justify-center text-xs text-ui-text-muted">
+        Loading habit details...
+      </div>
+    );
+  }
+
+  if (error || !template) {
+    return (
+      <div className="flex-1 h-full rounded-2xl border border-ui-border bg-ui-surface flex items-center justify-center text-xs text-ui-text-muted">
+        {error || "Habit template not found."}
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <title>{`${template.name} \u00b7 UpFler Habits`}</title>
+      <HabitDetailMainSection
+        template={template}
+        onAdopt={handleAdopt}
+      />
+      <HabitDetailRightSection
+        currentTemplateId={template.id}
+        categoryName={template.category_name}
+      />
+    </>
+  );
+}
+
+export default HabitDetailPage;

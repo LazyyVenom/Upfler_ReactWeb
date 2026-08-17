@@ -20,7 +20,7 @@ export function HabitTemplateSmall({
 }: HabitTemplateSmallProps) {
   return (
     <Link
-      to={`/habits/${template_id}`}
+      to={`/h/${template_id}`}
       className="flex items-center gap-3 p-2.5 border border-ui-border rounded-xl bg-ui-surface hover:border-ui-border-bold hover:bg-ui-hover transition-all group cursor-pointer"
     >
       <div className="w-8 h-8 rounded-lg bg-ui-surface-raised border border-ui-border flex items-center justify-center shrink-0 overflow-hidden">
@@ -31,10 +31,12 @@ export function HabitTemplateSmall({
         )}
       </div>
       <div className="flex flex-col min-w-0 flex-1">
-        <span className="font-medium text-ui-text-heading text-xs group-hover:text-ui-accent transition-colors truncate">
+        <span className="font-semibold text-xs text-ui-text group-hover:text-ui-accent transition-colors truncate leading-tight">
           {name}
         </span>
-        <span className="text-2xs text-ui-text-muted truncate">{category}</span>
+        <span className="text-[11px] text-ui-text-muted truncate leading-tight mt-0.5">
+          {category}
+        </span>
       </div>
     </Link>
   );
@@ -56,7 +58,7 @@ function YourHabitTemplates() {
     <div className="flex flex-col gap-3 w-full">
       <Link
         to="/habits/create"
-        className="flex items-center justify-center gap-2 w-full py-2 px-3 rounded-xl border border-ui-accent/30 bg-ui-accent/10 text-ui-accent hover:bg-ui-accent/20 text-xs font-semibold transition-all cursor-pointer active:scale-95"
+        className="flex items-center justify-center gap-2 w-full py-2 px-3 rounded-xl border border-ui-accent/30 bg-ui-accent/10 text-ui-accent hover:bg-ui-accent/20 text-xs font-semibold transition-colors cursor-pointer"
       >
         <FaPlus size={11} />
         <span>Create New Template</span>
