@@ -4,10 +4,6 @@ import {
   FaFire,
   FaRocket,
   FaLightbulb,
-  FaTrophy,
-  FaCheckCircle,
-  FaGraduationCap,
-  FaBookOpen,
   FaTrash,
   FaBolt,
   FaBookmark,
@@ -59,34 +55,6 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
   const isAuthor =
     Boolean(accessToken && myUsername) &&
     post.user.username.toLowerCase() === myUsername.toLowerCase();
-
-  const getTypeIcon = () => {
-    switch (post.type) {
-      case "habit_log":
-        return <FaCheckCircle className="text-ui-success" />;
-      case "learning":
-        return <FaGraduationCap className="text-ui-info" />;
-      case "goal_milestone":
-        return <FaTrophy className="text-ui-warning" />;
-      case "progress":
-        return <FaRocket className="text-ui-accent" />;
-      default:
-        return <FaBookOpen className="text-ui-accent" />;
-    }
-  };
-
-  const getTypeLabel = () => {
-    switch (post.type) {
-      case "habit_log":
-        return "Habit Logged";
-      case "learning":
-        return "Daily Lesson";
-      case "goal_milestone":
-        return "Goal Milestone";
-      case "progress":
-        return "Progress Update";
-    }
-  };
 
   const getInitials = (name: string) => {
     const parts = name.trim().split(" ");
@@ -160,36 +128,13 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
         </div>
       </div>
 
-      {/* Post Category & Reward Pills */}
-      <div className="flex items-center gap-2 flex-wrap text-xs">
-        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-ui-surface-raised text-ui-text font-medium border border-ui-border text-[11px]">
-          {getTypeIcon()}
-          <span>{getTypeLabel()}</span>
-        </span>
-
-        {post.metadata?.habitName && (
-          <span className="px-2 py-0.5 rounded-md bg-ui-surface-raised text-ui-text font-medium border border-ui-border text-[11px]">
-            {post.metadata.habitName}
-          </span>
-        )}
-
-        {post.metadata?.categoryTag && (
+      {post.metadata?.categoryTag && !post.metadata?.habitName && (
+        <div className="flex items-center gap-2">
           <span className="px-2 py-0.5 rounded-md bg-ui-surface-raised text-ui-text-muted border border-ui-border text-[11px]">
             #{post.metadata.categoryTag}
           </span>
-        )}
-
-        {post.metadata?.streakDays !== undefined &&
-          post.metadata.streakDays > 0 && (
-            <span
-              title={`${post.metadata.streakDays} Day Streak`}
-              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-500 font-semibold border border-amber-500/20 text-[11px]"
-            >
-              <FaFire size={10} />
-              <span>{post.metadata.streakDays}</span>
-            </span>
-          )}
-      </div>
+        </div>
+      )}
 
       {/* Title & Content */}
       <div className="flex flex-col gap-1">
@@ -213,36 +158,70 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
         </div>
       )}
 
-      {/* Progress Metric Bar */}
+      {/* Habit Progress Card (same styling as HabitItem without log button) */}
       {post.metadata?.progressValue !== undefined &&
-        post.metadata?.targetValue !== undefined && (
-          <div className="rounded-xl border border-ui-border bg-ui-surface-raised p-3 flex flex-col gap-1.5">
-            <div className="flex justify-between items-center text-[11px]">
-              <span className="text-ui-text-muted font-medium">
-                Habit Progress
-              </span>
-              <span className="font-semibold text-ui-text">
-                {post.metadata.progressValue} / {post.metadata.targetValue}{" "}
-                {post.metadata.unit || ""}
-              </span>
+        post.metadata?.targetValue !== undefined && (() => {
+          const val = post.metadata.progressValue;
+          const tgt = post.metadata.targetValue;
+          const percent = tgt > 0 ? Math.min(Math.round((val / tgt) * 100), 100) : 0;
+          const isComplete = percent >= 100;
+          const habitId = post.metadata.habitId;
+          const habitName = post.metadata.habitName;
+          const streak = post.metadata.streakDays;
+
+          return (
+            <div className="rounded-2xl border border-ui-border bg-ui-surface hover:border-ui-border-bold p-4 flex flex-col gap-2 transition-colors">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 flex-wrap min-w-0">
+                  {habitName && (
+                    <Link
+                      to={habitId ? `/h/${habitId}` : "/habits"}
+                      className="font-semibold text-ui-text text-sm leading-tight truncate hover:text-ui-accent transition-colors cursor-pointer"
+                    >
+                      {habitName}
+                    </Link>
+                  )}
+                  {streak !== undefined && streak > 0 && (
+                    <span
+                      title={`${streak} Day Streak`}
+                      className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-500 leading-none shrink-0"
+                    >
+                      <FaFire size={10} />
+                      <span>{streak}</span>
+                    </span>
+                  )}
+                </div>
+                <span
+                  className={`text-[10px] font-semibold px-2 py-0.5 rounded-md shrink-0 ${
+                    isComplete
+                      ? "bg-emerald-500/15 text-emerald-500 border border-emerald-500/30"
+                      : "bg-ui-surface-raised border border-ui-border text-ui-text-muted"
+                  }`}
+                >
+                  {isComplete ? "Done" : `${percent}%`}
+                </span>
+              </div>
+
+              {/* Progress bar */}
+              <div>
+                <div className="w-full bg-ui-surface-raised rounded-full h-2 my-1 overflow-hidden border border-ui-border">
+                  <div
+                    className="h-full rounded-full transition-all duration-300 bg-ui-accent"
+                    style={{ width: `${percent}%` }}
+                  />
+                </div>
+                <div className="flex justify-between text-[11px] text-ui-text-muted">
+                  <span>
+                    {val} {post.metadata.unit || ""}
+                  </span>
+                  <span>
+                    {tgt} {post.metadata.unit || ""}
+                  </span>
+                </div>
+              </div>
             </div>
-            <div className="w-full bg-ui-surface rounded-full h-1.5 overflow-hidden border border-ui-border">
-              <div
-                className="bg-ui-accent h-full rounded-full transition-all duration-300"
-                style={{
-                  width: `${Math.min(
-                    100,
-                    Math.round(
-                      (post.metadata.progressValue /
-                        post.metadata.targetValue) *
-                        100,
-                    ),
-                  )}%`,
-                }}
-              />
-            </div>
-          </div>
-        )}
+          );
+        })()}
 
       {/* Action Bar: Reactions & Share/Bookmark */}
       <div className="flex items-center justify-between pt-1">

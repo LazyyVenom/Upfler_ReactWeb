@@ -11,6 +11,7 @@ export interface PostUser {
 }
 
 export interface PostMetadata {
+  habitId?: string;
   habitName?: string;
   habitCategory?: string;
   progressValue?: number;

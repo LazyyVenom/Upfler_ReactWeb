@@ -7,9 +7,7 @@ import InterestChips from "@/features/profile/components/InterestsChips";
 import type { UserGoal, UserInfo } from "@/features/profile/types/userInfo";
 import { Link } from "react-router-dom";
 import PublishingTypeBadge from "@/shared/components/Badge/PublishingTypeBadge";
-import AccentPicker from "@/shared/components/AccentPicker/AccentPicker";
-import ThemeToggle from "@/shared/components/ThemeToggle/ThemeToggle";
-import { FaCheckCircle, FaPalette, FaBullseye, FaQuoteLeft } from "react-icons/fa";
+import { FaCheckCircle, FaBullseye, FaQuoteLeft } from "react-icons/fa";
 
 function UserGoals({
   goals,
@@ -184,25 +182,6 @@ function UserPageMainSection({
             <p className="text-xs text-ui-text leading-relaxed">
               {userInfo.bio}
             </p>
-          </div>
-        )}
-
-        {/* Appearance & Theme (for profile owner) */}
-        {is_owner && (
-          <div className="flex flex-col p-4 gap-3 border border-ui-border rounded-2xl bg-ui-surface-raised">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <FaPalette className="text-ui-accent text-xs" />
-                <span className="text-xs font-semibold text-ui-text-heading">
-                  Appearance & Theme
-                </span>
-              </div>
-              <ThemeToggle />
-            </div>
-            <div className="flex items-center justify-between gap-4 pt-1">
-              <span className="text-xs text-ui-text-muted">Accent Color</span>
-              <AccentPicker />
-            </div>
           </div>
         )}
 

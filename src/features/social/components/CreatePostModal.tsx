@@ -108,6 +108,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
         content: content.trim(),
         publishingType,
         metadata: {
+          habitId: selectedHabit?.template_id,
           habitName: selectedHabit?.name,
           progressValue: progressValue ? Number(progressValue) : undefined,
           targetValue: selectedHabit?.target_value,

@@ -11,6 +11,7 @@ import {
   FaBookmark,
   FaBookOpen,
   FaTasks,
+  FaCog,
 } from "react-icons/fa";
 import SideBarElement from "@/layout/DashboardLayout/SideBarElement";
 import { useThemeStore } from "@/shared/store/themeStore";
@@ -78,6 +79,11 @@ function LeftSection() {
           icon={<FaBookOpen />}
         />
         <SideBarElement title="Upgrade" link="/upgrade" icon={<FaStar />} />
+        <SideBarElement
+          title="Preferences"
+          link="/preferences"
+          icon={<FaCog />}
+        />
       </nav>
 
       {/* Bottom Profile Dock */}

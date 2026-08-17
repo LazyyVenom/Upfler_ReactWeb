@@ -18,6 +18,7 @@ const UpgradePage = lazy(() => import("@/pages/UpgradePage"));
 const LeaderboardsPage = lazy(() => import("@/pages/LeaderboardsPage"));
 const SavedPage = lazy(() => import("@/pages/SavedPage"));
 const LearningsPage = lazy(() => import("@/pages/LearningsPage"));
+const PreferencesPage = lazy(() => import("@/pages/PreferencesPage"));
 const UserPage = lazy(() => import("@/pages/UserPage"));
 const HabitDetailPage = lazy(() => import("@/pages/HabitDetailPage"));
 const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
@@ -61,6 +62,7 @@ export function Router() {
                 <Route path="/saved" element={<SavedPage />} />
                 <Route path="/learnings" element={<LearningsPage />} />
                 <Route path="/tasks" element={<TasksPage />} />
+                <Route path="/preferences" element={<PreferencesPage />} />
               </Route>
             </Route>
             <Route element={<OtherPageLayout />}>
