@@ -21,11 +21,11 @@ function XpBar({
   if (variant === "compact") {
     return (
       <div className="flex flex-col w-full gap-1.5">
-        <div className="flex items-center justify-between text-xs font-semibold text-ui-text-muted">
-          <span className="text-ui-text-heading text-xs font-bold truncate">
+        <div className="flex items-center justify-between text-xs text-ui-text-muted">
+          <span className="text-ui-text text-xs font-medium truncate">
             {tier} (LVL {level})
           </span>
-          <span className="text-2xs font-medium shrink-0">
+          <span className="text-[11px] font-normal shrink-0">
             {xp} / {required_xp || 50} XP
           </span>
         </div>
@@ -42,7 +42,7 @@ function XpBar({
   return (
     <div className="w-full flex flex-col gap-1.5">
       <div className="flex items-baseline justify-between text-xs">
-        <span className="font-semibold text-ui-text-heading">
+        <span className="font-medium text-ui-text">
           {level_name || tier} &middot; LVL {level}
         </span>
         <span className="text-ui-text-muted">

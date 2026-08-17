@@ -49,9 +49,9 @@ function UserTasks({
     });
 
     return (
-      <>
+      <div className="w-full flex flex-col gap-2">
         {loading && (
-          <div className="text-xs text-ui-text-faded">Loading...</div>
+          <div className="text-xs text-ui-text-muted">Loading tasks...</div>
         )}
         <TaskList
           tasks={todaysTasks}
@@ -59,13 +59,13 @@ function UserTasks({
             completed ? uncompleteTask(id) : completeTask(id)
           }
           showBadge
-          emptyText={loading ? "" : "No tasks for today!"}
+          emptyText={loading ? "" : "No tasks scheduled for today."}
         />
-      </>
+      </div>
     );
   }
 
-  return <TaskList tasks={tasks} showBadge={false} />;
+  return <TaskList tasks={tasks} showBadge={false} emptyText="No public tasks." />;
 }
 
 function HabitProgress({
@@ -75,18 +75,25 @@ function HabitProgress({
   user_habits: UserHabitProgress[];
   is_owner: boolean;
 }) {
+  if (user_habits.length === 0) {
+    return (
+      <div className="text-xs text-ui-text-muted text-center py-2">
+        No active habit tracking yet.
+      </div>
+    );
+  }
+
   return (
-    <div className="w-19/20 flex flex-col items-center justify-center align-middle mx-auto">
+    <div className="flex flex-col gap-2 w-full">
       {user_habits.map((habit: UserHabitProgress) => (
-        <div className="w-full" key={habit.template_id}>
-          <ProgressItem
-            name={habit.name}
-            value={habit.value}
-            target_value={habit.target_value}
-            unit_abbreviation={habit.unit_abbreviation}
-            publishing_type={is_owner ? habit.publishing_type : null}
-          />
-        </div>
+        <ProgressItem
+          key={habit.template_id}
+          name={habit.name}
+          value={habit.value}
+          target_value={habit.target_value}
+          unit_abbreviation={habit.unit_abbreviation}
+          publishing_type={is_owner ? habit.publishing_type : null}
+        />
       ))}
     </div>
   );
@@ -97,21 +104,25 @@ function UserTemplates({
 }: {
   habit_templates: TemplateData[];
 }) {
+  if (habit_templates.length === 0) {
+    return (
+      <div className="text-xs text-ui-text-muted text-center py-2">
+        No custom habit templates.
+      </div>
+    );
+  }
+
   return (
-    <div className="flex flex-col gap-2">
-      {habit_templates.length === 0 ? (
-        <div>No templates found.</div>
-      ) : (
-        habit_templates.map((tpl) => (
-          <HabitTemplateSmall
-            key={tpl.id}
-            name={tpl.name}
-            template_id={tpl.id}
-            category={tpl.category_name}
-            icon_url={tpl.icon_url}
-          />
-        ))
-      )}
+    <div className="flex flex-col gap-2 w-full">
+      {habit_templates.map((tpl) => (
+        <HabitTemplateSmall
+          key={tpl.id}
+          name={tpl.name}
+          template_id={tpl.id}
+          category={tpl.category_name}
+          icon_url={tpl.icon_url}
+        />
+      ))}
     </div>
   );
 }
@@ -128,7 +139,7 @@ function UserPageRightSection({
   is_owner: boolean;
 }) {
   return (
-    <div className="flex flex-col w-[30%] border border-ui-border p-4 ml-4 rounded-2xl">
+    <div className="w-80 xl:w-88 shrink-0 h-full rounded-2xl border border-ui-border bg-ui-surface p-4 flex flex-col gap-4 shadow-2xs overflow-y-auto">
       <RightSideWrapper
         heading="Habits Progress"
         is_owner={is_owner}
@@ -136,6 +147,7 @@ function UserPageRightSection({
       >
         <HabitProgress user_habits={user_habits} is_owner={is_owner} />
       </RightSideWrapper>
+
       <RightSideWrapper
         heading="Habit Templates"
         is_owner={is_owner}
@@ -143,6 +155,7 @@ function UserPageRightSection({
       >
         <UserTemplates habit_templates={habit_templates} />
       </RightSideWrapper>
+
       <RightSideWrapper
         heading="Tasks"
         is_owner={is_owner}

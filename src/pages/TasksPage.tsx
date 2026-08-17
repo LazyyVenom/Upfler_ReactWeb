@@ -1,23 +1,16 @@
 import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
-
-function TasksMainSection() {
-  return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4 text-ui-text">Tasks</h1>
-      <p className="text-ui-text-secondary mb-2">
-        Manage your tasks efficiently.
-      </p>
-    </div>
-  );
-}
-
-function TasksRightSection() {
-  return null;
-}
+import { TasksMainSection } from "@/features/tasks/components/TasksMainSection";
+import { TasksRightSection } from "@/features/tasks/components/TasksRightSection";
 
 function TasksPage() {
   return (
-    <DashboardBase main={<TasksMainSection />} right={<TasksRightSection />} />
+    <>
+      <title>Tasks &middot; UpFler</title>
+      <DashboardBase
+        main={<TasksMainSection />}
+        right={<TasksRightSection />}
+      />
+    </>
   );
 }
 

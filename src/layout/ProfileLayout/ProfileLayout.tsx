@@ -1,15 +1,45 @@
-import { Outlet } from "react-router-dom";
+import { Outlet, Link } from "react-router-dom";
+import upflerIconDark from "@/assets/icons/upfler-icon.svg";
+import upflerIconLight from "@/assets/icons/upfler-icon-light.svg";
+import { useThemeStore } from "@/shared/store/themeStore";
+import { FaArrowLeft } from "react-icons/fa";
 
 function OtherPageLayout() {
+  const theme = useThemeStore((s) => s.theme);
+
   return (
-    <main className="bg-ui-base text-ui-text min-h-dvh flex justify-center">
-      <section
-        className="w-full max-w-5xl flex bg-ui-surface transition-colors duration-200 border border-ui-border-subtle min-h-dvh p-6"
-        aria-label="Main Content"
-      >
-        <Outlet />
-      </section>
-    </main>
+    <div className="bg-ui-base text-ui-text h-dvh w-full overflow-hidden p-3 sm:p-4 lg:p-5 flex justify-center">
+      <div className="w-full max-w-[1380px] h-full flex flex-col gap-3 min-w-0">
+        {/* Top Navigation Bar */}
+        <header className="w-full shrink-0 flex items-center justify-between px-5 py-2.5 rounded-2xl border border-ui-border bg-ui-surface shadow-2xs">
+          <Link
+            to="/dashboard"
+            className="flex items-center gap-2 text-xs font-medium text-ui-text-muted hover:text-ui-text p-1.5 rounded-xl hover:bg-ui-hover transition-colors"
+          >
+            <FaArrowLeft size={11} />
+            <span>Dashboard</span>
+          </Link>
+
+          <Link to="/dashboard" className="flex items-center gap-2 group">
+            <img
+              src={theme === "dark" ? upflerIconLight : upflerIconDark}
+              alt="UpFler Logo"
+              width={22}
+              height={22}
+              className="rounded-md"
+            />
+            <span className="font-extrabold tracking-wide text-sm text-ui-text-heading group-hover:text-ui-accent transition-colors">
+              UpFler
+            </span>
+          </Link>
+        </header>
+
+        {/* 2-Column Floating Layout: Main Content + Right Sidebar */}
+        <div className="flex-1 min-w-0 h-full flex gap-3.5 lg:gap-4.5 overflow-hidden">
+          <Outlet />
+        </div>
+      </div>
+    </div>
   );
 }
 

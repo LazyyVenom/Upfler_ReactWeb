@@ -35,7 +35,7 @@ function Profile({ name, avatar_url, username }: ProfileProps) {
         to={`/u/${username}`}
         className="flex flex-row items-center gap-2.5 min-w-0 flex-1 group"
       >
-        <div className="w-9 h-9 rounded-full bg-ui-surface border border-ui-border flex items-center justify-center font-bold text-xs text-ui-text-heading shrink-0 overflow-hidden group-hover:border-ui-accent transition-colors">
+        <div className="w-8 h-8 rounded-full bg-ui-surface border border-ui-border flex items-center justify-center font-medium text-2xs text-ui-text shrink-0 overflow-hidden group-hover:border-ui-accent transition-colors">
           {avatar_url ? (
             <img
               src={avatar_url}
@@ -47,10 +47,10 @@ function Profile({ name, avatar_url, username }: ProfileProps) {
           )}
         </div>
         <div className="flex flex-col min-w-0">
-          <span className="text-xs font-bold text-ui-text-heading group-hover:text-ui-accent transition-colors truncate">
+          <span className="text-xs font-medium text-ui-text group-hover:text-ui-accent transition-colors truncate">
             {name || `@${username}`}
           </span>
-          <span className="text-2xs text-ui-text-muted truncate">
+          <span className="text-[11px] text-ui-text-muted truncate leading-tight">
             @{username}
           </span>
         </div>
@@ -88,7 +88,7 @@ function ProfileElement() {
   }, [fetchUserData]);
 
   return (
-    <div className="w-full flex flex-col gap-2.5 rounded-xl border border-ui-border bg-ui-surface-raised p-2.5 shadow-2xs">
+    <div className="w-full flex flex-col gap-2 rounded-xl border border-ui-border bg-ui-surface-raised p-2.5 shadow-2xs">
       <Profile
         name={[first_name, last_name].filter(Boolean).join(" ")}
         avatar_url={avatar_url}

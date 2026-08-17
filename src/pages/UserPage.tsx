@@ -9,20 +9,34 @@ import { followUser, unfollowUser } from "@/features/social/services/socialApi";
 
 function UserPage() {
   const { username } = useParams<{ username: string }>();
-  console.log(username);
   const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
   const [youFollow, setYouFollow] = useState(false);
   const [followsYou, setFollowsYou] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let isCancelled = false;
     if (!username) return;
+
     fetchUserInfo(username)
       .then((data) => {
-        setUserInfo(data);
-        setYouFollow(Boolean(data.you_follow));
-        setFollowsYou(Boolean(data.follows_you));
+        if (!isCancelled) {
+          setUserInfo(data);
+          setYouFollow(Boolean(data.you_follow));
+          setFollowsYou(Boolean(data.follows_you));
+          setLoading(false);
+        }
       })
-      .catch(() => setUserInfo(null));
+      .catch(() => {
+        if (!isCancelled) {
+          setUserInfo(null);
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      isCancelled = true;
+    };
   }, [username]);
 
   const handleFollow = useCallback(async () => {
@@ -57,16 +71,22 @@ function UserPage() {
     }
   }, [username]);
 
-  if (!userInfo) {
-    return <div>User not found.</div>;
+  if (loading) {
+    return (
+      <div className="flex-1 h-full rounded-2xl border border-ui-border bg-ui-surface flex items-center justify-center text-xs text-ui-text-muted">
+        Loading profile...
+      </div>
+    );
   }
 
-  const xp_required = userInfo.xp_status?.required_xp ?? 0;
-  const xp_current = userInfo.xp_status?.xp ?? 0;
-  const xp_percent = xp_required
-    ? Math.min(100, Math.round((xp_current / xp_required) * 100))
-    : 0;
-  console.log(xp_percent);
+  if (!userInfo) {
+    return (
+      <div className="flex-1 h-full rounded-2xl border border-ui-border bg-ui-surface flex items-center justify-center text-xs text-ui-text-muted">
+        User not found.
+      </div>
+    );
+  }
+
   const is_owner = Boolean(userInfo.mine);
   const user_habits = flattenPublished(userInfo.user_progress);
   const user_habit_templates = userInfo.habit_templates;
@@ -75,24 +95,22 @@ function UserPage() {
 
   return (
     <>
-      <title>{`${userInfo.name}`}</title>
-      <div className="flex flex-row w-full">
-        <UserPageMainSection
-          userInfo={userInfo}
-          is_owner={is_owner}
-          goals={goals}
-          youFollow={youFollow}
-          followsYou={followsYou}
-          onFollow={handleFollow}
-          onUnfollow={handleUnfollow}
-        />
-        <UserPageRightSection
-          is_owner={is_owner}
-          user_habits={user_habits}
-          habit_templates={user_habit_templates}
-          tasks={tasks}
-        />
-      </div>
+      <title>{`${userInfo.name || userInfo.username} (@${userInfo.username}) \u00b7 UpFler`}</title>
+      <UserPageMainSection
+        userInfo={userInfo}
+        is_owner={is_owner}
+        goals={goals}
+        youFollow={youFollow}
+        followsYou={followsYou}
+        onFollow={handleFollow}
+        onUnfollow={handleUnfollow}
+      />
+      <UserPageRightSection
+        is_owner={is_owner}
+        user_habits={user_habits}
+        habit_templates={user_habit_templates}
+        tasks={tasks}
+      />
     </>
   );
 }
