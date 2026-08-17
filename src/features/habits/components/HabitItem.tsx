@@ -1,8 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { IoFlame } from "react-icons/io5";
+import { FaTrash } from "react-icons/fa";
 import type { UserHabitProgress } from "@/features/habits/types/habits";
 import { postHabitLog } from "@/features/habits/services/habitLogsApi";
+import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import { DarkButton } from "@/shared/components/Button/Buttons";
 import Modal from "@/shared/components/Modal/Modal";
 import { getApiError } from "@/core/api/errors";
@@ -36,6 +38,10 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
   const [logNote, setLogNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const [showRemoveModal, setShowRemoveModal] = useState(false);
+  const [isRemoving, setIsRemoving] = useState(false);
+  const removeHabit = useUserHabitDataStore((s) => s.removeHabit);
 
   const itemRef = useRef<HTMLLIElement>(null);
 
@@ -71,8 +77,62 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
     }
   }
 
+  async function handleRemove() {
+    try {
+      setIsRemoving(true);
+      await removeHabit(habit.template_id);
+      setShowRemoveModal(false);
+    } finally {
+      setIsRemoving(false);
+    }
+  }
+
   return (
     <>
+      {showRemoveModal && (
+        <Modal
+          onClose={() => setShowRemoveModal(false)}
+          label={`Remove ${habit.name}`}
+          className="max-w-md w-full text-left"
+        >
+          <div className="flex flex-col gap-4 text-left">
+            <div className="flex items-center gap-3 text-ui-danger">
+              <div className="p-3 rounded-full bg-ui-danger/10 border border-ui-danger/20 shrink-0">
+                <FaTrash size={18} />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-ui-text-heading">
+                  Remove {habit.name}?
+                </h3>
+                <p className="text-xs text-ui-text-muted">
+                  Stop tracking this habit in your routine
+                </p>
+              </div>
+            </div>
+            <p className="text-sm text-ui-text leading-relaxed">
+              Are you sure you want to remove <span className="font-semibold text-ui-text-heading">{habit.name}</span> from your daily habits? Your streak and tracking for this habit will be removed.
+            </p>
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-ui-border">
+              <button
+                type="button"
+                onClick={() => setShowRemoveModal(false)}
+                className="px-4 py-2 text-sm font-semibold rounded-xl border border-ui-border hover:bg-ui-hover text-ui-text transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isRemoving}
+                onClick={handleRemove}
+                className="px-4 py-2 text-sm font-semibold rounded-xl bg-ui-danger text-white hover:bg-ui-danger/90 disabled:opacity-50 transition-colors cursor-pointer"
+              >
+                {isRemoving ? "Removing..." : "Remove Habit"}
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
       {showModal && (
         <Modal onClose={() => setShowModal(false)} label={`Log ${habit.name}`}>
           <h2 className="text-base font-semibold text-ui-text-heading mb-4">
@@ -80,7 +140,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
           </h2>
           <div className="flex flex-col gap-3 text-left mb-2">
             <div>
-              <label className="text-xs font-medium text-ui-text-muted mb-1 block">
+              <label className="text-sm font-medium text-ui-text-muted mb-1 block">
                 Value ({habit.unit_abbreviation})
               </label>
               <input
@@ -88,11 +148,11 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
                 value={logValue}
                 onChange={(e) => setLogValue(e.target.value)}
                 placeholder={`e.g. ${habit.target_value}`}
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
+                className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
               />
             </div>
             <div>
-              <label className="text-xs font-medium text-ui-text-muted mb-1 block">
+              <label className="text-sm font-medium text-ui-text-muted mb-1 block">
                 Note (optional)
               </label>
               <input
@@ -100,7 +160,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
                 value={logNote}
                 onChange={(e) => setLogNote(e.target.value)}
                 placeholder="Add a reflection note..."
-                className="w-full px-3.5 py-2 text-xs rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
+                className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
               />
             </div>
             {error && <p className="text-xs text-ui-danger">{error}</p>}
@@ -108,7 +168,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
           <DarkButton
             onClick={handleLogHabit}
             disabled={submitting}
-            className="w-full mt-2"
+            className="w-full mt-2 text-sm"
           >
             {submitting ? "Logging..." : "Submit Progress"}
           </DarkButton>
@@ -130,22 +190,22 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
               <div className="flex items-center gap-2 flex-wrap min-w-0">
                 <Link
                   to={`/h/${habit.template_id}`}
-                  className="font-semibold text-ui-text text-sm leading-tight hover:text-ui-accent transition-colors truncate"
+                  className="font-semibold text-ui-text text-base leading-tight hover:text-ui-accent transition-colors truncate"
                 >
                   {habit.name}
                 </Link>
                 {habit.streak > 0 && (
                   <span
                     title={`${habit.streak} Day Streak`}
-                    className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-500 leading-none shrink-0"
+                    className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-500 leading-none shrink-0"
                   >
-                    <IoFlame size={11} />
+                    <IoFlame size={12} />
                     <span>{habit.streak}</span>
                   </span>
                 )}
               </div>
               <span
-                className={`text-[10px] font-semibold px-2 py-0.5 rounded-md shrink-0 ${
+                className={`text-xs font-semibold px-2.5 py-0.5 rounded-md shrink-0 ${
                   isComplete
                     ? "bg-emerald-500/15 text-emerald-500 border border-emerald-500/30"
                     : "bg-ui-surface-raised border border-ui-border text-ui-text-muted"
@@ -158,7 +218,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
             {/* Progress bar */}
             <div>
               <ProgressBar value={habit.value} target={habit.target_value} />
-              <div className="flex justify-between text-[11px] text-ui-text-muted">
+              <div className="flex justify-between text-xs text-ui-text-muted font-medium">
                 <span>
                   {habit.value} {habit.unit_abbreviation}
                 </span>
@@ -169,13 +229,22 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
             </div>
           </div>
 
-          <div className="shrink-0 pl-2">
+          <div className="shrink-0 pl-2 flex items-center gap-1.5">
             <DarkButton
-              className="px-3.5 py-1.5 text-xs font-semibold"
+              className="px-3.5 py-1.5 text-sm font-semibold"
               onClick={() => setShowModal(true)}
             >
               Log
             </DarkButton>
+            <button
+              type="button"
+              onClick={() => setShowRemoveModal(true)}
+              title="Remove habit from your routine"
+              aria-label="Remove habit"
+              className="p-2 text-ui-text-muted hover:text-ui-danger hover:bg-ui-hover rounded-xl transition-colors cursor-pointer"
+            >
+              <FaTrash size={12} />
+            </button>
           </div>
         </div>
       </li>

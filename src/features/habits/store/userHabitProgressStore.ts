@@ -8,6 +8,7 @@ interface UserHabitProgressState {
   loading: boolean;
   error: string | null;
   fetchUserHabit: (categoryId?: string) => Promise<void>;
+  removeHabit: (templateId: string) => Promise<void>;
   clearUserHabit: () => void;
 }
 
@@ -32,6 +33,16 @@ export const useUserHabitDataStore = create<UserHabitProgressState>((set) => ({
         error: getApiError(err, "Failed to load user_habits"),
         loading: false,
       });
+    }
+  },
+  removeHabit: async (templateId: string) => {
+    try {
+      await api.delete(`${endpoints.habits}/${templateId}`);
+      set((state) => ({
+        user_habits: state.user_habits.filter((h) => h.template_id !== templateId),
+      }));
+    } catch (err) {
+      throw new Error(getApiError(err, "Failed to remove habit"));
     }
   },
   clearUserHabit: () =>

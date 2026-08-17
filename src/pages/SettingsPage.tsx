@@ -93,12 +93,12 @@ function SettingsMainSection() {
       {/* Top Title & Save Button */}
       <div className="flex items-center justify-between gap-4 pb-1 border-b border-ui-border">
         <div>
-          <h1 className="text-xl font-bold text-ui-text-heading">Settings</h1>
-          <p className="text-xs text-ui-text-muted mt-0.5">
+          <h1 className="text-xl sm:text-2xl font-bold text-ui-text-heading">Settings</h1>
+          <p className="text-sm text-ui-text-muted mt-0.5">
             Manage your profile details, focus interests, appearance, and account configurations.
           </p>
         </div>
-        <DarkButton onClick={handleSave} className="flex items-center gap-1.5 shrink-0 cursor-pointer">
+        <DarkButton onClick={handleSave} className="flex items-center gap-1.5 shrink-0 cursor-pointer text-sm font-semibold">
           {savedSuccess ? (
             <>
               <FaCheck className="text-emerald-400" />
@@ -113,15 +113,15 @@ function SettingsMainSection() {
       {/* Profile & Bio Section */}
       <div className="p-5 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-4 shadow-2xs">
         <div className="flex items-center gap-2 border-b border-ui-border pb-3">
-          <FaUser className="text-ui-accent text-sm" />
-          <h2 className="text-sm font-semibold text-ui-text-heading">
+          <FaUser className="text-ui-accent text-base" />
+          <h2 className="text-base font-semibold text-ui-text-heading">
             Public Profile Details
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="flex flex-col gap-1.5">
-            <label className="text-[11px] font-semibold text-ui-text-heading">
+            <label className="text-sm font-medium text-ui-text-heading">
               Display Name
             </label>
             <input
@@ -129,30 +129,30 @@ function SettingsMainSection() {
               value={formName}
               onChange={(e) => setFormName(e.target.value)}
               placeholder="e.g. Anubhav Choubey"
-              className="px-3.5 py-2 rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
+              className="px-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
             />
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-[11px] font-semibold text-ui-text-heading">
+            <label className="text-sm font-medium text-ui-text-heading">
               Username
             </label>
             <div className="relative">
-              <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-ui-text-muted select-none">
+              <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-ui-text-muted select-none text-sm">
                 @
               </span>
               <input
                 type="text"
                 value={username || "user"}
                 disabled
-                className="w-full pl-7 pr-3.5 py-2 rounded-xl border border-ui-border bg-ui-surface-inset text-ui-text-muted cursor-not-allowed select-none"
+                className="w-full pl-7 pr-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface-inset text-ui-text-muted cursor-not-allowed select-none"
               />
             </div>
           </div>
         </div>
 
-        <div className="flex flex-col gap-1.5 text-xs">
-          <label className="text-[11px] font-semibold text-ui-text-heading">
+        <div className="flex flex-col gap-1.5">
+          <label className="text-sm font-medium text-ui-text-heading">
             Bio & Headline
           </label>
           <textarea
@@ -160,7 +160,7 @@ function SettingsMainSection() {
             value={formBio}
             onChange={(e) => setFormBio(e.target.value)}
             placeholder="Tell the community about your core habits, interests, or what you are currently building..."
-            className="w-full px-3.5 py-2.5 rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors resize-none leading-relaxed"
+            className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors resize-none leading-relaxed"
           />
         </div>
       </div>
@@ -169,17 +169,17 @@ function SettingsMainSection() {
       <div className="p-5 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-4 shadow-2xs">
         <div className="flex items-center justify-between border-b border-ui-border pb-3">
           <div className="flex items-center gap-2">
-            <FaTags className="text-ui-accent text-sm" />
-            <h2 className="text-sm font-semibold text-ui-text-heading">
+            <FaTags className="text-ui-accent text-base" />
+            <h2 className="text-base font-semibold text-ui-text-heading">
               Interests & Focus Areas
             </h2>
           </div>
-          <span className="text-[11px] text-ui-text-muted">
+          <span className="text-xs text-ui-text-muted font-medium">
             {selectedInterests.length} selected
           </span>
         </div>
 
-        <p className="text-xs text-ui-text-muted">
+        <p className="text-sm text-ui-text-muted">
           Select tags that reflect your habits, learning paths, and topics you want to explore in the community.
         </p>
 
@@ -192,7 +192,7 @@ function SettingsMainSection() {
                 key={tag}
                 type="button"
                 onClick={() => toggleInterest(tag)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer flex items-center gap-1.5 ${
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer flex items-center gap-1.5 ${
                   isSelected
                     ? "bg-ui-accent text-ui-accent-contrast border-ui-accent shadow-2xs font-semibold"
                     : "bg-ui-surface border-ui-border text-ui-text-muted hover:text-ui-text hover:border-ui-border-bold"
@@ -210,7 +210,7 @@ function SettingsMainSection() {
             .map((tag) => (
               <span
                 key={tag}
-                className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-ui-accent text-ui-accent-contrast border border-ui-accent shadow-2xs flex items-center gap-1.5"
+                className="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-ui-accent text-ui-accent-contrast border border-ui-accent shadow-2xs flex items-center gap-1.5"
               >
                 <span>{tag}</span>
                 <button
@@ -231,14 +231,14 @@ function SettingsMainSection() {
             placeholder="Add custom interest tag..."
             value={customInterestInput}
             onChange={(e) => setCustomInterestInput(e.target.value)}
-            className="px-3.5 py-2 text-xs rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors flex-1"
+            className="px-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors flex-1"
           />
           <button
             type="submit"
             disabled={!customInterestInput.trim()}
-            className="px-3.5 py-2 text-xs rounded-xl bg-ui-surface-raised border border-ui-border hover:border-ui-border-bold text-ui-text font-medium disabled:opacity-50 transition-colors flex items-center gap-1 cursor-pointer"
+            className="px-3.5 py-2.5 text-sm rounded-xl bg-ui-surface-raised border border-ui-border hover:border-ui-border-bold text-ui-text font-semibold disabled:opacity-50 transition-colors flex items-center gap-1.5 cursor-pointer"
           >
-            <FaPlus size={10} />
+            <FaPlus size={11} />
             <span>Add</span>
           </button>
         </form>
@@ -247,15 +247,15 @@ function SettingsMainSection() {
       {/* Social Links Section */}
       <div className="p-5 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-4 shadow-2xs">
         <div className="flex items-center gap-2 border-b border-ui-border pb-3">
-          <FaGlobe className="text-ui-accent text-sm" />
-          <h2 className="text-sm font-semibold text-ui-text-heading">
+          <FaGlobe className="text-ui-accent text-base" />
+          <h2 className="text-base font-semibold text-ui-text-heading">
             Social Profiles & Links
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="flex flex-col gap-1.5">
-            <label className="text-[11px] font-semibold text-ui-text-heading flex items-center gap-1.5">
+            <label className="text-sm font-medium text-ui-text-heading flex items-center gap-1.5">
               <FaGithub /> GitHub Username
             </label>
             <input
@@ -263,12 +263,12 @@ function SettingsMainSection() {
               placeholder="e.g. username"
               value={githubHandle}
               onChange={(e) => setGithubHandle(e.target.value)}
-              className="px-3.5 py-2 rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
+              className="px-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
             />
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-[11px] font-semibold text-ui-text-heading flex items-center gap-1.5">
+            <label className="text-sm font-medium text-ui-text-heading flex items-center gap-1.5">
               <FaTwitter /> Twitter / X Handle
             </label>
             <input
@@ -276,12 +276,12 @@ function SettingsMainSection() {
               placeholder="e.g. @username"
               value={twitterHandle}
               onChange={(e) => setTwitterHandle(e.target.value)}
-              className="px-3.5 py-2 rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
+              className="px-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
             />
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-[11px] font-semibold text-ui-text-heading flex items-center gap-1.5">
+            <label className="text-sm font-medium text-ui-text-heading flex items-center gap-1.5">
               <FaLinkedin /> LinkedIn URL
             </label>
             <input
@@ -289,12 +289,12 @@ function SettingsMainSection() {
               placeholder="https://linkedin.com/in/..."
               value={linkedinUrl}
               onChange={(e) => setLinkedinUrl(e.target.value)}
-              className="px-3.5 py-2 rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
+              className="px-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
             />
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-[11px] font-semibold text-ui-text-heading flex items-center gap-1.5">
+            <label className="text-sm font-medium text-ui-text-heading flex items-center gap-1.5">
               <FaGlobe /> Website / Portfolio
             </label>
             <input
@@ -302,7 +302,7 @@ function SettingsMainSection() {
               placeholder="https://yourwebsite.com"
               value={personalSite}
               onChange={(e) => setPersonalSite(e.target.value)}
-              className="px-3.5 py-2 rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
+              className="px-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
             />
           </div>
         </div>
@@ -311,18 +311,18 @@ function SettingsMainSection() {
       {/* Appearance & Theming */}
       <div className="p-5 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-4 shadow-2xs">
         <div className="flex items-center gap-2 border-b border-ui-border pb-3">
-          <FaPalette className="text-ui-accent text-sm" />
-          <h2 className="text-sm font-semibold text-ui-text-heading">
+          <FaPalette className="text-ui-accent text-base" />
+          <h2 className="text-base font-semibold text-ui-text-heading">
             Appearance & Theme
           </h2>
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <span className="text-xs font-semibold text-ui-text block">
+            <span className="text-sm font-semibold text-ui-text block">
               Color Mode
             </span>
-            <span className="text-[11px] text-ui-text-muted">
+            <span className="text-xs text-ui-text-muted">
               Toggle between light and dark UI themes
             </span>
           </div>
@@ -331,10 +331,10 @@ function SettingsMainSection() {
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
           <div>
-            <span className="text-xs font-semibold text-ui-text block">
+            <span className="text-sm font-semibold text-ui-text block">
               Accent Color
             </span>
-            <span className="text-[11px] text-ui-text-muted">
+            <span className="text-xs text-ui-text-muted">
               Choose your personal UI accent shade
             </span>
           </div>
@@ -345,21 +345,21 @@ function SettingsMainSection() {
       {/* Notifications Preferences */}
       <div className="p-5 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-4 shadow-2xs">
         <div className="flex items-center gap-2 border-b border-ui-border pb-3">
-          <FaBell className="text-ui-accent text-sm" />
-          <h2 className="text-sm font-semibold text-ui-text-heading">
+          <FaBell className="text-ui-accent text-base" />
+          <h2 className="text-base font-semibold text-ui-text-heading">
             Notifications & Alerts
           </h2>
         </div>
 
         <div
-          className="flex items-center justify-between text-xs cursor-pointer"
+          className="flex items-center justify-between cursor-pointer"
           onClick={() => setStreakReminders(!streakReminders)}
         >
           <div>
-            <span className="font-semibold text-ui-text block">
+            <span className="text-sm font-semibold text-ui-text block">
               Streak Reminders
             </span>
-            <span className="text-[11px] text-ui-text-muted">
+            <span className="text-xs text-ui-text-muted">
               Receive reminder before habit streaks expire
             </span>
           </div>
@@ -378,14 +378,14 @@ function SettingsMainSection() {
         </div>
 
         <div
-          className="flex items-center justify-between text-xs pt-1 cursor-pointer"
+          className="flex items-center justify-between pt-1 cursor-pointer"
           onClick={() => setSocialAlerts(!socialAlerts)}
         >
           <div>
-            <span className="font-semibold text-ui-text block">
+            <span className="text-sm font-semibold text-ui-text block">
               Social Mentions & Reactions
             </span>
-            <span className="text-[11px] text-ui-text-muted">
+            <span className="text-xs text-ui-text-muted">
               Notifications when followers interact with your logs
             </span>
           </div>
@@ -407,18 +407,18 @@ function SettingsMainSection() {
       {/* Danger Zone: Delete Account */}
       <div className="p-5 rounded-2xl border border-ui-danger/30 bg-ui-danger/5 flex flex-col gap-4 shadow-2xs">
         <div className="flex items-center gap-2 border-b border-ui-danger/20 pb-3">
-          <FaExclamationTriangle className="text-ui-danger text-sm" />
-          <h2 className="text-sm font-semibold text-ui-danger">
+          <FaExclamationTriangle className="text-ui-danger text-base" />
+          <h2 className="text-base font-semibold text-ui-danger">
             Danger Zone
           </h2>
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex flex-col gap-0.5">
-            <span className="text-xs font-semibold text-ui-text block">
+            <span className="text-sm font-semibold text-ui-text block">
               Delete Account
             </span>
-            <span className="text-[11px] text-ui-text-muted">
+            <span className="text-xs text-ui-text-muted">
               Permanently delete your account and all associated habit tracking, streaks, and progress.
             </span>
           </div>
@@ -426,7 +426,7 @@ function SettingsMainSection() {
           <button
             type="button"
             onClick={() => setShowDeleteModal(true)}
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-ui-danger/10 text-ui-danger border border-ui-danger/30 hover:bg-ui-danger hover:text-white transition-all cursor-pointer shrink-0"
+            className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-ui-danger/10 text-ui-danger border border-ui-danger/30 hover:bg-ui-danger hover:text-white transition-all cursor-pointer shrink-0"
           >
             Delete Account
           </button>
@@ -443,7 +443,7 @@ function SettingsMainSection() {
           <div className="flex flex-col gap-4 text-left">
             <div className="flex items-center gap-3 text-ui-danger">
               <div className="p-3 rounded-full bg-ui-danger/10 border border-ui-danger/20 shrink-0">
-                <FaExclamationTriangle size={20} />
+                <FaExclamationTriangle size={22} />
               </div>
               <div>
                 <h3 className="text-base font-bold text-ui-text-heading">
@@ -455,7 +455,7 @@ function SettingsMainSection() {
               </div>
             </div>
 
-            <p className="text-xs text-ui-text leading-relaxed">
+            <p className="text-sm text-ui-text leading-relaxed">
               Are you sure you want to delete your account? All your habits, streaks, XP achievements, and posted logs will be permanently wiped.
             </p>
 
@@ -471,7 +471,7 @@ function SettingsMainSection() {
                 onClick={() => {
                   setShowDeleteModal(false);
                 }}
-                className="px-4 py-2 text-xs font-semibold rounded-xl bg-ui-danger text-white hover:bg-ui-danger/90 transition-colors cursor-pointer"
+                className="px-4 py-2 text-sm font-semibold rounded-xl bg-ui-danger text-white hover:bg-ui-danger/90 transition-colors cursor-pointer"
               >
                 Permanently Delete
               </button>
@@ -490,16 +490,16 @@ function SettingsRightSection() {
         <div className="p-3.5 rounded-xl border border-ui-border bg-ui-surface-raised flex items-center gap-2.5">
           <FaShieldAlt className="text-emerald-500 shrink-0 text-base" />
           <div className="flex flex-col">
-            <span className="font-semibold text-ui-text">Data Encryption</span>
-            <span className="text-[11px] text-ui-text-muted">
+            <span className="font-semibold text-sm text-ui-text">Data Encryption</span>
+            <span className="text-xs text-ui-text-muted">
               End-to-end encrypted session & credentials.
             </span>
           </div>
         </div>
 
         <div className="p-3.5 rounded-xl border border-ui-border bg-ui-surface-raised flex flex-col gap-1.5">
-          <span className="font-semibold text-ui-text">UpFler Cloud Sync</span>
-          <span className="text-[11px] text-ui-text-muted">
+          <span className="font-semibold text-sm text-ui-text">UpFler Cloud Sync</span>
+          <span className="text-xs text-ui-text-muted">
             All your daily progress, streaks, and settings are automatically synced.
           </span>
         </div>

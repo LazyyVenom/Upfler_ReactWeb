@@ -18,7 +18,7 @@ function UserGoals({
 }) {
   if (goals.length === 0)
     return (
-      <p className="text-xs text-ui-text-muted italic py-2">
+      <p className="text-sm text-ui-text-muted italic py-2">
         No active goals declared yet.
       </p>
     );
@@ -28,11 +28,11 @@ function UserGoals({
       {goals.map((goal) => (
         <div
           key={goal.id}
-          className="flex items-center justify-between gap-3 p-2.5 rounded-xl border border-ui-border bg-ui-surface-raised"
+          className="flex items-center justify-between gap-3 p-3 rounded-xl border border-ui-border bg-ui-surface-raised"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <FaCheckCircle className="text-ui-accent text-xs shrink-0" />
-            <span className="text-xs font-medium text-ui-text truncate">
+            <FaCheckCircle className="text-ui-accent text-sm shrink-0" />
+            <span className="text-sm font-medium text-ui-text truncate">
               {goal.title}
             </span>
           </div>
@@ -93,17 +93,17 @@ function UserPageMainSection({
               <h1 className="text-lg sm:text-xl font-bold text-ui-text-heading truncate">
                 {userInfo.name || `@${userInfo.username}`}
               </h1>
-              <span className="text-xs text-ui-text-muted">
+              <span className="text-sm text-ui-text-muted">
                 @{userInfo.username}
               </span>
             </div>
 
-            <div className="flex items-center gap-3 text-xs text-ui-text-muted">
+            <div className="flex items-center gap-3 text-sm text-ui-text-muted">
               <Link
                 to={`/u/${userInfo.username}/followers`}
                 className="hover:text-ui-text transition-colors"
               >
-                <span className="font-semibold text-ui-text">
+                <span className="font-bold text-ui-text">
                   {userInfo.followers}
                 </span>{" "}
                 Followers
@@ -113,7 +113,7 @@ function UserPageMainSection({
                 to={`/u/${userInfo.username}/following`}
                 className="hover:text-ui-text transition-colors"
               >
-                <span className="font-semibold text-ui-text">
+                <span className="font-bold text-ui-text">
                   {userInfo.following}
                 </span>{" "}
                 Following
@@ -144,11 +144,11 @@ function UserPageMainSection({
                 followsYou={followsYou}
                 onToggle={youFollow ? onUnfollow : onFollow}
               />
-              <OutlineButton className="px-3 py-1.5 text-xs font-medium">
+              <OutlineButton className="px-3.5 py-2 text-sm font-semibold">
                 Compare
               </OutlineButton>
               <button
-                className="h-8 w-8 flex items-center justify-center rounded-xl border border-ui-border hover:bg-ui-hover text-ui-text-muted transition-colors cursor-pointer"
+                className="h-9 w-9 flex items-center justify-center rounded-xl border border-ui-border hover:bg-ui-hover text-ui-text-muted transition-colors cursor-pointer"
                 title="More options"
                 aria-label="More options"
               >
@@ -158,7 +158,7 @@ function UserPageMainSection({
           ) : (
             <Link
               to="/settings"
-              className="px-4 py-1.5 text-xs font-semibold rounded-xl border border-ui-border bg-ui-surface-raised hover:bg-ui-hover text-ui-text transition-colors shadow-2xs cursor-pointer"
+              className="px-4 py-2 text-sm font-semibold rounded-xl border border-ui-border bg-ui-surface-raised hover:bg-ui-hover text-ui-text transition-colors shadow-2xs cursor-pointer"
             >
               Edit Profile
             </Link>
@@ -174,12 +174,12 @@ function UserPageMainSection({
       <div className="flex flex-col gap-4">
         {/* Bio */}
         {userInfo.bio && (
-          <div className="p-4 border border-ui-border rounded-2xl bg-ui-surface-raised flex flex-col gap-2">
-            <div className="flex items-center gap-2 text-xs font-semibold text-ui-text-heading">
-              <FaQuoteLeft className="text-ui-accent text-2xs" />
+          <div className="p-5 border border-ui-border rounded-2xl bg-ui-surface-raised flex flex-col gap-2 shadow-2xs">
+            <div className="flex items-center gap-2 text-sm font-semibold text-ui-text-heading">
+              <FaQuoteLeft className="text-ui-accent text-xs" />
               <span>About</span>
             </div>
-            <p className="text-xs text-ui-text leading-relaxed">
+            <p className="text-sm text-ui-text leading-relaxed">
               {userInfo.bio}
             </p>
           </div>
@@ -187,8 +187,8 @@ function UserPageMainSection({
 
         {/* Interests */}
         {userInfo.interests && userInfo.interests.length > 0 && (
-          <div className="flex flex-col p-4 gap-2.5 border border-ui-border rounded-2xl bg-ui-surface-raised">
-            <span className="text-xs font-semibold text-ui-text-heading">
+          <div className="flex flex-col p-5 gap-3 border border-ui-border rounded-2xl bg-ui-surface-raised shadow-2xs">
+            <span className="text-sm font-semibold text-ui-text-heading">
               Interests & Focus Areas
             </span>
             <InterestChips interests={userInfo.interests} />
@@ -197,10 +197,10 @@ function UserPageMainSection({
 
         {/* Goals */}
         {goals && goals.length > 0 && (
-          <div className="flex flex-col p-4 gap-3 border border-ui-border rounded-2xl bg-ui-surface-raised">
+          <div className="flex flex-col p-5 gap-3.5 border border-ui-border rounded-2xl bg-ui-surface-raised shadow-2xs">
             <div className="flex items-center gap-2">
-              <FaBullseye className="text-ui-accent text-xs" />
-              <span className="text-xs font-semibold text-ui-text-heading">
+              <FaBullseye className="text-ui-accent text-sm" />
+              <span className="text-sm font-semibold text-ui-text-heading">
                 Current Goals
               </span>
             </div>

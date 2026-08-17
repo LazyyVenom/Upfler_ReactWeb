@@ -22,10 +22,10 @@ function XpBar({
     return (
       <div className="flex flex-col w-full gap-1.5">
         <div className="flex items-center justify-between text-xs text-ui-text-muted">
-          <span className="text-ui-text text-xs font-medium truncate">
+          <span className="text-ui-text text-xs font-semibold truncate">
             {tier} (LVL {level})
           </span>
-          <span className="text-[11px] font-normal shrink-0">
+          <span className="text-xs text-ui-text-muted font-medium shrink-0">
             {xp} / {required_xp || 50} XP
           </span>
         </div>

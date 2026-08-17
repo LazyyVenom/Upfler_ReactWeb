@@ -74,7 +74,7 @@ function AuthPageGen({ Inputs, isLogin }: InputFieldsSetType) {
             {/* Divider */}
             <div className="flex items-center gap-3">
               <div className="h-px flex-1 bg-ui-active" />
-              <span className="text-[11px] font-mono tracking-widest text-ui-text-faded uppercase">
+              <span className="text-xs font-semibold tracking-wider text-ui-text-faded uppercase">
                 OR
               </span>
               <div className="h-px flex-1 bg-ui-active" />

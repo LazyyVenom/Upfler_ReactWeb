@@ -31,7 +31,7 @@ export const FollowButton: React.FC<FollowButtonProps> = ({
   const sizeStyles =
     size === "sm"
       ? "px-3 py-1 text-xs rounded-lg min-w-20"
-      : "px-4 py-1.5 text-xs font-semibold rounded-xl min-w-24";
+      : "px-4 py-2 text-sm font-semibold rounded-xl min-w-24";
 
   if (isFollowing) {
     return (

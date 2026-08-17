@@ -15,33 +15,9 @@ interface SuggestedUser {
   isFollowing?: boolean;
 }
 
-const FALLBACK_USERS: SuggestedUser[] = [
-  {
-    username: "sarah_codes",
-    name: "Sarah Chen",
-    bio: "Fullstack dev building habit routines",
-    avatar_url: null,
-    isFollowing: false,
-  },
-  {
-    username: "alex_dev",
-    name: "Alex Rivera",
-    bio: "Systems architect & productivity nerd",
-    avatar_url: null,
-    isFollowing: false,
-  },
-  {
-    username: "elena_fit",
-    name: "Elena Rostova",
-    bio: "Fitness athlete & continuous learner",
-    avatar_url: null,
-    isFollowing: false,
-  },
-];
-
 const PeopleWithYourInterestsChild: React.FC = () => {
-  const [users, setUsers] = useState<SuggestedUser[]>(FALLBACK_USERS);
-  const [loading, setLoading] = useState(false);
+  const [users, setUsers] = useState<SuggestedUser[]>([]);
+  const [loading, setLoading] = useState(true);
   const myUsername = useUserDataStore((s) => s.username);
 
   useEffect(() => {
@@ -49,30 +25,30 @@ const PeopleWithYourInterestsChild: React.FC = () => {
     const fetchUsers = async () => {
       try {
         setLoading(true);
-        const res = await api.get(endpoints.users);
+        const res = await api.get(endpoints.suggested_users);
         if (res.data?.items && Array.isArray(res.data.items)) {
           const apiUsers: SuggestedUser[] = res.data.items
             .filter(
               (u: { username: string }) =>
                 u.username.toLowerCase() !== myUsername?.toLowerCase(),
             )
-            .slice(0, 4)
-            .map((u: { username: string; first_name?: string; last_name?: string; avatar_url?: string; bio?: string }) => ({
+            .slice(0, 5)
+            .map((u: { username: string; name?: string; avatar_url?: string; bio?: string }) => ({
               username: u.username,
-              name:
-                [u.first_name, u.last_name].filter(Boolean).join(" ") ||
-                `@${u.username}`,
+              name: u.name || `@${u.username}`,
               avatar_url: u.avatar_url,
               bio: u.bio,
               isFollowing: false,
             }));
 
-          if (isMounted && apiUsers.length > 0) {
+          if (isMounted) {
             setUsers(apiUsers);
           }
         }
       } catch {
-        // Fallback list retains
+        if (isMounted) {
+          setUsers([]);
+        }
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -119,18 +95,23 @@ const PeopleWithYourInterestsChild: React.FC = () => {
   return (
     <ul className="text-ui-text-secondary w-full flex flex-col gap-2">
       {loading && users.length === 0 && (
-        <li className="text-xs text-ui-text-faded py-2">Finding members...</li>
+        <li className="text-xs text-ui-text-faded py-3 text-center">Finding members...</li>
+      )}
+      {!loading && users.length === 0 && (
+        <li className="text-xs text-ui-text-muted py-3 px-2 text-center rounded-xl border border-ui-border bg-ui-surface">
+          You're following all suggested members!
+        </li>
       )}
       {users.map((person) => (
         <li
           key={person.username}
-          className="flex items-center justify-between border border-ui-border bg-ui-surface-raised rounded-xl px-3 py-2.5 transition-all hover:border-ui-border-bold"
+          className="flex items-center justify-between border border-ui-border bg-ui-surface rounded-xl px-3 py-2.5 transition-all hover:border-ui-border-bold shadow-2xs"
         >
           <Link
             to={`/u/${person.username}`}
             className="flex items-center gap-2.5 min-w-0 group"
           >
-            <div className="w-9 h-9 rounded-full bg-ui-surface border border-ui-border flex items-center justify-center font-bold text-xs text-ui-text-heading group-hover:border-ui-accent transition-colors shrink-0 overflow-hidden">
+            <div className="w-9 h-9 rounded-full bg-ui-surface-inset border border-ui-border flex items-center justify-center font-bold text-xs text-ui-text-heading group-hover:border-ui-accent transition-colors shrink-0 overflow-hidden">
               {person.avatar_url ? (
                 <img
                   src={person.avatar_url}
@@ -142,7 +123,7 @@ const PeopleWithYourInterestsChild: React.FC = () => {
               )}
             </div>
             <div className="flex flex-col min-w-0">
-              <span className="text-xs font-semibold text-ui-text-heading group-hover:text-ui-accent transition-colors truncate">
+              <span className="text-sm font-semibold text-ui-text-heading group-hover:text-ui-accent transition-colors truncate">
                 {person.name}
               </span>
               <span className="text-xs text-ui-text-muted truncate">
@@ -156,10 +137,10 @@ const PeopleWithYourInterestsChild: React.FC = () => {
             onClick={() =>
               handleToggleFollow(person.username, !!person.isFollowing)
             }
-            className={`flex items-center gap-1 px-3 py-1 text-xs font-medium rounded-lg transition-all shrink-0 cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-all shrink-0 cursor-pointer ${
               person.isFollowing
-                ? "bg-ui-active border border-ui-border text-ui-text-muted hover:border-ui-danger hover:text-ui-danger"
-                : "bg-ui-bold text-ui-text-inverse hover:opacity-90"
+                ? "bg-ui-surface-raised border border-ui-border text-ui-text-muted hover:border-ui-danger hover:text-ui-danger"
+                : "bg-ui-bold text-ui-text-inverse hover:opacity-90 shadow-2xs"
             }`}
           >
             {person.isFollowing ? (

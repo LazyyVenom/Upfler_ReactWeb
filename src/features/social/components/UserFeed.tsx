@@ -44,7 +44,7 @@ function UserFeed() {
           Loading social feed...
         </div>
       ) : posts.length > 0 ? (
-        <div className="w-full flex flex-col divide-y divide-ui-border">
+        <div className="w-full flex flex-col gap-4">
           {posts.map((post) => (
             <FeedPostCard key={post.id} post={post} />
           ))}

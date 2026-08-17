@@ -20,4 +20,5 @@ export const endpoints = {
   social_feed: "/social/feed",
   social_posts: "/social/posts",
   learnings: "/learnings",
+  suggested_users: "/users/suggested",
 };

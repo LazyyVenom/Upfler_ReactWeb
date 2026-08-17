@@ -31,3 +31,7 @@ export async function takeHabitTemplate(
 ): Promise<void> {
   await api.post(endpoints.habits, payload);
 }
+
+export async function removeUserHabit(templateId: string): Promise<void> {
+  await api.delete(`${endpoints.habits}/${templateId}`);
+}

@@ -110,13 +110,13 @@ export const TasksMainSection: React.FC = () => {
             placeholder="Add a new task..."
             value={quickTitle}
             onChange={(e) => setQuickTitle(e.target.value)}
-            className="flex-1 px-3.5 py-2 rounded-xl bg-ui-surface border border-ui-border text-xs text-ui-text placeholder:text-ui-text-muted focus:outline-hidden focus:border-ui-accent transition-colors"
+            className="flex-1 px-3.5 py-2.5 rounded-xl bg-ui-surface border border-ui-border text-sm text-ui-text placeholder:text-ui-text-muted focus:outline-hidden focus:border-ui-accent transition-colors"
           />
           {quickTitle.trim() && (
             <button
               type="submit"
               disabled={isQuickAdding}
-              className="px-3 py-2 rounded-xl bg-ui-bold text-ui-text-inverse text-xs font-medium transition-all hover:opacity-90 disabled:opacity-50 cursor-pointer shrink-0"
+              className="px-3.5 py-2.5 rounded-xl bg-ui-bold text-ui-text-inverse text-sm font-semibold transition-all hover:opacity-90 disabled:opacity-50 cursor-pointer shrink-0"
             >
               Add
             </button>
@@ -126,9 +126,9 @@ export const TasksMainSection: React.FC = () => {
         <button
           type="button"
           onClick={() => setIsModalOpen(true)}
-          className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-ui-border bg-ui-surface hover:bg-ui-hover text-xs font-medium text-ui-text transition-all cursor-pointer shrink-0"
+          className="flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-ui-border bg-ui-surface hover:bg-ui-hover text-sm font-semibold text-ui-text transition-all cursor-pointer shrink-0"
         >
-          <FaPlus size={10} className="text-ui-accent" />
+          <FaPlus size={11} className="text-ui-accent" />
           <span>Options</span>
         </button>
       </div>
@@ -142,12 +142,12 @@ export const TasksMainSection: React.FC = () => {
 
       {/* Loading & Error States */}
       {loading && tasks.length === 0 && (
-        <div className="text-center py-6 text-xs text-ui-text-muted">
+        <div className="text-center py-6 text-sm text-ui-text-muted">
           Loading tasks...
         </div>
       )}
       {error && (
-        <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-ui-danger">
+        <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-sm text-ui-danger">
           {error}
         </div>
       )}

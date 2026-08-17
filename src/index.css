@@ -5,8 +5,20 @@
 
 /* ─── Base ─────────────────────────────────────── */
 :root {
-  font-family: monospace;
+  font-family:
+    "Plus Jakarta Sans",
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif;
   color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 .dark {
@@ -57,14 +69,14 @@ body,
 
 /* ─── Dark theme tokens ────────────────────────── */
 .dark {
-  --ui-base: #09090b;
-  --ui-surface: #18181b;
-  --ui-surface-raised: #27272a;
-  --ui-surface-overlay: #3f3f46;
-  --ui-surface-inset: #09090b;
+  --ui-base: #000000;
+  --ui-surface: #0c0c0e;
+  --ui-surface-raised: #141417;
+  --ui-surface-overlay: #232328;
+  --ui-surface-inset: #08080a;
   --ui-bold: #f4f4f5;
-  --ui-hover: #27272a;
-  --ui-active: #3f3f46;
+  --ui-hover: #1c1c20;
+  --ui-active: #27272c;
 
   --ui-text: #f4f4f5;
   --ui-text-secondary: #d4d4d8;
@@ -73,9 +85,9 @@ body,
   --ui-text-inverse: #09090b;
   --ui-text-link: #60a5fa;
 
-  --ui-border: #3f3f46;
-  --ui-border-subtle: #27272a;
-  --ui-border-bold: #52525b;
+  --ui-border: #232328;
+  --ui-border-subtle: #18181c;
+  --ui-border-bold: #383842;
 
   /* Accent value itself is theme-independent; only the hover shade flips */
   --ui-accent-hover: color-mix(in srgb, var(--ui-accent) 85%, #fff);

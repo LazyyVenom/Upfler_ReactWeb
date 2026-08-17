@@ -60,21 +60,21 @@ export const HabitDetailRightSection: React.FC<HabitDetailRightSectionProps> = (
       {/* Habit Mastery Tips */}
       <RightSideWrapper heading="Habit Building Tips">
         <div className="flex flex-col gap-2.5 w-full text-xs text-ui-text-secondary">
-          <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-ui-surface border border-ui-border">
+          <div className="flex items-start gap-2.5 p-3 rounded-xl bg-ui-surface border border-ui-border">
             <FaFire className="text-amber-500 text-sm mt-0.5 shrink-0" />
             <div className="flex flex-col gap-0.5">
-              <span className="font-medium text-ui-text text-xs">Never Miss Twice</span>
-              <span className="text-2xs text-ui-text-muted leading-relaxed">
+              <span className="font-semibold text-ui-text text-sm">Never Miss Twice</span>
+              <span className="text-xs text-ui-text-muted leading-relaxed">
                 If you miss a day, make it your top priority to get back on track the very next day.
               </span>
             </div>
           </div>
 
-          <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-ui-surface border border-ui-border">
+          <div className="flex items-start gap-2.5 p-3 rounded-xl bg-ui-surface border border-ui-border">
             <FaLightbulb className="text-ui-info text-sm mt-0.5 shrink-0" />
             <div className="flex flex-col gap-0.5">
-              <span className="font-medium text-ui-text text-xs">Habit Stacking</span>
-              <span className="text-2xs text-ui-text-muted leading-relaxed">
+              <span className="font-semibold text-ui-text text-sm">Habit Stacking</span>
+              <span className="text-xs text-ui-text-muted leading-relaxed">
                 Anchor this new habit immediately after an existing daily routine for effortless adherence.
               </span>
             </div>

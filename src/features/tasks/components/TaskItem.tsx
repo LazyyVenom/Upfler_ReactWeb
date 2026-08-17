@@ -42,7 +42,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
         {/* Title and metadata */}
         <div className="flex flex-col min-w-0 flex-1">
           <span
-            className={`text-xs font-medium truncate transition-colors ${
+            className={`text-sm font-medium truncate transition-colors ${
               isCompleted
                 ? "line-through text-ui-text-muted"
                 : "text-ui-text"
@@ -51,8 +51,8 @@ export const TaskItem: React.FC<TaskItemProps> = ({
             {task.title}
           </span>
           {task.end_time && (
-            <div className="flex items-center gap-1 text-2xs text-ui-text-muted mt-0.5">
-              <FaCalendarAlt size={9} />
+            <div className="flex items-center gap-1.5 text-xs text-ui-text-muted mt-0.5 font-normal">
+              <FaCalendarAlt size={10} />
               <span>
                 Due {new Date(task.end_time).toLocaleDateString(undefined, {
                   month: "short",

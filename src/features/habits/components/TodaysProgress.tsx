@@ -33,13 +33,13 @@ export function ProgressItem({
     <div className="w-full flex flex-col gap-2 p-3 rounded-xl border border-ui-border bg-ui-surface hover:border-ui-border-bold transition-all group shadow-2xs">
       {/* Top Row: Habit Name & Badges */}
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold text-ui-text group-hover:text-ui-accent transition-colors truncate">
+        <span className="text-sm font-semibold text-ui-text group-hover:text-ui-accent transition-colors truncate">
           {name}
         </span>
         <div className="flex items-center gap-1.5 shrink-0">
           {streak && streak > 0 ? (
-            <span className="flex items-center gap-0.5 text-[10px] font-semibold text-amber-500 bg-amber-500/10 px-1.5 py-0.5 rounded-md">
-              <FaFire size={9} />
+            <span className="flex items-center gap-1 text-xs font-semibold text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded-md">
+              <FaFire size={11} />
               <span>{streak}</span>
             </span>
           ) : null}
@@ -50,12 +50,12 @@ export function ProgressItem({
       </div>
 
       {/* Middle Row: Progress Counts & Percentage */}
-      <div className="flex items-center justify-between text-[11px]">
+      <div className="flex items-center justify-between text-xs font-medium">
         <span className="text-ui-text-muted">
-          <span className="font-semibold text-ui-text">{value}</span> / {target_value} {unit_abbreviation}
+          <span className="font-bold text-sm text-ui-text">{value}</span> / {target_value} {unit_abbreviation}
         </span>
         <span
-          className={`font-semibold text-[10px] px-1.5 py-0.5 rounded-md flex items-center gap-1 ${
+          className={`font-semibold text-xs px-2 py-0.5 rounded-md flex items-center gap-1 ${
             isCompleted
               ? "bg-emerald-500/15 text-emerald-500 border border-emerald-500/30"
               : "bg-ui-surface-raised border border-ui-border text-ui-text-muted"
@@ -63,7 +63,7 @@ export function ProgressItem({
         >
           {isCompleted ? (
             <>
-              <FaCheck size={8} />
+              <FaCheck size={10} />
               <span>Done</span>
             </>
           ) : (
@@ -110,29 +110,29 @@ const TodaysProgressChild: React.FC = () => {
 
   if (loading && (!user_habits || user_habits.length === 0)) {
     return (
-      <div className="text-xs text-ui-text-muted py-2">
+      <div className="text-sm text-ui-text-muted py-2">
         Loading habit progress...
       </div>
     );
   }
   if (error) {
-    return <div className="text-ui-danger text-xs py-2">{error}</div>;
+    return <div className="text-ui-danger text-sm py-2">{error}</div>;
   }
 
   if (!user_habits || user_habits.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center p-4 text-center gap-2.5 rounded-xl border border-ui-border bg-ui-surface">
         <div className="w-9 h-9 rounded-xl bg-ui-surface-raised border border-ui-border flex items-center justify-center text-ui-text-muted">
-          <FaBullseye className="text-sm text-ui-accent" />
+          <FaBullseye className="text-base text-ui-accent" />
         </div>
-        <div className="text-xs text-ui-text-muted">
+        <div className="text-sm text-ui-text-muted">
           No habits tracked yet today.
         </div>
         <Link
           to="/habits"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-ui-bold text-ui-text-inverse text-xs font-semibold hover:opacity-90 transition-all cursor-pointer shadow-2xs"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-ui-bold text-ui-text-inverse text-sm font-semibold hover:opacity-90 transition-all cursor-pointer shadow-2xs"
         >
-          <FaPlus size={10} />
+          <FaPlus size={11} />
           <span>Track Habits</span>
         </Link>
       </div>

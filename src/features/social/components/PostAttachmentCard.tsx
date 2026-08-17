@@ -9,7 +9,7 @@ import {
 import type { PostAttachment } from "../types/feed";
 
 export const ATTACHMENT_BASE_CLASS =
-  "rounded-2xl border border-ui-border bg-ui-surface hover:border-ui-border-bold p-4 flex flex-col gap-2 transition-colors";
+  "rounded-2xl border border-ui-border bg-ui-surface-inset hover:border-ui-border-bold p-4 flex flex-col gap-2 transition-colors";
 
 interface PostAttachmentCardProps {
   attachment: PostAttachment;
@@ -42,15 +42,15 @@ export const PostAttachmentCard: React.FC<PostAttachmentCardProps> = ({
             {snapshot_data?.streak_days !== undefined && snapshot_data.streak_days > 0 && (
               <span
                 title={`${snapshot_data.streak_days} Day Streak`}
-                className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-500 leading-none shrink-0"
+                className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-500 leading-none shrink-0"
               >
-                <FaFire size={10} />
+                <FaFire size={11} />
                 <span>{snapshot_data.streak_days}</span>
               </span>
             )}
           </div>
           <span
-            className={`text-[10px] font-semibold px-2 py-0.5 rounded-md shrink-0 ${
+            className={`text-xs font-semibold px-2.5 py-0.5 rounded-md shrink-0 ${
               isComplete
                 ? "bg-emerald-500/15 text-emerald-500 border border-emerald-500/30"
                 : "bg-ui-surface-raised border border-ui-border text-ui-text-muted"
@@ -68,7 +68,7 @@ export const PostAttachmentCard: React.FC<PostAttachmentCardProps> = ({
               style={{ width: `${percent}%` }}
             />
           </div>
-          <div className="flex justify-between text-[11px] text-ui-text-muted">
+          <div className="flex justify-between text-xs text-ui-text-muted font-medium">
             <span>
               {val} {snapshot_data?.unit || ""}
             </span>
@@ -86,20 +86,20 @@ export const PostAttachmentCard: React.FC<PostAttachmentCardProps> = ({
       <div className={ATTACHMENT_BASE_CLASS}>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-5 h-5 rounded-md bg-ui-surface-raised border border-ui-border flex items-center justify-center text-amber-500 shrink-0">
-              <FaLightbulb size={10} />
+            <div className="w-6 h-6 rounded-md bg-ui-surface-raised border border-ui-border flex items-center justify-center text-amber-500 shrink-0">
+              <FaLightbulb size={12} />
             </div>
             <span className="font-semibold text-ui-text text-sm leading-tight truncate">
               {snapshot_data?.title || "Key Principle"}
             </span>
           </div>
           {snapshot_data?.category && (
-            <span className="text-[10px] px-2 py-0.5 rounded-md bg-ui-surface-raised text-ui-text-muted border border-ui-border shrink-0">
+            <span className="text-xs px-2 py-0.5 rounded-md bg-ui-surface-raised text-ui-text-muted border border-ui-border shrink-0 font-medium">
               #{snapshot_data.category}
             </span>
           )}
         </div>
-        <p className="italic text-xs text-ui-text-secondary leading-relaxed pl-2.5 border-l-2 border-ui-border-bold mt-0.5">
+        <p className="italic text-sm text-ui-text-secondary leading-relaxed pl-2.5 border-l-2 border-ui-border-bold mt-1">
           "{snapshot_data?.takeaway}"
         </p>
       </div>
@@ -111,14 +111,14 @@ export const PostAttachmentCard: React.FC<PostAttachmentCardProps> = ({
       <div className={ATTACHMENT_BASE_CLASS}>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-5 h-5 rounded-md bg-ui-surface-raised border border-ui-border flex items-center justify-center text-ui-accent shrink-0">
-              <FaBullseye size={10} />
+            <div className="w-6 h-6 rounded-md bg-ui-surface-raised border border-ui-border flex items-center justify-center text-ui-accent shrink-0">
+              <FaBullseye size={12} />
             </div>
             <span className="font-semibold text-ui-text text-sm leading-tight truncate">
               {snapshot_data?.title || "Goal Milestone"}
             </span>
           </div>
-          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-ui-surface-raised border border-ui-border text-ui-text-muted shrink-0">
+          <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-ui-surface-raised border border-ui-border text-ui-text-muted shrink-0">
             Milestone
           </span>
         </div>
@@ -131,14 +131,14 @@ export const PostAttachmentCard: React.FC<PostAttachmentCardProps> = ({
       <div className={ATTACHMENT_BASE_CLASS}>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-5 h-5 rounded-md bg-ui-surface-raised border border-ui-border flex items-center justify-center text-ui-accent shrink-0">
-              <FaCheckSquare size={10} />
+            <div className="w-6 h-6 rounded-md bg-ui-surface-raised border border-ui-border flex items-center justify-center text-ui-accent shrink-0">
+              <FaCheckSquare size={12} />
             </div>
             <span className="font-semibold text-ui-text text-sm leading-tight truncate">
               {snapshot_data?.title || "Completed Task"}
             </span>
           </div>
-          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-ui-surface-raised border border-ui-border text-ui-text-muted shrink-0">
+          <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-ui-surface-raised border border-ui-border text-ui-text-muted shrink-0">
             Task Done
           </span>
         </div>

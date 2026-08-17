@@ -72,7 +72,7 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
   };
 
   return (
-    <article className="w-full py-4.5 flex flex-col gap-3 transition-colors">
+    <article className="w-full p-4.5 sm:p-5 rounded-2xl border border-ui-border bg-ui-surface-raised hover:border-ui-border-bold transition-all shadow-2xs flex flex-col gap-3.5">
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
@@ -95,19 +95,19 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
             <div className="flex items-center gap-2 flex-wrap">
               <Link
                 to={`/u/${post.user.username}`}
-                className="font-semibold text-xs text-ui-text hover:text-ui-accent transition-colors truncate"
+                className="font-semibold text-sm text-ui-text hover:text-ui-accent transition-colors truncate"
               >
                 {post.user.displayName}
               </Link>
               <span
-                className="text-[10px] px-1.5 py-0.2 rounded-md font-semibold bg-ui-surface-raised text-ui-text-muted border border-ui-border inline-flex items-center gap-0.5"
+                className="text-xs px-2 py-0.5 rounded-md font-semibold bg-ui-surface-raised text-ui-text-muted border border-ui-border inline-flex items-center gap-1"
                 title={`Level ${post.user.level} (${post.user.tierName})`}
               >
-                <FaBolt size={8} className="text-amber-500" />
+                <FaBolt size={9} className="text-amber-500" />
                 <span>{post.user.level}</span>
               </span>
             </div>
-            <div className="flex items-center gap-1.5 text-[11px] text-ui-text-muted">
+            <div className="flex items-center gap-1.5 text-xs text-ui-text-muted">
               <span>@{post.user.username}</span>
               <span>&middot;</span>
               <span>{formatRelativeTime(post.createdAt)}</span>
@@ -131,13 +131,13 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
 
       {/* Optional Title */}
       {post.title && (
-        <h3 className="font-semibold text-ui-text text-sm leading-snug">
+        <h3 className="font-semibold text-ui-text text-base leading-snug">
           {post.title}
         </h3>
       )}
 
       {/* Markdown Content */}
-      <div className="text-xs text-ui-text leading-relaxed prose prose-sm max-w-none text-left break-words space-y-2">
+      <div className="text-sm text-ui-text leading-relaxed prose max-w-none text-left break-words space-y-2.5">
         <ReactMarkdown remarkPlugins={[remarkGfm]}>
           {post.content}
         </ReactMarkdown>
@@ -153,29 +153,29 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
       )}
 
       {/* Action Bar: Reactions & Share/Bookmark */}
-      <div className="flex items-center justify-between pt-1 border-t border-ui-border/50 mt-1">
+      <div className="flex items-center justify-between pt-1">
         {/* Reactions */}
         <div className="flex items-center gap-1.5">
           {(
             [
               {
                 type: "fire",
-                icon: <FaFire size={11} />,
+                icon: <FaFire size={12} />,
                 activeClass: "bg-amber-500/15 text-amber-500 border-amber-500/30",
               },
               {
                 type: "clap",
-                icon: <FaHandsClapping size={11} />,
+                icon: <FaHandsClapping size={12} />,
                 activeClass: "bg-ui-accent/15 text-ui-accent border-ui-accent/30",
               },
               {
                 type: "rocket",
-                icon: <FaRocket size={11} />,
+                icon: <FaRocket size={12} />,
                 activeClass: "bg-sky-500/15 text-sky-400 border-sky-500/30",
               },
               {
                 type: "inspired",
-                icon: <FaLightbulb size={11} />,
+                icon: <FaLightbulb size={12} />,
                 activeClass: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
               },
             ] as {
@@ -191,14 +191,14 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
               <button
                 key={type}
                 onClick={() => toggleReaction(post.id, type)}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition-colors cursor-pointer ${
                   isActive
                     ? activeClass
                     : "bg-ui-surface-raised border-ui-border text-ui-text-muted hover:border-ui-border-bold hover:text-ui-text"
                 }`}
               >
                 <span>{icon}</span>
-                <span className="text-[11px]">{count}</span>
+                <span className="text-xs font-semibold">{count}</span>
               </button>
             );
           })}

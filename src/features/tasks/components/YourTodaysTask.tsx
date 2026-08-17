@@ -101,15 +101,15 @@ const YourTodaysTaskChild: React.FC = () => {
           placeholder="+ Add a quick task..."
           value={newTaskTitle}
           onChange={(e) => setNewTaskTitle(e.target.value)}
-          className="flex-1 px-3 py-1.5 text-xs bg-ui-surface border border-ui-border rounded-lg text-ui-text placeholder:text-ui-text-muted focus:outline-hidden focus:border-ui-accent transition-colors"
+          className="flex-1 px-3.5 py-2 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text placeholder:text-ui-text-muted focus:outline-hidden focus:border-ui-accent transition-colors"
         />
         {newTaskTitle.trim() && (
           <button
             type="submit"
             disabled={isSubmitting}
-            className="px-2.5 py-1.5 rounded-lg bg-ui-bold text-ui-text-inverse text-xs font-semibold hover:opacity-90 transition-all shrink-0 cursor-pointer"
+            className="px-3 py-2 rounded-xl bg-ui-bold text-ui-text-inverse text-xs font-semibold hover:opacity-90 transition-all shrink-0 cursor-pointer"
           >
-            <FaPlus className="text-2xs" />
+            <FaPlus className="text-xs" />
           </button>
         )}
       </form>

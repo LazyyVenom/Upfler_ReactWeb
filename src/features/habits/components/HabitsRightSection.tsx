@@ -31,10 +31,10 @@ export function HabitTemplateSmall({
         )}
       </div>
       <div className="flex flex-col min-w-0 flex-1">
-        <span className="font-semibold text-xs text-ui-text group-hover:text-ui-accent transition-colors truncate leading-tight">
+        <span className="font-semibold text-sm text-ui-text group-hover:text-ui-accent transition-colors truncate leading-tight">
           {name}
         </span>
-        <span className="text-[11px] text-ui-text-muted truncate leading-tight mt-0.5">
+        <span className="text-xs text-ui-text-muted truncate leading-tight mt-0.5">
           {category}
         </span>
       </div>
@@ -52,13 +52,13 @@ function YourHabitTemplates() {
     fetchYourTemplates();
   }, [fetchYourTemplates, templates]);
 
-  if (error) return <div className="text-ui-danger text-xs">{error}</div>;
+  if (error) return <div className="text-ui-danger text-sm">{error}</div>;
 
   return (
     <div className="flex flex-col gap-3 w-full">
       <Link
         to="/habits/create"
-        className="flex items-center justify-center gap-2 w-full py-2 px-3 rounded-xl border border-ui-accent/30 bg-ui-accent/10 text-ui-accent hover:bg-ui-accent/20 text-xs font-semibold transition-colors cursor-pointer"
+        className="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl border border-ui-accent/30 bg-ui-accent/10 text-ui-accent hover:bg-ui-accent/20 text-sm font-semibold transition-colors cursor-pointer"
       >
         <FaPlus size={11} />
         <span>Create New Template</span>

@@ -27,16 +27,16 @@ const YourGoalsChild: React.FC = () => {
     return (
       <div className="flex flex-col items-center justify-center p-4 text-center gap-2.5 rounded-xl border border-ui-border bg-ui-surface">
         <div className="w-9 h-9 rounded-xl bg-ui-surface-raised border border-ui-border flex items-center justify-center text-ui-text-muted">
-          <FaTrophy className="text-sm text-ui-warning" />
+          <FaTrophy className="text-base text-ui-warning" />
         </div>
-        <div className="text-xs text-ui-text-muted">
+        <div className="text-sm text-ui-text-muted">
           No long-term goals set yet.
         </div>
         <Link
           to="/tasks"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-ui-bold text-ui-text-inverse text-xs font-semibold hover:opacity-90 transition-all"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-ui-bold text-ui-text-inverse text-sm font-semibold hover:opacity-90 transition-all shadow-2xs"
         >
-          <FaPlus className="text-2xs" />
+          <FaPlus className="text-xs" />
           <span>Set a Goal</span>
         </Link>
       </div>
@@ -48,10 +48,10 @@ const YourGoalsChild: React.FC = () => {
       {goals.map((goal) => (
         <div
           key={goal.id}
-          className="flex items-center justify-between p-2.5 rounded-xl border border-ui-border bg-ui-surface hover:border-ui-border-bold transition-all text-xs"
+          className="flex items-center justify-between p-3 rounded-xl border border-ui-border bg-ui-surface hover:border-ui-border-bold transition-all text-sm"
         >
           <div className="flex items-center gap-2 min-w-0">
-            <FaTrophy className="text-ui-warning shrink-0 text-xs" />
+            <FaTrophy className="text-ui-warning shrink-0 text-sm" />
             <span className="font-medium text-ui-text-heading truncate">
               {goal.title}
             </span>

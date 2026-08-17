@@ -21,7 +21,7 @@ function SearchInput({
           <FaSearch className="w-3.5 h-3.5 text-ui-text-muted" />
         </div>
         <input
-          className="block w-full rounded-xl border border-ui-border bg-ui-surface-inset py-2 pl-9 pr-3 text-xs text-ui-text placeholder-ui-text-muted focus:border-ui-accent focus:outline-hidden transition-colors"
+          className="block w-full rounded-xl border border-ui-border bg-ui-surface-inset py-2.5 pl-9.5 pr-3 text-sm text-ui-text placeholder-ui-text-muted focus:border-ui-accent focus:outline-hidden transition-colors"
           type="text"
           value={value}
           onChange={onChange}
