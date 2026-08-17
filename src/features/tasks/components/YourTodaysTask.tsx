@@ -83,13 +83,11 @@ const YourTodaysTaskChild: React.FC = () => {
         />
       ) : (
         !loading && (
-          <div className="flex flex-col items-center justify-center p-3.5 text-center gap-2 rounded-xl border border-ui-border bg-ui-surface">
-            <div className="w-8 h-8 rounded-xl bg-ui-surface-raised border border-ui-border flex items-center justify-center text-ui-text-muted">
-              <FaTasks className="text-xs text-ui-accent" />
+          <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-ui-border bg-ui-surface text-xs text-ui-text-muted">
+            <div className="w-6 h-6 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500 shrink-0">
+              <FaTasks size={10} />
             </div>
-            <span className="text-xs text-ui-text-muted">
-              No tasks scheduled for today.
-            </span>
+            <span className="truncate">All clear for today</span>
           </div>
         )
       )}

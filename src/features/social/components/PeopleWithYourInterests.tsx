@@ -98,8 +98,18 @@ const PeopleWithYourInterestsChild: React.FC = () => {
         <li className="text-xs text-ui-text-faded py-3 text-center">Finding members...</li>
       )}
       {!loading && users.length === 0 && (
-        <li className="text-xs text-ui-text-muted py-3 px-2 text-center rounded-xl border border-ui-border bg-ui-surface">
-          You're following all suggested members!
+        <li className="flex flex-col items-center justify-center p-5 text-center gap-2.5 rounded-xl border border-dashed border-ui-border bg-ui-surface/60">
+          <div className="w-9 h-9 rounded-xl bg-ui-accent/10 border border-ui-accent/20 flex items-center justify-center text-ui-accent shadow-2xs">
+            <FaUserCheck className="text-sm" />
+          </div>
+          <div className="flex flex-col gap-0.5">
+            <span className="text-sm font-semibold text-ui-text-heading">
+              All caught up!
+            </span>
+            <span className="text-xs text-ui-text-muted leading-relaxed max-w-[200px]">
+              You're following all suggested members.
+            </span>
+          </div>
         </li>
       )}
       {users.map((person) => (

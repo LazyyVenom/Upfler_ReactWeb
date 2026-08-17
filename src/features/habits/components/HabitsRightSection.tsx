@@ -98,12 +98,14 @@ function HabitTemplatesYouTaken() {
   }, [search, fetchTemplates]);
 
   return (
-    <div className="flex flex-col w-full gap-1">
-      <SearchInput
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        placeholder="Search habits..."
-      />
+    <div className="flex flex-col w-full gap-2.5">
+      <div className="w-full shrink-0">
+        <SearchInput
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search habits..."
+        />
+      </div>
 
       {templates.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-4 text-center gap-1.5 border border-dashed border-ui-border rounded-xl p-3">
@@ -132,7 +134,7 @@ function HabitTemplatesYouTaken() {
 function HabitTemplateRightSection() {
   return (
     <div className="flex flex-col gap-4 w-full">
-      <RightSideWrapper heading="Start New Habit">
+      <RightSideWrapper heading="Start New Habit" maxHeight="none">
         <HabitTemplatesYouTaken />
       </RightSideWrapper>
       <RightSideWrapper heading="Your Templates">

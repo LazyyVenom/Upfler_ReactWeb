@@ -2,29 +2,24 @@ import { Link } from "react-router-dom";
 
 function NotFoundPage() {
   return (
-    <div className="flex h-screen w-screen bg-ui-surface transition-colors duration-200">
-      <div className="w-[75%] h-full flex items-center justify-center overflow-y-auto">
-        <div className="flex flex-col gap-2 items-center justify-center h-full">
-          <h1 className="text-6xl font-bold text-ui-text">404</h1>
-          <p className="text-xl text-ui-text-secondary mb-6">Page Not Found</p>
-          <Link
-            to="/"
-            className="px-6 py-3 rounded-lg bg-ui-hover text-ui-text font-medium hover:bg-ui-active transition-colors duration-200"
-          >
-            Go Home
-          </Link>
-          <Link
-            to="/dashboard"
-            className="px-6 py-3 rounded-lg bg-ui-hover text-ui-text font-medium hover:bg-ui-active transition-colors duration-200"
-          >
-            Go To Dashboard
-          </Link>
-        </div>
-      </div>
-      <div className="w-[25%] h-full">
-        <div className="h-full p-4 flex flex-col border border-ui-border-subtle bg-ui-surface transition-colors duration-200">
-          {/* Optionally add illustration or info here */}
-        </div>
+    <div className="min-h-screen w-full flex flex-col items-center justify-center p-6 bg-ui-base text-ui-text text-center">
+      <title>404 - Page Not Found · UpFler</title>
+      <div className="flex flex-col items-center justify-center gap-3 max-w-sm w-full">
+        <h1 className="text-7xl sm:text-8xl font-black tracking-tight text-ui-text">
+          404
+        </h1>
+        <h2 className="text-lg sm:text-xl font-bold text-ui-text">
+          Page Not Found
+        </h2>
+        <p className="text-sm text-ui-text-muted leading-relaxed mb-2">
+          The page you're looking for doesn't exist or has been moved.
+        </p>
+        <Link
+          to="/social"
+          className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-ui-bold text-ui-text-inverse text-sm font-semibold hover:opacity-90 transition-all cursor-pointer"
+        >
+          Return to Home
+        </Link>
       </div>
     </div>
   );

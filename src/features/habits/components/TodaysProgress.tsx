@@ -121,19 +121,21 @@ const TodaysProgressChild: React.FC = () => {
 
   if (!user_habits || user_habits.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center p-4 text-center gap-2.5 rounded-xl border border-ui-border bg-ui-surface">
-        <div className="w-9 h-9 rounded-xl bg-ui-surface-raised border border-ui-border flex items-center justify-center text-ui-text-muted">
-          <FaBullseye className="text-base text-ui-accent" />
-        </div>
-        <div className="text-sm text-ui-text-muted">
-          No habits tracked yet today.
+      <div className="w-full flex items-center justify-between p-2.5 rounded-xl border border-ui-border bg-ui-surface gap-2.5">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="w-7 h-7 rounded-lg bg-ui-accent/10 border border-ui-accent/20 flex items-center justify-center text-ui-accent shrink-0">
+            <FaBullseye size={12} />
+          </div>
+          <span className="text-xs font-medium text-ui-text-muted truncate">
+            No habits adopted yet
+          </span>
         </div>
         <Link
           to="/habits"
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-ui-bold text-ui-text-inverse text-sm font-semibold hover:opacity-90 transition-all cursor-pointer shadow-2xs"
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-ui-surface-raised hover:bg-ui-hover border border-ui-border text-ui-text hover:text-ui-accent text-xs font-semibold shrink-0 transition-colors shadow-2xs"
         >
-          <FaPlus size={11} />
-          <span>Track Habits</span>
+          <FaPlus size={9} className="text-ui-accent" />
+          <span>Adopt</span>
         </Link>
       </div>
     );

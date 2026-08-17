@@ -25,19 +25,21 @@ const YourGoalsChild: React.FC = () => {
 
   if (goals.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center p-4 text-center gap-2.5 rounded-xl border border-ui-border bg-ui-surface">
-        <div className="w-9 h-9 rounded-xl bg-ui-surface-raised border border-ui-border flex items-center justify-center text-ui-text-muted">
-          <FaTrophy className="text-base text-ui-warning" />
-        </div>
-        <div className="text-sm text-ui-text-muted">
-          No long-term goals set yet.
+      <div className="w-full flex items-center justify-between p-2.5 rounded-xl border border-ui-border bg-ui-surface gap-2.5">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="w-7 h-7 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 shrink-0">
+            <FaTrophy size={12} />
+          </div>
+          <span className="text-xs font-medium text-ui-text-muted truncate">
+            No long-term goals set
+          </span>
         </div>
         <Link
           to="/tasks"
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-ui-bold text-ui-text-inverse text-sm font-semibold hover:opacity-90 transition-all shadow-2xs"
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-ui-surface-raised hover:bg-ui-hover border border-ui-border text-ui-text hover:text-ui-accent text-xs font-semibold shrink-0 transition-colors shadow-2xs"
         >
-          <FaPlus className="text-xs" />
-          <span>Set a Goal</span>
+          <FaPlus size={9} className="text-amber-500" />
+          <span>Add Goal</span>
         </Link>
       </div>
     );
