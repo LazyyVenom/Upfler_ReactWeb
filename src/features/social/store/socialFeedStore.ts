@@ -49,7 +49,7 @@ const SEED_POSTS: FeedPost[] = [
     content:
       "Learned how composite index ordering drastically changes query planning in PostgreSQL. Rule of thumb: equality columns first, then range filters.",
     createdAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(), // 2 hours ago
-    publishingType: PublishingType.PUBLIC,
+    publishingType: PublishingType.FRIENDS,
     metadata: {
       categoryTag: "Backend Engineering",
       keyTakeaway: "Index column order matters for multi-column range queries.",
@@ -82,6 +82,29 @@ const SEED_POSTS: FeedPost[] = [
     userReactions: { fire: true, rocket: true },
   },
   {
+    id: "seed-5",
+    user: {
+      username: "maya_lin",
+      displayName: "Maya Lin",
+      avatarUrl: null,
+      level: 8,
+      tierName: "Vanguard",
+    },
+    type: "learning",
+    title: "Accountability Retro: Habit Stacking Wins",
+    content:
+      "Quick reflection shared with close friends: morning walk immediately followed by a 45-min journaling session has eliminated all morning friction.",
+    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 6).toISOString(),
+    publishingType: PublishingType.FRIENDS,
+    metadata: {
+      categoryTag: "Mindfulness",
+      keyTakeaway: "Stack new habits immediately behind established morning routines.",
+      xpEarned: 45,
+    },
+    reactions: { fire: 14, clap: 11, rocket: 6, inspired: 9 },
+    userReactions: { clap: true },
+  },
+  {
     id: "seed-4",
     user: {
       username: "marcus_w",
@@ -109,7 +132,7 @@ const SEED_POSTS: FeedPost[] = [
   },
 ];
 
-const STORAGE_KEY = "upfler_social_feed_v1";
+const STORAGE_KEY = "upfler_social_feed_v3";
 
 function loadSavedPosts(): FeedPost[] {
   try {

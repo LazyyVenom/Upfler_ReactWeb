@@ -25,6 +25,9 @@ function UserFeed() {
         post.user.username.toLowerCase() === myUsername.toLowerCase()
       );
     }
+    if (filter === "following") {
+      return post.publishingType === "FRIENDS" || post.publishingType === "PUBLIC";
+    }
     if (filter === "interests") {
       return Boolean(
         post.metadata?.categoryTag || post.metadata?.habitCategory
@@ -51,7 +54,7 @@ function UserFeed() {
 
       {/* Post List */}
       {filteredPosts.length > 0 ? (
-        <div className="w-full flex flex-col gap-4">
+        <div className="w-full flex flex-col divide-y divide-ui-border">
           {filteredPosts.map((post) => (
             <FeedPostCard key={post.id} post={post} />
           ))}

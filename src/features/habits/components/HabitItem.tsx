@@ -135,9 +135,12 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
                   {habit.name}
                 </Link>
                 {habit.streak > 0 && (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-500 leading-none shrink-0">
+                  <span
+                    title={`${habit.streak} Day Streak`}
+                    className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-500 leading-none shrink-0"
+                  >
                     <IoFlame size={11} />
-                    <span>{habit.streak}d streak</span>
+                    <span>{habit.streak}</span>
                   </span>
                 )}
               </div>

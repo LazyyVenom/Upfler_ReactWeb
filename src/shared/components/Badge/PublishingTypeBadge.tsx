@@ -1,24 +1,39 @@
-import { MdPublic, MdLock } from "react-icons/md";
+import React from "react";
+import { MdLock } from "react-icons/md";
 import { FaUserFriends } from "react-icons/fa";
 import type { PublishingType } from "@/shared/types/publishing_types";
 
-const CONFIG: Record<PublishingType, { icon: React.ReactNode; label: string }> =
-  {
-    PUBLIC: { icon: <MdPublic size={10} />, label: "Public" },
-    FRIENDS: { icon: <FaUserFriends size={10} />, label: "Friends" },
-    PRIVATE: { icon: <MdLock size={10} />, label: "Private" },
-  };
+const CONFIG: Partial<Record<PublishingType, { icon: React.ReactNode; tooltip: string; className: string }>> = {
+  FRIENDS: {
+    icon: <FaUserFriends size={11} />,
+    tooltip: "Only shared with friends",
+    className: "border-sky-500/30 bg-sky-500/10 text-sky-400 hover:bg-sky-500/20",
+  },
+  PRIVATE: {
+    icon: <MdLock size={11} />,
+    tooltip: "Private (only visible to you)",
+    className: "border-amber-500/30 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20",
+  },
+};
 
 function PublishingTypeBadge({
   publishing_type,
 }: {
-  publishing_type: PublishingType;
+  publishing_type?: PublishingType | null;
 }) {
-  const { icon, label } = CONFIG[publishing_type];
+  if (!publishing_type || publishing_type === "PUBLIC") {
+    return null;
+  }
+
+  const config = CONFIG[publishing_type];
+  if (!config) return null;
+
   return (
-    <span className="inline-flex items-center gap-1 text-xs font-medium px-1.5 py-0.75 rounded-full border border-ui-border-bold text-ui-text-muted leading-none">
-      {icon}
-      {label}
+    <span
+      title={config.tooltip}
+      className={`inline-flex items-center justify-center p-1 rounded-md border leading-none shrink-0 transition-colors ${config.className}`}
+    >
+      {config.icon}
     </span>
   );
 }

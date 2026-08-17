@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   FaFire,
@@ -9,6 +9,11 @@ import {
   FaGraduationCap,
   FaBookOpen,
   FaTrash,
+  FaBolt,
+  FaBookmark,
+  FaRegBookmark,
+  FaCheck,
+  FaShare,
 } from "react-icons/fa";
 import { FaHandsClapping } from "react-icons/fa6";
 import type { FeedPost, ReactionType } from "../types/feed";
@@ -47,6 +52,9 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
   const deletePost = useSocialFeedStore((s) => s.deletePost);
   const myUsername = useUserDataStore((s) => s.username);
   const accessToken = useAuthStore((s) => s.accessToken);
+
+  const [saved, setSaved] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const isAuthor =
     Boolean(accessToken && myUsername) &&
@@ -88,14 +96,20 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
     return name.slice(0, 2).toUpperCase() || "UP";
   };
 
+  const handleCopyLink = () => {
+    navigator.clipboard?.writeText(window.location.href);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
   return (
-    <article className="w-full rounded-2xl border border-ui-border bg-ui-surface-raised p-5 transition-all duration-200 hover:border-ui-border-bold flex flex-col gap-4 shadow-xs">
+    <article className="w-full py-4.5 flex flex-col gap-3 transition-colors">
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <Link
             to={`/u/${post.user.username}`}
-            className="w-10 h-10 rounded-full bg-ui-surface border border-ui-border flex items-center justify-center font-bold text-sm text-ui-text-heading hover:border-ui-accent transition-colors shrink-0 overflow-hidden"
+            className="w-9 h-9 rounded-full bg-ui-surface-raised border border-ui-border flex items-center justify-center font-medium text-xs text-ui-text hover:border-ui-accent transition-colors shrink-0 overflow-hidden"
           >
             {post.user.avatarUrl ? (
               <img
@@ -108,90 +122,92 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
             )}
           </Link>
 
-          <div className="flex flex-col">
+          <div className="flex flex-col min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <Link
                 to={`/u/${post.user.username}`}
-                className="font-semibold text-sm text-ui-text-heading hover:text-ui-accent transition-colors"
+                className="font-semibold text-xs text-ui-text hover:text-ui-accent transition-colors truncate"
               >
                 {post.user.displayName}
               </Link>
-              <span className="text-xs px-2 py-0.5 rounded-full font-medium bg-ui-active text-ui-text-muted border border-ui-border">
-                LVL {post.user.level} {post.user.tierName}
+              <span
+                className="text-[10px] px-1.5 py-0.2 rounded-md font-semibold bg-ui-surface-raised text-ui-text-muted border border-ui-border inline-flex items-center gap-0.5"
+                title={`Level ${post.user.level} (${post.user.tierName})`}
+              >
+                <FaBolt size={8} className="text-amber-500" />
+                <span>{post.user.level}</span>
               </span>
             </div>
-            <div className="flex items-center gap-2 text-xs text-ui-text-muted">
+            <div className="flex items-center gap-1.5 text-[11px] text-ui-text-muted">
               <span>@{post.user.username}</span>
-              <span>•</span>
+              <span>&middot;</span>
               <span>{formatRelativeTime(post.createdAt)}</span>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <PublishingTypeBadge publishing_type={post.publishingType} />
           {isAuthor && (
             <button
               onClick={() => deletePost(post.id)}
-              className="p-1.5 rounded-lg text-ui-text-faded hover:text-ui-danger hover:bg-ui-hover transition-colors"
+              className="p-1.5 rounded-lg text-ui-text-muted hover:text-ui-danger hover:bg-ui-hover transition-colors cursor-pointer"
               title="Delete post"
             >
-              <FaTrash className="text-xs" />
+              <FaTrash size={11} />
             </button>
           )}
         </div>
       </div>
 
-      {/* Post Category Pill */}
+      {/* Post Category & Reward Pills */}
       <div className="flex items-center gap-2 flex-wrap text-xs">
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-ui-surface text-ui-text font-medium border border-ui-border">
+        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-ui-surface-raised text-ui-text font-medium border border-ui-border text-[11px]">
           {getTypeIcon()}
           <span>{getTypeLabel()}</span>
         </span>
 
         {post.metadata?.habitName && (
-          <span className="px-2.5 py-1 rounded-md bg-ui-active text-ui-text-heading font-medium border border-ui-border">
+          <span className="px-2 py-0.5 rounded-md bg-ui-surface-raised text-ui-text font-medium border border-ui-border text-[11px]">
             {post.metadata.habitName}
           </span>
         )}
 
         {post.metadata?.categoryTag && (
-          <span className="px-2 py-1 rounded-md bg-ui-surface text-ui-text-muted border border-ui-border">
+          <span className="px-2 py-0.5 rounded-md bg-ui-surface-raised text-ui-text-muted border border-ui-border text-[11px]">
             #{post.metadata.categoryTag}
           </span>
         )}
 
         {post.metadata?.streakDays !== undefined &&
           post.metadata.streakDays > 0 && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-500/10 text-amber-500 font-semibold border border-amber-500/20">
-              <FaFire /> {post.metadata.streakDays}d Streak
+            <span
+              title={`${post.metadata.streakDays} Day Streak`}
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-500 font-semibold border border-amber-500/20 text-[11px]"
+            >
+              <FaFire size={10} />
+              <span>{post.metadata.streakDays}</span>
             </span>
           )}
-
-        {post.metadata?.xpEarned !== undefined && (
-          <span className="inline-flex items-center px-2 py-1 rounded-md bg-ui-accent/10 text-ui-accent font-bold border border-ui-accent/20">
-            +{post.metadata.xpEarned} XP
-          </span>
-        )}
       </div>
 
       {/* Title & Content */}
-      <div className="flex flex-col gap-1.5">
-        <h3 className="font-semibold text-ui-text-heading text-base leading-snug">
+      <div className="flex flex-col gap-1">
+        <h3 className="font-semibold text-ui-text text-sm leading-snug">
           {post.title}
         </h3>
-        <p className="text-sm text-ui-text leading-relaxed whitespace-pre-wrap">
+        <p className="text-xs text-ui-text leading-relaxed whitespace-pre-wrap">
           {post.content}
         </p>
       </div>
 
       {/* Learning Takeaway Callout */}
       {post.metadata?.keyTakeaway && (
-        <div className="rounded-xl border border-ui-border bg-ui-surface p-3 text-xs text-ui-text flex flex-col gap-1">
-          <span className="font-semibold text-ui-text-heading flex items-center gap-1.5">
-            <FaLightbulb className="text-amber-400" /> Key Takeaway
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-ui-text flex flex-col gap-1">
+          <span className="font-semibold text-amber-500 flex items-center gap-1.5 text-xs">
+            <FaLightbulb size={11} /> Key Principle / Takeaway
           </span>
-          <span className="italic text-ui-text-secondary">
+          <span className="italic text-ui-text leading-relaxed">
             "{post.metadata.keyTakeaway}"
           </span>
         </div>
@@ -200,19 +216,19 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
       {/* Progress Metric Bar */}
       {post.metadata?.progressValue !== undefined &&
         post.metadata?.targetValue !== undefined && (
-          <div className="rounded-xl border border-ui-border bg-ui-surface p-3 flex flex-col gap-2">
-            <div className="flex justify-between items-center text-xs">
+          <div className="rounded-xl border border-ui-border bg-ui-surface-raised p-3 flex flex-col gap-1.5">
+            <div className="flex justify-between items-center text-[11px]">
               <span className="text-ui-text-muted font-medium">
-                Progress Target
+                Habit Progress
               </span>
-              <span className="font-semibold text-ui-text-heading">
+              <span className="font-semibold text-ui-text">
                 {post.metadata.progressValue} / {post.metadata.targetValue}{" "}
                 {post.metadata.unit || ""}
               </span>
             </div>
-            <div className="w-full bg-ui-active rounded-full h-2 overflow-hidden">
+            <div className="w-full bg-ui-surface rounded-full h-1.5 overflow-hidden border border-ui-border">
               <div
-                className="bg-ui-accent h-full rounded-full transition-all duration-500"
+                className="bg-ui-accent h-full rounded-full transition-all duration-300"
                 style={{
                   width: `${Math.min(
                     100,
@@ -228,60 +244,81 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
           </div>
         )}
 
-      {/* Reaction Actions Bar */}
-      <div className="flex items-center gap-2 pt-2 border-t border-ui-border">
-        {(
-          [
-            {
-              type: "fire",
-              icon: <FaFire />,
-              label: "Fire",
-              activeClass: "bg-amber-500/15 text-amber-500 border-amber-500/30",
-            },
-            {
-              type: "clap",
-              icon: <FaHandsClapping />,
-              label: "Clap",
-              activeClass: "bg-ui-accent/15 text-ui-accent border-ui-accent/30",
-            },
-            {
-              type: "rocket",
-              icon: <FaRocket />,
-              label: "Rocket",
-              activeClass: "bg-sky-500/15 text-sky-400 border-sky-500/30",
-            },
-            {
-              type: "inspired",
-              icon: <FaLightbulb />,
-              label: "Inspired",
-              activeClass:
-                "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
-            },
-          ] as {
-            type: ReactionType;
-            icon: React.ReactNode;
-            label: string;
-            activeClass: string;
-          }[]
-        ).map(({ type, icon, activeClass }) => {
-          const isActive = !!post.userReactions[type];
-          const count = post.reactions[type] || 0;
+      {/* Action Bar: Reactions & Share/Bookmark */}
+      <div className="flex items-center justify-between pt-1">
+        {/* Reactions */}
+        <div className="flex items-center gap-1.5">
+          {(
+            [
+              {
+                type: "fire",
+                icon: <FaFire size={11} />,
+                activeClass: "bg-amber-500/15 text-amber-500 border-amber-500/30",
+              },
+              {
+                type: "clap",
+                icon: <FaHandsClapping size={11} />,
+                activeClass: "bg-ui-accent/15 text-ui-accent border-ui-accent/30",
+              },
+              {
+                type: "rocket",
+                icon: <FaRocket size={11} />,
+                activeClass: "bg-sky-500/15 text-sky-400 border-sky-500/30",
+              },
+              {
+                type: "inspired",
+                icon: <FaLightbulb size={11} />,
+                activeClass: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+              },
+            ] as {
+              type: ReactionType;
+              icon: React.ReactNode;
+              activeClass: string;
+            }[]
+          ).map(({ type, icon, activeClass }) => {
+            const isActive = !!post.userReactions[type];
+            const count = post.reactions[type] || 0;
 
-          return (
-            <button
-              key={type}
-              onClick={() => toggleReaction(post.id, type)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all duration-150 active:scale-95 ${
-                isActive
-                  ? activeClass
-                  : "bg-ui-surface border-ui-border text-ui-text-muted hover:border-ui-border-bold hover:text-ui-text"
-              }`}
-            >
-              <span className="text-xs">{icon}</span>
-              <span>{count}</span>
-            </button>
-          );
-        })}
+            return (
+              <button
+                key={type}
+                onClick={() => toggleReaction(post.id, type)}
+                className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
+                  isActive
+                    ? activeClass
+                    : "bg-ui-surface-raised border-ui-border text-ui-text-muted hover:border-ui-border-bold hover:text-ui-text"
+                }`}
+              >
+                <span>{icon}</span>
+                <span className="text-[11px]">{count}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Right side utility icons */}
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={handleCopyLink}
+            title={copied ? "Link Copied!" : "Copy Link"}
+            className="p-1.5 rounded-lg text-ui-text-muted hover:text-ui-text hover:bg-ui-hover transition-colors cursor-pointer"
+          >
+            {copied ? <FaCheck size={11} className="text-emerald-500" /> : <FaShare size={11} />}
+          </button>
+          <button
+            type="button"
+            onClick={() => setSaved(!saved)}
+            title={saved ? "Saved" : "Save post"}
+            className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+              saved
+                ? "text-ui-accent hover:text-ui-accent"
+                : "text-ui-text-muted hover:text-ui-text hover:bg-ui-hover"
+            }`}
+          >
+            {saved ? <FaBookmark size={11} /> : <FaRegBookmark size={11} />}
+          </button>
+        </div>
       </div>
     </article>
   );
