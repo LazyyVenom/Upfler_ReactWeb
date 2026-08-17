@@ -20,6 +20,7 @@ interface UserDataState extends UserData {
   error: string | null;
   fetchUserData: () => Promise<void>;
   clearUserData: () => void;
+  setAvatarUrl: (url: string) => void;
 }
 
 const emptyUser: UserData = {
@@ -66,4 +67,5 @@ export const useUserDataStore = create<UserDataState>((set) => ({
   },
 
   clearUserData: () => set({ ...emptyUser, loading: false, error: null }),
+  setAvatarUrl: (url: string) => set({ avatar_url: url }),
 }));

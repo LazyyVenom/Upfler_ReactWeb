@@ -5,6 +5,7 @@ import ThemeToggle from "@/shared/components/ThemeToggle/ThemeToggle";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import Modal from "@/shared/components/Modal/Modal";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
+import AvatarProfilePicker from "@/features/avatar/components/AvatarProfilePicker";
 import { DarkButton, OutlineButton } from "@/shared/components/Button/Buttons";
 import {
   FaPalette,
@@ -42,6 +43,8 @@ function SettingsMainSection() {
   const lastName = useUserDataStore((s) => s.last_name);
   const username = useUserDataStore((s) => s.username);
   const bio = useUserDataStore((s) => s.bio);
+  const avatarUrl = useUserDataStore((s) => s.avatar_url);
+  const setAvatarUrl = useUserDataStore((s) => s.setAvatarUrl);
 
   const [formName, setFormName] = useState(`${firstName} ${lastName}`.trim() || "");
   const [formBio, setFormBio] = useState(
@@ -118,6 +121,12 @@ function SettingsMainSection() {
             Public Profile Details
           </h2>
         </div>
+
+        {/* Pixel Avatar Customizer */}
+        <AvatarProfilePicker
+          currentAvatarUrl={avatarUrl}
+          onAvatarChange={(dataUri) => setAvatarUrl(dataUri)}
+        />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="flex flex-col gap-1.5">

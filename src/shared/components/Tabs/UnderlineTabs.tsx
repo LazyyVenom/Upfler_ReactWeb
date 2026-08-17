@@ -9,6 +9,7 @@ export interface UnderlineTabsProps<T extends string = string> {
   activeKey: T;
   onChange: (key: T) => void;
   className?: string;
+  size?: "sm" | "md";
 }
 
 export function UnderlineTabs<T extends string = string>({
@@ -16,7 +17,10 @@ export function UnderlineTabs<T extends string = string>({
   activeKey,
   onChange,
   className = "",
+  size = "md",
 }: UnderlineTabsProps<T>) {
+  const isSmall = size === "sm";
+
   return (
     <div className={`flex gap-1 border-b border-ui-border ${className}`}>
       {tabs.map((tab) => {
@@ -26,10 +30,14 @@ export function UnderlineTabs<T extends string = string>({
             key={tab.key}
             type="button"
             onClick={() => onChange(tab.key)}
-            className={`flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium transition-colors border-b-2 cursor-pointer ${
+            className={`flex items-center gap-1.5 whitespace-nowrap transition-colors border-b-2 cursor-pointer ${
+              isSmall
+                ? "px-2.5 py-1.5 text-xs"
+                : "px-3.5 py-2 text-sm font-medium"
+            } ${
               isActive
                 ? "border-ui-bold text-ui-text font-semibold"
-                : "border-transparent text-ui-text-muted hover:text-ui-text"
+                : "border-transparent text-ui-text-muted hover:text-ui-text font-medium"
             }`}
           >
             <span>{tab.label}</span>
