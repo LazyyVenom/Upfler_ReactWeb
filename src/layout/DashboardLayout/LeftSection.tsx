@@ -54,7 +54,7 @@ function SearchInspiration() {
 
 function LeftSection() {
   return (
-    <div className="h-full w-60 xl:w-64 shrink-0 flex flex-col rounded-2xl border border-ui-border bg-ui-surface shadow-2xs overflow-hidden">
+    <div className="h-full w-68 xl:w-74 shrink-0 flex flex-col rounded-2xl border border-ui-border bg-ui-surface shadow-2xs overflow-hidden">
       <LogoTitle />
       <SearchInspiration />
       <nav className="flex flex-col gap-1 px-3 py-1 flex-1 overflow-y-auto">
