@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useEffect } from "react";
 import { useParams, Link, Navigate } from "react-router-dom";
 import LandingNavBar from "@/layout/MarketingLayout/LandingNavBar";
 import { BlogService } from "@/features/blogs/services/blogService";
@@ -14,6 +14,10 @@ import { FiClock, FiCalendar, FiChevronRight, FiArrowLeft } from "react-icons/fi
 
 export function BlogPostPage() {
   const { slug } = useParams<{ slug: string }>();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [slug]);
 
   const post = useMemo(() => {
     if (!slug) return undefined;

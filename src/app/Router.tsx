@@ -1,9 +1,19 @@
-import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { lazy, Suspense, useEffect } from "react";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { PublicOnlyRoute } from "@/core/guards/PublicOnlyRoute";
 import { ProtectedRoute } from "@/core/guards/ProtectedRoute";
 import ErrorBoundary from "@/shared/components/ErrorBoundary/ErrorBoundary";
 import PageSkeleton from "@/shared/components/PageSkeleton/PageSkeleton";
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return null;
+}
 
 const HomePage = lazy(() => import("@/pages/HomePage"));
 const LoginPage = lazy(() => import("@/pages/LoginPage"));
@@ -41,6 +51,7 @@ const HabitTemplateCreateModal = lazy(
 export function Router() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <ErrorBoundary>
         <Suspense fallback={<PageSkeleton />}>
           <Routes>

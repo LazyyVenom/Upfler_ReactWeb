@@ -52,6 +52,7 @@ export const BlogService = {
 
   getAllCategories(): BlogCategory[] {
     return [
+      "Our Story",
       "Habit Building",
       "Gamification",
       "Science & Psychology",

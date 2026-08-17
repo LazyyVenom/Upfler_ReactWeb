@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Link } from "react-router-dom";
 import LandingNavBar from "@/layout/MarketingLayout/LandingNavBar";
 import { BlogService } from "@/features/blogs/services/blogService";
@@ -14,6 +14,10 @@ import { BlogNewsletterBanner } from "@/features/blogs/components/banner/BlogNew
 export function BlogListPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<BlogCategory | "All">("All");
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   const categories = useMemo(() => BlogService.getAllCategories(), []);
   const featuredPost = useMemo(() => BlogService.getFeaturedPost(), []);

@@ -20,18 +20,20 @@ export const BlogSeoHelmet: React.FC<BlogSeoHelmetProps> = ({
 }) => {
   const pageTitle = post
     ? post.seo.metaTitle
-    : title || "UpFler Blog - The Ultimate Guide to Habits, Discipline & Gamification";
+    : title || "What is UpFler? Habits, Consistency & Productivity Guides | UpFler";
 
   const pageDescription = post
     ? post.seo.metaDescription
     : description ||
-      "Master habit building, gamified self-discipline, and daily consistency with science-backed articles and actionable frameworks from UpFler.";
+      "What is UpFler? Master habit building, gamified discipline, and daily consistency with science-backed articles and actionable frameworks from UpFler.";
 
   const pageKeywords = post
     ? post.seo.keywords.join(", ")
     : (
         keywords || [
-          "Habit Tracker",
+          "What is UpFler",
+          "UpFler",
+          "UpFler Habit Tracker",
           "Habit Building",
           "Gamified Productivity",
           "UpFler Blog",
@@ -90,7 +92,7 @@ export const BlogSeoHelmet: React.FC<BlogSeoHelmetProps> = ({
     setMetaTag("name", "twitter:description", pageDescription);
     setMetaTag("name", "twitter:site", "@upfler");
 
-    // 6. JSON-LD Structured Data Schema (for Google Rich Snippets)
+    // 6. JSON-LD Structured Data Schema (for Google Rich Snippets & AI Answer Engines / AEO)
     const jsonLdId = "upfler-blog-jsonld";
     let scriptTag = document.getElementById(jsonLdId) as HTMLScriptElement;
     if (!scriptTag) {
@@ -126,6 +128,14 @@ export const BlogSeoHelmet: React.FC<BlogSeoHelmetProps> = ({
             "url": `${siteUrl}/upfler-icon-light.svg`,
           },
         },
+        "about": {
+          "@type": "SoftwareApplication",
+          "name": "UpFler",
+          "applicationCategory": "ProductivityApplication",
+          "operatingSystem": "Web",
+          "description":
+            "UpFler is a gamified habit tracking and progress sharing platform designed to eliminate doomscrolling and build consistent daily momentum.",
+        },
         "keywords": post.tags.join(", "),
         "articleSection": post.category,
       };
@@ -160,9 +170,16 @@ export const BlogSeoHelmet: React.FC<BlogSeoHelmetProps> = ({
       const collectionSchema = {
         "@context": "https://schema.org",
         "@type": "CollectionPage",
-        "name": "UpFler Blog & Resources",
+        "name": "UpFler Blog & Habit Resources",
         "description": pageDescription,
         "url": canonicalUrl,
+        "about": {
+          "@type": "SoftwareApplication",
+          "name": "UpFler",
+          "applicationCategory": "ProductivityApplication",
+          "description":
+            "UpFler is a gamified habit tracking and progress sharing platform designed to eliminate doomscrolling and build consistent daily momentum.",
+        },
       };
       scriptTag.textContent = JSON.stringify(collectionSchema);
     }

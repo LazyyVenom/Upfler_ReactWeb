@@ -1,4 +1,5 @@
 export type BlogCategory =
+  | "Our Story"
   | "Habit Building"
   | "Gamification"
   | "Science & Psychology"

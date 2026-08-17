@@ -2,14 +2,139 @@ import type { BlogPost } from "../types/blog";
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    id: "post-0",
+    slug: "why-we-built-upfler-our-story-and-name-meaning",
+    title: "Why We Built UpFler: The Story, The Mission, and What the Name Means",
+    subtitle: "Escaping the brainrot of modern algorithmic feeds. Why we created a space dedicated purely to daily habits, verified progress, and leveling up together.",
+    excerpt: "The story behind UpFler: why modern digital feeds failed our attention spans, what 'UpFler' actually means, and our vision to build a clean arena for self-improvement.",
+    category: "Our Story",
+    tags: [
+      "UpFler",
+      "What is UpFler",
+      "UpFler Habit Tracker",
+      "UpFler Mission",
+      "UpFler App",
+      "No Brainrot",
+      "Self Improvement",
+    ],
+    featured: true,
+    publishedAt: "2026-08-17",
+    readingTimeMinutes: 4,
+    author: {
+      name: "Anubhav Choubey",
+      role: "Founder & Lead Architect",
+      avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+      handle: "anubhav",
+      bio: "Still learning and posting my progress on upfler.com",
+    },
+    seo: {
+      metaTitle: "What is UpFler? The Story, Mission & Name Meaning | UpFler",
+      metaDescription: "What is UpFler? Discover why UpFler was created, what the Scandinavian name 'Fler' means, and how our gamified habit platform eliminates doomscrolling.",
+      keywords: [
+        "What is UpFler",
+        "UpFler",
+        "UpFler habit tracker",
+        "UpFler app",
+        "UpFler meaning",
+        "UpFler review",
+        "why UpFler",
+        "how UpFler works",
+        "no brainrot habit tracker",
+        "gamified progress platform",
+      ],
+    },
+    tableOfContents: [
+      { id: "the-problem-with-modern-feeds", title: "The Problem with Modern Feeds", level: 2 },
+      { id: "what-does-upfler-mean", title: "What Does 'UpFler' Actually Mean?", level: 2 },
+      { id: "the-3-core-pillars-of-upfler", title: "The 3 Core Pillars of UpFler", level: 2 },
+      { id: "zero-brainrot-only-progress", title: "1. Zero Brainrot, Only Progress", level: 3 },
+      { id: "gamified-feedback-loops", title: "2. Tight Gamified Feedback Loops", level: 3 },
+      { id: "authentic-social-accountability", title: "3. Authentic Social Accountability", level: 3 },
+      { id: "building-in-the-open", title: "Our Promise to You", level: 2 },
+    ],
+    content: `
+Every day, millions of ambitious people wake up wanting to study, code, work out, read, and build a meaningful life. Yet within 10 minutes of picking up their phones, they get sucked into an endless algorithmic scroll of outrage, clickbait, and short-form brainrot.
+
+We didn't need another app engineered by ad algorithms to harvest our attention and leave us feeling empty. 
+
+**We needed a sanctuary dedicated purely to personal progress.**
+
+That is why **UpFler** was born.
+
+---
+
+## The Problem with Modern Feeds
+
+Most social platforms in 2026 are built around passive consumption and rage engagement:
+- The more time you waste staring at strangers, the more ads they show you.
+- Your attention gets fractured into 15-second dopamine hits.
+- You end the day feeling mentally exhausted without having accomplished your real goals.
+
+Meanwhile, traditional productivity apps on the other side of the spectrum felt like sterile, lonely spreadsheets. You log a habit in private, feel zero excitement, and quit after day 4 because there's no feedback loop and no community cheering you on.
+
+We asked a simple question: **What if social technology was designed to push you upward instead of pulling you down?**
+
+---
+
+## What Does 'UpFler' Actually Mean?
+
+The name **UpFler** is built from the fusion of two core concepts:
+
+\`\`\`text
+Up (Upward Trajectory & Elevation)  +  Fler (Scandinavian for "More" / "Multiple")
+\`\`\`
+
+1. **"Up" (The Upward Vector):** Continuous self-elevation. Striving to be 1% better every single day. Taking full ownership of your physical health, mental focus, and craft.
+2. **"Fler" (The Scandinavian "More"):** In Scandinavian languages (Swedish, Norwegian, Danish), *fler* directly translates to **"More"** or **"Multiple"**. 
+
+When brought together, **UpFler** embodies the philosophy of **"Always Upward, Always Striving for More"**:
+- Building **more** daily consistency.
+- Unlocking **more** of your latent potential.
+- Leveling up alongside **more** ambitious peers who hold you accountable.
+
+To be an **UpFler** is to reject passive decline, choose upward momentum, and continually strive for more in every dimension of life.
+
+---
+
+## The 3 Core Pillars of UpFler
+
+### 1. Zero Brainrot, Only Progress
+UpFler has no doomscrolling feeds, no rage-bait algorithms, and no vanity metrics. Every item on the feed represents real-world execution: a completed workout, a deep work sprint, a learning milestone, or an unbroken streak.
+
+### 2. Tight Gamified Feedback Loops
+In video games, every effort earns XP, unlocks tiers, and levels up your character. UpFler brings that exact instant dopamine reward loop to real life. When you do the hard work, you see your stats grow.
+
+### 3. Authentic Social Accountability
+Going solo makes quitting easy. On UpFler, you share verified habit milestones with your peers, react with fire and rockets, and stay accountable to people who hold you to a higher standard.
+
+---
+
+## Our Promise to You
+
+UpFler is built for doers, creators, students, engineers, and anyone striving to build a disciplined life.
+
+We will keep UpFler clean, fast, free from algorithmic brainrot, and relentlessly focused on one thing: **helping you stay consistent and level up every single day.**
+
+Welcome to the community. Let's make today count.
+`,
+  },
+  {
     id: "post-1",
     slug: "how-to-build-unbreakable-habits-2026",
     title: "How to Build Unbreakable Habits: The Ultimate Guide to Stacking & Consistency",
     subtitle: "Stop relying on sheer motivation. Learn the science-backed habit loop, friction reduction, and habit stacking systems.",
     excerpt: "Discover the exact blueprint for turning ambitious goals into effortless daily routines through the 4-stage habit loop, micro-commitments, and environmental design.",
     category: "Habit Building",
-    tags: ["Atomic Habits", "Consistency", "Routine", "Habit Stacking", "Self-Discipline"],
-    featured: true,
+    tags: [
+      "UpFler",
+      "What is UpFler",
+      "UpFler Habits",
+      "Atomic Habits",
+      "Consistency",
+      "Habit Stacking",
+      "Self-Discipline",
+    ],
+    featured: false,
     publishedAt: "2026-08-10",
     readingTimeMinutes: 6,
     author: {
@@ -21,15 +146,18 @@ export const BLOG_POSTS: BlogPost[] = [
     },
     seo: {
       metaTitle: "How to Build Unbreakable Habits: 2026 Science-Backed Guide | UpFler",
-      metaDescription: "Learn how to build unbreakable daily habits using habit stacking, the cue-routine-reward loop, and friction reduction. Stop relying on motivation alone.",
+      metaDescription: "Learn how to build unbreakable daily habits using habit stacking, the cue-routine-reward loop, and friction reduction on UpFler. Stop relying on motivation alone.",
       keywords: [
+        "What is UpFler",
+        "UpFler habit tracker",
+        "UpFler guide",
         "habit building",
         "habit stacking",
         "atomic habits",
         "daily habits tracker",
         "how to stick to habits",
         "consistency guide 2026",
-        "upfler habits",
+        "best habit tracking app",
       ],
     },
     tableOfContents: [
@@ -128,7 +256,7 @@ This is why tools like **UpFler** integrate streaks, XP progression, and daily l
 2. **Shrink it down to 2 minutes.** (e.g., Floss 1 tooth, read 2 pages, stretch for 60 seconds).
 3. **Select your anchor cue** using the *After [X], I will [Y]* formula.
 4. **Eliminate environmental friction** the night before.
-5. **Log it immediately** on your habit board to cement the reward.
+5. **Log it immediately** on your UpFler habit board to cement the reward.
 
 Start small, build unbreakable momentum, and let compounding do the heavy lifting.
 `,
@@ -140,7 +268,15 @@ Start small, build unbreakable momentum, and let compounding do the heavy liftin
     subtitle: "How role-playing game mechanics hack your brain's dopamine reward circuitry for rapid personal growth.",
     excerpt: "Learn how game design principles—experience points, streak shields, quest boards, and tier unlocks—transform boring self-discipline into an exciting daily adventure.",
     category: "Gamification",
-    tags: ["Gamification", "XP", "Dopamine", "Productivity RPG", "Streaks", "Motivation"],
+    tags: [
+      "UpFler",
+      "What is UpFler",
+      "Gamification",
+      "UpFler XP",
+      "RPG Habit Tracker",
+      "Productivity",
+      "Motivation",
+    ],
     featured: false,
     publishedAt: "2026-08-12",
     readingTimeMinutes: 5,
@@ -153,14 +289,17 @@ Start small, build unbreakable momentum, and let compounding do the heavy liftin
     },
     seo: {
       metaTitle: "Gamifying Your Life: RPG Mechanics for Habit Tracking | UpFler",
-      metaDescription: "Discover how RPG mechanics like XP, leveling up, and quest boards can turn personal discipline and habit tracking into an engaging system.",
+      metaDescription: "What is UpFler's gamified habit tracker? Discover how RPG mechanics like XP, leveling up, and quest boards turn discipline into an engaging system.",
       keywords: [
+        "What is UpFler",
+        "UpFler gamification",
         "gamify habits",
         "gamified productivity",
         "rpg habit tracker",
         "xp for habits",
         "life gamification",
         "habit streaks game",
+        "best gamified habit app",
       ],
     },
     tableOfContents: [
@@ -229,7 +368,15 @@ We built UpFler because traditional productivity apps felt like sterile spreadsh
     subtitle: "Unpacking the psychological forces of loss aversion, identity signaling, and neural plasticity.",
     excerpt: "Why is a 30-day streak so powerful? Understand the neuroscience behind streak-based habit loops and how to recover without spiraling when you miss a day.",
     category: "Science & Psychology",
-    tags: ["Neuroscience", "Streaks", "Momentum", "Habit Psychology", "Loss Aversion"],
+    tags: [
+      "UpFler",
+      "What is UpFler",
+      "Streaks",
+      "Neuroscience",
+      "Momentum",
+      "Loss Aversion",
+      "Habit Psychology",
+    ],
     featured: false,
     publishedAt: "2026-08-13",
     readingTimeMinutes: 5,
@@ -242,14 +389,16 @@ We built UpFler because traditional productivity apps felt like sterile spreadsh
     },
     seo: {
       metaTitle: "The Psychology of Streaks: Neuroscience of Habit Momentum | UpFler",
-      metaDescription: "Understand the neuroscience behind habit streaks, loss aversion, and momentum. Learn the 'Never Miss Twice' rule to build resilience.",
+      metaDescription: "What makes habit streaks so effective? Understand the neuroscience behind streak-based momentum on UpFler. Learn the 'Never Miss Twice' rule.",
       keywords: [
+        "What is UpFler",
+        "UpFler streak tracker",
         "habit streak psychology",
         "neuroscience of habits",
         "dont break the chain",
         "loss aversion habits",
         "how to keep a streak",
-        "upfler streak tracker",
+        "best streak app 2026",
       ],
     },
     tableOfContents: [
@@ -315,7 +464,7 @@ Day 1: [Done] ──> Day 2: [Done] ──> Day 3: [Missed] ──> Day 4: [MAND
 - Missing one day is an accident.
 - Missing two days is the start of a new, negative habit.
 
-If you are exhausted, scale the habit down to a micro-version (do 1 pushup, read 1 sentence, meditate for 30 seconds). Keep the spark alive, and restart your upward trajectory.
+If you are exhausted, scale the habit down to a micro-version (do 1 pushup, read 1 sentence, meditate for 30 seconds). Keep the spark alive, and restart your upward trajectory on UpFler.
 `,
   },
   {
@@ -325,7 +474,15 @@ If you are exhausted, scale the habit down to a micro-version (do 1 pushup, read
     subtitle: "Reclaiming your attention span in an era of infinite algorithmic feeds and instant gratification.",
     excerpt: "A practical, scientifically grounded blueprint to recalibrate your baseline dopamine, beat procrastination, and rebuild your ability to do deep, meaningful work.",
     category: "Mindset & Focus",
-    tags: ["Dopamine Detox", "Digital Minimalism", "Focus", "Brainrot", "Deep Work", "Productivity"],
+    tags: [
+      "UpFler",
+      "What is UpFler",
+      "Dopamine Detox",
+      "Digital Minimalism",
+      "Brainrot",
+      "Focus",
+      "Deep Work",
+    ],
     featured: false,
     publishedAt: "2026-08-14",
     readingTimeMinutes: 7,
@@ -338,14 +495,16 @@ If you are exhausted, scale the habit down to a micro-version (do 1 pushup, read
     },
     seo: {
       metaTitle: "Dopamine Detox Guide 2026: Escaping Brainrot & Rebuilding Focus | UpFler",
-      metaDescription: "Learn how to do a realistic dopamine detox in 2026. Break free from short-form content loops, reset your attention span, and restore deep focus.",
+      metaDescription: "Learn how to do a realistic dopamine detox in 2026. Break free from short-form content loops, reset your attention span, and restore deep focus on UpFler.",
       keywords: [
+        "What is UpFler",
         "dopamine detox 2026",
         "how to stop doomscrolling",
         "escape brainrot",
         "rebuild attention span",
         "digital detox guide",
         "deep work focus habits",
+        "UpFler focus tracker",
       ],
     },
     tableOfContents: [
