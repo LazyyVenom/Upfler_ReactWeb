@@ -1,18 +1,23 @@
+import AddPost from "@/features/social/components/AddPost";
+import PeopleWithYourInterests from "@/features/social/components/PeopleWithYourInterests";
+import UserFeed from "@/features/social/components/UserFeed";
 import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
 
 function SocialMainSection() {
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4 text-ui-text">Social</h1>
-      <p className="text-ui-text-secondary mb-2">
-        Explore and join social to connect with others.
-      </p>
-    </div>
+    <>
+      <AddPost />
+      <UserFeed />
+    </>
   );
 }
 
 function SocialRightSection() {
-  return null;
+  return (
+    <>
+      <PeopleWithYourInterests />
+    </>
+  );
 }
 
 function SocialPage() {

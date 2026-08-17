@@ -1,69 +1,105 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import Modal from "@/shared/components/Modal/Modal";
 import { DarkButton, OutlineButton } from "@/shared/components/Button/Buttons";
 import { PublishingType } from "@/shared/types/publishing_types";
-import type { PostType, PostUser } from "../types/feed";
+import type { CreateAttachmentInput } from "../types/feed";
 import { useSocialFeedStore } from "../store/socialFeedStore";
-import { useUserDataStore } from "@/features/profile/store/userDataStore";
-import { useXpDataStore } from "@/features/gamification/store/userXpStore";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
+import { useGoalsStore } from "@/features/goals/store/goalsStore";
+import { useTasksStore } from "@/features/tasks/store/tasksStore";
+import { useLearningsStore } from "@/features/learnings/store/learningsStore";
 import {
   FaBookOpen,
-  FaGraduationCap,
   FaBullseye,
-  FaChartLine,
+  FaCheckSquare,
   FaFire,
   FaLightbulb,
   FaGlobeAmericas,
   FaUserFriends,
   FaLock,
+  FaTimes,
+  FaBold,
+  FaItalic,
+  FaCode,
+  FaListUl,
+  FaQuoteRight,
+  FaPlus,
 } from "react-icons/fa";
 
 interface CreatePostModalProps {
   isOpen: boolean;
   onClose: () => void;
-  initialType?: PostType;
+  initialType?: string;
 }
 
 export const CreatePostModal: React.FC<CreatePostModalProps> = ({
   isOpen,
   onClose,
-  initialType = "progress",
 }) => {
-  const [postType, setPostType] = useState<PostType>(initialType);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [publishingType, setPublishingType] = useState<PublishingType>(
     PublishingType.PUBLIC,
   );
+  const [tabMode, setTabMode] = useState<"write" | "preview">("write");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Metadata states
-  const [selectedHabitId, setSelectedHabitId] = useState<string>("");
-  const [progressValue, setProgressValue] = useState<string>("");
-  const [streakDays, setStreakDays] = useState<string>("1");
-  const [keyTakeaway, setKeyTakeaway] = useState<string>("");
-  const [categoryTag, setCategoryTag] = useState<string>("");
+  // Attachments state
+  const [attachments, setAttachments] = useState<CreateAttachmentInput[]>([]);
+  const [activePicker, setActivePicker] = useState<
+    "habit" | "learning" | "goal" | "task" | null
+  >(null);
 
+  // Stores
   const addPost = useSocialFeedStore((s) => s.addPost);
-
-  // User details
-  const firstName = useUserDataStore((s) => s.first_name);
-  const lastName = useUserDataStore((s) => s.last_name);
-  const username = useUserDataStore((s) => s.username) || "user";
-  const avatarUrl = useUserDataStore((s) => s.avatar_url);
-  const level = useXpDataStore((s) => s.level) || 1;
-  const tierName = useXpDataStore((s) => s.level_name) || "Stray";
-
   const userHabits = useUserHabitDataStore((s) => s.user_habits);
+  const goals = useGoalsStore((s) => s.goals);
+  const fetchGoals = useGoalsStore((s) => s.fetchGoals);
+  const tasks = useTasksStore((s) => s.tasks);
+  const fetchTasks = useTasksStore((s) => s.fetchTasks);
+  const learnings = useLearningsStore((s) => s.learnings);
+  const fetchLearnings = useLearningsStore((s) => s.fetchLearnings);
+
+  // Form states for pickers
+  const [selectedHabitId, setSelectedHabitId] = useState("");
+  const [habitValue, setHabitValue] = useState("");
+  const [habitStreak, setHabitStreak] = useState("1");
+
+  const [learningMode, setLearningMode] = useState<"existing" | "new">("new");
+  const [selectedLearningId, setSelectedLearningId] = useState("");
+  const [newLearningTitle, setNewLearningTitle] = useState("");
+  const [newLearningTakeaway, setNewLearningTakeaway] = useState("");
+  const [newLearningCategory, setNewLearningCategory] = useState("");
+
+  const [selectedGoalId, setSelectedGoalId] = useState("");
+  const [selectedTaskId, setSelectedTaskId] = useState("");
+
+  useEffect(() => {
+    if (isOpen) {
+      fetchGoals();
+      fetchTasks();
+      fetchLearnings();
+    }
+  }, [isOpen, fetchGoals, fetchTasks, fetchLearnings]);
 
   const resetForm = () => {
     setTitle("");
     setContent("");
+    setPublishingType(PublishingType.PUBLIC);
+    setAttachments([]);
+    setActivePicker(null);
+    setTabMode("write");
     setSelectedHabitId("");
-    setProgressValue("");
-    setStreakDays("1");
-    setKeyTakeaway("");
-    setCategoryTag("");
+    setHabitValue("");
+    setHabitStreak("1");
+    setSelectedLearningId("");
+    setNewLearningTitle("");
+    setNewLearningTakeaway("");
+    setNewLearningCategory("");
+    setSelectedGoalId("");
+    setSelectedTaskId("");
   };
 
   const handleClose = () => {
@@ -71,273 +107,647 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
     onClose();
   };
 
-  const handleTypeChange = (type: PostType) => {
-    setPostType(type);
-    if (type === "habit_log" && !title) {
-      setTitle("Completed Habit Routine");
-    } else if (type === "learning" && !title) {
-      setTitle("Key Learning of the Day");
-    } else if (type === "goal_milestone" && !title) {
-      setTitle("Goal Milestone Achieved!");
-    } else if (type === "progress" && !title) {
-      setTitle("Daily Growth Progress");
-    }
+  // Helper to insert markdown syntax
+  const insertMarkdown = (prefix: string, suffix: string = "") => {
+    const textarea = document.getElementById("post-markdown-input") as HTMLTextAreaElement | null;
+    if (!textarea) return;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const selectedText = content.substring(start, end);
+    const replacement = `${prefix}${selectedText || "text"}${suffix}`;
+    const newContent = content.substring(0, start) + replacement + content.substring(end);
+    setContent(newContent);
+    setTimeout(() => {
+      textarea.focus();
+      textarea.setSelectionRange(
+        start + prefix.length,
+        start + prefix.length + (selectedText.length || 4)
+      );
+    }, 0);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!title.trim() || !content.trim()) return;
-
-    const selectedHabit = userHabits.find(
-      (h) => h.template_id === selectedHabitId,
-    );
-
-    const currentUser: PostUser = {
-      username,
-      displayName:
-        [firstName, lastName].filter(Boolean).join(" ") || `@${username}`,
-      avatarUrl,
-      level,
-      tierName,
+  // Add Habit Attachment
+  const handleAddHabitAttachment = () => {
+    const habit = userHabits.find((h) => h.template_id === selectedHabitId);
+    if (!habit) return;
+    const newAttachment: CreateAttachmentInput = {
+      attachment_type: "HABIT_LOG",
+      habit_log_id: habit.template_id,
+      snapshot_data: {
+        habit_id: habit.template_id,
+        habit_name: habit.name,
+        logged_value: Number(habitValue) || habit.target_value,
+        target_value: habit.target_value,
+        unit: habit.unit_abbreviation,
+        streak_days: Number(habitStreak) || 1,
+      },
     };
+    setAttachments([...attachments, newAttachment]);
+    setSelectedHabitId("");
+    setHabitValue("");
+    setHabitStreak("1");
+    setActivePicker(null);
+  };
 
-    addPost(
+  // Add Learning Attachment
+  const handleAddLearningAttachment = () => {
+    if (learningMode === "existing") {
+      const learning = learnings.find((l) => l.id === selectedLearningId);
+      if (!learning) return;
+      setAttachments([
+        ...attachments,
+        {
+          attachment_type: "LEARNING",
+          learning_id: learning.id,
+          snapshot_data: {
+            title: learning.title,
+            takeaway: learning.takeaway,
+            category: learning.category || undefined,
+          },
+        },
+      ]);
+    } else {
+      if (!newLearningTitle.trim() || !newLearningTakeaway.trim()) return;
+      setAttachments([
+        ...attachments,
+        {
+          attachment_type: "LEARNING",
+          new_learning: {
+            title: newLearningTitle.trim(),
+            takeaway: newLearningTakeaway.trim(),
+            category: newLearningCategory.trim() || undefined,
+          },
+          snapshot_data: {
+            title: newLearningTitle.trim(),
+            takeaway: newLearningTakeaway.trim(),
+            category: newLearningCategory.trim() || undefined,
+          },
+        },
+      ]);
+    }
+    setSelectedLearningId("");
+    setNewLearningTitle("");
+    setNewLearningTakeaway("");
+    setNewLearningCategory("");
+    setActivePicker(null);
+  };
+
+  // Add Goal Attachment
+  const handleAddGoalAttachment = () => {
+    const goal = goals.find((g) => g.id === selectedGoalId);
+    if (!goal) return;
+    setAttachments([
+      ...attachments,
       {
-        type: postType,
-        title: title.trim(),
-        content: content.trim(),
-        publishingType,
-        metadata: {
-          habitId: selectedHabit?.template_id,
-          habitName: selectedHabit?.name,
-          progressValue: progressValue ? Number(progressValue) : undefined,
-          targetValue: selectedHabit?.target_value,
-          unit: selectedHabit?.unit_abbreviation,
-          streakDays: streakDays ? Number(streakDays) : undefined,
-          xpEarned:
-            postType === "habit_log"
-              ? 25
-              : postType === "learning"
-                ? 30
-                : postType === "goal_milestone"
-                  ? 50
-                  : 20,
-          keyTakeaway: keyTakeaway.trim() || undefined,
-          categoryTag: categoryTag.trim() || undefined,
+        attachment_type: "GOAL",
+        goal_id: goal.id,
+        snapshot_data: {
+          goal_id: goal.id,
+          title: goal.title,
+          completed: true,
         },
       },
-      currentUser,
-    );
+    ]);
+    setSelectedGoalId("");
+    setActivePicker(null);
+  };
 
-    handleClose();
+  // Add Task Attachment
+  const handleAddTaskAttachment = () => {
+    const task = tasks.find((t) => t.id === selectedTaskId);
+    if (!task) return;
+    setAttachments([
+      ...attachments,
+      {
+        attachment_type: "TASK",
+        task_id: task.id,
+        snapshot_data: {
+          task_id: task.id,
+          title: task.title,
+          completed: task.completed,
+        },
+      },
+    ]);
+    setSelectedTaskId("");
+    setActivePicker(null);
+  };
+
+  const removeAttachment = (index: number) => {
+    setAttachments(attachments.filter((_, i) => i !== index));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!content.trim()) return;
+
+    setIsSubmitting(true);
+    try {
+      await addPost({
+        title: title.trim() || undefined,
+        content: content.trim(),
+        publishingType,
+        attachments,
+      });
+      handleClose();
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (!isOpen) return null;
 
-  const postTypeTabs = [
-    {
-      type: "habit_log" as PostType,
-      label: "Today's Log",
-      icon: <FaBookOpen className="text-ui-success" />,
-      desc: "Habit check-in & progress",
-    },
-    {
-      type: "learning" as PostType,
-      label: "Learning",
-      icon: <FaGraduationCap className="text-ui-info" />,
-      desc: "Insights & key takeaways",
-    },
-    {
-      type: "goal_milestone" as PostType,
-      label: "Goal",
-      icon: <FaBullseye className="text-ui-warning" />,
-      desc: "Milestones & targets",
-    },
-    {
-      type: "progress" as PostType,
-      label: "Progress",
-      icon: <FaChartLine className="text-ui-accent" />,
-      desc: "Daily updates & growth",
-    },
-  ];
-
   return (
     <Modal
       onClose={handleClose}
-      label="Create Social Progress Post"
+      label="Create Post"
       className="max-w-2xl w-full text-left"
     >
-      <div className="flex flex-col gap-5 text-left">
+      <div className="flex flex-col gap-4 text-left">
         {/* Header */}
-        <div className="flex flex-col gap-1 pr-8">
-          <h2 className="text-xl font-bold text-ui-text-heading">
-            Share Your Progress
-          </h2>
-          <p className="text-xs text-ui-text-muted">
-            Celebrate achievements, log key takeaways, and inspire your community.
-          </p>
+        <div className="flex items-center justify-between border-b border-ui-border pb-3">
+          <div>
+            <h2 className="text-lg font-bold text-ui-text-heading">
+              Share an Update
+            </h2>
+            <p className="text-xs text-ui-text-muted">
+              Write formatted Markdown notes and attach your proof-of-work.
+            </p>
+          </div>
+          {/* Write / Preview Tab switcher */}
+          <div className="flex rounded-xl border border-ui-border bg-ui-surface p-1">
+            <button
+              type="button"
+              onClick={() => setTabMode("write")}
+              className={`px-3 py-1 text-xs font-medium rounded-lg transition-all cursor-pointer ${
+                tabMode === "write"
+                  ? "bg-ui-bold text-ui-text-inverse shadow-2xs font-semibold"
+                  : "text-ui-text-muted hover:text-ui-text"
+              }`}
+            >
+              Write
+            </button>
+            <button
+              type="button"
+              onClick={() => setTabMode("preview")}
+              className={`px-3 py-1 text-xs font-medium rounded-lg transition-all cursor-pointer ${
+                tabMode === "preview"
+                  ? "bg-ui-bold text-ui-text-inverse shadow-2xs font-semibold"
+                  : "text-ui-text-muted hover:text-ui-text"
+              }`}
+            >
+              Preview
+            </button>
+          </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4.5">
-          {/* Post Type Selector Cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            {postTypeTabs.map((tab) => {
-              const isSelected = postType === tab.type;
-              return (
-                <button
-                  key={tab.type}
-                  type="button"
-                  onClick={() => handleTypeChange(tab.type)}
-                  className={`flex flex-col items-start gap-1.5 p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                    isSelected
-                      ? "bg-ui-bold text-ui-text-inverse border-ui-bold shadow-xs scale-[1.02]"
-                      : "bg-ui-surface-raised border-ui-border text-ui-text hover:border-ui-border-bold hover:bg-ui-hover"
-                  }`}
-                >
-                  <div className="flex items-center gap-2 text-sm font-semibold">
-                    <span className="text-base">{tab.icon}</span>
-                    <span>{tab.label}</span>
-                  </div>
-                  <span
-                    className={`text-2xs leading-tight ${
-                      isSelected ? "text-ui-text-inverse/80" : "text-ui-text-muted"
-                    }`}
-                  >
-                    {tab.desc}
-                  </span>
-                </button>
-              );
-            })}
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          {/* Optional Headline */}
+          <div className="flex flex-col gap-1">
+            <input
+              type="text"
+              placeholder="Headline / Title (optional)"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="w-full px-3.5 py-2 text-sm bg-ui-surface-raised border border-ui-border rounded-xl text-ui-text font-semibold placeholder:font-normal focus:outline-hidden focus:border-ui-accent transition-colors"
+            />
           </div>
 
-          {/* Dynamic Context Fields for Habit Log */}
-          {postType === "habit_log" && (
-            <div className="flex flex-col gap-3 p-4 rounded-xl border border-ui-border bg-ui-surface-raised">
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-ui-text-heading">
-                  Link an Active Habit
-                </label>
-                <select
-                  value={selectedHabitId}
-                  onChange={(e) => {
-                    setSelectedHabitId(e.target.value);
-                    const h = userHabits.find(
-                      (item) => item.template_id === e.target.value,
-                    );
-                    if (h) {
-                      setTitle(`Completed ${h.name}`);
-                      if (!progressValue)
-                        setProgressValue(String(h.target_value));
-                    }
-                  }}
-                  className="w-full px-3.5 py-2.5 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
+          {/* Markdown Editor / Preview Mode */}
+          {tabMode === "write" ? (
+            <div className="flex flex-col rounded-xl border border-ui-border bg-ui-surface-raised overflow-hidden focus-within:border-ui-accent transition-colors">
+              {/* Quick Markdown Toolbar */}
+              <div className="flex items-center gap-1 px-2.5 py-1.5 border-b border-ui-border bg-ui-surface text-ui-text-muted text-xs flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => insertMarkdown("**", "**")}
+                  title="Bold"
+                  className="p-1.5 rounded-md hover:bg-ui-hover hover:text-ui-text transition-colors cursor-pointer"
                 >
-                  <option value="">-- Choose from your active habits --</option>
-                  {userHabits.map((h) => (
-                    <option key={h.template_id} value={h.template_id}>
-                      {h.name} ({h.target_value} {h.unit_abbreviation})
-                    </option>
-                  ))}
-                </select>
+                  <FaBold size={11} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => insertMarkdown("*", "*")}
+                  title="Italic"
+                  className="p-1.5 rounded-md hover:bg-ui-hover hover:text-ui-text transition-colors cursor-pointer"
+                >
+                  <FaItalic size={11} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => insertMarkdown("`", "`")}
+                  title="Inline Code"
+                  className="p-1.5 rounded-md hover:bg-ui-hover hover:text-ui-text transition-colors cursor-pointer"
+                >
+                  <FaCode size={11} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => insertMarkdown("> ")}
+                  title="Quote"
+                  className="p-1.5 rounded-md hover:bg-ui-hover hover:text-ui-text transition-colors cursor-pointer"
+                >
+                  <FaQuoteRight size={10} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => insertMarkdown("- ")}
+                  title="Bullet List"
+                  className="p-1.5 rounded-md hover:bg-ui-hover hover:text-ui-text transition-colors cursor-pointer"
+                >
+                  <FaListUl size={11} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => insertMarkdown("- [x] Done\n- [ ] Next")}
+                  title="Checklist"
+                  className="p-1.5 rounded-md hover:bg-ui-hover hover:text-ui-text transition-colors cursor-pointer"
+                >
+                  <FaCheckSquare size={11} />
+                </button>
+                <span className="text-[11px] text-ui-text-faded ml-auto pr-1">
+                  Markdown Supported
+                </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-semibold text-ui-text-heading">
-                    Logged Value
-                  </label>
+              {/* Textarea */}
+              <textarea
+                id="post-markdown-input"
+                required
+                rows={5}
+                placeholder="What did you learn or achieve today? Use Markdown lists, checklists (- [x]), code blocks, quotes..."
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                className="w-full p-3.5 text-sm bg-transparent border-0 text-ui-text focus:outline-hidden resize-none leading-relaxed"
+              />
+            </div>
+          ) : (
+            /* Preview Container */
+            <div className="w-full min-h-[160px] p-4 rounded-xl border border-ui-border bg-ui-surface overflow-y-auto max-h-64 prose prose-sm text-ui-text">
+              {content.trim() ? (
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                  {content}
+                </ReactMarkdown>
+              ) : (
+                <span className="text-xs text-ui-text-muted italic">
+                  Nothing to preview yet. Write something in Markdown!
+                </span>
+              )}
+            </div>
+          )}
+
+          {/* Attachments Section */}
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-ui-text-heading">
+                Attach Activities & Milestones
+              </span>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActivePicker(activePicker === "habit" ? null : "habit")
+                  }
+                  className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg border transition-colors cursor-pointer ${
+                    activePicker === "habit"
+                      ? "bg-amber-500/20 text-amber-500 border-amber-500/40 font-semibold"
+                      : "bg-ui-surface border-ui-border text-ui-text-muted hover:text-ui-text hover:border-ui-border-bold"
+                  }`}
+                >
+                  <FaFire size={10} className="text-amber-500" />
+                  <span>+ Habit</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActivePicker(
+                      activePicker === "learning" ? null : "learning",
+                    )
+                  }
+                  className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg border transition-colors cursor-pointer ${
+                    activePicker === "learning"
+                      ? "bg-sky-500/20 text-sky-400 border-sky-500/40 font-semibold"
+                      : "bg-ui-surface border-ui-border text-ui-text-muted hover:text-ui-text hover:border-ui-border-bold"
+                  }`}
+                >
+                  <FaLightbulb size={10} className="text-sky-400" />
+                  <span>+ Learning</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActivePicker(activePicker === "goal" ? null : "goal")
+                  }
+                  className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg border transition-colors cursor-pointer ${
+                    activePicker === "goal"
+                      ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/40 font-semibold"
+                      : "bg-ui-surface border-ui-border text-ui-text-muted hover:text-ui-text hover:border-ui-border-bold"
+                  }`}
+                >
+                  <FaBullseye size={10} className="text-emerald-400" />
+                  <span>+ Goal</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActivePicker(activePicker === "task" ? null : "task")
+                  }
+                  className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg border transition-colors cursor-pointer ${
+                    activePicker === "task"
+                      ? "bg-indigo-500/20 text-indigo-400 border-indigo-500/40 font-semibold"
+                      : "bg-ui-surface border-ui-border text-ui-text-muted hover:text-ui-text hover:border-ui-border-bold"
+                  }`}
+                >
+                  <FaCheckSquare size={10} className="text-indigo-400" />
+                  <span>+ Task</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Active Attachment Drawers / Pickers */}
+            {activePicker === "habit" && (
+              <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/5 flex flex-col gap-2.5">
+                <span className="text-xs font-semibold text-amber-500 flex items-center gap-1">
+                  <FaFire size={11} /> Attach Habit Check-in
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <select
+                    value={selectedHabitId}
+                    onChange={(e) => {
+                      setSelectedHabitId(e.target.value);
+                      const h = userHabits.find(
+                        (item) => item.template_id === e.target.value,
+                      );
+                      if (h) setHabitValue(String(h.target_value));
+                    }}
+                    className="sm:col-span-1 px-3 py-2 text-xs bg-ui-surface border border-ui-border rounded-lg text-ui-text focus:outline-hidden"
+                  >
+                    <option value="">Select habit...</option>
+                    {userHabits.map((h) => (
+                      <option key={h.template_id} value={h.template_id}>
+                        {h.name}
+                      </option>
+                    ))}
+                  </select>
                   <input
                     type="number"
-                    placeholder="e.g. 60"
-                    value={progressValue}
-                    onChange={(e) => setProgressValue(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
+                    placeholder="Logged Value"
+                    value={habitValue}
+                    onChange={(e) => setHabitValue(e.target.value)}
+                    className="px-3 py-2 text-xs bg-ui-surface border border-ui-border rounded-lg text-ui-text focus:outline-hidden"
                   />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-semibold text-ui-text-heading flex items-center gap-1">
-                    <FaFire className="text-amber-500" /> Current Streak (Days)
-                  </label>
                   <input
                     type="number"
                     min="1"
-                    value={streakDays}
-                    onChange={(e) => setStreakDays(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
+                    placeholder="Streak Days"
+                    value={habitStreak}
+                    onChange={(e) => setHabitStreak(e.target.value)}
+                    className="px-3 py-2 text-xs bg-ui-surface border border-ui-border rounded-lg text-ui-text focus:outline-hidden"
                   />
                 </div>
+                <div className="flex justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setActivePicker(null)}
+                    className="text-xs text-ui-text-muted hover:text-ui-text px-2 py-1 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <DarkButton
+                    type="button"
+                    onClick={handleAddHabitAttachment}
+                    disabled={!selectedHabitId}
+                  >
+                    <FaPlus className="mr-1 text-2xs" /> Attach Habit
+                  </DarkButton>
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {/* Dynamic Context Fields for Learning */}
-          {postType === "learning" && (
-            <div className="flex flex-col gap-3 p-4 rounded-xl border border-ui-border bg-ui-surface-raised">
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-ui-text-heading flex items-center gap-1.5">
-                  <FaLightbulb className="text-amber-500" /> Key Takeaway / Core Principle
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g. B-Tree composite index column ordering determines query speed"
-                  value={keyTakeaway}
-                  onChange={(e) => setKeyTakeaway(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-ui-text-heading">
-                  Topic / Category Tag
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g. Backend Engineering, Fitness, Psychology"
-                  value={categoryTag}
-                  onChange={(e) => setCategoryTag(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
-                />
-              </div>
-            </div>
-          )}
+            {activePicker === "learning" && (
+              <div className="p-3.5 rounded-xl border border-sky-500/30 bg-sky-500/5 flex flex-col gap-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-sky-400 flex items-center gap-1">
+                    <FaLightbulb size={11} /> Attach Key Learning / Principle
+                  </span>
+                  <div className="flex gap-2 text-xs">
+                    <label className="flex items-center gap-1 cursor-pointer">
+                      <input
+                        type="radio"
+                        checked={learningMode === "new"}
+                        onChange={() => setLearningMode("new")}
+                      />
+                      <span>Create New</span>
+                    </label>
+                    <label className="flex items-center gap-1 cursor-pointer">
+                      <input
+                        type="radio"
+                        checked={learningMode === "existing"}
+                        onChange={() => setLearningMode("existing")}
+                      />
+                      <span>From Library</span>
+                    </label>
+                  </div>
+                </div>
 
-          {/* Title Input */}
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-ui-text-heading">
-              Headline / Title
-            </label>
-            <input
-              type="text"
-              required
-              placeholder="Give your update a clear, descriptive headline..."
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm bg-ui-surface-raised border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
-            />
+                {learningMode === "new" ? (
+                  <div className="flex flex-col gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        placeholder="Learning Title / Topic"
+                        value={newLearningTitle}
+                        onChange={(e) => setNewLearningTitle(e.target.value)}
+                        className="px-3 py-2 text-xs bg-ui-surface border border-ui-border rounded-lg text-ui-text focus:outline-hidden"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Category (e.g. System Design, Fitness)"
+                        value={newLearningCategory}
+                        onChange={(e) => setNewLearningCategory(e.target.value)}
+                        className="px-3 py-2 text-xs bg-ui-surface border border-ui-border rounded-lg text-ui-text focus:outline-hidden"
+                      />
+                    </div>
+                    <textarea
+                      rows={2}
+                      placeholder="Key Takeaway or Principle..."
+                      value={newLearningTakeaway}
+                      onChange={(e) => setNewLearningTakeaway(e.target.value)}
+                      className="px-3 py-2 text-xs bg-ui-surface border border-ui-border rounded-lg text-ui-text focus:outline-hidden resize-none"
+                    />
+                  </div>
+                ) : (
+                  <select
+                    value={selectedLearningId}
+                    onChange={(e) => setSelectedLearningId(e.target.value)}
+                    className="w-full px-3 py-2 text-xs bg-ui-surface border border-ui-border rounded-lg text-ui-text focus:outline-hidden"
+                  >
+                    <option value="">Select saved learning...</option>
+                    {learnings.map((l) => (
+                      <option key={l.id} value={l.id}>
+                        {l.title}: {l.takeaway.slice(0, 50)}...
+                      </option>
+                    ))}
+                  </select>
+                )}
+
+                <div className="flex justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setActivePicker(null)}
+                    className="text-xs text-ui-text-muted hover:text-ui-text px-2 py-1 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <DarkButton
+                    type="button"
+                    onClick={handleAddLearningAttachment}
+                    disabled={
+                      learningMode === "new"
+                        ? !newLearningTitle.trim() ||
+                          !newLearningTakeaway.trim()
+                        : !selectedLearningId
+                    }
+                  >
+                    <FaPlus className="mr-1 text-2xs" /> Attach Learning
+                  </DarkButton>
+                </div>
+              </div>
+            )}
+
+            {activePicker === "goal" && (
+              <div className="p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/5 flex flex-col gap-2.5">
+                <span className="text-xs font-semibold text-emerald-400 flex items-center gap-1">
+                  <FaBullseye size={11} /> Attach Goal Milestone
+                </span>
+                <select
+                  value={selectedGoalId}
+                  onChange={(e) => setSelectedGoalId(e.target.value)}
+                  className="w-full px-3 py-2 text-xs bg-ui-surface border border-ui-border rounded-lg text-ui-text focus:outline-hidden"
+                >
+                  <option value="">Select from your goals...</option>
+                  {goals.map((g) => (
+                    <option key={g.id} value={g.id}>
+                      {g.title}
+                    </option>
+                  ))}
+                </select>
+                <div className="flex justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setActivePicker(null)}
+                    className="text-xs text-ui-text-muted hover:text-ui-text px-2 py-1 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <DarkButton
+                    type="button"
+                    onClick={handleAddGoalAttachment}
+                    disabled={!selectedGoalId}
+                  >
+                    <FaPlus className="mr-1 text-2xs" /> Attach Goal
+                  </DarkButton>
+                </div>
+              </div>
+            )}
+
+            {activePicker === "task" && (
+              <div className="p-3.5 rounded-xl border border-indigo-500/30 bg-indigo-500/5 flex flex-col gap-2.5">
+                <span className="text-xs font-semibold text-indigo-400 flex items-center gap-1">
+                  <FaCheckSquare size={11} /> Attach Completed Task
+                </span>
+                <select
+                  value={selectedTaskId}
+                  onChange={(e) => setSelectedTaskId(e.target.value)}
+                  className="w-full px-3 py-2 text-xs bg-ui-surface border border-ui-border rounded-lg text-ui-text focus:outline-hidden"
+                >
+                  <option value="">Select from your tasks...</option>
+                  {tasks.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.completed ? "✓ " : "○ "} {t.title}
+                    </option>
+                  ))}
+                </select>
+                <div className="flex justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setActivePicker(null)}
+                    className="text-xs text-ui-text-muted hover:text-ui-text px-2 py-1 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <DarkButton
+                    type="button"
+                    onClick={handleAddTaskAttachment}
+                    disabled={!selectedTaskId}
+                  >
+                    <FaPlus className="mr-1 text-2xs" /> Attach Task
+                  </DarkButton>
+                </div>
+              </div>
+            )}
+
+            {/* Attached Items Badges */}
+            {attachments.length > 0 && (
+              <div className="flex items-center gap-2 flex-wrap pt-1">
+                {attachments.map((att, idx) => {
+                  let label = "";
+                  let icon = <FaBookOpen size={10} />;
+                  let bg = "bg-ui-surface border-ui-border text-ui-text";
+
+                  if (att.attachment_type === "HABIT_LOG") {
+                    label = `${att.snapshot_data?.habit_name || "Habit"} (${att.snapshot_data?.logged_value || ""} ${att.snapshot_data?.unit || ""})`;
+                    icon = <FaFire size={10} className="text-amber-500" />;
+                    bg = "bg-amber-500/10 border-amber-500/30 text-amber-400";
+                  } else if (att.attachment_type === "LEARNING") {
+                    label = `Learning: ${att.snapshot_data?.title || "Key Takeaway"}`;
+                    icon = <FaLightbulb size={10} className="text-sky-400" />;
+                    bg = "bg-sky-500/10 border-sky-500/30 text-sky-400";
+                  } else if (att.attachment_type === "GOAL") {
+                    label = `Goal: ${att.snapshot_data?.title || "Milestone"}`;
+                    icon = <FaBullseye size={10} className="text-emerald-400" />;
+                    bg = "bg-emerald-500/10 border-emerald-500/30 text-emerald-400";
+                  } else if (att.attachment_type === "TASK") {
+                    label = `Task: ${att.snapshot_data?.title || "Completed Task"}`;
+                    icon = <FaCheckSquare size={10} className="text-indigo-400" />;
+                    bg = "bg-indigo-500/10 border-indigo-500/30 text-indigo-400";
+                  }
+
+                  return (
+                    <span
+                      key={idx}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-medium ${bg}`}
+                    >
+                      {icon}
+                      <span className="truncate max-w-[200px]">{label}</span>
+                      <button
+                        type="button"
+                        onClick={() => removeAttachment(idx)}
+                        className="hover:opacity-75 transition-opacity cursor-pointer ml-1"
+                        title="Remove attachment"
+                      >
+                        <FaTimes size={10} />
+                      </button>
+                    </span>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
-          {/* Content Textarea */}
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-ui-text-heading">
-              Reflection & Details
-            </label>
-            <textarea
-              required
-              rows={5}
-              placeholder="What did you work on? What were the challenges and key breakthroughs?"
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              className="w-full px-3.5 py-3 text-sm bg-ui-surface-raised border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent resize-none transition-colors leading-relaxed"
-            />
-          </div>
-
-          {/* Footer Bar: Visibility & Action Buttons */}
+          {/* Footer Bar: Audience Selector & Action Buttons */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-ui-border">
             {/* Visibility Selector */}
             <div className="flex items-center gap-2">
               <span className="text-xs font-medium text-ui-text-muted">
                 Audience:
               </span>
-              <div className="flex rounded-xl border border-ui-border p-1 bg-ui-surface-raised">
+              <div className="flex rounded-xl border border-ui-border p-1 bg-ui-surface">
                 {[
                   {
                     type: PublishingType.PUBLIC,
@@ -377,8 +787,8 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
               <OutlineButton type="button" onClick={handleClose}>
                 Cancel
               </OutlineButton>
-              <DarkButton type="submit">
-                Publish Post
+              <DarkButton type="submit" disabled={isSubmitting || !content.trim()}>
+                {isSubmitting ? "Publishing..." : "Publish Post"}
               </DarkButton>
             </div>
           </div>

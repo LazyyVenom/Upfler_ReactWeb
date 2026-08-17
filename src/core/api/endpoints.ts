@@ -17,4 +17,7 @@ export const endpoints = {
   goals_me: "/goals/me",
   follow_unfollow: "/users/me/following",
   habits_logs: "/habits/logs",
+  social_feed: "/social/feed",
+  social_posts: "/social/posts",
+  learnings: "/learnings",
 };

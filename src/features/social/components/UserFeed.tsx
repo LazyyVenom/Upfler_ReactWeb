@@ -1,11 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   useSocialFeedStore,
   type FeedFilterType,
 } from "../store/socialFeedStore";
 import { FeedPostCard } from "./FeedPostCard";
 import { CreatePostModal } from "./CreatePostModal";
-import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import { DarkButton } from "@/shared/components/Button/Buttons";
 import { UnderlineTabs, type TabItem } from "@/shared/components/Tabs";
 import { FaPlus, FaCompass } from "react-icons/fa";
@@ -14,27 +13,14 @@ function UserFeed() {
   const posts = useSocialFeedStore((s) => s.posts);
   const filter = useSocialFeedStore((s) => s.filter);
   const setFilter = useSocialFeedStore((s) => s.setFilter);
-  const myUsername = useUserDataStore((s) => s.username);
+  const fetchFeed = useSocialFeedStore((s) => s.fetchFeed);
+  const loading = useSocialFeedStore((s) => s.loading);
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
 
-  const filteredPosts = posts.filter((post) => {
-    if (filter === "my_logs") {
-      return (
-        myUsername &&
-        post.user.username.toLowerCase() === myUsername.toLowerCase()
-      );
-    }
-    if (filter === "following") {
-      return post.publishingType === "FRIENDS" || post.publishingType === "PUBLIC";
-    }
-    if (filter === "interests") {
-      return Boolean(
-        post.metadata?.categoryTag || post.metadata?.habitCategory
-      );
-    }
-    return true;
-  });
+  useEffect(() => {
+    fetchFeed();
+  }, [fetchFeed]);
 
   const filterTabs: TabItem<FeedFilterType>[] = [
     { key: "all", label: "All" },
@@ -53,9 +39,13 @@ function UserFeed() {
       />
 
       {/* Post List */}
-      {filteredPosts.length > 0 ? (
+      {loading && posts.length === 0 ? (
+        <div className="w-full py-12 flex flex-col items-center justify-center text-xs text-ui-text-muted">
+          Loading social feed...
+        </div>
+      ) : posts.length > 0 ? (
         <div className="w-full flex flex-col divide-y divide-ui-border">
-          {filteredPosts.map((post) => (
+          {posts.map((post) => (
             <FeedPostCard key={post.id} post={post} />
           ))}
         </div>
@@ -68,7 +58,7 @@ function UserFeed() {
           <div className="flex flex-col gap-1">
             <h3 className="font-semibold text-base text-ui-text-heading">
               {filter === "my_logs"
-                ? "You haven't posted any logs yet"
+                ? "You haven't posted any updates yet"
                 : filter === "interests"
                   ? "No posts in your interests yet"
                   : "No feed activity here yet"}
@@ -90,7 +80,6 @@ function UserFeed() {
       <CreatePostModal
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
-        initialType="progress"
       />
     </div>
   );

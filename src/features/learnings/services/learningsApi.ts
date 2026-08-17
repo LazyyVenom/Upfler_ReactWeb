@@ -1,0 +1,31 @@
+import api, { endpoints } from "@/core/api/client";
+
+export interface LearningItem {
+  id: string;
+  user_id: string;
+  title: string;
+  takeaway: string;
+  category?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateLearningData {
+  title: string;
+  takeaway: string;
+  category?: string;
+}
+
+export async function fetchLearningsApi(): Promise<LearningItem[]> {
+  const res = await api.get(endpoints.learnings);
+  return res.data?.items || [];
+}
+
+export async function createLearningApi(data: CreateLearningData): Promise<LearningItem> {
+  const res = await api.post(endpoints.learnings, data);
+  return res.data;
+}
+
+export async function deleteLearningApi(id: string): Promise<void> {
+  await api.delete(`${endpoints.learnings}/${id}`);
+}

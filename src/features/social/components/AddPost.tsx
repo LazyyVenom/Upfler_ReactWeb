@@ -1,11 +1,9 @@
 import { useState } from "react";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import { CreatePostModal } from "./CreatePostModal";
-import type { PostType } from "../types/feed";
 
 function AddPost() {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [initialType, setInitialType] = useState<PostType>("progress");
 
   const firstName = useUserDataStore((s) => s.first_name);
   const lastName = useUserDataStore((s) => s.last_name);
@@ -27,8 +25,7 @@ function AddPost() {
     return username?.slice(0, 2).toUpperCase() || "UP";
   };
 
-  const handleOpen = (type: PostType = "progress") => {
-    setInitialType(type);
+  const handleOpen = () => {
     setIsModalOpen(true);
   };
 
@@ -51,7 +48,7 @@ function AddPost() {
         {/* Clean Input Button */}
         <button
           type="button"
-          onClick={() => handleOpen("progress")}
+          onClick={handleOpen}
           className="flex-1 text-left px-4 py-2.5 rounded-xl bg-ui-surface border border-ui-border hover:border-ui-border-bold text-ui-text-muted hover:text-ui-text transition-all text-xs cursor-pointer truncate"
         >
           Share your progress, learnings, or milestone...
@@ -61,7 +58,6 @@ function AddPost() {
       <CreatePostModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        initialType={initialType}
       />
     </>
   );
