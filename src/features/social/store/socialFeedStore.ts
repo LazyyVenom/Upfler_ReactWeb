@@ -61,26 +61,37 @@ export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
   },
 
   toggleReaction: async (postId, reaction) => {
-    // 1. Optimistic UI update
+    // 1. Optimistic UI update (single reaction per user)
     set((state) => {
       const updated = state.posts.map((post) => {
         if (post.id !== postId) return post;
+
         const isCurrentlyActive = !!post.userReactions[reaction];
-        const currentCount = post.reactions[reaction] || 0;
-        const newCount = isCurrentlyActive
-          ? Math.max(0, currentCount - 1)
-          : currentCount + 1;
+        const newReactions = { ...post.reactions };
+        const newUserReactions = { ...post.userReactions };
+
+        if (isCurrentlyActive) {
+          // Deselect current active reaction
+          newReactions[reaction] = Math.max(0, (newReactions[reaction] || 1) - 1);
+          newUserReactions[reaction] = false;
+        } else {
+          // If another reaction was previously active, deactivate and decrement it
+          (Object.keys(newUserReactions) as ReactionType[]).forEach((r) => {
+            if (newUserReactions[r]) {
+              newReactions[r] = Math.max(0, (newReactions[r] || 1) - 1);
+              newUserReactions[r] = false;
+            }
+          });
+
+          // Activate new reaction
+          newReactions[reaction] = (newReactions[reaction] || 0) + 1;
+          newUserReactions[reaction] = true;
+        }
 
         return {
           ...post,
-          reactions: {
-            ...post.reactions,
-            [reaction]: newCount,
-          },
-          userReactions: {
-            ...post.userReactions,
-            [reaction]: !isCurrentlyActive,
-          },
+          reactions: newReactions,
+          userReactions: newUserReactions,
         };
       });
       return { posts: updated };

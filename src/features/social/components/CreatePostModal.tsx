@@ -31,7 +31,6 @@ import {
 interface CreatePostModalProps {
   isOpen: boolean;
   onClose: () => void;
-  initialType?: string;
 }
 
 export const CreatePostModal: React.FC<CreatePostModalProps> = ({
@@ -410,13 +409,13 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                   onClick={() =>
                     setActivePicker(activePicker === "habit" ? null : "habit")
                   }
-                  className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg border transition-colors cursor-pointer ${
+                  className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg border transition-all cursor-pointer ${
                     activePicker === "habit"
-                      ? "bg-amber-500/20 text-amber-500 border-amber-500/40 font-semibold"
+                      ? "bg-ui-bold text-ui-text-inverse border-ui-bold font-semibold shadow-2xs"
                       : "bg-ui-surface border-ui-border text-ui-text-muted hover:text-ui-text hover:border-ui-border-bold"
                   }`}
                 >
-                  <FaFire size={10} className="text-amber-500" />
+                  <FaFire size={10} className={activePicker === "habit" ? "text-amber-400" : "text-amber-500"} />
                   <span>+ Habit</span>
                 </button>
 
@@ -427,13 +426,13 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                       activePicker === "learning" ? null : "learning",
                     )
                   }
-                  className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg border transition-colors cursor-pointer ${
+                  className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg border transition-all cursor-pointer ${
                     activePicker === "learning"
-                      ? "bg-sky-500/20 text-sky-400 border-sky-500/40 font-semibold"
+                      ? "bg-ui-bold text-ui-text-inverse border-ui-bold font-semibold shadow-2xs"
                       : "bg-ui-surface border-ui-border text-ui-text-muted hover:text-ui-text hover:border-ui-border-bold"
                   }`}
                 >
-                  <FaLightbulb size={10} className="text-sky-400" />
+                  <FaLightbulb size={10} className={activePicker === "learning" ? "text-amber-400" : "text-amber-500"} />
                   <span>+ Learning</span>
                 </button>
 
@@ -442,13 +441,13 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                   onClick={() =>
                     setActivePicker(activePicker === "goal" ? null : "goal")
                   }
-                  className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg border transition-colors cursor-pointer ${
+                  className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg border transition-all cursor-pointer ${
                     activePicker === "goal"
-                      ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/40 font-semibold"
+                      ? "bg-ui-bold text-ui-text-inverse border-ui-bold font-semibold shadow-2xs"
                       : "bg-ui-surface border-ui-border text-ui-text-muted hover:text-ui-text hover:border-ui-border-bold"
                   }`}
                 >
-                  <FaBullseye size={10} className="text-emerald-400" />
+                  <FaBullseye size={10} className={activePicker === "goal" ? "text-ui-accent-contrast" : "text-ui-accent"} />
                   <span>+ Goal</span>
                 </button>
 
@@ -457,13 +456,13 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                   onClick={() =>
                     setActivePicker(activePicker === "task" ? null : "task")
                   }
-                  className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg border transition-colors cursor-pointer ${
+                  className={`flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg border transition-all cursor-pointer ${
                     activePicker === "task"
-                      ? "bg-indigo-500/20 text-indigo-400 border-indigo-500/40 font-semibold"
+                      ? "bg-ui-bold text-ui-text-inverse border-ui-bold font-semibold shadow-2xs"
                       : "bg-ui-surface border-ui-border text-ui-text-muted hover:text-ui-text hover:border-ui-border-bold"
                   }`}
                 >
-                  <FaCheckSquare size={10} className="text-indigo-400" />
+                  <FaCheckSquare size={10} className={activePicker === "task" ? "text-ui-accent-contrast" : "text-ui-accent"} />
                   <span>+ Task</span>
                 </button>
               </div>
@@ -471,9 +470,10 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
 
             {/* Active Attachment Drawers / Pickers */}
             {activePicker === "habit" && (
-              <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/5 flex flex-col gap-2.5">
-                <span className="text-xs font-semibold text-amber-500 flex items-center gap-1">
-                  <FaFire size={11} /> Attach Habit Check-in
+              <div className="p-3.5 rounded-xl border border-ui-border bg-ui-surface-raised flex flex-col gap-2.5">
+                <span className="text-xs font-semibold text-ui-text-heading flex items-center gap-1">
+                  <FaFire size={11} className="text-amber-500" />
+                  <span>Attach Habit Check-in</span>
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <select
@@ -485,7 +485,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                       );
                       if (h) setHabitValue(String(h.target_value));
                     }}
-                    className="sm:col-span-1 px-3 py-2 text-xs bg-ui-surface border border-ui-border rounded-lg text-ui-text focus:outline-hidden"
+                    className="sm:col-span-1 px-3 py-2 text-xs bg-ui-surface border border-ui-border rounded-lg text-ui-text focus:outline-hidden focus:border-ui-accent"
                   >
                     <option value="">Select habit...</option>
                     {userHabits.map((h) => (
@@ -499,7 +499,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                     placeholder="Logged Value"
                     value={habitValue}
                     onChange={(e) => setHabitValue(e.target.value)}
-                    className="px-3 py-2 text-xs bg-ui-surface border border-ui-border rounded-lg text-ui-text focus:outline-hidden"
+                    className="px-3 py-2 text-xs bg-ui-surface border border-ui-border rounded-lg text-ui-text focus:outline-hidden focus:border-ui-accent"
                   />
                   <input
                     type="number"
@@ -507,7 +507,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                     placeholder="Streak Days"
                     value={habitStreak}
                     onChange={(e) => setHabitStreak(e.target.value)}
-                    className="px-3 py-2 text-xs bg-ui-surface border border-ui-border rounded-lg text-ui-text focus:outline-hidden"
+                    className="px-3 py-2 text-xs bg-ui-surface border border-ui-border rounded-lg text-ui-text focus:outline-hidden focus:border-ui-accent"
                   />
                 </div>
                 <div className="flex justify-end gap-2 pt-1">
@@ -530,13 +530,14 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
             )}
 
             {activePicker === "learning" && (
-              <div className="p-3.5 rounded-xl border border-sky-500/30 bg-sky-500/5 flex flex-col gap-2.5">
+              <div className="p-3.5 rounded-xl border border-ui-border bg-ui-surface-raised flex flex-col gap-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-sky-400 flex items-center gap-1">
-                    <FaLightbulb size={11} /> Attach Key Learning / Principle
+                  <span className="text-xs font-semibold text-ui-text-heading flex items-center gap-1.5">
+                    <FaLightbulb size={11} className="text-amber-500" />
+                    <span>Attach Key Learning / Principle</span>
                   </span>
                   <div className="flex gap-2 text-xs">
-                    <label className="flex items-center gap-1 cursor-pointer">
+                    <label className="flex items-center gap-1 text-ui-text-muted cursor-pointer">
                       <input
                         type="radio"
                         checked={learningMode === "new"}
@@ -544,7 +545,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                       />
                       <span>Create New</span>
                     </label>
-                    <label className="flex items-center gap-1 cursor-pointer">
+                    <label className="flex items-center gap-1 text-ui-text-muted cursor-pointer">
                       <input
                         type="radio"
                         checked={learningMode === "existing"}
@@ -563,14 +564,14 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                         placeholder="Learning Title / Topic"
                         value={newLearningTitle}
                         onChange={(e) => setNewLearningTitle(e.target.value)}
-                        className="px-3 py-2 text-xs bg-ui-surface border border-ui-border rounded-lg text-ui-text focus:outline-hidden"
+                        className="px-3 py-2 text-xs bg-ui-surface border border-ui-border rounded-lg text-ui-text focus:outline-hidden focus:border-ui-accent"
                       />
                       <input
                         type="text"
                         placeholder="Category (e.g. System Design, Fitness)"
                         value={newLearningCategory}
                         onChange={(e) => setNewLearningCategory(e.target.value)}
-                        className="px-3 py-2 text-xs bg-ui-surface border border-ui-border rounded-lg text-ui-text focus:outline-hidden"
+                        className="px-3 py-2 text-xs bg-ui-surface border border-ui-border rounded-lg text-ui-text focus:outline-hidden focus:border-ui-accent"
                       />
                     </div>
                     <textarea
@@ -578,14 +579,14 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                       placeholder="Key Takeaway or Principle..."
                       value={newLearningTakeaway}
                       onChange={(e) => setNewLearningTakeaway(e.target.value)}
-                      className="px-3 py-2 text-xs bg-ui-surface border border-ui-border rounded-lg text-ui-text focus:outline-hidden resize-none"
+                      className="px-3 py-2 text-xs bg-ui-surface border border-ui-border rounded-lg text-ui-text focus:outline-hidden focus:border-ui-accent resize-none"
                     />
                   </div>
                 ) : (
                   <select
                     value={selectedLearningId}
                     onChange={(e) => setSelectedLearningId(e.target.value)}
-                    className="w-full px-3 py-2 text-xs bg-ui-surface border border-ui-border rounded-lg text-ui-text focus:outline-hidden"
+                    className="w-full px-3 py-2 text-xs bg-ui-surface border border-ui-border rounded-lg text-ui-text focus:outline-hidden focus:border-ui-accent"
                   >
                     <option value="">Select saved learning...</option>
                     {learnings.map((l) => (
@@ -621,14 +622,15 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
             )}
 
             {activePicker === "goal" && (
-              <div className="p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/5 flex flex-col gap-2.5">
-                <span className="text-xs font-semibold text-emerald-400 flex items-center gap-1">
-                  <FaBullseye size={11} /> Attach Goal Milestone
+              <div className="p-3.5 rounded-xl border border-ui-border bg-ui-surface-raised flex flex-col gap-2.5">
+                <span className="text-xs font-semibold text-ui-text-heading flex items-center gap-1">
+                  <FaBullseye size={11} className="text-ui-accent" />
+                  <span>Attach Goal Milestone</span>
                 </span>
                 <select
                   value={selectedGoalId}
                   onChange={(e) => setSelectedGoalId(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-ui-surface border border-ui-border rounded-lg text-ui-text focus:outline-hidden"
+                  className="w-full px-3 py-2 text-xs bg-ui-surface border border-ui-border rounded-lg text-ui-text focus:outline-hidden focus:border-ui-accent"
                 >
                   <option value="">Select from your goals...</option>
                   {goals.map((g) => (
@@ -657,14 +659,15 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
             )}
 
             {activePicker === "task" && (
-              <div className="p-3.5 rounded-xl border border-indigo-500/30 bg-indigo-500/5 flex flex-col gap-2.5">
-                <span className="text-xs font-semibold text-indigo-400 flex items-center gap-1">
-                  <FaCheckSquare size={11} /> Attach Completed Task
+              <div className="p-3.5 rounded-xl border border-ui-border bg-ui-surface-raised flex flex-col gap-2.5">
+                <span className="text-xs font-semibold text-ui-text-heading flex items-center gap-1">
+                  <FaCheckSquare size={11} className="text-ui-accent" />
+                  <span>Attach Completed Task</span>
                 </span>
                 <select
                   value={selectedTaskId}
                   onChange={(e) => setSelectedTaskId(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-ui-surface border border-ui-border rounded-lg text-ui-text focus:outline-hidden"
+                  className="w-full px-3 py-2 text-xs bg-ui-surface border border-ui-border rounded-lg text-ui-text focus:outline-hidden focus:border-ui-accent"
                 >
                   <option value="">Select from your tasks...</option>
                   {tasks.map((t) => (
@@ -698,37 +701,32 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                 {attachments.map((att, idx) => {
                   let label = "";
                   let icon = <FaBookOpen size={10} />;
-                  let bg = "bg-ui-surface border-ui-border text-ui-text";
 
                   if (att.attachment_type === "HABIT_LOG") {
                     label = `${att.snapshot_data?.habit_name || "Habit"} (${att.snapshot_data?.logged_value || ""} ${att.snapshot_data?.unit || ""})`;
                     icon = <FaFire size={10} className="text-amber-500" />;
-                    bg = "bg-amber-500/10 border-amber-500/30 text-amber-400";
                   } else if (att.attachment_type === "LEARNING") {
                     label = `Learning: ${att.snapshot_data?.title || "Key Takeaway"}`;
-                    icon = <FaLightbulb size={10} className="text-sky-400" />;
-                    bg = "bg-sky-500/10 border-sky-500/30 text-sky-400";
+                    icon = <FaLightbulb size={10} className="text-amber-500" />;
                   } else if (att.attachment_type === "GOAL") {
                     label = `Goal: ${att.snapshot_data?.title || "Milestone"}`;
-                    icon = <FaBullseye size={10} className="text-emerald-400" />;
-                    bg = "bg-emerald-500/10 border-emerald-500/30 text-emerald-400";
+                    icon = <FaBullseye size={10} className="text-ui-accent" />;
                   } else if (att.attachment_type === "TASK") {
                     label = `Task: ${att.snapshot_data?.title || "Completed Task"}`;
-                    icon = <FaCheckSquare size={10} className="text-indigo-400" />;
-                    bg = "bg-indigo-500/10 border-indigo-500/30 text-indigo-400";
+                    icon = <FaCheckSquare size={10} className="text-ui-accent" />;
                   }
 
                   return (
                     <span
                       key={idx}
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-medium ${bg}`}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-ui-border bg-ui-surface-raised text-xs font-medium text-ui-text"
                     >
                       {icon}
                       <span className="truncate max-w-[200px]">{label}</span>
                       <button
                         type="button"
                         onClick={() => removeAttachment(idx)}
-                        className="hover:opacity-75 transition-opacity cursor-pointer ml-1"
+                        className="text-ui-text-muted hover:text-ui-text transition-colors cursor-pointer ml-1"
                         title="Remove attachment"
                       >
                         <FaTimes size={10} />

@@ -50,7 +50,7 @@ function LearningsMainSection() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-ui-border pb-4">
         <div>
           <h1 className="text-xl font-bold text-ui-text-heading flex items-center gap-2">
-            <FaGraduationCap className="text-sky-400" />
+            <FaGraduationCap className="text-ui-accent" />
             <span>Learnings & Principles</span>
           </h1>
           <p className="text-xs text-ui-text-muted">
@@ -67,10 +67,10 @@ function LearningsMainSection() {
       {isCreating && (
         <form
           onSubmit={handleSubmit}
-          className="p-4 rounded-2xl border border-sky-500/30 bg-sky-500/5 flex flex-col gap-3"
+          className="p-4 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-3"
         >
-          <span className="text-xs font-semibold text-sky-400 flex items-center gap-1.5">
-            <FaLightbulb size={12} /> New Key Principle / Takeaway
+          <span className="text-xs font-semibold text-ui-text-heading flex items-center gap-1.5">
+            <FaLightbulb size={12} className="text-amber-500" /> New Key Principle / Takeaway
           </span>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input
@@ -79,14 +79,14 @@ function LearningsMainSection() {
               placeholder="Topic / Title (e.g. Distributed Consensus)"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="px-3.5 py-2 text-xs bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-sky-400"
+              className="px-3.5 py-2 text-xs bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent"
             />
             <input
               type="text"
               placeholder="Category tag (e.g. System Design, Health)"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="px-3.5 py-2 text-xs bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-sky-400"
+              className="px-3.5 py-2 text-xs bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent"
             />
           </div>
           <textarea
@@ -95,7 +95,7 @@ function LearningsMainSection() {
             placeholder="What is the core insight, takeaway, or lesson you learned?"
             value={takeaway}
             onChange={(e) => setTakeaway(e.target.value)}
-            className="px-3.5 py-2.5 text-xs bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-sky-400 resize-none leading-relaxed"
+            className="px-3.5 py-2.5 text-xs bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent resize-none leading-relaxed"
           />
           <div className="flex justify-end gap-2">
             <button
@@ -118,7 +118,7 @@ function LearningsMainSection() {
             onClick={() => setSelectedCategory("all")}
             className={`px-3 py-1 text-xs rounded-lg font-medium transition-all cursor-pointer ${
               selectedCategory === "all"
-                ? "bg-ui-bold text-ui-text-inverse font-semibold"
+                ? "bg-ui-bold text-ui-text-inverse font-semibold shadow-2xs"
                 : "bg-ui-surface-raised border border-ui-border text-ui-text-muted hover:text-ui-text"
             }`}
           >
@@ -131,7 +131,7 @@ function LearningsMainSection() {
               onClick={() => setSelectedCategory(cat)}
               className={`px-3 py-1 text-xs rounded-lg font-medium transition-all cursor-pointer ${
                 selectedCategory === cat
-                  ? "bg-sky-500 text-white font-semibold"
+                  ? "bg-ui-bold text-ui-text-inverse font-semibold shadow-2xs"
                   : "bg-ui-surface-raised border border-ui-border text-ui-text-muted hover:text-ui-text"
               }`}
             >
@@ -159,7 +159,7 @@ function LearningsMainSection() {
                     {item.title}
                   </span>
                   {item.category && (
-                    <span className="text-[11px] px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-400 border border-sky-500/20 font-medium">
+                    <span className="text-[11px] px-2 py-0.5 rounded-md bg-ui-surface text-ui-text-muted border border-ui-border font-medium">
                       #{item.category}
                     </span>
                   )}
@@ -173,7 +173,7 @@ function LearningsMainSection() {
                   <FaTrash size={11} />
                 </button>
               </div>
-              <p className="text-xs text-ui-text leading-relaxed whitespace-pre-wrap italic pl-2 border-l-2 border-sky-400/40">
+              <p className="text-xs text-ui-text-secondary leading-relaxed whitespace-pre-wrap italic pl-2.5 border-l-2 border-ui-border-bold">
                 "{item.takeaway}"
               </p>
               <span className="text-[10px] text-ui-text-faded pt-1">
@@ -184,7 +184,7 @@ function LearningsMainSection() {
         </div>
       ) : (
         <div className="w-full rounded-2xl border border-ui-border bg-ui-surface-raised p-10 flex flex-col items-center justify-center text-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-ui-surface border border-ui-border flex items-center justify-center text-xl text-sky-400">
+          <div className="w-12 h-12 rounded-2xl bg-ui-surface border border-ui-border flex items-center justify-center text-xl text-amber-500">
             <FaLightbulb />
           </div>
           <div className="flex flex-col gap-1">
