@@ -21,6 +21,8 @@ const LearningsPage = lazy(() => import("@/pages/LearningsPage"));
 const SettingsPage = lazy(() => import("@/pages/SettingsPage"));
 const UserPage = lazy(() => import("@/pages/UserPage"));
 const HabitDetailPage = lazy(() => import("@/pages/HabitDetailPage"));
+const BlogListPage = lazy(() => import("@/pages/BlogListPage"));
+const BlogPostPage = lazy(() => import("@/pages/BlogPostPage"));
 const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
 
 const DashboardLayout = lazy(
@@ -43,6 +45,8 @@ export function Router() {
         <Suspense fallback={<PageSkeleton />}>
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path="/blogs" element={<BlogListPage />} />
+            <Route path="/blogs/:slug" element={<BlogPostPage />} />
             <Route path="/google-callback" element={<GoogleCallbackPage />} />
             <Route element={<PublicOnlyRoute />}>
               <Route path="/login" element={<LoginPage />} />

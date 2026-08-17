@@ -19,6 +19,12 @@ export function HomePage() {
           <span>© {new Date().getFullYear()} UpFler.</span>
           <div className="flex items-center gap-4">
             <Link
+              to="/blogs"
+              className="hover:text-ui-text-secondary transition-colors"
+            >
+              Blogs
+            </Link>
+            <Link
               to="/login"
               className="hover:text-ui-text-secondary transition-colors"
             >
