@@ -79,11 +79,7 @@ function LeftSection() {
           icon={<FaBookOpen />}
         />
         <SideBarElement title="Upgrade" link="/upgrade" icon={<FaStar />} />
-        <SideBarElement
-          title="Preferences"
-          link="/preferences"
-          icon={<FaCog />}
-        />
+        <SideBarElement title="Settings" link="/settings" icon={<FaCog />} />
       </nav>
 
       {/* Bottom Profile Dock */}

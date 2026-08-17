@@ -124,10 +124,15 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
               <FaCalendarCheck className="text-ui-accent text-sm" />
               <span>Your Current Progress</span>
             </h2>
-            <div className="flex items-center gap-1.5 text-xs text-amber-500 font-semibold">
-              <FaFire />
-              <span>{activeUserHabit.streak ?? 0} Day Streak</span>
-            </div>
+            {Boolean(activeUserHabit.streak && activeUserHabit.streak > 0) && (
+              <div
+                title={`${activeUserHabit.streak} Day Streak`}
+                className="flex items-center gap-1 text-xs text-amber-500 font-semibold bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20"
+              >
+                <FaFire size={11} />
+                <span>{activeUserHabit.streak}</span>
+              </div>
+            )}
           </div>
 
           {/* Progress Bar */}

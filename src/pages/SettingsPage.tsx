@@ -35,7 +35,7 @@ const PRESET_INTERESTS = [
   "Habit Building",
 ];
 
-function PreferencesMainSection() {
+function SettingsMainSection() {
   const firstName = useUserDataStore((s) => s.first_name);
   const lastName = useUserDataStore((s) => s.last_name);
   const username = useUserDataStore((s) => s.username);
@@ -90,12 +90,12 @@ function PreferencesMainSection() {
       {/* Top Title & Save Button */}
       <div className="flex items-center justify-between gap-4 pb-1 border-b border-ui-border">
         <div>
-          <h1 className="text-xl font-bold text-ui-text-heading">Preferences</h1>
+          <h1 className="text-xl font-bold text-ui-text-heading">Settings</h1>
           <p className="text-xs text-ui-text-muted mt-0.5">
-            Manage your profile details, focus interests, appearance, and settings.
+            Manage your profile details, focus interests, appearance, and account configurations.
           </p>
         </div>
-        <DarkButton onClick={handleSave} className="flex items-center gap-1.5 shrink-0">
+        <DarkButton onClick={handleSave} className="flex items-center gap-1.5 shrink-0 cursor-pointer">
           {savedSuccess ? (
             <>
               <FaCheck className="text-emerald-400" />
@@ -348,7 +348,10 @@ function PreferencesMainSection() {
           </h2>
         </div>
 
-        <div className="flex items-center justify-between text-xs cursor-pointer" onClick={() => setStreakReminders(!streakReminders)}>
+        <div
+          className="flex items-center justify-between text-xs cursor-pointer"
+          onClick={() => setStreakReminders(!streakReminders)}
+        >
           <div>
             <span className="font-semibold text-ui-text block">
               Streak Reminders
@@ -371,7 +374,10 @@ function PreferencesMainSection() {
           </button>
         </div>
 
-        <div className="flex items-center justify-between text-xs pt-1 cursor-pointer" onClick={() => setSocialAlerts(!socialAlerts)}>
+        <div
+          className="flex items-center justify-between text-xs pt-1 cursor-pointer"
+          onClick={() => setSocialAlerts(!socialAlerts)}
+        >
           <div>
             <span className="font-semibold text-ui-text block">
               Social Mentions & Reactions
@@ -398,7 +404,7 @@ function PreferencesMainSection() {
   );
 }
 
-function PreferencesRightSection() {
+function SettingsRightSection() {
   return (
     <RightSideWrapper heading="Account & Security" maxHeight="none">
       <div className="flex flex-col gap-3 text-xs w-full">
@@ -415,7 +421,7 @@ function PreferencesRightSection() {
         <div className="p-3.5 rounded-xl border border-ui-border bg-ui-surface-raised flex flex-col gap-1.5">
           <span className="font-semibold text-ui-text">UpFler Cloud Sync</span>
           <span className="text-[11px] text-ui-text-muted">
-            All your daily progress, streaks, and preferences are automatically synced.
+            All your daily progress, streaks, and settings are automatically synced.
           </span>
         </div>
       </div>
@@ -423,13 +429,13 @@ function PreferencesRightSection() {
   );
 }
 
-const PreferencesPage: React.FC = () => {
+const SettingsPage: React.FC = () => {
   return (
     <DashboardBase
-      main={<PreferencesMainSection />}
-      right={<PreferencesRightSection />}
+      main={<SettingsMainSection />}
+      right={<SettingsRightSection />}
     />
   );
 };
 
-export default PreferencesPage;
+export default SettingsPage;

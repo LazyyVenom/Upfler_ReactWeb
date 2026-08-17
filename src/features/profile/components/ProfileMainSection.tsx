@@ -157,8 +157,8 @@ function UserPageMainSection({
             </div>
           ) : (
             <Link
-              to={`/u/${userInfo.username}/edit`}
-              className="px-4 py-1.5 text-xs font-semibold rounded-xl border border-ui-border bg-ui-surface-raised hover:bg-ui-hover text-ui-text transition-colors shadow-2xs"
+              to="/settings"
+              className="px-4 py-1.5 text-xs font-semibold rounded-xl border border-ui-border bg-ui-surface-raised hover:bg-ui-hover text-ui-text transition-colors shadow-2xs cursor-pointer"
             >
               Edit Profile
             </Link>

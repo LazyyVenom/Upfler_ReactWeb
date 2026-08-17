@@ -98,55 +98,54 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
             />
           </div>
 
-          {/* Visibility & Actions */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-ui-border">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-ui-text-muted">
-                Visibility:
-              </span>
-              <div className="flex rounded-xl border border-ui-border p-0.5 bg-ui-surface-raised">
-                {[
-                  {
-                    type: PublishingType.PUBLIC,
-                    label: "Public",
-                    icon: <FaGlobeAmericas size={10} />,
-                  },
-                  {
-                    type: PublishingType.FRIENDS,
-                    label: "Friends",
-                    icon: <FaUserFriends size={10} />,
-                  },
-                  {
-                    type: PublishingType.PRIVATE,
-                    label: "Private",
-                    icon: <FaLock size={10} />,
-                  },
-                ].map((item) => (
-                  <button
-                    key={item.type}
-                    type="button"
-                    onClick={() => setPublishingType(item.type)}
-                    className={`flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-lg font-medium transition-all cursor-pointer ${
-                      publishingType === item.type
-                        ? "bg-ui-bold text-ui-text-inverse shadow-2xs font-semibold"
-                        : "text-ui-text-muted hover:text-ui-text"
-                    }`}
-                  >
-                    {item.icon}
-                    <span>{item.label}</span>
-                  </button>
-                ))}
-              </div>
+          {/* Visibility Selector */}
+          <div className="flex items-center justify-between gap-2 pt-3 border-t border-ui-border">
+            <span className="text-xs font-semibold text-ui-text-heading">
+              Visibility
+            </span>
+            <div className="flex rounded-xl border border-ui-border p-0.5 bg-ui-surface-raised">
+              {[
+                {
+                  type: PublishingType.PUBLIC,
+                  label: "Public",
+                  icon: <FaGlobeAmericas size={10} />,
+                },
+                {
+                  type: PublishingType.FRIENDS,
+                  label: "Friends",
+                  icon: <FaUserFriends size={10} />,
+                },
+                {
+                  type: PublishingType.PRIVATE,
+                  label: "Private",
+                  icon: <FaLock size={10} />,
+                },
+              ].map((item) => (
+                <button
+                  key={item.type}
+                  type="button"
+                  onClick={() => setPublishingType(item.type)}
+                  className={`flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-lg font-medium transition-all cursor-pointer ${
+                    publishingType === item.type
+                      ? "bg-ui-bold text-ui-text-inverse shadow-2xs font-semibold"
+                      : "text-ui-text-muted hover:text-ui-text"
+                  }`}
+                >
+                  {item.icon}
+                  <span>{item.label}</span>
+                </button>
+              ))}
             </div>
+          </div>
 
-            <div className="flex items-center gap-2 justify-end">
-              <OutlineButton type="button" onClick={handleClose}>
-                Cancel
-              </OutlineButton>
-              <DarkButton type="submit" disabled={loading}>
-                {loading ? "Creating..." : "Add Task"}
-              </DarkButton>
-            </div>
+          {/* Action Buttons */}
+          <div className="flex items-center gap-2 justify-end pt-2 border-t border-ui-border">
+            <OutlineButton type="button" onClick={handleClose}>
+              Cancel
+            </OutlineButton>
+            <DarkButton type="submit" disabled={loading}>
+              {loading ? "Creating..." : "Add Task"}
+            </DarkButton>
           </div>
         </form>
       </div>
