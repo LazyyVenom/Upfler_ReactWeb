@@ -33,6 +33,7 @@ export type EyeExpression =
 
 export type EyeColor =
   | "dark"
+  | "darkBrown"
   | "oceanBlue"
   | "amber"
   | "emerald"
@@ -46,7 +47,7 @@ export type MouthExpression =
   | "grin"
   | "neutral";
 
-export type FacialHair = "none" | "stubble" | "mustache" | "beard";
+export type FacialHair = "none" | "stubble" | "mustache" | "lightBeard" | "beard";
 
 export type Headwear =
   | "none"

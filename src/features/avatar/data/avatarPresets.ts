@@ -93,6 +93,7 @@ export const HAIR_PALETTES: Record<
 
 export const EYE_PALETTES: Record<EyeColor, { iris: string; pupil: string; label: string }> = {
   dark: { iris: "#2d3748", pupil: "#171923", label: "Charcoal" },
+  darkBrown: { iris: "#542d17", pupil: "#251308", label: "Dark Brown" },
   oceanBlue: { iris: "#0284c7", pupil: "#075985", label: "Ocean Blue" },
   amber: { iris: "#d97706", pupil: "#78350f", label: "Amber Gold" },
   emerald: { iris: "#059669", pupil: "#064e3b", label: "Emerald" },
