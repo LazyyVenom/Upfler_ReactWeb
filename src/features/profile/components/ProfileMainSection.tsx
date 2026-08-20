@@ -4,6 +4,7 @@ import { OutlineButton } from "@/shared/components/Button/Buttons";
 import FollowButton from "@/shared/components/Button/FollowButton";
 import XpBar from "@/features/gamification/components/XpBar";
 import InterestChips from "@/features/profile/components/InterestsChips";
+import { UserAvatar } from "@/features/avatar";
 import type { UserGoal, UserInfo } from "@/features/profile/types/userInfo";
 import { Link } from "react-router-dom";
 import PublishingTypeBadge from "@/shared/components/Badge/PublishingTypeBadge";
@@ -62,31 +63,17 @@ function UserPageMainSection({
   onFollow: () => void;
   onUnfollow: () => void;
 }) {
-  const getInitials = (n: string) => {
-    const parts = n.trim().split(" ");
-    if (parts.length >= 2 && parts[0] && parts[1]) {
-      return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-    }
-    return n.slice(0, 2).toUpperCase() || "UP";
-  };
-
   return (
     <div className="flex-1 min-w-0 h-full rounded-2xl border border-ui-border bg-ui-surface p-6 sm:p-7 overflow-y-auto shadow-2xs flex flex-col gap-5">
       {/* Profile Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-5 border-b border-ui-border">
         <div className="flex items-center gap-4 min-w-0 flex-1">
-          <div className="w-18 h-18 sm:w-20 sm:h-20 rounded-full border-2 border-ui-border bg-ui-surface-raised flex items-center justify-center font-bold text-lg text-ui-text shrink-0 overflow-hidden shadow-2xs">
-            {userInfo.avatar_url ? (
-              <img
-                src={userInfo.avatar_url}
-                alt={userInfo.username}
-                className="h-full w-full object-cover"
-                draggable="false"
-              />
-            ) : (
-              <span>{getInitials(userInfo.name || userInfo.username)}</span>
-            )}
-          </div>
+          <UserAvatar
+            src={userInfo.avatar_url}
+            username={userInfo.username}
+            name={userInfo.name}
+            size={76}
+          />
 
           <div className="flex flex-col min-w-0 flex-1 gap-1">
             <div className="flex items-baseline gap-2 flex-wrap">

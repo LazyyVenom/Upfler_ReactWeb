@@ -77,7 +77,10 @@ export type FaceAccessory =
   | "earring"
   | "freckles";
 
+export type AvatarDisplayMode = "standalone" | "framed";
+
 export type BackgroundPattern =
+  | "none"
   | "emerald"
   | "ocean"
   | "sunset"
@@ -105,4 +108,26 @@ export interface PixelAvatarConfig {
   background: BackgroundPattern;
   bgColor: string;
   aura: AuraEffect;
+  displayMode?: AvatarDisplayMode;
 }
+
+export interface AvatarManifestItem {
+  slug: string;
+  slot: string;
+  name: string;
+  tier: "FREE" | "PREMIUM" | "STREAK" | "LEVEL" | "ACHIEVEMENT";
+  required_value: number;
+  color_channel?: string | null;
+  is_unlocked: boolean;
+}
+
+export interface AvatarManifestResponse {
+  items_by_slot: Record<string, AvatarManifestItem[]>;
+}
+
+export interface UserAvatarResponse {
+  loadout: Partial<PixelAvatarConfig>;
+  svg_data: string;
+  version: number;
+}
+

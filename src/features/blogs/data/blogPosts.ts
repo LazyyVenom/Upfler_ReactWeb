@@ -1,5 +1,7 @@
 import type { BlogPost } from "../types/blog";
 
+const AUTHOR_PIXEL_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' shape-rendering='crispEdges'><rect x='4' y='13' width='3' height='6' fill='%230c0805'/><rect x='5' y='14' width='2' height='4' fill='%23ffd8b3'/><rect x='25' y='13' width='3' height='6' fill='%230c0805'/><rect x='25' y='14' width='2' height='4' fill='%23ffd8b3'/><rect x='6' y='8' width='20' height='15' fill='%230c0805'/><rect x='7' y='8' width='18' height='14' fill='%23ffd8b3'/><rect x='8' y='22' width='16' height='2' fill='%230c0805'/><rect x='9' y='22' width='14' height='1' fill='%23ffd8b3'/><rect x='10' y='23' width='12' height='2' fill='%230c0805'/><rect x='11' y='23' width='10' height='1' fill='%23e0905c'/><rect x='12' y='24' width='8' height='1' fill='%230c0805'/><rect x='15' y='13' width='1' height='1' fill='%23e0905c'/><rect x='14' y='16' width='1' height='1' fill='%23e0905c'/><rect x='8' y='12' width='4' height='1' fill='%230c0805'/><rect x='19' y='12' width='4' height='1' fill='%230c0805'/><rect x='9' y='14' width='3' height='3' fill='%230c0805'/><rect x='9' y='14' width='1' height='1' fill='%23ffffff'/><rect x='19' y='14' width='3' height='3' fill='%230c0805'/><rect x='19' y='14' width='1' height='1' fill='%23ffffff'/><rect x='13' y='21' width='1' height='1' fill='%230c0805'/><rect x='14' y='22' width='4' height='1' fill='%230c0805'/><rect x='18' y='21' width='1' height='1' fill='%230c0805'/><rect x='9' y='3' width='2' height='2' fill='%230c0805'/><rect x='15' y='3' width='3' height='2' fill='%230c0805'/><rect x='23' y='4' width='2' height='2' fill='%230c0805'/><rect x='6' y='5' width='20' height='7' fill='%230c0805'/><rect x='5' y='7' width='22' height='6' fill='%230c0805'/><rect x='7' y='5' width='18' height='6' fill='%235c3317'/><rect x='6' y='7' width='20' height='5' fill='%235c3317'/><rect x='8' y='6' width='15' height='2' fill='%238a4f29'/></svg>";
+
 export const BLOG_POSTS: BlogPost[] = [
   {
     id: "post-0",
@@ -23,7 +25,7 @@ export const BLOG_POSTS: BlogPost[] = [
     author: {
       name: "Anubhav Choubey",
       role: "Founder & Lead Architect",
-      avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+      avatarUrl: AUTHOR_PIXEL_AVATAR,
       handle: "anubhav",
       bio: "Still learning and posting my progress on upfler.com",
     },
@@ -140,7 +142,7 @@ Welcome to the community. Let's make today count.
     author: {
       name: "Anubhav Choubey",
       role: "Founder & Lead Architect",
-      avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+      avatarUrl: AUTHOR_PIXEL_AVATAR,
       handle: "anubhav",
       bio: "Still learning and posting my progress on upfler.com",
     },
@@ -283,7 +285,7 @@ Start small, build unbreakable momentum, and let compounding do the heavy liftin
     author: {
       name: "Anubhav Choubey",
       role: "Founder & Lead Architect",
-      avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+      avatarUrl: AUTHOR_PIXEL_AVATAR,
       handle: "anubhav",
       bio: "Still learning and posting my progress on upfler.com",
     },
@@ -383,7 +385,7 @@ We built UpFler because traditional productivity apps felt like sterile spreadsh
     author: {
       name: "Anubhav Choubey",
       role: "Founder & Lead Architect",
-      avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+      avatarUrl: AUTHOR_PIXEL_AVATAR,
       handle: "anubhav",
       bio: "Still learning and posting my progress on upfler.com",
     },
@@ -489,7 +491,7 @@ If you are exhausted, scale the habit down to a micro-version (do 1 pushup, read
     author: {
       name: "Anubhav Choubey",
       role: "Founder & Lead Architect",
-      avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+      avatarUrl: AUTHOR_PIXEL_AVATAR,
       handle: "anubhav",
       bio: "Still learning and posting my progress on upfler.com",
     },

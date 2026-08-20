@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Modal from "@/shared/components/Modal/Modal";
 import PixelAvatarSvg from "./PixelAvatarSvg";
 import type {
@@ -17,8 +17,8 @@ import type {
   Glasses,
   GlassesColor,
   FaceAccessory,
-  BackgroundPattern,
   AuraEffect,
+  AvatarManifestResponse,
 } from "../types/avatar";
 import {
   DEFAULT_AVATAR_CONFIG,
@@ -34,11 +34,14 @@ import {
   downloadAvatarSvg,
   saveStoredAvatarConfig,
 } from "../utils/avatarUtils";
+import { fetchAvatarManifest } from "../services/avatarApi";
 import {
   FaDice,
   FaRedo,
   FaDownload,
   FaCheck,
+  FaLock,
+  FaExclamationCircle,
 } from "react-icons/fa";
 import { DarkButton, OutlineButton } from "@/shared/components/Button/Buttons";
 import UnderlineTabs from "@/shared/components/Tabs/UnderlineTabs";
@@ -52,6 +55,60 @@ interface AvatarStudioModalProps {
 
 type StudioTab = "face" | "expression" | "hair" | "headwear" | "backdrop";
 
+interface OptionTileProps {
+  label: string;
+  isSelected: boolean;
+  isUnlocked: boolean;
+  unlockBadge?: string;
+  onClick: () => void;
+  children: React.ReactNode;
+}
+
+const OptionTile: React.FC<OptionTileProps> = ({
+  label,
+  isSelected,
+  isUnlocked,
+  unlockBadge,
+  onClick,
+  children,
+}) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className={`group relative flex flex-col items-center justify-center w-[64px] h-[64px] p-1 rounded-lg border text-center transition-all cursor-pointer shrink-0 ${
+      isSelected
+        ? "border-ui-bold bg-ui-hover text-ui-text font-semibold ring-1 ring-ui-bold"
+        : "border-ui-border bg-ui-surface hover:bg-ui-hover hover:border-ui-border-bold"
+    }`}
+  >
+    <div className="w-8 h-8 rounded-md overflow-hidden border border-ui-border bg-ui-surface-inset shrink-0 flex items-center justify-center mb-1">
+      {children}
+    </div>
+    <span
+      className={`text-[8.5px] truncate w-full leading-tight ${
+        isSelected
+          ? "text-ui-text font-semibold"
+          : "text-ui-text-muted group-hover:text-ui-text"
+      }`}
+    >
+      {label}
+    </span>
+    {isSelected && isUnlocked && (
+      <div className="absolute top-1 right-1 w-3 h-3 rounded-full bg-ui-bold text-ui-text-inverse flex items-center justify-center text-[7px]">
+        <FaCheck />
+      </div>
+    )}
+    {!isUnlocked && (
+      <div className="absolute inset-0 bg-black/65 backdrop-blur-[0.5px] rounded-lg flex flex-col items-center justify-center text-amber-300 gap-0.5 z-10 p-0.5">
+        <FaLock size={10} />
+        <span className="text-[7.5px] font-bold uppercase tracking-wider text-center leading-none">
+          {unlockBadge || "Locked"}
+        </span>
+      </div>
+    )}
+  </button>
+);
+
 export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
   initialConfig,
   isOpen,
@@ -62,13 +119,65 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
   const [activeTab, setActiveTab] = useState<StudioTab>("face");
   const [copiedNotification, setCopiedNotification] = useState(false);
   const [isRolling, setIsRolling] = useState(false);
+  const [manifest, setManifest] = useState<AvatarManifestResponse | null>(null);
+  const [lockNotice, setLockNotice] = useState<string | null>(null);
+
+  // Fetch live asset manifest with unlock criteria
+  useEffect(() => {
+    if (isOpen) {
+      fetchAvatarManifest()
+        .then((data) => setManifest(data))
+        .catch(() => {
+          // Graceful fallback to all unlocked if offline
+        });
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
-  const updateConfig = <K extends keyof PixelAvatarConfig>(
+  const checkUnlock = (
+    slot: string,
+    slug: string,
+  ): { isUnlocked: boolean; badge?: string; desc?: string } => {
+    if (!manifest || !manifest.items_by_slot[slot]) {
+      return { isUnlocked: true };
+    }
+    const item = manifest.items_by_slot[slot].find((i) => i.slug === slug);
+    if (!item) return { isUnlocked: true };
+
+    if (item.is_unlocked) return { isUnlocked: true };
+
+    let badge = "Locked";
+    let desc = "This item is currently locked.";
+    if (item.tier === "PREMIUM") {
+      badge = "PRO";
+      desc = "👑 Requires active Upfler PRO Membership.";
+    } else if (item.tier === "LEVEL") {
+      badge = `Lvl ${item.required_value}`;
+      desc = `🔒 Unlocks when you reach Level ${item.required_value}.`;
+    } else if (item.tier === "STREAK") {
+      badge = `${item.required_value}d`;
+      desc = `🔥 Unlocks with a ${item.required_value}-day habit streak.`;
+    } else if (item.tier === "ACHIEVEMENT") {
+      badge = "Reward";
+      desc = "🏆 Complete milestone achievements to unlock.";
+    }
+
+    return { isUnlocked: false, badge, desc };
+  };
+
+  const handleSelectOption = <K extends keyof PixelAvatarConfig>(
+    slot: string,
+    slug: string,
     key: K,
     value: PixelAvatarConfig[K],
   ) => {
+    const unlockInfo = checkUnlock(slot, slug);
+    if (!unlockInfo.isUnlocked) {
+      setLockNotice(unlockInfo.desc || `Item locked: ${unlockInfo.badge}`);
+      setTimeout(() => setLockNotice(null), 3000);
+      return;
+    }
     setConfig((prev) => ({ ...prev, [key]: value }));
   };
 
@@ -164,15 +273,6 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
     { id: "vrVisor", label: "Visor" },
   ];
 
-  const backgroundOptions: { id: BackgroundPattern; label: string; color: string }[] = [
-    { id: "emerald", label: "Emerald", color: "#234e40" },
-    { id: "ocean", label: "Ocean", color: "#223b59" },
-    { id: "sunset", label: "Sunset", color: "#5c3426" },
-    { id: "purple", label: "Purple", color: "#3b254a" },
-    { id: "dark", label: "Midnight", color: "#0f131d" },
-    { id: "slate", label: "Slate", color: "#2b3544" },
-  ];
-
   const auraOptions: { id: AuraEffect; label: string }[] = [
     { id: "none", label: "None" },
     { id: "sparkles", label: "Sparkles" },
@@ -183,7 +283,7 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
     { key: "expression" as const, label: "Expression" },
     { key: "hair" as const, label: "Hair" },
     { key: "headwear" as const, label: "Hats" },
-    { key: "backdrop" as const, label: "Backdrop" },
+    { key: "backdrop" as const, label: "Aura" },
   ];
 
   return (
@@ -192,7 +292,7 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
       label="Pixel Avatar Studio"
       className="max-w-[740px] w-full p-0 overflow-hidden bg-ui-surface border border-ui-border rounded-2xl shadow-2xl"
     >
-      <div className="flex flex-col h-[480px] max-h-[85vh]">
+      <div className="flex flex-col h-[500px] max-h-[85vh]">
         {/* Studio Top Header */}
         <div className="flex items-center justify-between px-5 py-3 border-b border-ui-border bg-ui-surface shrink-0">
           <div>
@@ -228,12 +328,20 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
           </div>
         </div>
 
+        {/* Lock Notification Toast */}
+        {lockNotice && (
+          <div className="px-5 py-2 bg-amber-500/10 border-b border-amber-500/20 text-amber-300 text-xs flex items-center gap-2 animate-fadeIn shrink-0">
+            <FaExclamationCircle className="shrink-0" />
+            <span className="font-medium">{lockNotice}</span>
+          </div>
+        )}
+
         {/* Studio Body: Left Stage & Right Customizer Tabs */}
         <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden">
           {/* Left Stage: Clean Avatar Showcase Card */}
           <div className="w-full md:w-[210px] bg-ui-surface-raised border-b md:border-b-0 md:border-r border-ui-border p-4 flex flex-col items-center justify-between gap-3 shrink-0">
             <div className="flex flex-col items-center gap-2.5 w-full my-auto">
-              <div className="w-[154px] h-[154px] rounded-xl overflow-hidden border border-ui-border bg-ui-surface-inset shadow-xs flex items-center justify-center p-2">
+              <div className="w-[154px] h-[154px] rounded-2xl border border-ui-border bg-ui-surface-inset shadow-xs flex items-center justify-center p-2">
                 <PixelAvatarSvg config={config} size={138} />
               </div>
             </div>
@@ -292,19 +400,33 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                         (skinKey) => {
                           const pal = SKIN_PALETTES[skinKey];
                           const isSelected = config.skinTone === skinKey;
+                          const unlockInfo = checkUnlock("skinTone", skinKey);
                           return (
                             <button
                               key={skinKey}
                               type="button"
-                              title={pal.label}
-                              onClick={() => updateConfig("skinTone", skinKey)}
+                              title={`${pal.label}${!unlockInfo.isUnlocked ? ` (${unlockInfo.badge})` : ""}`}
+                              onClick={() =>
+                                handleSelectOption(
+                                  "skinTone",
+                                  skinKey,
+                                  "skinTone",
+                                  skinKey,
+                                )
+                              }
                               style={{ backgroundColor: pal.base }}
-                              className={`w-5 h-5 rounded-full transition-all cursor-pointer hover:scale-110 shrink-0 ${
+                              className={`relative w-5 h-5 rounded-full transition-all cursor-pointer hover:scale-110 shrink-0 ${
                                 isSelected
                                   ? "ring-2 ring-offset-1.5 ring-ui-bold ring-offset-ui-surface scale-105"
                                   : "opacity-85 hover:opacity-100 border border-black/20"
                               }`}
-                            />
+                            >
+                              {!unlockInfo.isUnlocked && (
+                                <div className="absolute inset-0 bg-black/60 rounded-full flex items-center justify-center text-amber-300 text-[8px]">
+                                  <FaLock />
+                                </div>
+                              )}
+                            </button>
                           );
                         },
                       )}
@@ -319,83 +441,113 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                     <div className="flex flex-wrap gap-2">
                       {headShapeOptions.map((opt) => {
                         const isSelected = config.headShape === opt.id;
+                        const unlockInfo = checkUnlock("headShape", opt.id);
                         return (
-                          <button
+                          <OptionTile
                             key={opt.id}
-                            type="button"
-                            onClick={() => updateConfig("headShape", opt.id)}
-                            className={`group relative flex flex-col items-center justify-center w-[64px] h-[64px] p-1 rounded-lg border text-center transition-all cursor-pointer shrink-0 ${
-                              isSelected
-                                ? "border-ui-bold bg-ui-hover text-ui-text font-semibold ring-1 ring-ui-bold"
-                                : "border-ui-border bg-ui-surface hover:bg-ui-hover hover:border-ui-border-bold"
-                            }`}
+                            label={opt.label}
+                            isSelected={isSelected}
+                            isUnlocked={unlockInfo.isUnlocked}
+                            unlockBadge={unlockInfo.badge}
+                            onClick={() =>
+                              handleSelectOption(
+                                "headShape",
+                                opt.id,
+                                "headShape",
+                                opt.id,
+                              )
+                            }
                           >
-                            <div className="w-8 h-8 rounded-md overflow-hidden border border-ui-border bg-ui-surface-inset shrink-0 flex items-center justify-center mb-1">
-                              <PixelAvatarSvg
-                                config={{ ...config, headShape: opt.id, headwear: "none", aura: "none" }}
-                                size={32}
-                              />
-                            </div>
-                            <span
-                              className={`text-[8.5px] truncate w-full leading-tight ${
-                                isSelected
-                                  ? "text-ui-text font-semibold"
-                                  : "text-ui-text-muted group-hover:text-ui-text"
-                              }`}
-                            >
-                              {opt.label}
-                            </span>
-                            {isSelected && (
-                              <div className="absolute top-1 right-1 w-3 h-3 rounded-full bg-ui-bold text-ui-text-inverse flex items-center justify-center text-[7px]">
-                                <FaCheck />
-                              </div>
-                            )}
-                          </button>
+                            <PixelAvatarSvg
+                              config={{
+                                ...config,
+                                headShape: opt.id,
+                                headwear: "none",
+                                aura: "none",
+                              }}
+                              size={32}
+                            />
+                          </OptionTile>
                         );
                       })}
                     </div>
                   </div>
 
-                  {/* Face Accents */}
+                  {/* Facial Hair / Beard */}
                   <div className="flex flex-col gap-1.5 pt-3 border-t border-ui-border">
                     <label className="text-xs font-semibold text-ui-text-heading">
-                      Face Details
+                      Facial Hair
+                    </label>
+                    <div className="flex flex-wrap gap-2">
+                      {facialHairOptions.map((opt) => {
+                        const isSelected = config.facialHair === opt.id;
+                        const unlockInfo = checkUnlock("facialHair", opt.id);
+                        return (
+                          <OptionTile
+                            key={opt.id}
+                            label={opt.label}
+                            isSelected={isSelected}
+                            isUnlocked={unlockInfo.isUnlocked}
+                            unlockBadge={unlockInfo.badge}
+                            onClick={() =>
+                              handleSelectOption(
+                                "facialHair",
+                                opt.id,
+                                "facialHair",
+                                opt.id,
+                              )
+                            }
+                          >
+                            <PixelAvatarSvg
+                              config={{
+                                ...config,
+                                facialHair: opt.id,
+                                headwear: "none",
+                                aura: "none",
+                              }}
+                              size={32}
+                            />
+                          </OptionTile>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Face Accessories */}
+                  <div className="flex flex-col gap-1.5 pt-3 border-t border-ui-border">
+                    <label className="text-xs font-semibold text-ui-text-heading">
+                      Accessories
                     </label>
                     <div className="flex flex-wrap gap-2">
                       {accessoryOptions.map((opt) => {
                         const isSelected = config.accessory === opt.id;
+                        const unlockInfo = checkUnlock("accessory", opt.id);
                         return (
-                          <button
+                          <OptionTile
                             key={opt.id}
-                            type="button"
-                            onClick={() => updateConfig("accessory", opt.id)}
-                            className={`group relative flex flex-col items-center justify-center w-[64px] h-[64px] p-1 rounded-lg border text-center transition-all cursor-pointer shrink-0 ${
-                              isSelected
-                                ? "border-ui-bold bg-ui-hover text-ui-text font-semibold ring-1 ring-ui-bold"
-                                : "border-ui-border bg-ui-surface hover:bg-ui-hover hover:border-ui-border-bold"
-                            }`}
+                            label={opt.label}
+                            isSelected={isSelected}
+                            isUnlocked={unlockInfo.isUnlocked}
+                            unlockBadge={unlockInfo.badge}
+                            onClick={() =>
+                              handleSelectOption(
+                                "accessory",
+                                opt.id,
+                                "accessory",
+                                opt.id,
+                              )
+                            }
                           >
-                            <div className="w-8 h-8 rounded-md overflow-hidden border border-ui-border bg-ui-surface-inset shrink-0 flex items-center justify-center mb-1">
-                              <PixelAvatarSvg
-                                config={{ ...config, accessory: opt.id, aura: "none", glasses: "none" }}
-                                size={32}
-                              />
-                            </div>
-                            <span
-                              className={`text-[8.5px] truncate w-full leading-tight ${
-                                isSelected
-                                  ? "text-ui-text font-semibold"
-                                  : "text-ui-text-muted group-hover:text-ui-text"
-                              }`}
-                            >
-                              {opt.label}
-                            </span>
-                            {isSelected && (
-                              <div className="absolute top-1 right-1 w-3 h-3 rounded-full bg-ui-bold text-ui-text-inverse flex items-center justify-center text-[7px]">
-                                <FaCheck />
-                              </div>
-                            )}
-                          </button>
+                            <PixelAvatarSvg
+                              config={{
+                                ...config,
+                                accessory: opt.id,
+                                headwear: "none",
+                                aura: "none",
+                              }}
+                              size={32}
+                            />
+                          </OptionTile>
                         );
                       })}
                     </div>
@@ -403,49 +555,40 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                 </div>
               )}
 
-              {/* TAB 2: EXPRESSIONS */}
+              {/* TAB 2: EXPRESSIONS & EYES */}
               {activeTab === "expression" && (
                 <div className="flex flex-col gap-3.5">
-                  {/* Eye Expression */}
+                  {/* Eye Expressions */}
                   <div className="flex flex-col gap-1.5">
                     <label className="text-xs font-semibold text-ui-text-heading">
-                      Eyes
+                      Eye Expression
                     </label>
                     <div className="flex flex-wrap gap-2">
                       {eyeOptions.map((opt) => {
                         const isSelected = config.eyes === opt.id;
+                        const unlockInfo = checkUnlock("eyes", opt.id);
                         return (
-                          <button
+                          <OptionTile
                             key={opt.id}
-                            type="button"
-                            onClick={() => updateConfig("eyes", opt.id)}
-                            className={`group relative flex flex-col items-center justify-center w-[64px] h-[64px] p-1 rounded-lg border text-center transition-all cursor-pointer shrink-0 ${
-                              isSelected
-                                ? "border-ui-bold bg-ui-hover text-ui-text font-semibold ring-1 ring-ui-bold"
-                                : "border-ui-border bg-ui-surface hover:bg-ui-hover hover:border-ui-border-bold"
-                            }`}
+                            label={opt.label}
+                            isSelected={isSelected}
+                            isUnlocked={unlockInfo.isUnlocked}
+                            unlockBadge={unlockInfo.badge}
+                            onClick={() =>
+                              handleSelectOption("eyes", opt.id, "eyes", opt.id)
+                            }
                           >
-                            <div className="w-8 h-8 rounded-md overflow-hidden border border-ui-border bg-ui-surface-inset shrink-0 flex items-center justify-center mb-1">
-                              <PixelAvatarSvg
-                                config={{ ...config, eyes: opt.id, glasses: "none", headwear: "none", aura: "none" }}
-                                size={32}
-                              />
-                            </div>
-                            <span
-                              className={`text-[8.5px] truncate w-full leading-tight ${
-                                isSelected
-                                  ? "text-ui-text font-semibold"
-                                  : "text-ui-text-muted group-hover:text-ui-text"
-                              }`}
-                            >
-                              {opt.label}
-                            </span>
-                            {isSelected && (
-                              <div className="absolute top-1 right-1 w-3 h-3 rounded-full bg-ui-bold text-ui-text-inverse flex items-center justify-center text-[7px]">
-                                <FaCheck />
-                              </div>
-                            )}
-                          </button>
+                            <PixelAvatarSvg
+                              config={{
+                                ...config,
+                                eyes: opt.id,
+                                glasses: "none",
+                                headwear: "none",
+                                aura: "none",
+                              }}
+                              size={32}
+                            />
+                          </OptionTile>
                         );
                       })}
                     </div>
@@ -462,26 +605,38 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      {(Object.keys(EYE_PALETTES) as EyeColor[]).map(
-                        (eyeKey) => {
-                          const pal = EYE_PALETTES[eyeKey];
-                          const isSelected = config.eyeColor === eyeKey;
-                          return (
-                            <button
-                              key={eyeKey}
-                              type="button"
-                              title={pal.label}
-                              onClick={() => updateConfig("eyeColor", eyeKey)}
-                              style={{ backgroundColor: pal.iris }}
-                              className={`w-5 h-5 rounded-full transition-all cursor-pointer hover:scale-110 shrink-0 ${
-                                isSelected
-                                  ? "ring-2 ring-offset-1.5 ring-ui-bold ring-offset-ui-surface scale-105"
-                                  : "opacity-85 hover:opacity-100 border border-black/20"
-                              }`}
-                            />
-                          );
-                        },
-                      )}
+                      {(Object.keys(EYE_PALETTES) as EyeColor[]).map((eyeKey) => {
+                        const pal = EYE_PALETTES[eyeKey];
+                        const isSelected = config.eyeColor === eyeKey;
+                        const unlockInfo = checkUnlock("eyeColor", eyeKey);
+                        return (
+                          <button
+                            key={eyeKey}
+                            type="button"
+                            title={`${pal.label}${!unlockInfo.isUnlocked ? ` (${unlockInfo.badge})` : ""}`}
+                            onClick={() =>
+                              handleSelectOption(
+                                "eyeColor",
+                                eyeKey,
+                                "eyeColor",
+                                eyeKey,
+                              )
+                            }
+                            style={{ backgroundColor: pal.iris }}
+                            className={`relative w-5 h-5 rounded-full transition-all cursor-pointer hover:scale-110 shrink-0 ${
+                              isSelected
+                                ? "ring-2 ring-offset-1.5 ring-ui-bold ring-offset-ui-surface scale-105"
+                                : "opacity-85 hover:opacity-100 border border-black/20"
+                            }`}
+                          >
+                            {!unlockInfo.isUnlocked && (
+                              <div className="absolute inset-0 bg-black/60 rounded-full flex items-center justify-center text-amber-300 text-[8px]">
+                                <FaLock />
+                              </div>
+                            )}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
 
@@ -493,83 +648,74 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                     <div className="flex flex-wrap gap-2">
                       {eyebrowOptions.map((opt) => {
                         const isSelected = config.eyebrows === opt.id;
+                        const unlockInfo = checkUnlock("eyebrows", opt.id);
                         return (
-                          <button
+                          <OptionTile
                             key={opt.id}
-                            type="button"
-                            onClick={() => updateConfig("eyebrows", opt.id)}
-                            className={`group relative flex flex-col items-center justify-center w-[64px] h-[64px] p-1 rounded-lg border text-center transition-all cursor-pointer shrink-0 ${
-                              isSelected
-                                ? "border-ui-bold bg-ui-hover text-ui-text font-semibold ring-1 ring-ui-bold"
-                                : "border-ui-border bg-ui-surface hover:bg-ui-hover hover:border-ui-border-bold"
-                            }`}
+                            label={opt.label}
+                            isSelected={isSelected}
+                            isUnlocked={unlockInfo.isUnlocked}
+                            unlockBadge={unlockInfo.badge}
+                            onClick={() =>
+                              handleSelectOption(
+                                "eyebrows",
+                                opt.id,
+                                "eyebrows",
+                                opt.id,
+                              )
+                            }
                           >
-                            <div className="w-8 h-8 rounded-md overflow-hidden border border-ui-border bg-ui-surface-inset shrink-0 flex items-center justify-center mb-1">
-                              <PixelAvatarSvg
-                                config={{ ...config, eyebrows: opt.id, glasses: "none", headwear: "none", aura: "none" }}
-                                size={32}
-                              />
-                            </div>
-                            <span
-                              className={`text-[8.5px] truncate w-full leading-tight ${
-                                isSelected
-                                  ? "text-ui-text font-semibold"
-                                  : "text-ui-text-muted group-hover:text-ui-text"
-                              }`}
-                            >
-                              {opt.label}
-                            </span>
-                            {isSelected && (
-                              <div className="absolute top-1 right-1 w-3 h-3 rounded-full bg-ui-bold text-ui-text-inverse flex items-center justify-center text-[7px]">
-                                <FaCheck />
-                              </div>
-                            )}
-                          </button>
+                            <PixelAvatarSvg
+                              config={{
+                                ...config,
+                                eyebrows: opt.id,
+                                headwear: "none",
+                                aura: "none",
+                              }}
+                              size={32}
+                            />
+                          </OptionTile>
                         );
                       })}
                     </div>
                   </div>
 
-                  {/* Mouth / Smile */}
+                  {/* Mouth Expression */}
                   <div className="flex flex-col gap-1.5 pt-3 border-t border-ui-border">
                     <label className="text-xs font-semibold text-ui-text-heading">
-                      Mouth
+                      Mouth Expression
                     </label>
                     <div className="flex flex-wrap gap-2">
                       {mouthOptions.map((opt) => {
                         const isSelected = config.mouth === opt.id;
+                        const unlockInfo = checkUnlock("mouth", opt.id);
                         return (
-                          <button
+                          <OptionTile
                             key={opt.id}
-                            type="button"
-                            onClick={() => updateConfig("mouth", opt.id)}
-                            className={`group relative flex flex-col items-center justify-center w-[64px] h-[64px] p-1 rounded-lg border text-center transition-all cursor-pointer shrink-0 ${
-                              isSelected
-                                ? "border-ui-bold bg-ui-hover text-ui-text font-semibold ring-1 ring-ui-bold"
-                                : "border-ui-border bg-ui-surface hover:bg-ui-hover hover:border-ui-border-bold"
-                            }`}
+                            label={opt.label}
+                            isSelected={isSelected}
+                            isUnlocked={unlockInfo.isUnlocked}
+                            unlockBadge={unlockInfo.badge}
+                            onClick={() =>
+                              handleSelectOption(
+                                "mouth",
+                                opt.id,
+                                "mouth",
+                                opt.id,
+                              )
+                            }
                           >
-                            <div className="w-8 h-8 rounded-md overflow-hidden border border-ui-border bg-ui-surface-inset shrink-0 flex items-center justify-center mb-1">
-                              <PixelAvatarSvg
-                                config={{ ...config, mouth: opt.id, facialHair: "none", aura: "none" }}
-                                size={32}
-                              />
-                            </div>
-                            <span
-                              className={`text-[8.5px] truncate w-full leading-tight ${
-                                isSelected
-                                  ? "text-ui-text font-semibold"
-                                  : "text-ui-text-muted group-hover:text-ui-text"
-                              }`}
-                            >
-                              {opt.label}
-                            </span>
-                            {isSelected && (
-                              <div className="absolute top-1 right-1 w-3 h-3 rounded-full bg-ui-bold text-ui-text-inverse flex items-center justify-center text-[7px]">
-                                <FaCheck />
-                              </div>
-                            )}
-                          </button>
+                            <PixelAvatarSvg
+                              config={{
+                                ...config,
+                                mouth: opt.id,
+                                facialHair: "none",
+                                headwear: "none",
+                                aura: "none",
+                              }}
+                              size={32}
+                            />
+                          </OptionTile>
                         );
                       })}
                     </div>
@@ -577,7 +723,7 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                 </div>
               )}
 
-              {/* TAB 3: HAIR & BEARD */}
+              {/* TAB 3: HAIR & COLORS */}
               {activeTab === "hair" && (
                 <div className="flex flex-col gap-3.5">
                   {/* Hairstyle */}
@@ -588,48 +734,43 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                     <div className="flex flex-wrap gap-2">
                       {hairOptions.map((opt) => {
                         const isSelected = config.hairStyle === opt.id;
+                        const unlockInfo = checkUnlock("hairStyle", opt.id);
                         return (
-                          <button
+                          <OptionTile
                             key={opt.id}
-                            type="button"
-                            onClick={() => updateConfig("hairStyle", opt.id)}
-                            className={`group relative flex flex-col items-center justify-center w-[64px] h-[64px] p-1 rounded-lg border text-center transition-all cursor-pointer shrink-0 ${
-                              isSelected
-                                ? "border-ui-bold bg-ui-hover text-ui-text font-semibold ring-1 ring-ui-bold"
-                                : "border-ui-border bg-ui-surface hover:bg-ui-hover hover:border-ui-border-bold"
-                            }`}
+                            label={opt.label}
+                            isSelected={isSelected}
+                            isUnlocked={unlockInfo.isUnlocked}
+                            unlockBadge={unlockInfo.badge}
+                            onClick={() =>
+                              handleSelectOption(
+                                "hairStyle",
+                                opt.id,
+                                "hairStyle",
+                                opt.id,
+                              )
+                            }
                           >
-                            <div className="w-8 h-8 rounded-md overflow-hidden border border-ui-border bg-ui-surface-inset shrink-0 flex items-center justify-center mb-1">
-                              <PixelAvatarSvg
-                                config={{ ...config, hairStyle: opt.id, headwear: "none", aura: "none" }}
-                                size={32}
-                              />
-                            </div>
-                            <span
-                              className={`text-[8.5px] truncate w-full leading-tight ${
-                                isSelected
-                                  ? "text-ui-text font-semibold"
-                                  : "text-ui-text-muted group-hover:text-ui-text"
-                              }`}
-                            >
-                              {opt.label}
-                            </span>
-                            {isSelected && (
-                              <div className="absolute top-1 right-1 w-3 h-3 rounded-full bg-ui-bold text-ui-text-inverse flex items-center justify-center text-[7px]">
-                                <FaCheck />
-                              </div>
-                            )}
-                          </button>
+                            <PixelAvatarSvg
+                              config={{
+                                ...config,
+                                hairStyle: opt.id,
+                                headwear: "none",
+                                aura: "none",
+                              }}
+                              size={32}
+                            />
+                          </OptionTile>
                         );
                       })}
                     </div>
                   </div>
 
-                  {/* Hair Color Palette */}
+                  {/* Hair Color */}
                   <div className="flex flex-col gap-1.5 pt-3 border-t border-ui-border">
                     <div className="flex items-center gap-2">
                       <label className="text-xs font-semibold text-ui-text-heading">
-                        Color
+                        Hair Color
                       </label>
                       <span className="text-[11px] text-ui-text-muted">
                         {HAIR_PALETTES[config.hairColor]?.label}
@@ -637,170 +778,137 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                     </div>
                     <div className="flex items-center gap-1.5 flex-wrap">
                       {(Object.keys(HAIR_PALETTES) as HairColor[]).map(
-                        (colorKey) => {
-                          const pal = HAIR_PALETTES[colorKey];
-                          const isSelected = config.hairColor === colorKey;
+                        (hairKey) => {
+                          const pal = HAIR_PALETTES[hairKey];
+                          const isSelected = config.hairColor === hairKey;
+                          const unlockInfo = checkUnlock("hairColor", hairKey);
                           return (
                             <button
-                              key={colorKey}
+                              key={hairKey}
                               type="button"
-                              title={pal.label}
+                              title={`${pal.label}${!unlockInfo.isUnlocked ? ` (${unlockInfo.badge})` : ""}`}
                               onClick={() =>
-                                updateConfig("hairColor", colorKey)
+                                handleSelectOption(
+                                  "hairColor",
+                                  hairKey,
+                                  "hairColor",
+                                  hairKey,
+                                )
                               }
                               style={{ backgroundColor: pal.base }}
-                              className={`w-5 h-5 rounded-full transition-all cursor-pointer hover:scale-110 shrink-0 ${
+                              className={`relative w-5 h-5 rounded-full transition-all cursor-pointer hover:scale-110 shrink-0 ${
                                 isSelected
                                   ? "ring-2 ring-offset-1.5 ring-ui-bold ring-offset-ui-surface scale-105"
                                   : "opacity-85 hover:opacity-100 border border-black/20"
                               }`}
-                            />
+                            >
+                              {!unlockInfo.isUnlocked && (
+                                <div className="absolute inset-0 bg-black/60 rounded-full flex items-center justify-center text-amber-300 text-[8px]">
+                                  <FaLock />
+                                </div>
+                              )}
+                            </button>
                           );
                         },
                       )}
                     </div>
                   </div>
-
-                  {/* Facial Hair */}
-                  <div className="flex flex-col gap-1.5 pt-3 border-t border-ui-border">
-                    <label className="text-xs font-semibold text-ui-text-heading">
-                      Facial Hair
-                    </label>
-                    <div className="flex flex-wrap gap-2">
-                      {facialHairOptions.map((opt) => {
-                        const isSelected = config.facialHair === opt.id;
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => updateConfig("facialHair", opt.id)}
-                            className={`group relative flex flex-col items-center justify-center w-[64px] h-[64px] p-1 rounded-lg border text-center transition-all cursor-pointer shrink-0 ${
-                              isSelected
-                                ? "border-ui-bold bg-ui-hover text-ui-text font-semibold ring-1 ring-ui-bold"
-                                : "border-ui-border bg-ui-surface hover:bg-ui-hover hover:border-ui-border-bold"
-                            }`}
-                          >
-                            <div className="w-8 h-8 rounded-md overflow-hidden border border-ui-border bg-ui-surface-inset shrink-0 flex items-center justify-center mb-1">
-                              <PixelAvatarSvg
-                                config={{
-                                  ...config,
-                                  facialHair: opt.id,
-                                  headwear: "none",
-                                  glasses: "none",
-                                  accessory: "none",
-                                }}
-                                size={32}
-                              />
-                            </div>
-                            <span
-                              className={`text-[8.5px] truncate w-full leading-tight ${
-                                isSelected
-                                  ? "text-ui-text font-semibold"
-                                  : "text-ui-text-muted group-hover:text-ui-text"
-                              }`}
-                            >
-                              {opt.label}
-                            </span>
-                            {isSelected && (
-                              <div className="absolute top-1 right-1 w-3 h-3 rounded-full bg-ui-bold text-ui-text-inverse flex items-center justify-center text-[7px]">
-                                <FaCheck />
-                              </div>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
                 </div>
               )}
 
-              {/* TAB 4: HEADWEAR & GLASSES */}
+              {/* TAB 4: HATS & GLASSES */}
               {activeTab === "headwear" && (
                 <div className="flex flex-col gap-3.5">
-                  {/* Headwear Style */}
+                  {/* Headwear */}
                   <div className="flex flex-col gap-1.5">
                     <label className="text-xs font-semibold text-ui-text-heading">
-                      Hats & Headgear
+                      Hats & Headwear
                     </label>
                     <div className="flex flex-wrap gap-2">
                       {headwearOptions.map((opt) => {
                         const isSelected = config.headwear === opt.id;
+                        const unlockInfo = checkUnlock("headwear", opt.id);
                         return (
-                          <button
+                          <OptionTile
                             key={opt.id}
-                            type="button"
-                            onClick={() => updateConfig("headwear", opt.id)}
-                            className={`group relative flex flex-col items-center justify-center w-[64px] h-[64px] p-1 rounded-lg border text-center transition-all cursor-pointer shrink-0 ${
-                              isSelected
-                                ? "border-ui-bold bg-ui-hover text-ui-text font-semibold ring-1 ring-ui-bold"
-                                : "border-ui-border bg-ui-surface hover:bg-ui-hover hover:border-ui-border-bold"
-                            }`}
+                            label={opt.label}
+                            isSelected={isSelected}
+                            isUnlocked={unlockInfo.isUnlocked}
+                            unlockBadge={unlockInfo.badge}
+                            onClick={() =>
+                              handleSelectOption(
+                                "headwear",
+                                opt.id,
+                                "headwear",
+                                opt.id,
+                              )
+                            }
                           >
-                            <div className="w-8 h-8 rounded-md overflow-hidden border border-ui-border bg-ui-surface-inset shrink-0 flex items-center justify-center mb-1">
-                              <PixelAvatarSvg
-                                config={{ ...config, headwear: opt.id, aura: "none" }}
-                                size={32}
-                              />
-                            </div>
-                            <span
-                              className={`text-[8.5px] truncate w-full leading-tight ${
-                                isSelected
-                                  ? "text-ui-text font-semibold"
-                                  : "text-ui-text-muted group-hover:text-ui-text"
-                              }`}
-                            >
-                              {opt.label}
-                            </span>
-                            {isSelected && (
-                              <div className="absolute top-1 right-1 w-3 h-3 rounded-full bg-ui-bold text-ui-text-inverse flex items-center justify-center text-[7px]">
-                                <FaCheck />
-                              </div>
-                            )}
-                          </button>
+                            <PixelAvatarSvg
+                              config={{
+                                ...config,
+                                headwear: opt.id,
+                                aura: "none",
+                              }}
+                              size={32}
+                            />
+                          </OptionTile>
                         );
                       })}
                     </div>
                   </div>
 
-                  {/* Headwear Color Swatches */}
+                  {/* Headwear Color */}
                   {config.headwear !== "none" && (
                     <div className="flex flex-col gap-1.5 pt-3 border-t border-ui-border">
                       <div className="flex items-center gap-2">
                         <label className="text-xs font-semibold text-ui-text-heading">
-                          Color
+                          Headwear Color
                         </label>
                         <span className="text-[11px] text-ui-text-muted">
                           {HEADWEAR_PALETTES[config.headwearColor]?.label}
                         </span>
                       </div>
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        {(Object.keys(HEADWEAR_PALETTES) as HeadwearColor[]).map(
-                          (colorKey) => {
-                            const pal = HEADWEAR_PALETTES[colorKey];
-                            const isSelected = config.headwearColor === colorKey;
-                            return (
-                              <button
-                                key={colorKey}
-                                type="button"
-                                title={pal.label}
-                                onClick={() =>
-                                  updateConfig("headwearColor", colorKey)
-                                }
-                                style={{ backgroundColor: pal.base }}
-                                className={`w-5 h-5 rounded-full transition-all cursor-pointer hover:scale-110 shrink-0 ${
-                                  isSelected
-                                    ? "ring-2 ring-offset-1.5 ring-ui-bold ring-offset-ui-surface scale-105"
-                                    : "opacity-85 hover:opacity-100 border border-black/20"
-                                }`}
-                              />
-                            );
-                          },
-                        )}
+                        {(
+                          Object.keys(HEADWEAR_PALETTES) as HeadwearColor[]
+                        ).map((hwKey) => {
+                          const pal = HEADWEAR_PALETTES[hwKey];
+                          const isSelected = config.headwearColor === hwKey;
+                          const unlockInfo = checkUnlock("headwearColor", hwKey);
+                          return (
+                            <button
+                              key={hwKey}
+                              type="button"
+                              title={`${pal.label}${!unlockInfo.isUnlocked ? ` (${unlockInfo.badge})` : ""}`}
+                              onClick={() =>
+                                handleSelectOption(
+                                  "headwearColor",
+                                  hwKey,
+                                  "headwearColor",
+                                  hwKey,
+                                )
+                              }
+                              style={{ backgroundColor: pal.base }}
+                              className={`relative w-5 h-5 rounded-full transition-all cursor-pointer hover:scale-110 shrink-0 ${
+                                isSelected
+                                  ? "ring-2 ring-offset-1.5 ring-ui-bold ring-offset-ui-surface scale-105"
+                                  : "opacity-85 hover:opacity-100 border border-black/20"
+                              }`}
+                            >
+                              {!unlockInfo.isUnlocked && (
+                                <div className="absolute inset-0 bg-black/60 rounded-full flex items-center justify-center text-amber-300 text-[8px]">
+                                  <FaLock />
+                                </div>
+                              )}
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
 
-                  {/* Glasses & Shades */}
+                  {/* Glasses */}
                   <div className="flex flex-col gap-1.5 pt-3 border-t border-ui-border">
                     <label className="text-xs font-semibold text-ui-text-heading">
                       Glasses & Shades
@@ -808,49 +916,44 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                     <div className="flex flex-wrap gap-2">
                       {glassesOptions.map((opt) => {
                         const isSelected = config.glasses === opt.id;
+                        const unlockInfo = checkUnlock("glasses", opt.id);
                         return (
-                          <button
+                          <OptionTile
                             key={opt.id}
-                            type="button"
-                            onClick={() => updateConfig("glasses", opt.id)}
-                            className={`group relative flex flex-col items-center justify-center w-[64px] h-[64px] p-1 rounded-lg border text-center transition-all cursor-pointer shrink-0 ${
-                              isSelected
-                                ? "border-ui-bold bg-ui-hover text-ui-text font-semibold ring-1 ring-ui-bold"
-                                : "border-ui-border bg-ui-surface hover:bg-ui-hover hover:border-ui-border-bold"
-                            }`}
+                            label={opt.label}
+                            isSelected={isSelected}
+                            isUnlocked={unlockInfo.isUnlocked}
+                            unlockBadge={unlockInfo.badge}
+                            onClick={() =>
+                              handleSelectOption(
+                                "glasses",
+                                opt.id,
+                                "glasses",
+                                opt.id,
+                              )
+                            }
                           >
-                            <div className="w-8 h-8 rounded-md overflow-hidden border border-ui-border bg-ui-surface-inset shrink-0 flex items-center justify-center mb-1">
-                              <PixelAvatarSvg
-                                config={{ ...config, glasses: opt.id, aura: "none" }}
-                                size={32}
-                              />
-                            </div>
-                            <span
-                              className={`text-[8.5px] truncate w-full leading-tight ${
-                                isSelected
-                                  ? "text-ui-text font-semibold"
-                                  : "text-ui-text-muted group-hover:text-ui-text"
-                              }`}
-                            >
-                              {opt.label}
-                            </span>
-                            {isSelected && (
-                              <div className="absolute top-1 right-1 w-3 h-3 rounded-full bg-ui-bold text-ui-text-inverse flex items-center justify-center text-[7px]">
-                                <FaCheck />
-                              </div>
-                            )}
-                          </button>
+                            <PixelAvatarSvg
+                              config={{
+                                ...config,
+                                glasses: opt.id,
+                                headwear: "none",
+                                aura: "none",
+                              }}
+                              size={32}
+                            />
+                          </OptionTile>
                         );
                       })}
                     </div>
                   </div>
 
-                  {/* Glasses Frame Color */}
+                  {/* Glasses Color */}
                   {config.glasses !== "none" && (
                     <div className="flex flex-col gap-1.5 pt-3 border-t border-ui-border">
                       <div className="flex items-center gap-2">
                         <label className="text-xs font-semibold text-ui-text-heading">
-                          Tint
+                          Frames Color
                         </label>
                         <span className="text-[11px] text-ui-text-muted">
                           {GLASSES_PALETTES[config.glassesColor]?.label}
@@ -858,24 +961,36 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                       </div>
                       <div className="flex items-center gap-1.5 flex-wrap">
                         {(Object.keys(GLASSES_PALETTES) as GlassesColor[]).map(
-                          (colorKey) => {
-                            const pal = GLASSES_PALETTES[colorKey];
-                            const isSelected = config.glassesColor === colorKey;
+                          (gKey) => {
+                            const pal = GLASSES_PALETTES[gKey];
+                            const isSelected = config.glassesColor === gKey;
+                            const unlockInfo = checkUnlock("glassesColor", gKey);
                             return (
                               <button
-                                key={colorKey}
+                                key={gKey}
                                 type="button"
-                                title={pal.label}
+                                title={`${pal.label}${!unlockInfo.isUnlocked ? ` (${unlockInfo.badge})` : ""}`}
                                 onClick={() =>
-                                  updateConfig("glassesColor", colorKey)
+                                  handleSelectOption(
+                                    "glassesColor",
+                                    gKey,
+                                    "glassesColor",
+                                    gKey,
+                                  )
                                 }
-                                style={{ backgroundColor: pal.lens }}
-                                className={`w-5 h-5 rounded-full transition-all cursor-pointer hover:scale-110 shrink-0 ${
+                                style={{ backgroundColor: pal.frame }}
+                                className={`relative w-5 h-5 rounded-full transition-all cursor-pointer hover:scale-110 shrink-0 ${
                                   isSelected
                                     ? "ring-2 ring-offset-1.5 ring-ui-bold ring-offset-ui-surface scale-105"
                                     : "opacity-85 hover:opacity-100 border border-black/20"
                                 }`}
-                              />
+                              >
+                                {!unlockInfo.isUnlocked && (
+                                  <div className="absolute inset-0 bg-black/60 rounded-full flex items-center justify-center text-amber-300 text-[8px]">
+                                    <FaLock />
+                                  </div>
+                                )}
+                              </button>
                             );
                           },
                         )}
@@ -885,92 +1000,34 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                 </div>
               )}
 
-              {/* TAB 5: BACKDROP & FX */}
+              {/* TAB 5: AURA & EFFECTS */}
               {activeTab === "backdrop" && (
                 <div className="flex flex-col gap-3.5">
-                  {/* Background Color */}
+                  {/* Aura Effect */}
                   <div className="flex flex-col gap-1.5">
                     <label className="text-xs font-semibold text-ui-text-heading">
-                      Backdrop Color
-                    </label>
-                    <div className="flex flex-wrap gap-2">
-                      {backgroundOptions.map((opt) => {
-                        const isSelected = config.background === opt.id;
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => updateConfig("background", opt.id)}
-                            className={`group relative flex flex-col items-center justify-center w-[64px] h-[64px] p-1 rounded-lg border text-center transition-all cursor-pointer shrink-0 ${
-                              isSelected
-                                ? "border-ui-bold bg-ui-hover text-ui-text font-semibold ring-1 ring-ui-bold"
-                                : "border-ui-border bg-ui-surface hover:bg-ui-hover hover:border-ui-border-bold"
-                            }`}
-                          >
-                            <div
-                              className="w-8 h-8 rounded-md overflow-hidden border border-black/20 shrink-0 mb-1 shadow-2xs"
-                              style={{ backgroundColor: opt.color }}
-                            />
-                            <span
-                              className={`text-[8.5px] truncate w-full leading-tight ${
-                                isSelected
-                                  ? "text-ui-text font-semibold"
-                                  : "text-ui-text-muted group-hover:text-ui-text"
-                              }`}
-                            >
-                              {opt.label}
-                            </span>
-                            {isSelected && (
-                              <div className="absolute top-1 right-1 w-3 h-3 rounded-full bg-ui-bold text-ui-text-inverse flex items-center justify-center text-[7px]">
-                                <FaCheck />
-                              </div>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Aura / Effects */}
-                  <div className="flex flex-col gap-1.5 pt-3 border-t border-ui-border">
-                    <label className="text-xs font-semibold text-ui-text-heading">
-                      Effects
+                      Aura Effects
                     </label>
                     <div className="flex flex-wrap gap-2">
                       {auraOptions.map((opt) => {
                         const isSelected = config.aura === opt.id;
+                        const unlockInfo = checkUnlock("aura", opt.id);
                         return (
-                          <button
+                          <OptionTile
                             key={opt.id}
-                            type="button"
-                            onClick={() => updateConfig("aura", opt.id)}
-                            className={`group relative flex flex-col items-center justify-center w-[64px] h-[64px] p-1 rounded-lg border text-center transition-all cursor-pointer shrink-0 ${
-                              isSelected
-                                ? "border-ui-bold bg-ui-hover text-ui-text font-semibold ring-1 ring-ui-bold"
-                                : "border-ui-border bg-ui-surface hover:bg-ui-hover hover:border-ui-border-bold"
-                            }`}
+                            label={opt.label}
+                            isSelected={isSelected}
+                            isUnlocked={unlockInfo.isUnlocked}
+                            unlockBadge={unlockInfo.badge}
+                            onClick={() =>
+                              handleSelectOption("aura", opt.id, "aura", opt.id)
+                            }
                           >
-                            <div className="w-8 h-8 rounded-md overflow-hidden border border-ui-border bg-ui-surface-inset shrink-0 flex items-center justify-center mb-1">
-                              <PixelAvatarSvg
-                                config={{ ...config, aura: opt.id }}
-                                size={32}
-                              />
-                            </div>
-                            <span
-                              className={`text-[8.5px] truncate w-full leading-tight ${
-                                isSelected
-                                  ? "text-ui-text font-semibold"
-                                  : "text-ui-text-muted group-hover:text-ui-text"
-                              }`}
-                            >
-                              {opt.label}
-                            </span>
-                            {isSelected && (
-                              <div className="absolute top-1 right-1 w-3 h-3 rounded-full bg-ui-bold text-ui-text-inverse flex items-center justify-center text-[7px]">
-                                <FaCheck />
-                              </div>
-                            )}
-                          </button>
+                            <PixelAvatarSvg
+                              config={{ ...config, aura: opt.id }}
+                              size={32}
+                            />
+                          </OptionTile>
                         );
                       })}
                     </div>
@@ -987,12 +1044,8 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
             Saved avatar applies across your public profile, posts, and leaderboard
           </span>
           <div className="flex items-center gap-2 ml-auto">
-            <OutlineButton onClick={onClose}>
-              Cancel
-            </OutlineButton>
-            <DarkButton onClick={handleSave}>
-              Save Avatar
-            </DarkButton>
+            <OutlineButton onClick={onClose}>Cancel</OutlineButton>
+            <DarkButton onClick={handleSave}>Save Avatar</DarkButton>
           </div>
         </div>
       </div>

@@ -4,6 +4,7 @@ import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import api, { endpoints } from "@/core/api/client";
 import { followUser, unfollowUser } from "../services/socialApi";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
+import { UserAvatar } from "@/features/avatar";
 import { FaUserPlus, FaUserCheck } from "react-icons/fa";
 
 interface SuggestedUser {
@@ -84,14 +85,6 @@ const PeopleWithYourInterestsChild: React.FC = () => {
     }
   };
 
-  const getInitials = (name: string) => {
-    const parts = name.trim().split(" ");
-    if (parts.length >= 2) {
-      return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-    }
-    return name.slice(0, 2).toUpperCase() || "UP";
-  };
-
   return (
     <ul className="text-ui-text-secondary w-full flex flex-col gap-2">
       {loading && users.length === 0 && (
@@ -121,17 +114,12 @@ const PeopleWithYourInterestsChild: React.FC = () => {
             to={`/u/${person.username}`}
             className="flex items-center gap-2.5 min-w-0 group"
           >
-            <div className="w-9 h-9 rounded-full bg-ui-surface-inset border border-ui-border flex items-center justify-center font-bold text-xs text-ui-text-heading group-hover:border-ui-accent transition-colors shrink-0 overflow-hidden">
-              {person.avatar_url ? (
-                <img
-                  src={person.avatar_url}
-                  alt={person.name}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <span>{getInitials(person.name)}</span>
-              )}
-            </div>
+            <UserAvatar
+              src={person.avatar_url}
+              name={person.name}
+              username={person.username}
+              size={36}
+            />
             <div className="flex flex-col min-w-0">
               <span className="text-sm font-semibold text-ui-text-heading group-hover:text-ui-accent transition-colors truncate">
                 {person.name}

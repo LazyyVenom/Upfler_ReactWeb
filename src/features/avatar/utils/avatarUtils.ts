@@ -181,6 +181,58 @@ export function getRandomPixelAvatar(): PixelAvatarConfig {
   };
 }
 
+function hashString(str: string): number {
+  let hash = 5381;
+  for (let i = 0; i < str.length; i++) {
+    hash = (hash * 33) ^ str.charCodeAt(i);
+  }
+  return Math.abs(hash);
+}
+
+/**
+ * Deterministically generates a consistent, 100% transparent pixel avatar config from a seed string (e.g. username).
+ */
+export function getDeterministicAvatarConfig(seed: string): PixelAvatarConfig {
+  const hash = hashString(seed.toLowerCase().trim() || "upfler");
+
+  const skinTones: SkinTone[] = ["peach", "light", "tan", "warmBrown", "deepBronze", "paleGhost"];
+  const headShapes: HeadShape[] = ["classic", "classic", "round", "square"];
+  const hairStyles: HairStyle[] = ["trainer", "spiky", "messy", "curly", "sidePart", "buzz"];
+  const hairColors: HairColor[] = ["brown", "silver", "black", "golden", "fireRed", "emerald"];
+  const eyes: EyeExpression[] = ["trainer", "focused", "happy", "cool", "wink"];
+  const eyeColors: EyeColor[] = ["dark", "darkBrown", "oceanBlue", "amber", "emerald", "crimson"];
+  const eyebrows: EyebrowStyle[] = ["neutral", "intense", "raised", "soft"];
+  const mouths: MouthExpression[] = ["smile", "smirk", "grin", "neutral"];
+  const facialHairs: FacialHair[] = ["none", "none", "none", "lightBeard", "mustache", "stubble", "beard"];
+  const headwears: Headwear[] = ["none", "none", "none", "trainerCap", "beanie", "headphones", "bandana"];
+  const headwearColors: HeadwearColor[] = ["red", "blue", "charcoal", "emerald", "gold"];
+  const glassesList: Glasses[] = ["none", "none", "none", "pixelShades", "retroRound", "vrVisor"];
+  const glassesColors: GlassesColor[] = ["black", "gold", "neonCyan", "silver"];
+  const accessories: FaceAccessory[] = ["none", "none", "none", "blush", "earring", "freckles"];
+  const auras: AuraEffect[] = ["none", "none", "none", "sparkles"];
+
+  return {
+    skinTone: skinTones[hash % skinTones.length],
+    headShape: headShapes[(hash >> 1) % headShapes.length],
+    hairStyle: hairStyles[(hash >> 3) % hairStyles.length],
+    hairColor: hairColors[(hash >> 5) % hairColors.length],
+    eyes: eyes[(hash >> 7) % eyes.length],
+    eyeColor: eyeColors[(hash >> 9) % eyeColors.length],
+    eyebrows: eyebrows[(hash >> 11) % eyebrows.length],
+    mouth: mouths[(hash >> 13) % mouths.length],
+    facialHair: facialHairs[(hash >> 15) % facialHairs.length],
+    headwear: headwears[(hash >> 17) % headwears.length],
+    headwearColor: headwearColors[(hash >> 19) % headwearColors.length],
+    glasses: glassesList[(hash >> 21) % glassesList.length],
+    glassesColor: glassesColors[(hash >> 23) % glassesColors.length],
+    accessory: accessories[(hash >> 25) % accessories.length],
+    background: "none",
+    bgColor: "transparent",
+    aura: auras[(hash >> 27) % auras.length],
+    displayMode: "standalone",
+  };
+}
+
 /**
  * Generate a complete standalone SVG markup string for the given config (Pure 100% pixel art integer grid)
  */
@@ -192,18 +244,6 @@ export function pixelAvatarToSvgMarkup(config: PixelAvatarConfig): string {
     HEADWEAR_PALETTES[config.headwearColor] || HEADWEAR_PALETTES.red;
   const glassesColor =
     GLASSES_PALETTES[config.glassesColor] || GLASSES_PALETTES.black;
-
-  // Background (Clean Solid Color)
-  const bgMap: Record<BackgroundPattern, string> = {
-    emerald: "#234e40",
-    ocean: "#223b59",
-    sunset: "#5c3426",
-    purple: "#3b254a",
-    dark: "#0f131d",
-    slate: "#2b3544",
-  };
-  const bgFill = bgMap[config.background] || "#234e40";
-  const bgMarkup = `<rect width="32" height="32" fill="${bgFill}"/>`;
 
   const outline = "#0c0805";
 
@@ -345,7 +385,7 @@ export function pixelAvatarToSvgMarkup(config: PixelAvatarConfig): string {
     auraMarkup = `<g fill="#ffffff" opacity="0.9"><rect x="3" y="6" width="1" height="2"/><rect x="2" y="7" width="3" height="1"/><rect x="28" y="5" width="1" height="2"/><rect x="27" y="6" width="3" height="1"/><rect x="4" y="24" width="1" height="2"/><rect x="3" y="25" width="3" height="1"/><rect x="27" y="23" width="1" height="2"/><rect x="26" y="24" width="3" height="1"/></g>`;
   }
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="200" height="200" shape-rendering="crispEdges" style="image-rendering:pixelated;">${bgMarkup}${headMarkup}${accentMarkup}${browsMarkup}${leftEyeMarkup}${rightEyeMarkup}${mouthMarkup}${hairFrontMarkup}${facialHairMarkup}${headwearMarkup}${glassesMarkup}${auraMarkup}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="200" height="200" shape-rendering="crispEdges" style="image-rendering:pixelated;">${headMarkup}${accentMarkup}${browsMarkup}${leftEyeMarkup}${rightEyeMarkup}${mouthMarkup}${hairFrontMarkup}${facialHairMarkup}${headwearMarkup}${glassesMarkup}${auraMarkup}</svg>`;
 }
 
 /**

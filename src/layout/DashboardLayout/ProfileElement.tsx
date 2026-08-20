@@ -6,6 +6,8 @@ import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import { useXpDataStore } from "@/features/gamification/store/userXpStore";
 import XpBar from "@/features/gamification/components/XpBar";
 
+import { UserAvatar } from "@/features/avatar";
+
 interface ProfileProps {
   name: string;
   avatar_url?: string | null;
@@ -21,31 +23,18 @@ function Profile({ name, avatar_url, username }: ProfileProps) {
     navigate("/login", { replace: true });
   }
 
-  const getInitials = (n: string) => {
-    const parts = n.trim().split(" ");
-    if (parts.length >= 2 && parts[0] && parts[1]) {
-      return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-    }
-    return n.slice(0, 2).toUpperCase() || "UP";
-  };
-
   return (
     <div className="flex flex-row justify-between w-full items-center gap-2">
       <Link
         to={`/u/${username}`}
         className="flex flex-row items-center gap-2.5 min-w-0 flex-1 group"
       >
-        <div className="w-8 h-8 rounded-full bg-ui-surface border border-ui-border flex items-center justify-center font-semibold text-xs text-ui-text shrink-0 overflow-hidden group-hover:border-ui-accent transition-colors">
-          {avatar_url ? (
-            <img
-              src={avatar_url}
-              alt={name}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <span>{getInitials(name || username)}</span>
-          )}
-        </div>
+        <UserAvatar
+          src={avatar_url}
+          name={name}
+          username={username}
+          size={32}
+        />
         <div className="flex flex-col min-w-0">
           <span className="text-sm font-semibold text-ui-text group-hover:text-ui-accent transition-colors truncate">
             {name || `@${username}`}

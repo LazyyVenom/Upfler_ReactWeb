@@ -33,21 +33,7 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
 
   const outline = "#0c0805";
 
-  // 1. BACKDROP (Soothing Muted Solid Pixels)
-  const renderBackground = () => {
-    const bgMap: Record<string, string> = {
-      emerald: "#234e40",
-      ocean: "#223b59",
-      sunset: "#5c3426",
-      purple: "#3b254a",
-      dark: "#0f131d",
-      slate: "#2b3544",
-    };
-    const fill = bgMap[config.background] || "#234e40";
-    return <rect width="32" height="32" fill={fill} />;
-  };
-
-  // 2. HEAD & SKIN (Chunky Stepped Silhouette)
+  // 1. HEAD & SKIN (Chunky Stepped Silhouette)
   const renderHeadAndSkin = () => {
     const renderJawAndChin = () => {
       switch (config.headShape) {
@@ -689,7 +675,6 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
       shapeRendering="crispEdges"
       style={{ imageRendering: "pixelated" }}
     >
-      {renderBackground()}
       {renderHeadAndSkin()}
       {renderAccessory()}
       {renderEyesAndBrows()}

@@ -17,6 +17,7 @@ import { FaHandsClapping } from "react-icons/fa6";
 import type { FeedPost, ReactionType, PostAttachment } from "../types/feed";
 import { useSocialFeedStore } from "../store/socialFeedStore";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
+import { UserAvatar } from "@/features/avatar";
 import PublishingTypeBadge from "@/shared/components/Badge/PublishingTypeBadge";
 import { PostAttachmentCard } from "./PostAttachmentCard";
 
@@ -57,14 +58,6 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
     Boolean(myUsername) &&
     post.user.username.toLowerCase() === myUsername?.toLowerCase();
 
-  const getInitials = (name: string) => {
-    const parts = name.trim().split(" ");
-    if (parts.length >= 2 && parts[0] && parts[1]) {
-      return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-    }
-    return name.slice(0, 2).toUpperCase() || "UP";
-  };
-
   const handleCopyLink = () => {
     navigator.clipboard?.writeText(window.location.href);
     setCopied(true);
@@ -76,19 +69,13 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <Link
-            to={`/u/${post.user.username}`}
-            className="w-9 h-9 rounded-full bg-ui-surface-raised border border-ui-border flex items-center justify-center font-medium text-xs text-ui-text hover:border-ui-accent transition-colors shrink-0 overflow-hidden"
-          >
-            {post.user.avatarUrl ? (
-              <img
-                src={post.user.avatarUrl}
-                alt={post.user.displayName}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <span>{getInitials(post.user.displayName)}</span>
-            )}
+          <Link to={`/u/${post.user.username}`} className="shrink-0">
+            <UserAvatar
+              src={post.user.avatarUrl}
+              name={post.user.displayName}
+              username={post.user.username}
+              size={36}
+            />
           </Link>
 
           <div className="flex flex-col min-w-0">

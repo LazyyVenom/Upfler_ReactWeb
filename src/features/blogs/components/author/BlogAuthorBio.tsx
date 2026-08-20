@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { UserAvatar } from "@/features/avatar";
 import type { BlogAuthor } from "../../types/blog";
 
 interface BlogAuthorBioProps {
@@ -9,10 +10,10 @@ interface BlogAuthorBioProps {
 export const BlogAuthorBio: React.FC<BlogAuthorBioProps> = ({ author }) => {
   return (
     <div className="p-5 sm:p-6 rounded-2xl border border-ui-border bg-ui-surface flex flex-col sm:flex-row items-start sm:items-center gap-4 my-8 transition-colors">
-      <img
+      <UserAvatar
         src={author.avatarUrl}
-        alt={author.name}
-        className="w-14 h-14 rounded-xl object-cover border border-ui-border shrink-0"
+        name={author.name}
+        size={56}
       />
 
       <div className="flex-1 min-w-0">

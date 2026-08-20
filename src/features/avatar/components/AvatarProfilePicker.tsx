@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import PixelAvatarSvg from "./PixelAvatarSvg";
+import UserAvatar from "./UserAvatar";
 import AvatarStudioModal from "./AvatarStudioModal";
 import type { PixelAvatarConfig } from "../types/avatar";
 import { DEFAULT_AVATAR_CONFIG } from "../data/avatarPresets";
@@ -9,6 +9,7 @@ import {
   pixelAvatarToDataUri,
   getRandomPixelAvatar,
 } from "../utils/avatarUtils";
+import { fetchMyAvatar, saveMyAvatar } from "../services/avatarApi";
 import {
   FaDice,
   FaPencilAlt,
@@ -28,10 +29,29 @@ export const AvatarProfilePicker: React.FC<AvatarProfilePickerProps> = ({
   const [isStudioOpen, setIsStudioOpen] = useState(false);
   const [isRandomizing, setIsRandomizing] = useState(false);
 
-  // Hydrate from localStorage on initial mount
+  // Hydrate from backend API (or fallback to localStorage)
   useEffect(() => {
-    const stored = loadStoredAvatarConfig();
-    setConfig(stored);
+    fetchMyAvatar()
+      .then((res) => {
+        if (res.loadout && Object.keys(res.loadout).length > 0) {
+          const merged = {
+            ...DEFAULT_AVATAR_CONFIG,
+            ...res.loadout,
+          } as PixelAvatarConfig;
+          setConfig(merged);
+          saveStoredAvatarConfig(merged);
+          if (res.svg_data) {
+            onAvatarChange(res.svg_data, merged);
+          }
+        } else {
+          const stored = loadStoredAvatarConfig();
+          setConfig(stored);
+        }
+      })
+      .catch(() => {
+        const stored = loadStoredAvatarConfig();
+        setConfig(stored);
+      });
   }, []);
 
   const handleSaveFromStudio = (
@@ -40,6 +60,9 @@ export const AvatarProfilePicker: React.FC<AvatarProfilePickerProps> = ({
   ) => {
     setConfig(newConfig);
     saveStoredAvatarConfig(newConfig);
+    saveMyAvatar(newConfig, dataUri).catch(() => {
+      // Offline fallback
+    });
     onAvatarChange(dataUri, newConfig);
   };
 
@@ -50,6 +73,9 @@ export const AvatarProfilePicker: React.FC<AvatarProfilePickerProps> = ({
     setConfig(random);
     saveStoredAvatarConfig(random);
     const dataUri = pixelAvatarToDataUri(random);
+    saveMyAvatar(random, dataUri).catch(() => {
+      // Offline fallback
+    });
     onAvatarChange(dataUri, random);
   };
 
@@ -64,22 +90,14 @@ export const AvatarProfilePicker: React.FC<AvatarProfilePickerProps> = ({
             onClick={() => setIsStudioOpen(true)}
             title="Click to customize avatar"
           >
-            <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl overflow-hidden border border-ui-border bg-ui-surface-inset shadow-2xs group-hover:border-ui-border-bold transition-all flex items-center justify-center">
-              {currentAvatarUrl && !currentAvatarUrl.startsWith("data:image/svg+xml") ? (
-                <img
-                  src={currentAvatarUrl}
-                  alt="Profile Avatar"
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <PixelAvatarSvg config={config} size={72} />
-              )}
+            <UserAvatar
+              src={currentAvatarUrl || pixelAvatarToDataUri(config)}
+              size={72}
+            />
 
-              {/* Hover Edit Overlay */}
-              <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px] opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white gap-0.5">
-                <FaPencilAlt size={12} />
-                <span className="text-[9px] font-semibold uppercase tracking-wider">Edit</span>
-              </div>
+            {/* Hover Edit Badge */}
+            <div className="absolute -bottom-1 -right-1 p-1.5 rounded-full bg-ui-surface border border-ui-border text-ui-text shadow-xs group-hover:scale-110 transition-transform flex items-center justify-center">
+              <FaPencilAlt size={10} />
             </div>
           </div>
 

@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { FiClock, FiCalendar, FiArrowRight } from "react-icons/fi";
+import { UserAvatar } from "@/features/avatar";
 import type { BlogPost } from "../../types/blog";
 
 interface BlogCardProps {
@@ -51,10 +52,10 @@ export const BlogCard: React.FC<BlogCardProps> = ({ post }) => {
       {/* Footer / Author & Date */}
       <div className="pt-4 border-t border-ui-border-subtle flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <img
+          <UserAvatar
             src={post.author.avatarUrl}
-            alt={post.author.name}
-            className="w-7 h-7 rounded-full object-cover border border-ui-border shrink-0"
+            name={post.author.name}
+            size={28}
           />
           <div className="min-w-0">
             <div className="text-xs font-semibold text-ui-text truncate">

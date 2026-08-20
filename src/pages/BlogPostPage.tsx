@@ -10,6 +10,7 @@ import { BlogShareBar } from "@/features/blogs/components/navigation/BlogShareBa
 import { BlogAuthorBio } from "@/features/blogs/components/author/BlogAuthorBio";
 import { BlogCtaBanner } from "@/features/blogs/components/banner/BlogCtaBanner";
 import { BlogRelatedPosts } from "@/features/blogs/components/card/BlogRelatedPosts";
+import { UserAvatar } from "@/features/avatar";
 import { FiClock, FiCalendar, FiChevronRight, FiArrowLeft } from "react-icons/fi";
 
 export function BlogPostPage() {
@@ -115,10 +116,10 @@ export function BlogPostPage() {
 
           {/* Author info pill */}
           <div className="flex items-center gap-3 pt-3.5 border-t border-ui-border-subtle">
-            <img
+            <UserAvatar
               src={post.author.avatarUrl}
-              alt={post.author.name}
-              className="w-9 h-9 rounded-full object-cover border border-ui-border shrink-0"
+              name={post.author.name}
+              size={36}
             />
             <div>
               <div className="text-xs sm:text-sm font-bold text-ui-text">{post.author.name}</div>

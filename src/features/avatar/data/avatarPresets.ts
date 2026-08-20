@@ -136,7 +136,8 @@ export const DEFAULT_AVATAR_CONFIG: PixelAvatarConfig = {
   glasses: "none",
   glassesColor: "black",
   accessory: "none",
-  background: "emerald",
-  bgColor: "#15803d",
+  background: "none",
+  bgColor: "transparent",
   aura: "none",
+  displayMode: "standalone",
 };

@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { FiClock, FiCalendar, FiArrowRight } from "react-icons/fi";
+import { UserAvatar } from "@/features/avatar";
 import type { BlogPost } from "../../types/blog";
 
 interface BlogFeaturedCardProps {
@@ -54,10 +55,10 @@ export const BlogFeaturedCard: React.FC<BlogFeaturedCardProps> = ({ post }) => {
         {/* Action Row */}
         <div className="pt-5 border-t border-ui-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <img
+            <UserAvatar
               src={post.author.avatarUrl}
-              alt={post.author.name}
-              className="w-9 h-9 rounded-full object-cover border border-ui-border"
+              name={post.author.name}
+              size={36}
             />
             <div>
               <div className="text-sm font-bold text-ui-text">{post.author.name}</div>
