@@ -4,7 +4,8 @@ import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import type { PublishingType } from "@/shared/types/publishing_types";
 import PublishingTypeBadge from "@/shared/components/Badge/PublishingTypeBadge";
-import { FaPlus, FaBullseye, FaFire, FaCheck } from "react-icons/fa";
+import StreakBadge from "@/shared/components/Badge/StreakBadge";
+import { FaPlus, FaBullseye, FaCheck } from "react-icons/fa";
 
 export function ProgressItem({
   template_id,
@@ -37,12 +38,7 @@ export function ProgressItem({
           {name}
         </span>
         <div className="flex items-center gap-1.5 shrink-0">
-          {streak && streak > 0 ? (
-            <span className="flex items-center gap-1 text-xs font-semibold text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded-md">
-              <FaFire size={11} />
-              <span>{streak}</span>
-            </span>
-          ) : null}
+          <StreakBadge streak={streak} />
           {publishing_type && (
             <PublishingTypeBadge publishing_type={publishing_type} />
           )}

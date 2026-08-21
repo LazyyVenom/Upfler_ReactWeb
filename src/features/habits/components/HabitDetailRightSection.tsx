@@ -2,7 +2,8 @@ import React from "react";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import { HabitTemplateSmall } from "./HabitsRightSection";
 import { useTemplateDataStore } from "../store/habitTemplateStore";
-import { FaFire, FaLightbulb, FaCompass } from "react-icons/fa";
+import { IoFlame } from "react-icons/io5";
+import { FaLightbulb, FaCompass } from "react-icons/fa";
 import { Link } from "react-router-dom";
 
 interface HabitDetailRightSectionProps {
@@ -61,7 +62,7 @@ export const HabitDetailRightSection: React.FC<HabitDetailRightSectionProps> = (
       <RightSideWrapper heading="Habit Building Tips">
         <div className="flex flex-col gap-2.5 w-full text-xs text-ui-text-secondary">
           <div className="flex items-start gap-2.5 p-3 rounded-xl bg-ui-surface border border-ui-border">
-            <FaFire className="text-amber-500 text-sm mt-0.5 shrink-0" />
+            <IoFlame className="text-amber-500/80 dark:text-amber-300/80 text-sm mt-0.5 shrink-0" />
             <div className="flex flex-col gap-0.5">
               <span className="font-semibold text-ui-text text-sm">Never Miss Twice</span>
               <span className="text-xs text-ui-text-muted leading-relaxed">

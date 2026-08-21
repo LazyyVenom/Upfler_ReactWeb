@@ -6,9 +6,9 @@ import FollowButton from "@/shared/components/Button/FollowButton";
 import XpBar from "@/features/gamification/components/XpBar";
 import UnderlineTabs, { type TabItem } from "@/shared/components/Tabs/UnderlineTabs";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
+import StreakBadge from "@/shared/components/Badge/StreakBadge";
 import {
   FaCrown,
-  FaFire,
   FaMedal,
   FaClock,
   FaArrowUp,
@@ -558,10 +558,11 @@ function LeaderboardsMainSection() {
 
                 {/* Right: Streak & Score & Shared FollowButton */}
                 <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-                  <div className="hidden sm:flex items-center gap-1 text-xs text-amber-500 font-semibold bg-amber-500/10 px-2 py-0.5 rounded-lg">
-                    <FaFire size={10} />
-                    <span>{user.streakDays}d</span>
-                  </div>
+                  <StreakBadge
+                    streak={user.streakDays}
+                    suffix="d"
+                    className="hidden sm:inline-flex"
+                  />
 
                   <div className="text-right flex flex-col">
                     <span className="text-xs sm:text-sm font-bold text-ui-text">

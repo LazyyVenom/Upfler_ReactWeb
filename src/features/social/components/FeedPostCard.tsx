@@ -2,8 +2,8 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { IoFlame } from "react-icons/io5";
 import {
-  FaFire,
   FaRocket,
   FaLightbulb,
   FaTrash,
@@ -147,7 +147,7 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
             [
               {
                 type: "fire",
-                icon: <FaFire size={12} />,
+                icon: <IoFlame size={12} />,
                 activeClass: "bg-amber-500/15 text-amber-500 border-amber-500/30",
               },
               {

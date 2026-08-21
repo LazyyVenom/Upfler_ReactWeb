@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { IoFlame } from "react-icons/io5";
-import { FaTrash } from "react-icons/fa";
+import StreakBadge from "@/shared/components/Badge/StreakBadge";
+import { FaTrash, FaShareAlt, FaCheck } from "react-icons/fa";
+import { IoEllipsisVertical } from "react-icons/io5";
 import type { UserHabitProgress } from "@/features/habits/types/habits";
 import { postHabitLog } from "@/features/habits/services/habitLogsApi";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
@@ -43,6 +44,9 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
   const [isRemoving, setIsRemoving] = useState(false);
   const removeHabit = useUserHabitDataStore((s) => s.removeHabit);
 
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
   const itemRef = useRef<HTMLLIElement>(null);
 
   useEffect(() => {
@@ -50,6 +54,18 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
       itemRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
     }
   }, [isHighlighted]);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    }
+    if (menuOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+      return () => document.removeEventListener("mousedown", handleClickOutside);
+    }
+  }, [menuOpen]);
 
   async function handleLogHabit() {
     const numValue = parseFloat(logValue);
@@ -86,6 +102,18 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
       setIsRemoving(false);
     }
   }
+
+  const handleShare = () => {
+    const url = `${window.location.origin}/h/${habit.template_id}`;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => {
+        setCopied(false);
+        setMenuOpen(false);
+      }, 1500);
+    }
+  };
 
   return (
     <>
@@ -194,15 +222,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
                 >
                   {habit.name}
                 </Link>
-                {habit.streak > 0 && (
-                  <span
-                    title={`${habit.streak} Day Streak`}
-                    className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-500 leading-none shrink-0"
-                  >
-                    <IoFlame size={12} />
-                    <span>{habit.streak}</span>
-                  </span>
-                )}
+                <StreakBadge streak={habit.streak} />
               </div>
               <span
                 className={`text-xs font-semibold px-2.5 py-0.5 rounded-md shrink-0 ${
@@ -236,15 +256,56 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
             >
               Log
             </DarkButton>
-            <button
-              type="button"
-              onClick={() => setShowRemoveModal(true)}
-              title="Remove habit from your routine"
-              aria-label="Remove habit"
-              className="p-2 text-ui-text-muted hover:text-ui-danger hover:bg-ui-hover rounded-xl transition-colors cursor-pointer"
-            >
-              <FaTrash size={12} />
-            </button>
+
+            {/* 3-dots Menu with Share & Delete */}
+            <div className="relative" ref={menuRef}>
+              <button
+                type="button"
+                onClick={() => setMenuOpen(!menuOpen)}
+                title="Habit options"
+                aria-label="Habit options"
+                aria-expanded={menuOpen}
+                className={`p-2 text-ui-text-muted hover:text-ui-text hover:bg-ui-hover rounded-xl transition-colors cursor-pointer ${
+                  menuOpen ? "bg-ui-hover text-ui-text" : ""
+                }`}
+              >
+                <IoEllipsisVertical size={16} />
+              </button>
+
+              {menuOpen && (
+                <div className="absolute right-0 top-full mt-1.5 z-30 w-44 rounded-xl border border-ui-border bg-ui-surface p-1 shadow-lg flex flex-col gap-0.5 animate-in fade-in zoom-in-95 duration-100">
+                  <button
+                    type="button"
+                    onClick={handleShare}
+                    className="flex items-center gap-2.5 w-full px-3 py-2 text-xs font-medium rounded-lg text-ui-text hover:bg-ui-hover transition-colors cursor-pointer text-left"
+                  >
+                    {copied ? (
+                      <>
+                        <FaCheck size={11} className="text-emerald-500 shrink-0" />
+                        <span className="text-emerald-500 font-semibold">Link Copied!</span>
+                      </>
+                    ) : (
+                      <>
+                        <FaShareAlt size={11} className="text-ui-text-muted shrink-0" />
+                        <span>Share Habit</span>
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setShowRemoveModal(true);
+                    }}
+                    className="flex items-center gap-2.5 w-full px-3 py-2 text-xs font-medium rounded-lg text-ui-danger hover:bg-ui-danger/10 transition-colors cursor-pointer text-left"
+                  >
+                    <FaTrash size={11} className="shrink-0" />
+                    <span>Delete Habit</span>
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </li>

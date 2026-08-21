@@ -4,9 +4,9 @@ import { useUserHabitDataStore } from "../store/userHabitProgressStore";
 import { DarkButton } from "@/shared/components/Button/Buttons";
 import Modal from "@/shared/components/Modal/Modal";
 import { PublishingType } from "@/shared/types/publishing_types";
+import StreakBadge from "@/shared/components/Badge/StreakBadge";
 import {
   FaLeaf,
-  FaFire,
   FaCheckCircle,
   FaPlus,
   FaCalendarCheck,
@@ -214,15 +214,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
               <FaCalendarCheck className="text-ui-accent text-base" />
               <span>Your Current Progress</span>
             </h2>
-            {Boolean(activeUserHabit.streak && activeUserHabit.streak > 0) && (
-              <div
-                title={`${activeUserHabit.streak} Day Streak`}
-                className="flex items-center gap-1 text-xs text-amber-500 font-semibold bg-amber-500/10 px-2.5 py-0.5 rounded-md border border-amber-500/20"
-              >
-                <FaFire size={12} />
-                <span>{activeUserHabit.streak}</span>
-              </div>
-            )}
+            <StreakBadge streak={activeUserHabit.streak} />
           </div>
 
           {/* Progress Bar */}

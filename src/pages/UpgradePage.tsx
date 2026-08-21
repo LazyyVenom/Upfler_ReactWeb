@@ -12,10 +12,10 @@ import {
   FaChevronDown,
   FaChevronUp,
   FaInfinity,
-  FaFire,
   FaBrain,
   FaChartLine,
 } from "react-icons/fa";
+import { IoFlame } from "react-icons/io5";
 
 type BillingCycle = "monthly" | "annual";
 
@@ -286,8 +286,8 @@ function UpgradeMainSection() {
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="p-4 rounded-2xl bg-ui-surface border border-ui-border flex flex-col gap-2 shadow-2xs">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center text-base">
-              <FaFire />
+            <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center text-lg">
+              <IoFlame />
             </div>
             <h3 className="text-sm font-bold text-ui-text">Streak Freeze Shields</h3>
             <p className="text-xs text-ui-text-muted leading-relaxed">

@@ -1,7 +1,8 @@
 import React from "react";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import { useTasksStore } from "../store/tasksStore";
-import { FaCheckCircle, FaClock, FaFire, FaTasks } from "react-icons/fa";
+import { FaCheckCircle, FaClock, FaTasks } from "react-icons/fa";
+import { IoFlame } from "react-icons/io5";
 
 export const TasksRightSection: React.FC = () => {
   const tasks = useTasksStore((s) => s.tasks);
@@ -53,7 +54,7 @@ export const TasksRightSection: React.FC = () => {
       <RightSideWrapper heading="Execution Strategy">
         <div className="flex flex-col gap-2.5 w-full text-xs text-ui-text-secondary">
           <div className="flex items-start gap-2.5 p-3 rounded-xl bg-ui-surface border border-ui-border">
-            <FaFire className="text-ui-accent text-base mt-0.5 shrink-0" />
+            <IoFlame className="text-ui-accent text-base mt-0.5 shrink-0" />
             <div className="flex flex-col gap-0.5">
               <span className="font-semibold text-ui-text text-sm">Rule of Three</span>
               <span className="text-xs text-ui-text-muted leading-relaxed">

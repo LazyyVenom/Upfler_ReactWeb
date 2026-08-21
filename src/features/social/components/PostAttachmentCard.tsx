@@ -1,11 +1,11 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import {
-  FaFire,
   FaLightbulb,
   FaBullseye,
   FaCheckSquare,
 } from "react-icons/fa";
+import StreakBadge from "@/shared/components/Badge/StreakBadge";
 import type { PostAttachment } from "../types/feed";
 
 export const ATTACHMENT_BASE_CLASS =
@@ -39,15 +39,7 @@ export const PostAttachmentCard: React.FC<PostAttachmentCardProps> = ({
                 {snapshot_data.habit_name}
               </Link>
             )}
-            {snapshot_data?.streak_days !== undefined && snapshot_data.streak_days > 0 && (
-              <span
-                title={`${snapshot_data.streak_days} Day Streak`}
-                className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-500 leading-none shrink-0"
-              >
-                <FaFire size={11} />
-                <span>{snapshot_data.streak_days}</span>
-              </span>
-            )}
+            <StreakBadge streak={snapshot_data?.streak_days} />
           </div>
           <span
             className={`text-xs font-semibold px-2.5 py-0.5 rounded-md shrink-0 ${

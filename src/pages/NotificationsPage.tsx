@@ -6,9 +6,9 @@ import UserAvatar from "@/features/avatar/components/UserAvatar";
 import { DarkButton } from "@/shared/components/Button/Buttons";
 import UnderlineTabs, { type TabItem } from "@/shared/components/Tabs/UnderlineTabs";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
+import { IoFlame } from "react-icons/io5";
 import {
   FaBell,
-  FaFire,
   FaCommentAlt,
   FaTrophy,
   FaUserPlus,
@@ -182,7 +182,7 @@ function NotificationsMainSection() {
   const getNotificationIcon = (type: AppNotification["iconType"]) => {
     switch (type) {
       case "streak":
-        return <FaFire className="text-amber-500" size={10} />;
+        return <IoFlame className="text-amber-500/80 dark:text-amber-300/80" size={11} />;
       case "comment":
         return <FaCommentAlt className="text-blue-500" size={10} />;
       case "trophy":
@@ -359,7 +359,7 @@ function NotificationsRightSection() {
             onClick={() => setStreakWarnings(!streakWarnings)}
           >
             <div className="flex items-center gap-2">
-              <FaFire className="text-amber-500 text-sm" />
+              <IoFlame className="text-amber-500/80 dark:text-amber-300/80 text-sm" />
               <div className="flex flex-col">
                 <span className="font-semibold text-ui-text">Streak Protection</span>
                 <span className="text-[11px] text-ui-text-muted">

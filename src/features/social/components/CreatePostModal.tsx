@@ -10,11 +10,11 @@ import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgress
 import { useGoalsStore } from "@/features/goals/store/goalsStore";
 import { useTasksStore } from "@/features/tasks/store/tasksStore";
 import { useLearningsStore } from "@/features/learnings/store/learningsStore";
+import { IoFlame } from "react-icons/io5";
 import {
   FaBookOpen,
   FaBullseye,
   FaCheckSquare,
-  FaFire,
   FaLightbulb,
   FaGlobeAmericas,
   FaUserFriends,
@@ -415,7 +415,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                       : "bg-ui-surface border-ui-border text-ui-text-muted hover:text-ui-text hover:border-ui-border-bold"
                   }`}
                 >
-                  <FaFire size={11} className={activePicker === "habit" ? "text-amber-400" : "text-amber-500"} />
+                  <IoFlame size={12} className={activePicker === "habit" ? "text-amber-300" : "text-amber-500/80 dark:text-amber-300/80"} />
                   <span>+ Habit</span>
                 </button>
 
@@ -432,7 +432,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                       : "bg-ui-surface border-ui-border text-ui-text-muted hover:text-ui-text hover:border-ui-border-bold"
                   }`}
                 >
-                  <FaLightbulb size={11} className={activePicker === "learning" ? "text-amber-400" : "text-amber-500"} />
+                  <FaLightbulb size={11} className={activePicker === "learning" ? "text-amber-300" : "text-amber-500/80 dark:text-amber-300/80"} />
                   <span>+ Learning</span>
                 </button>
 
@@ -472,7 +472,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
             {activePicker === "habit" && (
               <div className="p-3.5 rounded-xl border border-ui-border bg-ui-surface-raised flex flex-col gap-2.5">
                 <span className="text-sm font-semibold text-ui-text-heading flex items-center gap-1.5">
-                  <FaFire size={12} className="text-amber-500" />
+                  <IoFlame size={13} className="text-amber-500/80 dark:text-amber-300/80" />
                   <span>Attach Habit Check-in</span>
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -704,7 +704,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
 
                   if (att.attachment_type === "HABIT_LOG") {
                     label = `${att.snapshot_data?.habit_name || "Habit"} (${att.snapshot_data?.logged_value || ""} ${att.snapshot_data?.unit || ""})`;
-                    icon = <FaFire size={10} className="text-amber-500" />;
+                    icon = <IoFlame size={12} className="text-amber-500/80 dark:text-amber-300/80" />;
                   } else if (att.attachment_type === "LEARNING") {
                     label = `Learning: ${att.snapshot_data?.title || "Key Takeaway"}`;
                     icon = <FaLightbulb size={10} className="text-amber-500" />;
