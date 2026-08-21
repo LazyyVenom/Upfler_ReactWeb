@@ -15,7 +15,11 @@ import {
   FaShieldAlt,
   FaArrowRight,
   FaTrash,
+  FaChartBar,
 } from "react-icons/fa";
+import { fetchHabitStats } from "@/features/analytics/services/analyticsApi";
+import type { HabitStatsResponse } from "@/features/analytics/types/analytics";
+import HabitHeatmapCalendar from "@/features/analytics/components/HabitHeatmapCalendar";
 
 interface HabitDetailMainSectionProps {
   template: HabitTemplateDetails;
@@ -49,6 +53,16 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
   const [showRemoveModal, setShowRemoveModal] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
   const [removeError, setRemoveError] = useState<string | null>(null);
+
+  // Habit analytics stats for active habit
+  const [habitStats, setHabitStats] = useState<HabitStatsResponse | null>(null);
+
+  React.useEffect(() => {
+    if (!activeUserHabit || !template.id) return;
+    fetchHabitStats(template.id)
+      .then((data) => setHabitStats(data))
+      .catch(() => setHabitStats(null));
+  }, [activeUserHabit, template.id]);
 
   const handleAdoptSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -254,6 +268,22 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
               </DarkButton>
             </form>
           )}
+        </div>
+      )}
+
+      {/* Habit Activity & Heatmap History (if active habit) */}
+      {activeUserHabit && habitStats && (
+        <div className="flex flex-col gap-3 p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-semibold text-ui-text-heading flex items-center gap-2">
+              <FaChartBar className="text-ui-accent text-base" />
+              <span>Activity & Consistency History</span>
+            </h2>
+          </div>
+          <HabitHeatmapCalendar
+            stats={habitStats}
+            unitAbbreviation={template.unit_abbreviation}
+          />
         </div>
       )}
 

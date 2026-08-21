@@ -144,3 +144,45 @@ body,
   --color-ui-danger: var(--ui-danger);
   --color-ui-info: var(--ui-info);
 }
+
+/* ─── Task Jar Drop Animations ─────────────────── */
+@keyframes taskJarDrop {
+  0% {
+    transform: translateY(-90px) scale(0.3);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(4px) scale(1.15);
+  }
+  75% {
+    transform: translateY(-2px) scale(0.95);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes taskJarJiggle {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  25% {
+    transform: rotate(-2deg) scale(1.02);
+  }
+  50% {
+    transform: rotate(2deg) scale(1.02);
+  }
+  75% {
+    transform: rotate(-1deg) scale(1.01);
+  }
+}
+
+.animate-jar-drop {
+  animation: taskJarDrop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.animate-jar-jiggle {
+  animation: taskJarJiggle 0.4s ease-in-out;
+}
