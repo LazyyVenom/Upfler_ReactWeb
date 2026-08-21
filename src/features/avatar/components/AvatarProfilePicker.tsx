@@ -8,8 +8,10 @@ import {
   saveStoredAvatarConfig,
   pixelAvatarToDataUri,
   getRandomPixelAvatar,
+  getDeterministicAvatarConfig,
 } from "../utils/avatarUtils";
 import { fetchMyAvatar, saveMyAvatar } from "../services/avatarApi";
+import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import {
   FaDice,
   FaPencilAlt,
@@ -25,11 +27,16 @@ export const AvatarProfilePicker: React.FC<AvatarProfilePickerProps> = ({
   currentAvatarUrl,
   onAvatarChange,
 }) => {
-  const [config, setConfig] = useState<PixelAvatarConfig>(DEFAULT_AVATAR_CONFIG);
+  const user = useUserDataStore();
+  const [config, setConfig] = useState<PixelAvatarConfig>(() => {
+    const stored = loadStoredAvatarConfig();
+    if (stored) return stored;
+    return DEFAULT_AVATAR_CONFIG;
+  });
   const [isStudioOpen, setIsStudioOpen] = useState(false);
   const [isRandomizing, setIsRandomizing] = useState(false);
 
-  // Hydrate from backend API (or fallback to localStorage)
+  // Hydrate from backend API (or fallback to localStorage / deterministic)
   useEffect(() => {
     fetchMyAvatar()
       .then((res) => {
@@ -45,14 +52,24 @@ export const AvatarProfilePicker: React.FC<AvatarProfilePickerProps> = ({
           }
         } else {
           const stored = loadStoredAvatarConfig();
-          setConfig(stored);
+          if (stored) {
+            setConfig(stored);
+          } else if (user.username) {
+            const deterministic = getDeterministicAvatarConfig(user.username);
+            setConfig(deterministic);
+          }
         }
       })
       .catch(() => {
         const stored = loadStoredAvatarConfig();
-        setConfig(stored);
+        if (stored) {
+          setConfig(stored);
+        } else if (user.username) {
+          const deterministic = getDeterministicAvatarConfig(user.username);
+          setConfig(deterministic);
+        }
       });
-  }, []);
+  }, [user.username]);
 
   const handleSaveFromStudio = (
     newConfig: PixelAvatarConfig,

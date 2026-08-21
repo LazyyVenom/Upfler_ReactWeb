@@ -24,6 +24,7 @@ import {
   EYE_PALETTES,
   HEADWEAR_PALETTES,
   GLASSES_PALETTES,
+  BACKGROUND_PALETTES,
 } from "../data/avatarPresets";
 
 const AVATAR_CONFIG_STORAGE_KEY = "upfler_custom_pixel_avatar";
@@ -211,6 +212,17 @@ export function getDeterministicAvatarConfig(seed: string): PixelAvatarConfig {
   const accessories: FaceAccessory[] = ["none", "none", "none", "blush", "earring", "freckles"];
   const auras: AuraEffect[] = ["none", "none", "none", "sparkles"];
 
+  const backgrounds: BackgroundPattern[] = [
+    "emerald",
+    "sunset",
+    "purple",
+    "ocean",
+    "dark",
+    "slate",
+  ];
+  const selectedBg = backgrounds[(hash >> 24) % backgrounds.length];
+  const bgPalette = BACKGROUND_PALETTES[selectedBg] || BACKGROUND_PALETTES.none;
+
   return {
     skinTone: skinTones[hash % skinTones.length],
     headShape: headShapes[(hash >> 1) % headShapes.length],
@@ -226,10 +238,10 @@ export function getDeterministicAvatarConfig(seed: string): PixelAvatarConfig {
     glasses: glassesList[(hash >> 21) % glassesList.length],
     glassesColor: glassesColors[(hash >> 23) % glassesColors.length],
     accessory: accessories[(hash >> 25) % accessories.length],
-    background: "none",
-    bgColor: "transparent",
+    background: selectedBg,
+    bgColor: bgPalette.base,
     aura: auras[(hash >> 27) % auras.length],
-    displayMode: "standalone",
+    displayMode: "framed",
   };
 }
 
@@ -385,7 +397,17 @@ export function pixelAvatarToSvgMarkup(config: PixelAvatarConfig): string {
     auraMarkup = `<g fill="#ffffff" opacity="0.9"><rect x="3" y="6" width="1" height="2"/><rect x="2" y="7" width="3" height="1"/><rect x="28" y="5" width="1" height="2"/><rect x="27" y="6" width="3" height="1"/><rect x="4" y="24" width="1" height="2"/><rect x="3" y="25" width="3" height="1"/><rect x="27" y="23" width="1" height="2"/><rect x="26" y="24" width="3" height="1"/></g>`;
   }
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="200" height="200" shape-rendering="crispEdges" style="image-rendering:pixelated;">${headMarkup}${accentMarkup}${browsMarkup}${leftEyeMarkup}${rightEyeMarkup}${mouthMarkup}${hairFrontMarkup}${facialHairMarkup}${headwearMarkup}${glassesMarkup}${auraMarkup}</svg>`;
+  // Background
+  const bg =
+    (config.background && BACKGROUND_PALETTES[config.background]) ||
+    BACKGROUND_PALETTES.none;
+  const bgColor =
+    config.bgColor && config.bgColor !== "transparent"
+      ? config.bgColor
+      : bg.base;
+  const bgMarkup = `<rect width="32" height="32" fill="${bgColor}"/>`;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="200" height="200" shape-rendering="crispEdges" style="image-rendering:pixelated;">${bgMarkup}${headMarkup}${accentMarkup}${browsMarkup}${leftEyeMarkup}${rightEyeMarkup}${mouthMarkup}${hairFrontMarkup}${facialHairMarkup}${headwearMarkup}${glassesMarkup}${auraMarkup}</svg>`;
 }
 
 /**

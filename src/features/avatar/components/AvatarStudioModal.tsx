@@ -17,6 +17,7 @@ import type {
   Glasses,
   GlassesColor,
   FaceAccessory,
+  BackgroundPattern,
   AuraEffect,
   AvatarManifestResponse,
 } from "../types/avatar";
@@ -27,6 +28,7 @@ import {
   EYE_PALETTES,
   HEADWEAR_PALETTES,
   GLASSES_PALETTES,
+  BACKGROUND_PALETTES,
 } from "../data/avatarPresets";
 import {
   getRandomPixelAvatar,
@@ -122,6 +124,13 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
   const [manifest, setManifest] = useState<AvatarManifestResponse | null>(null);
   const [lockNotice, setLockNotice] = useState<string | null>(null);
 
+  // Synchronize config with currently selected avatar whenever modal opens
+  useEffect(() => {
+    if (isOpen && initialConfig) {
+      setConfig({ ...initialConfig });
+    }
+  }, [isOpen, initialConfig]);
+
   // Fetch live asset manifest with unlock criteria
   useEffect(() => {
     if (isOpen) {
@@ -171,6 +180,7 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
     slug: string,
     key: K,
     value: PixelAvatarConfig[K],
+    extraUpdates?: Partial<PixelAvatarConfig>,
   ) => {
     const unlockInfo = checkUnlock(slot, slug);
     if (!unlockInfo.isUnlocked) {
@@ -178,7 +188,11 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
       setTimeout(() => setLockNotice(null), 3000);
       return;
     }
-    setConfig((prev) => ({ ...prev, [key]: value }));
+    setConfig((prev) => ({
+      ...prev,
+      [key]: value,
+      ...extraUpdates,
+    }));
   };
 
   const handleRandomize = () => {
@@ -189,7 +203,11 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
   };
 
   const handleReset = () => {
-    setConfig(DEFAULT_AVATAR_CONFIG);
+    if (initialConfig) {
+      setConfig({ ...initialConfig });
+    } else {
+      setConfig(DEFAULT_AVATAR_CONFIG);
+    }
   };
 
   const handleSave = () => {
@@ -273,6 +291,15 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
     { id: "vrVisor", label: "Visor" },
   ];
 
+  const backgroundOptions: { id: BackgroundPattern; label: string }[] = [
+    { id: "ocean", label: "Ocean" },
+    { id: "emerald", label: "Emerald" },
+    { id: "sunset", label: "Sunset" },
+    { id: "purple", label: "Purple" },
+    { id: "dark", label: "Midnight" },
+    { id: "slate", label: "Slate" },
+  ];
+
   const auraOptions: { id: AuraEffect; label: string }[] = [
     { id: "none", label: "None" },
     { id: "sparkles", label: "Sparkles" },
@@ -283,7 +310,7 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
     { key: "expression" as const, label: "Expression" },
     { key: "hair" as const, label: "Hair" },
     { key: "headwear" as const, label: "Hats" },
-    { key: "backdrop" as const, label: "Aura" },
+    { key: "backdrop" as const, label: "Backdrop" },
   ];
 
   return (
@@ -341,8 +368,8 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
           {/* Left Stage: Clean Avatar Showcase Card */}
           <div className="w-full md:w-[210px] bg-ui-surface-raised border-b md:border-b-0 md:border-r border-ui-border p-4 flex flex-col items-center justify-between gap-3 shrink-0">
             <div className="flex flex-col items-center gap-2.5 w-full my-auto">
-              <div className="w-[154px] h-[154px] rounded-2xl border border-ui-border bg-ui-surface-inset shadow-xs flex items-center justify-center p-2">
-                <PixelAvatarSvg config={config} size={138} />
+              <div className="w-[148px] h-[148px] rounded-full overflow-hidden border-2 border-ui-border-bold/50 bg-ui-surface-inset shadow-md flex items-center justify-center p-0">
+                <PixelAvatarSvg config={config} size={148} />
               </div>
             </div>
 
@@ -1000,11 +1027,59 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                 </div>
               )}
 
-              {/* TAB 5: AURA & EFFECTS */}
+              {/* TAB 5: BACKDROP & AURA */}
               {activeTab === "backdrop" && (
                 <div className="flex flex-col gap-3.5">
-                  {/* Aura Effect */}
+                  {/* Background Theme */}
                   <div className="flex flex-col gap-1.5">
+                    <div className="flex items-center gap-2">
+                      <label className="text-xs font-semibold text-ui-text-heading">
+                        Background Theme
+                      </label>
+                      <span className="text-[11px] text-ui-text-muted">
+                        {BACKGROUND_PALETTES[config.background]?.label}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {backgroundOptions.map((opt) => {
+                        const isSelected = config.background === opt.id;
+                        const unlockInfo = checkUnlock("background", opt.id);
+                        return (
+                          <OptionTile
+                            key={opt.id}
+                            label={opt.label}
+                            isSelected={isSelected}
+                            isUnlocked={unlockInfo.isUnlocked}
+                            unlockBadge={unlockInfo.badge}
+                            onClick={() =>
+                              handleSelectOption(
+                                "background",
+                                opt.id,
+                                "background",
+                                opt.id,
+                                {
+                                  bgColor:
+                                    BACKGROUND_PALETTES[opt.id]?.base ||
+                                    "#27272a",
+                                },
+                              )
+                            }
+                          >
+                            <div
+                              className="w-5 h-5 rounded-full border border-white/20 shadow-xs"
+                              style={{
+                                backgroundColor:
+                                  BACKGROUND_PALETTES[opt.id]?.base || "#27272a",
+                              }}
+                            />
+                          </OptionTile>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Aura Effect */}
+                  <div className="flex flex-col gap-1.5 pt-3 border-t border-ui-border">
                     <label className="text-xs font-semibold text-ui-text-heading">
                       Aura Effects
                     </label>

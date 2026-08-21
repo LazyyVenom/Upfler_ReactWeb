@@ -6,6 +6,7 @@ import {
   EYE_PALETTES,
   HEADWEAR_PALETTES,
   GLASSES_PALETTES,
+  BACKGROUND_PALETTES,
 } from "../data/avatarPresets";
 
 interface PixelAvatarSvgProps {
@@ -665,6 +666,17 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
     return null;
   };
 
+  const renderBackground = () => {
+    const bg =
+      (config.background && BACKGROUND_PALETTES[config.background]) ||
+      BACKGROUND_PALETTES.none;
+    const bgColor =
+      config.bgColor && config.bgColor !== "transparent"
+        ? config.bgColor
+        : bg.base;
+    return <rect width="32" height="32" fill={bgColor} />;
+  };
+
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -675,6 +687,7 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
       shapeRendering="crispEdges"
       style={{ imageRendering: "pixelated" }}
     >
+      {renderBackground()}
       {renderHeadAndSkin()}
       {renderAccessory()}
       {renderEyesAndBrows()}

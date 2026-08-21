@@ -5,6 +5,7 @@ import type {
   EyeColor,
   HeadwearColor,
   GlassesColor,
+  BackgroundPattern,
 } from "../types/avatar";
 
 export const SKIN_PALETTES: Record<
@@ -121,6 +122,19 @@ export const GLASSES_PALETTES: Record<
   silver: { frame: "#94a3b8", lens: "#475569", glint: "#f8fafc", label: "Retro Silver" },
 };
 
+export const BACKGROUND_PALETTES: Record<
+  BackgroundPattern,
+  { base: string; accent: string; label: string }
+> = {
+  emerald: { base: "#064e3b", accent: "#059669", label: "Emerald Green" },
+  sunset: { base: "#7c2d12", accent: "#ea580c", label: "Sunset Orange" },
+  purple: { base: "#581c87", accent: "#9333ea", label: "Royal Purple" },
+  ocean: { base: "#075985", accent: "#0284c7", label: "Deep Ocean" },
+  dark: { base: "#18181b", accent: "#3f3f46", label: "Midnight Zinc" },
+  slate: { base: "#334155", accent: "#64748b", label: "Steel Slate" },
+  none: { base: "#27272a", accent: "#3f3f46", label: "Neutral Slate" },
+};
+
 export const DEFAULT_AVATAR_CONFIG: PixelAvatarConfig = {
   skinTone: "peach",
   headShape: "classic",
@@ -137,7 +151,8 @@ export const DEFAULT_AVATAR_CONFIG: PixelAvatarConfig = {
   glassesColor: "black",
   accessory: "none",
   background: "none",
-  bgColor: "transparent",
+  bgColor: "#27272a",
   aura: "none",
-  displayMode: "standalone",
+  displayMode: "framed",
 };
+
