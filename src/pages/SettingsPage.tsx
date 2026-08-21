@@ -7,6 +7,7 @@ import Modal from "@/shared/components/Modal/Modal";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import AvatarProfilePicker from "@/features/avatar/components/AvatarProfilePicker";
 import { DarkButton, OutlineButton } from "@/shared/components/Button/Buttons";
+import PageHeader from "@/shared/components/PageHeader/PageHeader";
 import {
   FaPalette,
   FaUser,
@@ -93,25 +94,25 @@ function SettingsMainSection() {
 
   return (
     <div className="w-full flex flex-col gap-6">
-      {/* Top Title & Save Button */}
-      <div className="flex items-center justify-between gap-4 pb-1 border-b border-ui-border">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-ui-text-heading">Settings</h1>
-          <p className="text-sm text-ui-text-muted mt-0.5">
-            Manage your profile details, focus interests, appearance, and account configurations.
-          </p>
-        </div>
-        <DarkButton onClick={handleSave} className="flex items-center gap-1.5 shrink-0 cursor-pointer text-sm font-semibold">
-          {savedSuccess ? (
-            <>
-              <FaCheck className="text-emerald-400" />
-              <span>Saved!</span>
-            </>
-          ) : (
-            "Save Changes"
-          )}
-        </DarkButton>
-      </div>
+      {/* Page Header */}
+      <PageHeader
+        title="Settings"
+        actions={
+          <DarkButton
+            onClick={handleSave}
+            className="flex items-center gap-1.5 shrink-0 cursor-pointer text-xs sm:text-sm font-semibold"
+          >
+            {savedSuccess ? (
+              <>
+                <FaCheck className="text-emerald-400" />
+                <span>Saved!</span>
+              </>
+            ) : (
+              "Save Changes"
+            )}
+          </DarkButton>
+        }
+      />
 
       {/* Profile & Bio Section */}
       <div className="p-5 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-4 shadow-2xs">

@@ -13,14 +13,14 @@ function OtherPageLayout() {
         {/* Top Navigation Bar */}
         <header className="w-full shrink-0 flex items-center justify-between px-5 py-2.5 rounded-2xl border border-ui-border bg-ui-surface shadow-2xs">
           <Link
-            to="/dashboard"
+            to="/home"
             className="flex items-center gap-2 text-xs font-medium text-ui-text-muted hover:text-ui-text p-1.5 rounded-xl hover:bg-ui-hover transition-colors"
           >
             <FaArrowLeft size={11} />
-            <span>Dashboard</span>
+            <span>Home</span>
           </Link>
 
-          <Link to="/dashboard" className="flex items-center gap-2 group">
+          <Link to="/home" className="flex items-center gap-2 group">
             <img
               src={theme === "dark" ? upflerIconLight : upflerIconDark}
               alt="UpFler Logo"

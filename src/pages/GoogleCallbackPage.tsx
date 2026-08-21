@@ -23,7 +23,7 @@ const GoogleCallbackPage = () => {
       localStorage.setItem("refresh_token", refresh_token);
       setAccessToken(access_token);
       setRefreshToken(refresh_token);
-      navigate("/dashboard", { replace: true });
+      navigate("/home", { replace: true });
     } else {
       navigate("/login", { replace: true });
     }

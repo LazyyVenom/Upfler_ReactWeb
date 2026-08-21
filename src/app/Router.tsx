@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from "react";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
 import { PublicOnlyRoute } from "@/core/guards/PublicOnlyRoute";
 import { ProtectedRoute } from "@/core/guards/ProtectedRoute";
 import ErrorBoundary from "@/shared/components/ErrorBoundary/ErrorBoundary";
@@ -65,7 +65,11 @@ export function Router() {
             </Route>
             <Route element={<ProtectedRoute />}>
               <Route element={<DashboardLayout />}>
-                <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/home" element={<DashboardPage />} />
+                <Route
+                  path="/dashboard"
+                  element={<Navigate to="/home" replace />}
+                />
                 <Route path="/habits" element={<HabitTemplatePage />}>
                   <Route path="create" element={<HabitTemplateCreateModal />} />
                   <Route path=":habit_id" element={<HabitTemplateModal />} />

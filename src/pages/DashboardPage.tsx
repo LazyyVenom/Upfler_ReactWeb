@@ -28,10 +28,13 @@ function DashboardRightSection() {
 
 function DashboardPage() {
   return (
-    <DashboardBase
-      main={<DashboardMainSection />}
-      right={<DashboardRightSection />}
-    />
+    <>
+      <title>Home &middot; UpFler</title>
+      <DashboardBase
+        main={<DashboardMainSection />}
+        right={<DashboardRightSection />}
+      />
+    </>
   );
 }
 

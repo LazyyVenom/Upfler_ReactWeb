@@ -1,8 +1,11 @@
 import { useState, useEffect } from "react";
 import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
+import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
+import UnderlineTabs, { type TabItem } from "@/shared/components/Tabs/UnderlineTabs";
+import PageHeader from "@/shared/components/PageHeader/PageHeader";
 import { useLearningsStore } from "@/features/learnings/store/learningsStore";
 import { DarkButton } from "@/shared/components/Button/Buttons";
-import { FaLightbulb, FaPlus, FaTrash, FaGraduationCap } from "react-icons/fa";
+import { FaLightbulb, FaPlus, FaTrash } from "react-icons/fa";
 
 function LearningsMainSection() {
   const learnings = useLearningsStore((s) => s.learnings);
@@ -44,49 +47,52 @@ function LearningsMainSection() {
       ? learnings
       : learnings.filter((l) => l.category === selectedCategory);
 
+  const categoryTabs: TabItem<string>[] = [
+    { key: "all", label: "All Learnings", count: learnings.length },
+    ...categories.map((cat) => ({
+      key: cat,
+      label: `#${cat}`,
+      count: learnings.filter((l) => l.category === cat).length,
+    })),
+  ];
+
   return (
-    <div className="w-full flex flex-col gap-5">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-ui-border pb-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-ui-text-heading flex items-center gap-2">
-            <FaGraduationCap className="text-ui-accent" />
-            <span>Learnings & Principles</span>
-          </h1>
-          <p className="text-sm text-ui-text-muted mt-0.5">
-            Your personal repository of insights, core takeaways, and mental models.
-          </p>
-        </div>
-        <DarkButton onClick={() => setIsCreating(!isCreating)}>
-          <FaPlus className="mr-1.5 text-xs" />
-          <span>{isCreating ? "Cancel" : "Add Learning"}</span>
-        </DarkButton>
-      </div>
+    <div className="w-full flex flex-col gap-4">
+      {/* Page Header */}
+      <PageHeader
+        title="Learnings"
+        actions={
+          <DarkButton onClick={() => setIsCreating(!isCreating)}>
+            <FaPlus className="mr-1.5 text-xs" />
+            <span>{isCreating ? "Cancel" : "Add Learning"}</span>
+          </DarkButton>
+        }
+      />
 
       {/* Inline Create Form */}
       {isCreating && (
         <form
           onSubmit={handleSubmit}
-          className="p-5 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-3.5"
+          className="p-4 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-3 shadow-2xs"
         >
-          <span className="text-sm font-semibold text-ui-text-heading flex items-center gap-1.5">
-            <FaLightbulb size={13} className="text-amber-500" /> New Key Principle / Takeaway
+          <span className="text-xs sm:text-sm font-semibold text-ui-text-heading flex items-center gap-1.5">
+            <FaLightbulb size={13} className="text-amber-500" /> New Learning Takeaway
           </span>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <input
               type="text"
               required
               placeholder="Topic / Title (e.g. Distributed Consensus)"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="px-3.5 py-2.5 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent"
+              className="px-3.5 py-2 text-xs sm:text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent"
             />
             <input
               type="text"
               placeholder="Category tag (e.g. System Design, Health)"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="px-3.5 py-2.5 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent"
+              className="px-3.5 py-2 text-xs sm:text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent"
             />
           </div>
           <textarea
@@ -95,7 +101,7 @@ function LearningsMainSection() {
             placeholder="What is the core insight, takeaway, or lesson you learned?"
             value={takeaway}
             onChange={(e) => setTakeaway(e.target.value)}
-            className="px-3.5 py-2.5 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent resize-none leading-relaxed"
+            className="px-3.5 py-2 text-xs sm:text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent resize-none leading-relaxed"
           />
           <div className="flex justify-end gap-2 pt-1">
             <button
@@ -105,61 +111,42 @@ function LearningsMainSection() {
             >
               Cancel
             </button>
-            <DarkButton type="submit" className="text-sm font-semibold">Save Learning</DarkButton>
+            <DarkButton type="submit" className="text-xs font-semibold">
+              Save Learning
+            </DarkButton>
           </div>
         </form>
       )}
 
-      {/* Category Pills Filter */}
+      {/* Shared UnderlineTabs for Categories */}
       {categories.length > 0 && (
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <button
-            type="button"
-            onClick={() => setSelectedCategory("all")}
-            className={`px-3.5 py-1.5 text-xs rounded-xl font-medium transition-all cursor-pointer ${
-              selectedCategory === "all"
-                ? "bg-ui-bold text-ui-text-inverse font-semibold shadow-2xs"
-                : "bg-ui-surface-raised border border-ui-border text-ui-text-muted hover:text-ui-text"
-            }`}
-          >
-            All ({learnings.length})
-          </button>
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setSelectedCategory(cat)}
-              className={`px-3.5 py-1.5 text-xs rounded-xl font-medium transition-all cursor-pointer ${
-                selectedCategory === cat
-                  ? "bg-ui-bold text-ui-text-inverse font-semibold shadow-2xs"
-                  : "bg-ui-surface-raised border border-ui-border text-ui-text-muted hover:text-ui-text"
-              }`}
-            >
-              #{cat}
-            </button>
-          ))}
-        </div>
+        <UnderlineTabs<string>
+          tabs={categoryTabs}
+          activeKey={selectedCategory}
+          onChange={setSelectedCategory}
+          size="sm"
+        />
       )}
 
       {/* List of Learnings */}
       {loading && learnings.length === 0 ? (
-        <div className="py-12 text-center text-sm text-ui-text-muted">
+        <div className="py-12 text-center text-xs text-ui-text-muted">
           Loading learnings...
         </div>
       ) : filteredLearnings.length > 0 ? (
-        <div className="grid grid-cols-1 gap-3">
+        <div className="grid grid-cols-1 gap-2.5">
           {filteredLearnings.map((item) => (
             <div
               key={item.id}
-              className="p-5 rounded-2xl border border-ui-border bg-ui-surface-raised hover:border-ui-border-bold transition-all flex flex-col gap-2.5 shadow-2xs group"
+              className="p-4 rounded-2xl border border-ui-border bg-ui-surface-raised hover:border-ui-border-bold transition-all flex flex-col gap-2 shadow-2xs group"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-semibold text-base text-ui-text-heading">
+                  <span className="font-semibold text-sm sm:text-base text-ui-text-heading">
                     {item.title}
                   </span>
                   {item.category && (
-                    <span className="text-xs px-2.5 py-0.5 rounded-md bg-ui-surface text-ui-text-muted border border-ui-border font-medium">
+                    <span className="text-[11px] px-2 py-0.5 rounded-md bg-ui-surface text-ui-text-muted border border-ui-border font-medium">
                       #{item.category}
                     </span>
                   )}
@@ -167,32 +154,32 @@ function LearningsMainSection() {
                 <button
                   type="button"
                   onClick={() => deleteLearning(item.id)}
-                  className="p-1.5 text-ui-text-muted hover:text-ui-danger hover:bg-ui-hover rounded-lg transition-colors cursor-pointer opacity-0 group-hover:opacity-100"
+                  className="p-1.5 text-ui-text-muted hover:text-ui-danger hover:bg-ui-hover rounded-lg transition-colors cursor-pointer opacity-70 group-hover:opacity-100"
                   title="Delete learning"
                 >
-                  <FaTrash size={12} />
+                  <FaTrash size={11} />
                 </button>
               </div>
-              <p className="text-sm sm:text-base text-ui-text-secondary leading-relaxed whitespace-pre-wrap italic pl-3 border-l-2 border-ui-border-bold">
+              <p className="text-xs sm:text-sm text-ui-text-secondary leading-relaxed whitespace-pre-wrap italic pl-3 border-l-2 border-ui-border-bold">
                 "{item.takeaway}"
               </p>
-              <span className="text-xs text-ui-text-faded pt-1">
+              <span className="text-[11px] text-ui-text-faded pt-0.5">
                 Saved {new Date(item.created_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
               </span>
             </div>
           ))}
         </div>
       ) : (
-        <div className="w-full rounded-2xl border border-ui-border bg-ui-surface-raised p-10 flex flex-col items-center justify-center text-center gap-3">
+        <div className="w-full rounded-2xl border border-ui-border bg-ui-surface-raised p-10 flex flex-col items-center justify-center text-center gap-2.5">
           <div className="w-12 h-12 rounded-2xl bg-ui-surface border border-ui-border flex items-center justify-center text-xl text-amber-500">
             <FaLightbulb />
           </div>
-          <div className="flex flex-col gap-1">
-            <h3 className="font-semibold text-base text-ui-text-heading">
+          <div className="flex flex-col gap-0.5">
+            <h3 className="font-semibold text-sm text-ui-text-heading">
               No learnings recorded yet
             </h3>
-            <p className="text-sm text-ui-text-muted max-w-sm">
-              Capture principles and insights as you study, work, and build habits. You can also attach them directly to your social posts!
+            <p className="text-xs text-ui-text-muted max-w-sm">
+              Capture insights and takeaways as you study, work, and build habits. You can also attach them directly to your social posts!
             </p>
           </div>
           <DarkButton onClick={() => setIsCreating(true)}>
@@ -207,26 +194,28 @@ function LearningsMainSection() {
 function LearningsRightSection() {
   const learnings = useLearningsStore((s) => s.learnings);
   return (
-    <div className="flex flex-col gap-4">
-      <div className="p-4 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-2">
-        <span className="text-sm font-semibold text-ui-text-heading">
-          Learning Library Stats
-        </span>
-        <div className="flex items-center justify-between text-sm text-ui-text-muted">
-          <span>Total Insights</span>
-          <span className="font-bold text-base text-ui-text">{learnings.length}</span>
+    <div className="flex flex-col gap-4 w-full">
+      <RightSideWrapper heading="Learning Library" maxHeight="none">
+        <div className="flex flex-col gap-2.5 text-xs w-full">
+          <div className="p-3 rounded-xl border border-ui-border bg-ui-surface-raised flex items-center justify-between">
+            <span className="text-ui-text-muted font-medium">Total Insights</span>
+            <span className="font-bold text-sm text-ui-text">{learnings.length}</span>
+          </div>
         </div>
-      </div>
+      </RightSideWrapper>
     </div>
   );
 }
 
 function LearningsPage() {
   return (
-    <DashboardBase
-      main={<LearningsMainSection />}
-      right={<LearningsRightSection />}
-    />
+    <>
+      <title>Learnings &middot; UpFler</title>
+      <DashboardBase
+        main={<LearningsMainSection />}
+        right={<LearningsRightSection />}
+      />
+    </>
   );
 }
 

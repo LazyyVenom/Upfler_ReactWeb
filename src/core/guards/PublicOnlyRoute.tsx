@@ -5,7 +5,7 @@ export function PublicOnlyRoute() {
   const accessToken = useAuthStore((state) => state.accessToken);
 
   if (accessToken) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to="/home" replace />;
   }
 
   return <Outlet />;

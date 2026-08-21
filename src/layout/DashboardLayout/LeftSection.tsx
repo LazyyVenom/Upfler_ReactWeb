@@ -58,7 +58,7 @@ function LeftSection() {
       <LogoTitle />
       <SearchInspiration />
       <nav className="flex flex-col gap-1 px-3 py-1 flex-1 overflow-y-auto">
-        <SideBarElement title="Home" link="/dashboard" icon={<FaHome />} />
+        <SideBarElement title="Home" link="/home" icon={<FaHome />} />
         <SideBarElement title="Your Habits" link="/habits" icon={<FaLeaf />} />
         <SideBarElement title="Tasks" link="/tasks" icon={<FaTasks />} />
         <SideBarElement
