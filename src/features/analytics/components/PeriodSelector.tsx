@@ -1,5 +1,13 @@
 import { useAnalyticsStore } from "@/features/analytics/store/analyticsStore";
 import { Dropdown, type DropdownOption } from "@/shared/components/Dropdown";
+import { SegmentedToggle, type SegmentedToggleOption } from "@/shared/components/Tabs";
+
+type PeriodMode = "YEAR" | "MONTH";
+
+const PERIOD_OPTIONS: SegmentedToggleOption<PeriodMode>[] = [
+  { key: "YEAR", label: "Year" },
+  { key: "MONTH", label: "Month" },
+];
 
 const MONTHS: DropdownOption<number>[] = [
   { value: 1, label: "Jan" },
@@ -27,36 +35,24 @@ function PeriodSelector() {
   const setPeriod = useAnalyticsStore((s) => s.setPeriod);
 
   const isYearView = period.month === null;
+  const currentMode: PeriodMode = isYearView ? "YEAR" : "MONTH";
+
+  const handleModeChange = (mode: PeriodMode) => {
+    if (mode === "YEAR") {
+      setPeriod({ year: period.year, month: null });
+    } else {
+      setPeriod({ year: period.year, month: new Date().getMonth() + 1 });
+    }
+  };
 
   return (
     <div className="flex items-center gap-2 shrink-0 flex-wrap">
       {/* Year / Month Mode Toggle */}
-      <div className="flex items-center gap-1.5 p-1 rounded-xl bg-ui-surface-raised border border-ui-border">
-        <button
-          type="button"
-          onClick={() => setPeriod({ year: period.year, month: null })}
-          className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-            isYearView
-              ? "bg-ui-bold text-ui-text-inverse shadow-xs"
-              : "text-ui-text-muted hover:text-ui-text"
-          }`}
-        >
-          Year
-        </button>
-        <button
-          type="button"
-          onClick={() =>
-            setPeriod({ year: period.year, month: new Date().getMonth() + 1 })
-          }
-          className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-            !isYearView
-              ? "bg-ui-bold text-ui-text-inverse shadow-xs"
-              : "text-ui-text-muted hover:text-ui-text"
-          }`}
-        >
-          Month
-        </button>
-      </div>
+      <SegmentedToggle<PeriodMode>
+        options={PERIOD_OPTIONS}
+        activeKey={currentMode}
+        onChange={handleModeChange}
+      />
 
       {/* Year Dropdown */}
       <Dropdown<number>

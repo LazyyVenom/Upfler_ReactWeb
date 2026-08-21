@@ -10,7 +10,6 @@ const JAR_CAPACITY = 50;
 const TaskJarWidget: React.FC = () => {
   const tasks = useTasksStore((s) => s.tasks);
   const [showCollectionModal, setShowCollectionModal] = useState(false);
-  const [testOffset, setTestOffset] = useState<number>(0);
 
   // Drop animation states
   const [isDropping, setIsDropping] = useState(false);
@@ -20,7 +19,7 @@ const TaskJarWidget: React.FC = () => {
   const [isCollectionHighlighted, setIsCollectionHighlighted] = useState(false);
 
   const completedTasks = tasks.filter((t) => t.completed);
-  const totalCompleted = completedTasks.length + testOffset;
+  const totalCompleted = completedTasks.length;
 
   // Visual state to display 50/50 full jar before the reset
   const [displayTotal, setDisplayTotal] = useState<number>(totalCompleted);
@@ -272,56 +271,6 @@ const TaskJarWidget: React.FC = () => {
 
             {/* Jar Base Border */}
             <div className="w-22 h-0.5 bg-ui-border rounded-full -mt-0.5" />
-          </div>
-
-          {/* Testing Simulator Controls */}
-          <div className="flex flex-col gap-1.5 w-full pt-2 border-t border-ui-border">
-            <div className="flex items-center justify-between text-[10px] text-ui-text-muted px-0.5">
-              <span className="font-semibold uppercase tracking-wider text-[9px]">Test Jar Fill</span>
-              {testOffset > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setTestOffset(0)}
-                  className="text-ui-danger hover:underline font-semibold cursor-pointer"
-                >
-                  Reset
-                </button>
-              )}
-            </div>
-            <div className="grid grid-cols-4 gap-1">
-              <button
-                type="button"
-                onClick={() => setTestOffset((prev) => prev + 1)}
-                className="py-1 px-1.5 text-[10px] font-semibold rounded-lg bg-ui-surface border border-ui-border hover:border-ui-accent hover:bg-ui-hover text-ui-text transition-all cursor-pointer shadow-2xs"
-                title="Add 1 completed task"
-              >
-                +1
-              </button>
-              <button
-                type="button"
-                onClick={() => setTestOffset((prev) => prev + 10)}
-                className="py-1 px-1.5 text-[10px] font-semibold rounded-lg bg-ui-surface border border-ui-border hover:border-ui-accent hover:bg-ui-hover text-ui-text transition-all cursor-pointer shadow-2xs"
-                title="Add 10 completed tasks"
-              >
-                +10
-              </button>
-              <button
-                type="button"
-                onClick={() => setTestOffset((prev) => prev + 25)}
-                className="py-1 px-1.5 text-[10px] font-semibold rounded-lg bg-ui-surface border border-ui-border hover:border-ui-accent hover:bg-ui-hover text-ui-text transition-all cursor-pointer shadow-2xs"
-                title="Add 25 completed tasks"
-              >
-                +25
-              </button>
-              <button
-                type="button"
-                onClick={() => setTestOffset((prev) => prev + 50)}
-                className="py-1 px-1.5 text-[10px] font-semibold rounded-lg bg-ui-accent/15 border border-ui-accent/30 hover:bg-ui-accent hover:text-white text-ui-accent transition-all cursor-pointer shadow-2xs"
-                title="Add 50 completed tasks (Seal full jar)"
-              >
-                +50
-              </button>
-            </div>
           </div>
         </div>
       </RightSideWrapper>

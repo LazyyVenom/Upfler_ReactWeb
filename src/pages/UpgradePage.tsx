@@ -3,6 +3,7 @@ import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import { DarkButton, OutlineButton } from "@/shared/components/Button/Buttons";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
+import { SegmentedToggle } from "@/shared/components/Tabs";
 import {
   FaStar,
   FaCheck,
@@ -130,33 +131,25 @@ function UpgradeMainSection() {
       <PageHeader
         title="Upgrade"
         actions={
-          <div className="flex items-center gap-1.5 bg-ui-surface border border-ui-border p-1 rounded-xl shadow-2xs">
-            <button
-              type="button"
-              onClick={() => setBillingCycle("monthly")}
-              className={`px-3 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
-                billingCycle === "monthly"
-                  ? "bg-ui-bold text-ui-text-inverse shadow-2xs"
-                  : "text-ui-text-muted hover:text-ui-text"
-              }`}
-            >
-              Monthly
-            </button>
-            <button
-              type="button"
-              onClick={() => setBillingCycle("annual")}
-              className={`px-3 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center gap-1 ${
-                billingCycle === "annual"
-                  ? "bg-ui-bold text-ui-text-inverse shadow-2xs"
-                  : "text-ui-text-muted hover:text-ui-text"
-              }`}
-            >
-              <span>Annual</span>
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-emerald-500 text-white shadow-2xs">
-                -33%
-              </span>
-            </button>
-          </div>
+          <SegmentedToggle<BillingCycle>
+            options={[
+              { key: "monthly", label: "Monthly" },
+              {
+                key: "annual",
+                label: (
+                  <span className="flex items-center gap-1.5">
+                    <span>Annual</span>
+                    <span className="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-emerald-500 text-white shadow-2xs">
+                      -33%
+                    </span>
+                  </span>
+                ),
+              },
+            ]}
+            activeKey={billingCycle}
+            onChange={setBillingCycle}
+            size="sm"
+          />
         }
       />
 

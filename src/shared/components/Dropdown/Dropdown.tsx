@@ -84,12 +84,12 @@ function Dropdown<T extends string | number = string>({
         aria-expanded={isOpen}
         className={`w-full flex items-center justify-between gap-2.5 bg-ui-surface border transition-all cursor-pointer shadow-xs select-none ${sizeClasses} ${
           isOpen
-            ? "border-ui-accent ring-2 ring-ui-accent/20 text-ui-text"
+            ? "border-ui-border-bold ring-1 ring-ui-border-bold text-ui-text"
             : "border-ui-border hover:border-ui-border-bold text-ui-text"
         } ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
       >
         <div className="flex items-center gap-2 min-w-0 truncate">
-          {icon && <span className="text-ui-accent shrink-0">{icon}</span>}
+          {icon && <span className="text-ui-text-muted shrink-0">{icon}</span>}
           {selectedOption?.icon && (
             <span className="shrink-0">{selectedOption.icon}</span>
           )}
@@ -101,7 +101,7 @@ function Dropdown<T extends string | number = string>({
         <FaChevronDown
           className={`text-ui-text-muted transition-transform duration-200 shrink-0 ${
             size === "sm" ? "text-[10px]" : "text-xs"
-          } ${isOpen ? "rotate-180 text-ui-accent" : ""}`}
+          } ${isOpen ? "rotate-180" : ""}`}
         />
       </button>
 

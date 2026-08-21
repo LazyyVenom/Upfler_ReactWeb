@@ -4,7 +4,7 @@ import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import UserAvatar from "@/features/avatar/components/UserAvatar";
 import FollowButton from "@/shared/components/Button/FollowButton";
 import XpBar from "@/features/gamification/components/XpBar";
-import UnderlineTabs, { type TabItem } from "@/shared/components/Tabs/UnderlineTabs";
+import { UnderlineTabs, SegmentedToggle, type TabItem } from "@/shared/components/Tabs";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
 import StreakBadge from "@/shared/components/Badge/StreakBadge";
 import {
@@ -335,28 +335,16 @@ function LeaderboardsMainSection() {
       <PageHeader
         title="Leaderboards"
         actions={
-          <div className="flex items-center bg-ui-surface border border-ui-border p-1 rounded-xl shrink-0">
-            {(
-              [
-                { id: "this_week", label: "This Week" },
-                { id: "this_month", label: "This Month" },
-                { id: "all_time", label: "All Time" },
-              ] as const
-            ).map((tf) => (
-              <button
-                key={tf.id}
-                type="button"
-                onClick={() => setTimeFrame(tf.id)}
-                className={`px-3 py-1 text-xs rounded-lg font-medium transition-all cursor-pointer ${
-                  timeFrame === tf.id
-                    ? "bg-ui-bold text-ui-text-inverse font-semibold shadow-2xs"
-                    : "text-ui-text-muted hover:text-ui-text"
-                }`}
-              >
-                {tf.label}
-              </button>
-            ))}
-          </div>
+          <SegmentedToggle<TimeFrame>
+            options={[
+              { key: "this_week", label: "This Week" },
+              { key: "this_month", label: "This Month" },
+              { key: "all_time", label: "All Time" },
+            ]}
+            activeKey={timeFrame}
+            onChange={setTimeFrame}
+            size="sm"
+          />
         }
       />
 

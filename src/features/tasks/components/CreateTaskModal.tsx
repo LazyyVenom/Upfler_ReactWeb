@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import Modal from "@/shared/components/Modal/Modal";
 import { DarkButton, OutlineButton } from "@/shared/components/Button/Buttons";
+import { SegmentedToggle } from "@/shared/components/Tabs";
 import { PublishingType } from "@/shared/types/publishing_types";
 import { useTasksStore } from "../store/tasksStore";
 import { FaGlobeAmericas, FaUserFriends, FaLock } from "react-icons/fa";
@@ -103,39 +104,28 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
             <span className="text-xs font-semibold text-ui-text-heading">
               Visibility
             </span>
-            <div className="flex rounded-xl border border-ui-border p-0.5 bg-ui-surface-raised">
-              {[
+            <SegmentedToggle<PublishingType>
+              options={[
                 {
-                  type: PublishingType.PUBLIC,
+                  key: PublishingType.PUBLIC,
                   label: "Public",
                   icon: <FaGlobeAmericas size={10} />,
                 },
                 {
-                  type: PublishingType.FRIENDS,
+                  key: PublishingType.FRIENDS,
                   label: "Friends",
                   icon: <FaUserFriends size={10} />,
                 },
                 {
-                  type: PublishingType.PRIVATE,
+                  key: PublishingType.PRIVATE,
                   label: "Private",
                   icon: <FaLock size={10} />,
                 },
-              ].map((item) => (
-                <button
-                  key={item.type}
-                  type="button"
-                  onClick={() => setPublishingType(item.type)}
-                  className={`flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-lg font-medium transition-all cursor-pointer ${
-                    publishingType === item.type
-                      ? "bg-ui-bold text-ui-text-inverse shadow-2xs font-semibold"
-                      : "text-ui-text-muted hover:text-ui-text"
-                  }`}
-                >
-                  {item.icon}
-                  <span>{item.label}</span>
-                </button>
-              ))}
-            </div>
+              ]}
+              activeKey={publishingType}
+              onChange={setPublishingType}
+              size="sm"
+            />
           </div>
 
           {/* Action Buttons */}

@@ -3,6 +3,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import Modal from "@/shared/components/Modal/Modal";
 import { DarkButton, OutlineButton } from "@/shared/components/Button/Buttons";
+import { SegmentedToggle } from "@/shared/components/Tabs";
 import { PublishingType } from "@/shared/types/publishing_types";
 import type { CreateAttachmentInput } from "../types/feed";
 import { useSocialFeedStore } from "../store/socialFeedStore";
@@ -275,30 +276,15 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
             </p>
           </div>
 
-          <div className="flex items-center gap-1 border border-ui-border rounded-xl p-1 bg-ui-surface-raised w-fit">
-            <button
-              type="button"
-              onClick={() => setTabMode("write")}
-              className={`px-3 py-1.5 text-sm font-medium rounded-lg transition-all cursor-pointer ${
-                tabMode === "write"
-                  ? "bg-ui-bold text-ui-text-inverse shadow-2xs font-semibold"
-                  : "text-ui-text-muted hover:text-ui-text"
-              }`}
-            >
-              Write
-            </button>
-            <button
-              type="button"
-              onClick={() => setTabMode("preview")}
-              className={`px-3 py-1.5 text-sm font-medium rounded-lg transition-all cursor-pointer ${
-                tabMode === "preview"
-                  ? "bg-ui-bold text-ui-text-inverse shadow-2xs font-semibold"
-                  : "text-ui-text-muted hover:text-ui-text"
-              }`}
-            >
-              Preview
-            </button>
-          </div>
+          <SegmentedToggle<"write" | "preview">
+            options={[
+              { key: "write", label: "Write" },
+              { key: "preview", label: "Preview" },
+            ]}
+            activeKey={tabMode}
+            onChange={setTabMode}
+            size="sm"
+          />
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -745,39 +731,28 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
               <span className="text-sm font-medium text-ui-text-muted">
                 Audience:
               </span>
-              <div className="flex rounded-xl border border-ui-border p-1 bg-ui-surface">
-                {[
+              <SegmentedToggle<PublishingType>
+                options={[
                   {
-                    type: PublishingType.PUBLIC,
+                    key: PublishingType.PUBLIC,
                     label: "Public",
                     icon: <FaGlobeAmericas size={12} />,
                   },
                   {
-                    type: PublishingType.FRIENDS,
+                    key: PublishingType.FRIENDS,
                     label: "Friends",
                     icon: <FaUserFriends size={12} />,
                   },
                   {
-                    type: PublishingType.PRIVATE,
+                    key: PublishingType.PRIVATE,
                     label: "Private",
                     icon: <FaLock size={12} />,
                   },
-                ].map((item) => (
-                  <button
-                    key={item.type}
-                    type="button"
-                    onClick={() => setPublishingType(item.type)}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-all cursor-pointer ${
-                      publishingType === item.type
-                        ? "bg-ui-bold text-ui-text-inverse shadow-2xs font-semibold"
-                        : "text-ui-text-muted hover:text-ui-text"
-                    }`}
-                  >
-                    {item.icon}
-                    <span>{item.label}</span>
-                  </button>
-                ))}
-              </div>
+                ]}
+                activeKey={publishingType}
+                onChange={setPublishingType}
+                size="sm"
+              />
             </div>
 
             {/* Action Buttons */}
