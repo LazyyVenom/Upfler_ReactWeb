@@ -2,21 +2,10 @@ import React, { useState, useEffect, useRef } from "react";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import Modal from "@/shared/components/Modal/Modal";
 import { useTasksStore } from "../store/tasksStore";
-import { FaTrophy, FaLayerGroup } from "react-icons/fa6";
+import { FaLayerGroup } from "react-icons/fa6";
 import { FaArchive } from "react-icons/fa";
 
 const JAR_CAPACITY = 50;
-
-// Themed milestone tiers for collected jars
-const JAR_TIERS = [
-  { name: "Starter Jar", bg: "bg-amber-800", border: "border-amber-700" },
-  { name: "Bronze Jar", bg: "bg-amber-700", border: "border-amber-600" },
-  { name: "Silver Jar", bg: "bg-slate-500", border: "border-slate-400" },
-  { name: "Gold Jar", bg: "bg-amber-500", border: "border-amber-400" },
-  { name: "Emerald Jar", bg: "bg-emerald-500", border: "border-emerald-400" },
-  { name: "Diamond Jar", bg: "bg-cyan-500", border: "border-cyan-400" },
-  { name: "Obsidian Jar", bg: "bg-purple-700", border: "border-purple-600" },
-];
 
 const TaskJarWidget: React.FC = () => {
   const tasks = useTasksStore((s) => s.tasks);
@@ -104,34 +93,35 @@ const TaskJarWidget: React.FC = () => {
       {showCollectionModal && (
         <Modal
           onClose={() => setShowCollectionModal(false)}
-          label="Jar Collection Shelf"
+          label="Jar Collection"
           className="max-w-lg w-full text-left"
         >
           <div className="flex flex-col gap-5 text-left">
+            {/* Modal Header */}
             <div className="flex items-center gap-3">
-              <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-500 shrink-0">
-                <FaTrophy size={20} />
+              <div className="p-2.5 rounded-xl bg-ui-accent/10 border border-ui-accent/20 text-ui-accent shrink-0">
+                <FaLayerGroup size={18} />
               </div>
               <div>
                 <h3 className="text-base font-bold text-ui-text-heading">
-                  Jar Trophy Collection
+                  Jar Collection
                 </h3>
                 <p className="text-xs text-ui-text-muted">
-                  Every 50 completed tasks seals a new jar into your personal trophy vault.
+                  Every 50 completed tasks seals a new jar into your collection.
                 </p>
               </div>
             </div>
 
-            {/* Total Milestone Stats Banner */}
+            {/* Total Stats Banner */}
             <div className="grid grid-cols-2 gap-3">
-              <div className="p-3.5 rounded-xl border border-ui-border bg-ui-surface-raised flex flex-col gap-0.5">
-                <span className="text-xs text-ui-text-muted">Sealed Jars</span>
+              <div className="p-3 rounded-xl border border-ui-border bg-ui-surface flex flex-col gap-0.5">
+                <span className="text-[11px] font-medium text-ui-text-muted">Sealed Jars</span>
                 <span className="text-xl font-bold text-ui-accent">
                   {completedJarsCount} {completedJarsCount === 1 ? "Jar" : "Jars"}
                 </span>
               </div>
-              <div className="p-3.5 rounded-xl border border-ui-border bg-ui-surface-raised flex flex-col gap-0.5">
-                <span className="text-xs text-ui-text-muted">Total Tasks Vaulted</span>
+              <div className="p-3 rounded-xl border border-ui-border bg-ui-surface flex flex-col gap-0.5">
+                <span className="text-[11px] font-medium text-ui-text-muted">Total Tasks</span>
                 <span className="text-xl font-bold text-ui-text">
                   {totalCompleted.toLocaleString()} Tasks
                 </span>
@@ -139,46 +129,60 @@ const TaskJarWidget: React.FC = () => {
             </div>
 
             {/* Collection Grid */}
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2.5">
               <h4 className="text-xs font-semibold uppercase tracking-wider text-ui-text-muted">
-                Your Vaulted Jars
+                Collected Jars
               </h4>
 
               {completedJarsCount === 0 ? (
-                <div className="p-6 rounded-2xl border border-dashed border-ui-border bg-ui-surface-inset text-center flex flex-col items-center gap-2">
+                <div className="p-8 rounded-2xl border border-dashed border-ui-border bg-ui-surface-inset text-center flex flex-col items-center gap-2">
                   <FaArchive className="text-ui-text-muted text-2xl" />
                   <p className="text-xs text-ui-text-muted max-w-xs">
-                    Your collection shelf is waiting for its first sealed jar! Fill your active jar with 50 tasks to seal Jar #1.
+                    Your collection is waiting for its first sealed jar! Complete 50 tasks to seal Jar #1.
                   </p>
                 </div>
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-60 overflow-y-auto pr-1">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-72 overflow-y-auto pr-1">
                   {Array.from({ length: completedJarsCount }).map((_, idx) => {
                     const jarNum = idx + 1;
-                    const tier = JAR_TIERS[Math.min(idx, JAR_TIERS.length - 1)];
 
                     return (
                       <div
                         key={jarNum}
-                        className={`p-3.5 rounded-2xl border ${tier.border} bg-ui-surface-raised flex flex-col items-center gap-2 text-center shadow-xs`}
+                        className="p-3.5 rounded-2xl border border-ui-border bg-ui-surface hover:border-ui-accent/40 transition-colors flex flex-col items-center gap-2 text-center shadow-2xs"
                       >
-                        <div className="relative w-10 h-13 flex flex-col items-center justify-end">
-                          <div className="w-8 h-1 border border-ui-border rounded-full bg-ui-surface z-20" />
-                          <div className="w-7 h-1 border-x border-ui-border bg-ui-surface z-20 -mt-0.5" />
-                          <div
-                            className={`w-10 h-11 rounded-b-xl rounded-t-sm border ${tier.border} ${tier.bg} flex items-center justify-center text-white text-[10px] font-bold shadow-xs -mt-0.5`}
-                          >
-                            50
+                        {/* Miniature Wide-Neck Glass Jar (100% Sealed) */}
+                        <div className="relative w-16 h-18 flex flex-col items-center justify-end">
+                          {/* Wide Open Top Glass Rim */}
+                          <div className="w-14 h-1 border border-ui-border rounded-full bg-ui-surface z-20" />
+
+                          {/* Wide Glass Jar Neck */}
+                          <div className="w-11 h-1.5 border-x border-ui-border bg-ui-surface z-20 -mt-0.5" />
+
+                          {/* Minimal Wide Glass Jar Body with Full Liquid Fill */}
+                          <div className="relative w-full h-15 rounded-b-xl rounded-t-sm border border-ui-border bg-ui-surface overflow-hidden flex flex-col justify-end p-1 z-10 -mt-0.5 shadow-2xs">
+                            {/* Full Solid Liquid Fill */}
+                            <div className="absolute inset-0 bg-ui-accent/20 border-t border-ui-accent/40 pointer-events-none" />
+
+                            {/* Centered Score */}
+                            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-10">
+                              <span className="text-xs font-bold text-ui-text">
+                                50
+                              </span>
+                              <span className="text-[8px] font-semibold text-ui-text-muted">
+                                /50
+                              </span>
+                            </div>
                           </div>
+
+                          {/* Mini Base Border */}
+                          <div className="w-12 h-0.5 bg-ui-border rounded-full -mt-0.5" />
                         </div>
-                        <div className="flex flex-col">
-                          <span className="text-xs font-bold text-ui-text-heading">
-                            Jar #{jarNum}
-                          </span>
-                          <span className="text-[10px] text-ui-text-muted">
-                            50 Tasks Sealed
-                          </span>
-                        </div>
+
+                        {/* Jar Title */}
+                        <span className="text-xs font-bold text-ui-text-heading">
+                          Jar #{jarNum}
+                        </span>
                       </div>
                     );
                   })}
@@ -192,7 +196,7 @@ const TaskJarWidget: React.FC = () => {
                 onClick={() => setShowCollectionModal(false)}
                 className="px-4 py-2 text-xs font-semibold rounded-xl bg-ui-surface border border-ui-border hover:bg-ui-hover text-ui-text transition-colors cursor-pointer"
               >
-                Close Shelf
+                Close
               </button>
             </div>
           </div>
