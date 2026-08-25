@@ -2,6 +2,7 @@ import { create } from "zustand";
 import api, { endpoints } from "@/core/api/client";
 import { getApiError } from "@/core/api/errors";
 import type { PublishingType } from "@/shared/types/publishing_types";
+import { usePetStore } from "@/features/pets";
 
 export interface TaskBase {
   title: string;
@@ -86,6 +87,20 @@ export const useTasksStore = create<TasksState>((set) => ({
       ),
       error: null,
     }));
+
+    // Award Pet Treat & Active Pet XP
+    try {
+      const petStore = usePetStore.getState();
+      const primaryPet = petStore.getPrimaryPet();
+      petStore.addTreats(1);
+      if (primaryPet) {
+        petStore.addPetXp(primaryPet.id, 15);
+        petStore.updatePetAttributes(primaryPet.id, { wisdom: 1 });
+      }
+    } catch {
+      // safe fallback
+    }
+
     try {
       const res = await api.patch(`${endpoints.tasks}/${task_id}`, {
         completed: true,

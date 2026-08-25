@@ -9,6 +9,7 @@ import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgress
 import { DarkButton } from "@/shared/components/Button/Buttons";
 import Modal from "@/shared/components/Modal/Modal";
 import { getApiError } from "@/core/api/errors";
+import { usePetStore } from "@/features/pets";
 
 interface HabitItemProps {
   habit: UserHabitProgress;
@@ -83,6 +84,20 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
         date: today,
         log_note: logNote,
       });
+
+      // Award 2 Pet Treats & Active Pet XP & Spirit
+      try {
+        const petStore = usePetStore.getState();
+        const primaryPet = petStore.getPrimaryPet();
+        petStore.addTreats(2);
+        if (primaryPet) {
+          petStore.addPetXp(primaryPet.id, 25);
+          petStore.updatePetAttributes(primaryPet.id, { spirit: 1 });
+        }
+      } catch {
+        // safe fallback
+      }
+
       setShowModal(false);
       setLogValue("");
       setLogNote("");
