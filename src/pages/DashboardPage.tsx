@@ -5,7 +5,6 @@ import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
 import TodaysProgress from "@/features/habits/components/TodaysProgress";
 import YourGoals from "@/features/goals/components/YourGoals";
 import YourTodaysTask from "@/features/tasks/components/YourTodaysTask";
-import { PetCompanionWidget } from "@/features/pets";
 
 function DashboardMainSection() {
   return (
@@ -19,7 +18,6 @@ function DashboardMainSection() {
 function DashboardRightSection() {
   return (
     <>
-      <PetCompanionWidget />
       <TodaysProgress />
       <YourGoals />
       <YourTodaysTask />
