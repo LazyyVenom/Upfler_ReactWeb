@@ -112,76 +112,24 @@ export const FloatingPetCompanion: React.FC = () => {
   return (
     <>
       <div ref={cardRef} className="fixed bottom-5 right-5 z-40 select-none">
-        {/* COLLAPSED FLOATING ISLAND / PILL */}
+        {/* COLLAPSED MINIMALIST FLOATING PET ICON (LOGO ONLY) */}
         {!isExpanded && (
-          <div className="relative group">
-            {/* Playful Floating Hover Speech Bubble */}
-            <div className="absolute -top-10 right-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-all duration-200 transform translate-y-1 group-hover:translate-y-0 z-50">
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-ui-bold text-ui-text-inverse text-[11px] font-semibold shadow-lg whitespace-nowrap border border-ui-border-bold">
-                <span>{moodStatus.mood === "sleepy" ? "😴" : moodStatus.mood === "hungry" ? "🍖" : "✨"}</span>
-                <span className="truncate max-w-[180px] italic">&ldquo;{moodStatus.quote}&rdquo;</span>
-                {/* Arrow down */}
-                <div className="absolute -bottom-1 right-6 w-2 h-2 bg-ui-bold rotate-45 border-r border-b border-ui-border-bold" />
-              </div>
+          <button
+            type="button"
+            onClick={() => setIsExpanded(true)}
+            className="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl border-2 border-ui-accent bg-ui-surface-raised/95 backdrop-blur-md shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer flex items-center justify-center p-1.5 select-none"
+            title={primaryPet.nickname}
+          >
+            <div className="w-full h-full flex items-center justify-center overflow-hidden">
+              <PixelPetSvg
+                speciesId={primaryPet.speciesId}
+                stage={stage}
+                mood="content"
+                size={42}
+                animate={true}
+              />
             </div>
-
-            <button
-              type="button"
-              onClick={() => setIsExpanded(true)}
-              className="relative flex items-center gap-2.5 p-1.5 pr-4 rounded-full border border-ui-border bg-ui-surface-raised/95 backdrop-blur-md shadow-xl hover:border-ui-border-bold hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer select-none"
-              title={`Click to interact with ${primaryPet.nickname}`}
-            >
-              {/* Pet Avatar Circle with Species Aura Glow */}
-              <div
-                className="relative w-11 h-11 rounded-full border flex items-center justify-center p-1 overflow-hidden transition-transform duration-300 group-hover:rotate-3 shadow-inner"
-                style={{
-                  backgroundColor: `${speciesConfig.palette.primary}15`,
-                  borderColor: `${speciesConfig.palette.primary}40`,
-                }}
-              >
-                <PixelPetSvg
-                  speciesId={primaryPet.speciesId}
-                  stage={stage}
-                  mood={moodStatus.mood}
-                  size={36}
-                  animate={true}
-                />
-
-                {/* Hunger/Sleepy Badge Dot */}
-                {moodStatus.mood === "hungry" && (
-                  <span className="absolute top-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-ui-surface animate-ping" />
-                )}
-                {moodStatus.mood === "hungry" && (
-                  <span className="absolute top-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-ui-surface" />
-                )}
-              </div>
-
-              {/* Pet Info & Live Status Pill */}
-              <div className="flex flex-col items-start text-left">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-bold text-ui-text-heading tracking-tight">
-                    {primaryPet.nickname}
-                  </span>
-                  <span className="text-[9px] font-bold text-ui-accent px-1.5 py-0.2 rounded-full bg-ui-accent/10 border border-ui-accent/20">
-                    Lvl {primaryPet.level}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5 text-[10px] text-ui-text-muted mt-0.5">
-                  <span className="flex items-center gap-1">
-                    <span
-                      className="w-1.5 h-1.5 rounded-full"
-                      style={{ backgroundColor: speciesConfig.palette.primary }}
-                    />
-                    {stageLabels[stage]}
-                  </span>
-                  <span>&bull;</span>
-                  <span className="font-semibold text-ui-text flex items-center gap-0.5">
-                    🍖 {treatsCount}
-                  </span>
-                </div>
-              </div>
-            </button>
-          </div>
+          </button>
         )}
 
         {/* EXPANDED POPUP COMPANION CARD */}
