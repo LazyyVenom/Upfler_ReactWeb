@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 import { usePetStore } from "../store/petStore";
 import {
   getStageFromLevel,
@@ -13,8 +14,8 @@ import {
   FaDrumstickBite,
   FaBrain,
   FaPaw,
-  FaLayerGroup,
   FaChevronDown,
+  FaArrowUpRightFromSquare,
 } from "react-icons/fa6";
 import { IoSparkles } from "react-icons/io5";
 
@@ -197,15 +198,16 @@ export const FloatingPetCompanion: React.FC = () => {
                 </span>
               </div>
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsSanctuaryOpen(true)}
-                  className="flex items-center gap-1 text-[11px] font-semibold text-ui-text-muted hover:text-ui-accent transition-colors cursor-pointer px-2 py-0.5 rounded-lg border border-ui-border bg-ui-surface hover:bg-ui-hover shadow-2xs"
+              <div className="flex items-center gap-1.5">
+                <Link
+                  to="/pets"
+                  onClick={() => setIsExpanded(false)}
+                  className="flex items-center gap-1 text-[11px] font-semibold text-ui-text-muted hover:text-ui-accent transition-colors cursor-pointer px-2.5 py-1 rounded-lg border border-ui-border bg-ui-surface hover:bg-ui-hover shadow-2xs"
+                  title="Open full /pets habitat page"
                 >
-                  <FaLayerGroup size={10} />
-                  <span>Sanctuary</span>
-                </button>
+                  <span>Habitat</span>
+                  <FaArrowUpRightFromSquare size={9} />
+                </Link>
                 <button
                   type="button"
                   onClick={() => setIsExpanded(false)}
@@ -361,6 +363,18 @@ export const FloatingPetCompanion: React.FC = () => {
                     : `Feed Treat (🍖 ${treatsCount} left)`}
                 </span>
               </button>
+            </div>
+
+            {/* View Full Habitat Page Link */}
+            <div className="w-full pt-0.5">
+              <Link
+                to="/pets"
+                onClick={() => setIsExpanded(false)}
+                className="w-full py-1.5 px-3 rounded-xl text-[11px] font-medium text-ui-text-muted hover:text-ui-text bg-ui-surface border border-ui-border flex items-center justify-center gap-1.5 transition-colors cursor-pointer hover:bg-ui-hover"
+              >
+                <span>Open Sanctuary &amp; Evolution Page</span>
+                <FaArrowUpRightFromSquare size={9} />
+              </Link>
             </div>
           </div>
         )}
