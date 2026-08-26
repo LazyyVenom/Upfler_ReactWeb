@@ -117,7 +117,7 @@ export const FloatingPetCompanion: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsExpanded(true)}
-            className="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl border-2 border-ui-accent bg-ui-surface-raised/95 backdrop-blur-md shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer flex items-center justify-center p-1.5 select-none"
+            className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl border-2 border-ui-accent bg-ui-surface-raised/95 backdrop-blur-md shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer flex items-center justify-center p-2 select-none"
             title={primaryPet.nickname}
           >
             <div className="w-full h-full flex items-center justify-center overflow-hidden">
@@ -125,7 +125,7 @@ export const FloatingPetCompanion: React.FC = () => {
                 speciesId={primaryPet.speciesId}
                 stage={stage}
                 mood="content"
-                size={42}
+                size={56}
                 animate={true}
               />
             </div>
