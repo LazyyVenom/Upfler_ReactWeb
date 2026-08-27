@@ -179,13 +179,6 @@ export const PetsMainSection: React.FC = () => {
               </p>
             </div>
 
-            {/* Live Contextual Speech Bubble */}
-            <div className="relative p-3 rounded-xl border border-ui-border bg-ui-surface shadow-2xs">
-              <p className="text-xs text-ui-text font-medium italic leading-relaxed">
-                &ldquo;{moodStatus.quote}&rdquo;
-              </p>
-            </div>
-
             {/* Level & XP Progress Bar */}
             <div className="flex flex-col gap-1.5 p-3 rounded-xl bg-ui-surface border border-ui-border">
               <div className="flex items-center justify-between text-xs">

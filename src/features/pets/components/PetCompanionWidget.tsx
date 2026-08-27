@@ -88,22 +88,16 @@ export const PetCompanionWidget: React.FC = () => {
           </button>
         </div>
 
-        {/* Mood Dialogue Speech Bubble */}
-        <div className="relative w-full p-2.5 rounded-xl border border-ui-border bg-ui-surface text-left shadow-2xs">
-          <div className="flex items-center justify-between gap-1 mb-1">
-            <span
-              className={`text-[9px] font-bold px-1.5 py-0.2 rounded-md border uppercase tracking-wider ${moodStatus.badgeClass}`}
-            >
-              {moodStatus.label}
-            </span>
-            <span className="text-[10px] text-ui-text-faded">
-              {speciesConfig.title}
-            </span>
-          </div>
-          <p className="text-xs text-ui-text font-medium italic leading-relaxed">
-            &ldquo;{moodStatus.quote}&rdquo;
-          </p>
-          <div className="absolute -bottom-1.5 left-10 w-3 h-3 bg-ui-surface border-b border-r border-ui-border rotate-45" />
+        {/* Companion Status Header */}
+        <div className="flex items-center justify-between gap-1 px-1">
+          <span
+            className={`text-[9px] font-bold px-1.5 py-0.2 rounded-md border uppercase tracking-wider ${moodStatus.badgeClass}`}
+          >
+            {moodStatus.label}
+          </span>
+          <span className="text-[10px] text-ui-text-faded">
+            {speciesConfig.title}
+          </span>
         </div>
 
         {/* Pixel Pet Canvas */}

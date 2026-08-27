@@ -47,22 +47,10 @@ export const PET_SPECIES_CATALOG: Record<PetSpeciesId, PetSpeciesConfig> = {
       aura: "#38bdf8",       // Spirit cyan flames
     },
     dialogue: {
-      sleepy: [
-        "*curls tail over nose and yawns gently*",
-        "Zzz... ready when you are, partner...",
-      ],
-      hungry: [
-        "My tail is losing its spark! Got any treats?",
-        "*taps paws eagerly near the food bowl*",
-      ],
-      content: [
-        "Ready to knock out today's biggest task!",
-        "I'm keeping watch while you get in the zone.",
-      ],
-      ecstatic: [
-        "WE ARE UNSTOPPABLE TODAY! Look at that focus!",
-        "*bounces in happy pixel circles*",
-      ],
+      sleepy: ["Resting quietly", "Recharging energy"],
+      hungry: ["Needs feeding", "Awaiting a treat"],
+      content: ["Focused and ready", "Keeping momentum"],
+      ecstatic: ["Energized and thriving", "Peak focus"],
     },
   },
   kitty: {
@@ -82,22 +70,10 @@ export const PET_SPECIES_CATALOG: Record<PetSpeciesId, PetSpeciesConfig> = {
       aura: "#a855f7",       // Holographic pulse
     },
     dialogue: {
-      sleepy: [
-        "*naps on top of your habit checklist*",
-        "Purrr... 5 more minutes of sleep mode...",
-      ],
-      hungry: [
-        "Meow! Habits first, but treats second!",
-        "Running low on power kibble...",
-      ],
-      content: [
-        "Routine locked in. Let's keep the streak alive.",
-        "Precision and patience build greatness.",
-      ],
-      ecstatic: [
-        "Maximum efficiency achieved! Purrfection!",
-        "*swishes holographic tail with joy*",
-      ],
+      sleepy: ["Power save mode", "Recharging battery"],
+      hungry: ["Power low", "Needs recharge treat"],
+      content: ["Streak locked in", "Routines aligned"],
+      ecstatic: ["Maximum efficiency", "Peak streak power"],
     },
   },
   shiba: {
@@ -117,22 +93,10 @@ export const PET_SPECIES_CATALOG: Record<PetSpeciesId, PetSpeciesConfig> = {
       aura: "#fbbf24",       // Golden heroic glow
     },
     dialogue: {
-      sleepy: [
-        "*snoozes with a soft tail wag*",
-        "Always happy to see you wake up!",
-      ],
-      hungry: [
-        "Bark! Ready to work for some yummy kibble!",
-        "*sniffs the treats bag enthusiastically*",
-      ],
-      content: [
-        "I believe in you! Let's do this!",
-        "*does a proud little victory spin*",
-      ],
-      ecstatic: [
-        "BEST DAY EVER! You're crushing every goal!",
-        "*gives enthusiastic high-fives*",
-      ],
+      sleepy: ["Resting by your side", "Quiet nap time"],
+      hungry: ["Ready for snack time", "Looking for kibble"],
+      content: ["Loyal and alert", "Ready for today"],
+      ecstatic: ["High spirits", "Celebrating your progress"],
     },
   },
   owl: {
@@ -152,22 +116,10 @@ export const PET_SPECIES_CATALOG: Record<PetSpeciesId, PetSpeciesConfig> = {
       aura: "#67e8f9",       // Orbiting stardust
     },
     dialogue: {
-      sleepy: [
-        "*perches quietly observing the night stars*",
-        "Hoo... rest well and let your mind process...",
-      ],
-      hungry: [
-        "Knowledge is food for the mind, but I need berries!",
-        "*clicks beak curiously*",
-      ],
-      content: [
-        "Every lesson learned is a step toward mastery.",
-        "Your discipline is sharp today.",
-      ],
-      ecstatic: [
-        "The stars align with your relentless progress!",
-        "*flaps wings releasing cosmic sparkles*",
-      ],
+      sleepy: ["Observing the night", "Resting the mind"],
+      hungry: ["Seeking sustenance", "Awaiting a treat"],
+      content: ["Knowledge deepening", "Sharp contemplation"],
+      ecstatic: ["Mastery in motion", "Wisdom flourishing"],
     },
   },
   dragon: {
@@ -187,22 +139,10 @@ export const PET_SPECIES_CATALOG: Record<PetSpeciesId, PetSpeciesConfig> = {
       aura: "#fbbf24",       // Golden Dragon Ball Star Aura
     },
     dialogue: {
-      sleepy: [
-        "*coils gracefully around the 7 Dragon Balls for a rest*",
-        "Speak your wish when you are ready to focus...",
-      ],
-      hungry: [
-        "Even the eternal dragon hungers for consistency treats!",
-        "*twitches whisker barbels with appetite*",
-      ],
-      content: [
-        "Your discipline summons greatness. Keep charging your energy!",
-        "Every completed task brings you closer to your ultimate wish.",
-      ],
-      ecstatic: [
-        "YOUR WISH HAS BEEN GRANTED! Unstoppable power unleashed!",
-        "*soars through golden clouds with a mighty roar*",
-      ],
+      sleepy: ["Coiled in quiet slumber", "Resting energy"],
+      hungry: ["Needs vitality treat", "Flame recharging"],
+      content: ["Channeling discipline", "Steady momentum"],
+      ecstatic: ["Full dragon vitality", "Majestic energy"],
     },
   },
 };
