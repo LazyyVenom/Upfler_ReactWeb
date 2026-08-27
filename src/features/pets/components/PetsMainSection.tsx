@@ -22,12 +22,6 @@ import {
 } from "react-icons/fa6";
 import { IoSparkles } from "react-icons/io5";
 
-interface FloatingHeart {
-  id: number;
-  x: number;
-  text: string;
-}
-
 export const PetsMainSection: React.FC = () => {
   const userPets = usePetStore((s) => s.userPets);
   const treatsCount = usePetStore((s) => s.treatsCount);
@@ -38,10 +32,7 @@ export const PetsMainSection: React.FC = () => {
 
   const primaryPet = userPets.find((p) => p.isPrimary) || userPets[0];
 
-  // Particle feedback states
-  const [floatingHearts, setFloatingHearts] = useState<FloatingHeart[]>([]);
-  const [isWiggling, setIsWiggling] = useState(false);
-  const [feedNotification, setFeedNotification] = useState<string | null>(null);
+  const [interactionToast, setInteractionToast] = useState<string | null>(null);
   const [hatchFeedback, setHatchFeedback] = useState<string | null>(null);
 
   if (!primaryPet) return null;
@@ -62,46 +53,33 @@ export const PetsMainSection: React.FC = () => {
   };
 
   const handlePetInteraction = () => {
-    setIsWiggling(true);
-    setTimeout(() => setIsWiggling(false), 400);
-
     const result = interactWithPet(primaryPet.id);
-    const newHeart: FloatingHeart = {
-      id: Date.now() + Math.random(),
-      x: Math.floor(Math.random() * 50) - 25,
-      text: result.luckyTreatFound ? "🍖 +1 Treat!" : "+5 Bond ❤️",
-    };
-
-    setFloatingHearts((prev) => [...prev, newHeart]);
-    setTimeout(() => {
-      setFloatingHearts((prev) => prev.filter((h) => h.id !== newHeart.id));
-    }, 1200);
+    setInteractionToast(result.luckyTreatFound ? "+1 Treat Found! 🍖" : "+5 Bond ❤️");
+    setTimeout(() => setInteractionToast(null), 1500);
   };
 
   const handleFeed = () => {
     if (treatsCount <= 0 || primaryPet.vitality >= 100) return;
     const success = feedPet(primaryPet.id);
     if (success) {
-      setFeedNotification("+50 Pet XP! 🍖");
-      setTimeout(() => setFeedNotification(null), 2000);
-      setIsWiggling(true);
-      setTimeout(() => setIsWiggling(false), 400);
+      setInteractionToast("+50 Pet XP! 🍖");
+      setTimeout(() => setInteractionToast(null), 1500);
     }
   };
 
   const handleAdoptPet = (speciesId: PetSpeciesId) => {
     const config = PET_SPECIES_CATALOG[speciesId];
     if (treatsCount < 3) {
-      setHatchFeedback("Need at least 3 treats to welcome a new companion!");
-      setTimeout(() => setHatchFeedback(null), 2500);
+      setHatchFeedback("Need at least 3 treats to adopt a new companion.");
+      setTimeout(() => setHatchFeedback(null), 2000);
       return;
     }
 
     usePetStore.getState().addTreats(-3);
     const newPet = hatchNewPet(speciesId, config.name);
     setPrimaryPet(newPet.id);
-    setHatchFeedback(`Welcome, ${config.name}! Set as active companion ✨`);
-    setTimeout(() => setHatchFeedback(null), 3000);
+    setHatchFeedback(`Welcome, ${config.name}! Set as active companion.`);
+    setTimeout(() => setHatchFeedback(null), 2500);
   };
 
   return (
@@ -122,24 +100,18 @@ export const PetsMainSection: React.FC = () => {
       />
 
       {hatchFeedback && (
-        <div className="p-3 rounded-xl bg-ui-accent/10 border border-ui-accent/20 text-xs font-bold text-ui-accent text-center animate-pulse">
+        <div className="p-3 rounded-xl bg-ui-accent/10 border border-ui-accent/20 text-xs font-bold text-ui-accent text-center">
           {hatchFeedback}
         </div>
       )}
 
       {/* ─── HERO STAGE: Active Primary Companion ─── */}
-      <section className="flex flex-col gap-5 p-5 sm:p-6 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-xs relative overflow-hidden">
-        {/* Subtle Background Glow */}
-        <div
-          className="absolute top-0 right-0 w-80 h-80 rounded-full blur-3xl opacity-10 pointer-events-none"
-          style={{ backgroundColor: speciesConfig.palette.primary }}
-        />
-
+      <section className="flex flex-col gap-5 p-5 sm:p-6 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-xs relative">
         {/* Top Header Row */}
         <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-ui-border">
           <div className="flex items-center gap-2.5">
             <div
-              className="w-2.5 h-2.5 rounded-full animate-pulse"
+              className="w-2.5 h-2.5 rounded-full"
               style={{ backgroundColor: speciesConfig.palette.primary }}
             />
             <span className="text-xs font-bold uppercase tracking-wider text-ui-text-muted">
@@ -163,44 +135,30 @@ export const PetsMainSection: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
           {/* Left: Pixel Art Canvas (5 cols) */}
           <div className="md:col-span-5 flex flex-col items-center justify-center p-6 rounded-2xl border border-ui-border bg-ui-surface-inset relative group shadow-inner min-h-[220px]">
-            {/* Floating Particles Canvas */}
-            <div className="absolute inset-0 pointer-events-none z-30">
-              {floatingHearts.map((h) => (
-                <div
-                  key={h.id}
-                  style={{ transform: `translateX(${h.x}px)` }}
-                  className="absolute top-4 left-1/2 -translate-x-1/2 animate-float-up text-sm font-bold text-rose-500 whitespace-nowrap drop-shadow-xs flex items-center gap-1"
-                >
-                  {h.text}
-                </div>
-              ))}
-              {feedNotification && (
-                <div className="absolute top-2 left-1/2 -translate-x-1/2 text-xs font-bold text-amber-500 whitespace-nowrap bg-ui-surface px-2.5 py-1 rounded-md border border-ui-border shadow-xs animate-pulse">
-                  {feedNotification}
-                </div>
-              )}
-            </div>
+            {/* Feedback Toast */}
+            {interactionToast && (
+              <div className="absolute top-2 left-1/2 -translate-x-1/2 text-xs font-bold text-ui-accent bg-ui-surface px-2.5 py-1 rounded-md border border-ui-border shadow-xs">
+                {interactionToast}
+              </div>
+            )}
 
-            {/* Clickable Pet Sprite */}
+            {/* Pet Sprite */}
             <button
               type="button"
               onClick={handlePetInteraction}
-              className={`p-2 transition-transform cursor-pointer select-none active:scale-95 ${
-                isWiggling ? "scale-110" : "hover:scale-105"
-              }`}
-              title="Click to pet & bond with your companion!"
+              className="p-2 cursor-pointer select-none"
+              title="Click to bond with your companion"
             >
               <PixelPetSvg
                 speciesId={primaryPet.speciesId}
                 stage={stage}
                 mood={moodStatus.mood}
                 size={140}
-                animate={true}
               />
             </button>
 
             <span className="text-xs text-ui-text-muted mt-2 flex items-center gap-1.5 font-medium">
-              <FaPaw size={11} className="text-ui-accent" /> Tap to pet &amp; bond (+5 Bond)
+              <FaPaw size={11} className="text-ui-accent" /> Tap to bond (+5 Bond)
             </span>
           </div>
 
@@ -240,7 +198,7 @@ export const PetsMainSection: React.FC = () => {
               </div>
               <div className="w-full h-2 rounded-full bg-ui-surface-inset overflow-hidden border border-ui-border">
                 <div
-                  className="h-full bg-ui-accent transition-all duration-500 rounded-full"
+                  className="h-full bg-ui-accent rounded-full"
                   style={{ width: `${Math.max(xpPercent, 4)}%` }}
                 />
               </div>
@@ -297,9 +255,9 @@ export const PetsMainSection: React.FC = () => {
                 type="button"
                 onClick={handleFeed}
                 disabled={treatsCount <= 0 || primaryPet.vitality >= 100}
-                className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs select-none ${
+                className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-xs select-none ${
                   treatsCount > 0 && primaryPet.vitality < 100
-                    ? "bg-ui-bold text-ui-text-inverse hover:opacity-90 active:scale-[0.99]"
+                    ? "bg-ui-bold text-ui-text-inverse hover:opacity-90"
                     : "bg-ui-surface border border-ui-border text-ui-text-muted cursor-not-allowed opacity-60"
                 }`}
               >
@@ -337,7 +295,7 @@ export const PetsMainSection: React.FC = () => {
             return (
               <div
                 key={pet.id}
-                className={`flex flex-col gap-3 p-4 rounded-2xl border transition-all ${
+                className={`flex flex-col gap-3 p-4 rounded-2xl border ${
                   isPrimary
                     ? "border-ui-accent bg-ui-surface-raised shadow-xs ring-1 ring-ui-accent/30"
                     : "border-ui-border bg-ui-surface hover:border-ui-border-bold"
@@ -360,7 +318,6 @@ export const PetsMainSection: React.FC = () => {
                     stage={petStage}
                     mood="content"
                     size={72}
-                    animate={false}
                   />
                 </div>
 
@@ -390,7 +347,7 @@ export const PetsMainSection: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setPrimaryPet(pet.id)}
-                      className="w-full py-1.5 rounded-xl border border-ui-border bg-ui-surface hover:bg-ui-hover hover:border-ui-border-bold text-ui-text text-xs font-semibold transition-all cursor-pointer shadow-2xs"
+                      className="w-full py-1.5 rounded-xl border border-ui-border bg-ui-surface hover:bg-ui-hover hover:border-ui-border-bold text-ui-text text-xs font-semibold cursor-pointer shadow-2xs"
                     >
                       Make Primary
                     </button>
@@ -428,7 +385,6 @@ export const PetsMainSection: React.FC = () => {
                       stage="baby"
                       mood="content"
                       size={60}
-                      animate={false}
                       className="opacity-40 grayscale"
                     />
                   </div>
@@ -444,7 +400,7 @@ export const PetsMainSection: React.FC = () => {
                       type="button"
                       onClick={() => handleAdoptPet(speciesId)}
                       disabled={treatsCount < 3}
-                      className={`w-full py-1.5 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                      className={`w-full py-1.5 text-xs font-bold rounded-xl cursor-pointer flex items-center justify-center gap-1.5 ${
                         treatsCount >= 3
                           ? "bg-ui-bold text-ui-text-inverse hover:opacity-90 shadow-2xs"
                           : "bg-ui-surface border border-ui-border text-ui-text-muted opacity-50 cursor-not-allowed"

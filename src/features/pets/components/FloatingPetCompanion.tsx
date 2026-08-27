@@ -19,12 +19,6 @@ import {
 } from "react-icons/fa6";
 import { IoSparkles } from "react-icons/io5";
 
-interface FloatingHeart {
-  id: number;
-  x: number;
-  text: string;
-}
-
 export const FloatingPetCompanion: React.FC = () => {
   const userPets = usePetStore((s) => s.userPets);
   const treatsCount = usePetStore((s) => s.treatsCount);
@@ -34,11 +28,7 @@ export const FloatingPetCompanion: React.FC = () => {
 
   const [isExpanded, setIsExpanded] = useState(false);
   const [isSanctuaryOpen, setIsSanctuaryOpen] = useState(false);
-
-  // Floating particles
-  const [floatingHearts, setFloatingHearts] = useState<FloatingHeart[]>([]);
-  const [isWiggling, setIsWiggling] = useState(false);
-  const [feedNotification, setFeedNotification] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -81,20 +71,9 @@ export const FloatingPetCompanion: React.FC = () => {
 
   const handlePetInteraction = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setIsWiggling(true);
-    setTimeout(() => setIsWiggling(false), 400);
-
     const result = interactWithPet(primaryPet.id);
-    const newHeart: FloatingHeart = {
-      id: Date.now() + Math.random(),
-      x: Math.floor(Math.random() * 40) - 20,
-      text: result.luckyTreatFound ? "🍖 +1 Treat!" : "+5 Bond ❤️",
-    };
-
-    setFloatingHearts((prev) => [...prev, newHeart]);
-    setTimeout(() => {
-      setFloatingHearts((prev) => prev.filter((h) => h.id !== newHeart.id));
-    }, 1200);
+    setToastMessage(result.luckyTreatFound ? "+1 Treat Found! 🍖" : "+5 Bond ❤️");
+    setTimeout(() => setToastMessage(null), 1200);
   };
 
   const handleFeed = (e: React.MouseEvent) => {
@@ -102,10 +81,8 @@ export const FloatingPetCompanion: React.FC = () => {
     if (treatsCount <= 0 || primaryPet.vitality >= 100) return;
     const success = feedPet(primaryPet.id);
     if (success) {
-      setFeedNotification("+50 Pet XP! 🍖");
-      setTimeout(() => setFeedNotification(null), 2000);
-      setIsWiggling(true);
-      setTimeout(() => setIsWiggling(false), 400);
+      setToastMessage("+50 Pet XP! 🍖");
+      setTimeout(() => setToastMessage(null), 1200);
     }
   };
 
@@ -117,7 +94,7 @@ export const FloatingPetCompanion: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsExpanded(true)}
-            className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl border-2 border-ui-accent bg-ui-surface-raised/95 backdrop-blur-md shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer flex items-center justify-center p-2 select-none"
+            className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl border-2 border-ui-accent bg-ui-surface-raised/95 backdrop-blur-md shadow-xl hover:shadow-2xl cursor-pointer flex items-center justify-center p-2 select-none"
             title={primaryPet.nickname}
           >
             <div className="w-full h-full flex items-center justify-center overflow-hidden">
@@ -126,7 +103,6 @@ export const FloatingPetCompanion: React.FC = () => {
                 stage={stage}
                 mood="content"
                 size={56}
-                animate={true}
               />
             </div>
           </button>
@@ -134,7 +110,7 @@ export const FloatingPetCompanion: React.FC = () => {
 
         {/* EXPANDED POPUP COMPANION CARD */}
         {isExpanded && (
-          <div className="w-80 sm:w-88 rounded-2xl border border-ui-border bg-ui-surface-raised/95 backdrop-blur-xl shadow-2xl p-4 flex flex-col gap-3 text-center transition-all animate-in fade-in zoom-in-95 duration-200">
+          <div className="w-80 sm:w-88 rounded-2xl border border-ui-border bg-ui-surface-raised/95 backdrop-blur-xl shadow-2xl p-4 flex flex-col gap-3 text-center">
             {/* Header: Name, Stage, Sanctuary & Collapse button */}
             <div className="flex items-center justify-between w-full pb-2 border-b border-ui-border">
               <div className="flex items-center gap-1.5">
@@ -150,7 +126,7 @@ export const FloatingPetCompanion: React.FC = () => {
                 <Link
                   to="/pets"
                   onClick={() => setIsExpanded(false)}
-                  className="flex items-center gap-1 text-[11px] font-semibold text-ui-text-muted hover:text-ui-accent transition-colors cursor-pointer px-2.5 py-1 rounded-lg border border-ui-border bg-ui-surface hover:bg-ui-hover shadow-2xs"
+                  className="flex items-center gap-1 text-[11px] font-semibold text-ui-text-muted hover:text-ui-accent cursor-pointer px-2.5 py-1 rounded-lg border border-ui-border bg-ui-surface hover:bg-ui-hover shadow-2xs"
                   title="Open full /pets habitat page"
                 >
                   <span>Habitat</span>
@@ -159,7 +135,7 @@ export const FloatingPetCompanion: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsExpanded(false)}
-                  className="p-1 text-ui-text-muted hover:text-ui-text transition-colors cursor-pointer rounded-lg hover:bg-ui-hover"
+                  className="p-1 text-ui-text-muted hover:text-ui-text cursor-pointer rounded-lg hover:bg-ui-hover"
                   title="Minimize"
                 >
                   <FaChevronDown size={12} />
@@ -185,45 +161,30 @@ export const FloatingPetCompanion: React.FC = () => {
               <div className="absolute -bottom-1.5 left-8 w-3 h-3 bg-ui-surface border-b border-r border-ui-border rotate-45" />
             </div>
 
-            {/* Clickable Pixel Pet Canvas with Floating Particles */}
+            {/* Clickable Pixel Pet Canvas */}
             <div className="relative flex flex-col items-center justify-center my-1">
-              {/* Floating Hearts Particles */}
-              <div className="absolute inset-0 pointer-events-none z-30">
-                {floatingHearts.map((h) => (
-                  <div
-                    key={h.id}
-                    style={{ transform: `translateX(${h.x}px)` }}
-                    className="absolute top-0 left-1/2 -translate-x-1/2 animate-float-up text-xs font-bold text-rose-500 whitespace-nowrap drop-shadow-xs flex items-center gap-1"
-                  >
-                    {h.text}
-                  </div>
-                ))}
-                {feedNotification && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 text-xs font-bold text-amber-500 whitespace-nowrap bg-ui-surface px-2 py-0.5 rounded-md border border-ui-border shadow-xs animate-pulse">
-                    {feedNotification}
-                  </div>
-                )}
-              </div>
+              {toastMessage && (
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 text-xs font-bold text-ui-accent whitespace-nowrap bg-ui-surface px-2 py-0.5 rounded-md border border-ui-border shadow-xs">
+                  {toastMessage}
+                </div>
+              )}
 
-              {/* Clickable Pet Avatar */}
+              {/* Pet Avatar Button */}
               <button
                 type="button"
                 onClick={handlePetInteraction}
-                title="Tap to pet & bond!"
-                className={`p-3 rounded-2xl border border-ui-border bg-ui-surface hover:border-ui-border-bold transition-transform cursor-pointer shadow-2xs select-none active:scale-95 ${
-                  isWiggling ? "scale-105" : ""
-                }`}
+                title="Tap to bond"
+                className="p-3 rounded-2xl border border-ui-border bg-ui-surface hover:border-ui-border-bold cursor-pointer shadow-2xs select-none"
               >
                 <PixelPetSvg
                   speciesId={primaryPet.speciesId}
                   stage={stage}
                   mood={moodStatus.mood}
                   size={88}
-                  animate={true}
                 />
               </button>
               <span className="text-[10px] text-ui-text-faded mt-1 flex items-center gap-1">
-                <FaPaw size={9} /> Tap to pet &amp; bond
+                <FaPaw size={9} /> Tap to bond (+5 Bond)
               </span>
             </div>
 
@@ -239,7 +200,7 @@ export const FloatingPetCompanion: React.FC = () => {
               </div>
               <div className="w-full h-1.5 rounded-full bg-ui-surface-inset overflow-hidden border border-ui-border">
                 <div
-                  className="h-full bg-ui-accent transition-all duration-500 rounded-full"
+                  className="h-full bg-ui-accent rounded-full"
                   style={{ width: `${Math.max(xpPercent, 4)}%` }}
                 />
               </div>
@@ -298,9 +259,9 @@ export const FloatingPetCompanion: React.FC = () => {
                 type="button"
                 onClick={handleFeed}
                 disabled={treatsCount <= 0 || primaryPet.vitality >= 100}
-                className={`w-full py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs select-none ${
+                className={`w-full py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-xs select-none ${
                   treatsCount > 0 && primaryPet.vitality < 100
-                    ? "bg-ui-bold text-ui-text-inverse hover:opacity-90 active:scale-[0.99]"
+                    ? "bg-ui-bold text-ui-text-inverse hover:opacity-90"
                     : "bg-ui-surface border border-ui-border text-ui-text-muted cursor-not-allowed opacity-60"
                 }`}
               >
@@ -318,7 +279,7 @@ export const FloatingPetCompanion: React.FC = () => {
               <Link
                 to="/pets"
                 onClick={() => setIsExpanded(false)}
-                className="w-full py-1.5 px-3 rounded-xl text-[11px] font-medium text-ui-text-muted hover:text-ui-text bg-ui-surface border border-ui-border flex items-center justify-center gap-1.5 transition-colors cursor-pointer hover:bg-ui-hover"
+                className="w-full py-1.5 px-3 rounded-xl text-[11px] font-medium text-ui-text-muted hover:text-ui-text bg-ui-surface border border-ui-border flex items-center justify-center gap-1.5 cursor-pointer hover:bg-ui-hover"
               >
                 <span>Open Sanctuary &amp; Evolution Page</span>
                 <FaArrowUpRightFromSquare size={9} />

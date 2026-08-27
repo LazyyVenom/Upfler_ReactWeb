@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import { usePetStore } from "../store/petStore";
 import {
   getStageFromLevel,
@@ -9,23 +8,16 @@ import {
 } from "../data/petSpecies";
 import PixelPetSvg from "./PixelPetSvg";
 import PetSanctuaryModal from "./PetSanctuaryModal";
-import { FaHeart, FaDrumstickBite, FaBrain, FaPaw } from "react-icons/fa6";
+import {
+  FaHeart,
+  FaDrumstickBite,
+  FaBrain,
+  FaPaw,
+  FaArrowUpRightFromSquare,
+} from "react-icons/fa6";
 import { IoSparkles } from "react-icons/io5";
-import { FaLayerGroup } from "react-icons/fa6";
 
-interface FloatingHeart {
-  id: number;
-  x: number;
-  text: string;
-}
-
-interface PetCompanionWidgetProps {
-  onOpenSanctuary?: () => void;
-}
-
-export const PetCompanionWidget: React.FC<PetCompanionWidgetProps> = ({
-  onOpenSanctuary,
-}) => {
+export const PetCompanionWidget: React.FC = () => {
   const userPets = usePetStore((s) => s.userPets);
   const treatsCount = usePetStore((s) => s.treatsCount);
   const interactWithPet = usePetStore((s) => s.interactWithPet);
@@ -33,15 +25,10 @@ export const PetCompanionWidget: React.FC<PetCompanionWidgetProps> = ({
   const recordDailyVisit = usePetStore((s) => s.recordDailyVisit);
 
   const [isSanctuaryOpen, setIsSanctuaryOpen] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const primaryPet = userPets.find((p) => p.isPrimary) || userPets[0];
 
-  // Particle feedback states
-  const [floatingHearts, setFloatingHearts] = useState<FloatingHeart[]>([]);
-  const [isWiggling, setIsWiggling] = useState(false);
-  const [feedNotification, setFeedNotification] = useState<string | null>(null);
-
-  // Trigger daily visit on mount
   useEffect(() => {
     recordDailyVisit();
   }, [recordDailyVisit]);
@@ -61,43 +48,28 @@ export const PetCompanionWidget: React.FC<PetCompanionWidgetProps> = ({
     awakened: "Awakened",
   };
 
-  // Tactile Petting / Interaction Action
   const handlePetInteraction = () => {
-    setIsWiggling(true);
-    setTimeout(() => setIsWiggling(false), 400);
-
     const result = interactWithPet(primaryPet.id);
-    const newHeart: FloatingHeart = {
-      id: Date.now() + Math.random(),
-      x: Math.floor(Math.random() * 40) - 20,
-      text: result.luckyTreatFound ? "🍖 +1 Treat!" : "+5 Bond ❤️",
-    };
-
-    setFloatingHearts((prev) => [...prev, newHeart]);
-    setTimeout(() => {
-      setFloatingHearts((prev) => prev.filter((h) => h.id !== newHeart.id));
-    }, 1200);
+    setToastMessage(result.luckyTreatFound ? "+1 Treat Found! 🍖" : "+5 Bond ❤️");
+    setTimeout(() => setToastMessage(null), 1200);
   };
 
-  // Feeding Action
   const handleFeed = () => {
-    if (treatsCount <= 0) return;
+    if (treatsCount <= 0 || primaryPet.vitality >= 100) return;
     const success = feedPet(primaryPet.id);
     if (success) {
-      setFeedNotification("+50 Pet XP! 🍖");
-      setTimeout(() => setFeedNotification(null), 2000);
-      setIsWiggling(true);
-      setTimeout(() => setIsWiggling(false), 400);
+      setToastMessage("+50 Pet XP! 🍖");
+      setTimeout(() => setToastMessage(null), 1200);
     }
   };
 
   return (
-    <RightSideWrapper heading="Companion">
-      <div className="flex flex-col items-center gap-3 w-full text-center">
-        {/* Top Header: Pet Name & Sanctuary link */}
-        <div className="flex items-center justify-between w-full px-1">
+    <>
+      <div className="w-full flex flex-col gap-3 rounded-2xl border border-ui-border bg-ui-surface-raised p-4 shadow-2xs text-center">
+        {/* Header: Name, Stage & Sanctuary button */}
+        <div className="flex items-center justify-between w-full pb-2 border-b border-ui-border">
           <div className="flex items-center gap-1.5">
-            <span className="text-xs font-bold text-ui-text-heading">
+            <span className="text-sm font-bold text-ui-text-heading">
               {primaryPet.nickname}
             </span>
             <span className="text-[10px] font-semibold text-ui-accent px-1.5 py-0.2 rounded-md bg-ui-accent/10 border border-ui-accent/20">
@@ -107,15 +79,16 @@ export const PetCompanionWidget: React.FC<PetCompanionWidgetProps> = ({
 
           <button
             type="button"
-            onClick={onOpenSanctuary || (() => setIsSanctuaryOpen(true))}
-            className="flex items-center gap-1 text-[11px] font-semibold text-ui-text-muted hover:text-ui-accent transition-colors cursor-pointer"
+            onClick={() => setIsSanctuaryOpen(true)}
+            className="flex items-center gap-1 text-[11px] font-semibold text-ui-text-muted hover:text-ui-accent cursor-pointer px-2 py-0.5 rounded-lg border border-ui-border bg-ui-surface hover:bg-ui-hover shadow-2xs"
+            title="Manage all companions in the Sanctuary"
           >
-            <FaLayerGroup size={10} />
-            <span>Sanctuary ({userPets.length})</span>
+            <span>Sanctuary</span>
+            <FaArrowUpRightFromSquare size={9} />
           </button>
         </div>
 
-        {/* Dynamic Mood Dialogue Speech Bubble */}
+        {/* Mood Dialogue Speech Bubble */}
         <div className="relative w-full p-2.5 rounded-xl border border-ui-border bg-ui-surface text-left shadow-2xs">
           <div className="flex items-center justify-between gap-1 mb-1">
             <span
@@ -130,50 +103,33 @@ export const PetCompanionWidget: React.FC<PetCompanionWidgetProps> = ({
           <p className="text-xs text-ui-text font-medium italic leading-relaxed">
             &ldquo;{moodStatus.quote}&rdquo;
           </p>
-
-          {/* Speech bubble pointer */}
           <div className="absolute -bottom-1.5 left-10 w-3 h-3 bg-ui-surface border-b border-r border-ui-border rotate-45" />
         </div>
 
-        {/* Interactive Pixel Pet Canvas */}
+        {/* Pixel Pet Canvas */}
         <div className="relative flex flex-col items-center justify-center my-1">
-          {/* Floating Heart & Treat Particles */}
-          <div className="absolute inset-0 pointer-events-none z-30">
-            {floatingHearts.map((h) => (
-              <div
-                key={h.id}
-                style={{ transform: `translateX(${h.x}px)` }}
-                className="absolute top-0 left-1/2 -translate-x-1/2 animate-float-up text-xs font-bold text-rose-500 whitespace-nowrap drop-shadow-xs flex items-center gap-1"
-              >
-                {h.text}
-              </div>
-            ))}
-            {feedNotification && (
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2 text-xs font-bold text-amber-500 whitespace-nowrap bg-ui-surface px-2 py-0.5 rounded-md border border-ui-border shadow-xs animate-pulse">
-                {feedNotification}
-              </div>
-            )}
-          </div>
+          {toastMessage && (
+            <div className="absolute -top-3 left-1/2 -translate-x-1/2 text-xs font-bold text-ui-accent whitespace-nowrap bg-ui-surface px-2 py-0.5 rounded-md border border-ui-border shadow-xs">
+              {toastMessage}
+            </div>
+          )}
 
           {/* Clickable Pet Avatar */}
           <button
             type="button"
             onClick={handlePetInteraction}
-            title="Tap to pet & bond with your companion!"
-            className={`p-3 rounded-2xl border border-ui-border bg-ui-surface hover:border-ui-border-bold transition-transform cursor-pointer shadow-2xs select-none active:scale-95 ${
-              isWiggling ? "scale-105" : ""
-            }`}
+            title="Tap to bond with your companion"
+            className="p-3 rounded-2xl border border-ui-border bg-ui-surface hover:border-ui-border-bold cursor-pointer shadow-2xs select-none"
           >
             <PixelPetSvg
               speciesId={primaryPet.speciesId}
               stage={stage}
               mood={moodStatus.mood}
               size={92}
-              animate={true}
             />
           </button>
           <span className="text-[10px] text-ui-text-faded mt-1 flex items-center gap-1">
-            <FaPaw size={9} /> Tap to pet &amp; bond
+            <FaPaw size={9} /> Tap to bond (+5 Bond)
           </span>
         </div>
 
@@ -189,15 +145,14 @@ export const PetCompanionWidget: React.FC<PetCompanionWidgetProps> = ({
           </div>
           <div className="w-full h-1.5 rounded-full bg-ui-surface-inset overflow-hidden border border-ui-border">
             <div
-              className="h-full bg-ui-accent transition-all duration-500 rounded-full"
+              className="h-full bg-ui-accent rounded-full"
               style={{ width: `${Math.max(xpPercent, 4)}%` }}
             />
           </div>
         </div>
 
-        {/* 4 Multi-Dimensional Attributes Grid */}
+        {/* 4 Attributes Grid */}
         <div className="grid grid-cols-4 gap-1 w-full">
-          {/* Bond */}
           <div
             className="p-1.5 rounded-lg border border-ui-border bg-ui-surface flex flex-col items-center gap-0.5"
             title="Bond: Increases with visits and petting"
@@ -209,7 +164,6 @@ export const PetCompanionWidget: React.FC<PetCompanionWidgetProps> = ({
             <span className="text-[8px] text-ui-text-muted uppercase">Bond</span>
           </div>
 
-          {/* Vitality */}
           <div
             className="p-1.5 rounded-lg border border-ui-border bg-ui-surface flex flex-col items-center gap-0.5"
             title="Vitality: Kept high through daily feeding"
@@ -221,7 +175,6 @@ export const PetCompanionWidget: React.FC<PetCompanionWidgetProps> = ({
             <span className="text-[8px] text-ui-text-muted uppercase">Vitality</span>
           </div>
 
-          {/* Wisdom */}
           <div
             className="p-1.5 rounded-lg border border-ui-border bg-ui-surface flex flex-col items-center gap-0.5"
             title="Wisdom: Increases with tasks and daily learnings"
@@ -233,7 +186,6 @@ export const PetCompanionWidget: React.FC<PetCompanionWidgetProps> = ({
             <span className="text-[8px] text-ui-text-muted uppercase">Wisdom</span>
           </div>
 
-          {/* Spirit */}
           <div
             className="p-1.5 rounded-lg border border-ui-border bg-ui-surface flex flex-col items-center gap-0.5"
             title="Spirit: Maintained through habit streaks"
@@ -246,15 +198,15 @@ export const PetCompanionWidget: React.FC<PetCompanionWidgetProps> = ({
           </div>
         </div>
 
-        {/* Daily Feed CTA Button */}
+        {/* Daily Feed Action Button */}
         <div className="w-full pt-1">
           <button
             type="button"
             onClick={handleFeed}
             disabled={treatsCount <= 0 || primaryPet.vitality >= 100}
-            className={`w-full py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs select-none ${
+            className={`w-full py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-xs select-none ${
               treatsCount > 0 && primaryPet.vitality < 100
-                ? "bg-ui-bold text-ui-text-inverse hover:opacity-90 active:scale-[0.99]"
+                ? "bg-ui-bold text-ui-text-inverse hover:opacity-90"
                 : "bg-ui-surface border border-ui-border text-ui-text-muted cursor-not-allowed opacity-60"
             }`}
           >
@@ -272,7 +224,7 @@ export const PetCompanionWidget: React.FC<PetCompanionWidgetProps> = ({
         isOpen={isSanctuaryOpen}
         onClose={() => setIsSanctuaryOpen(false)}
       />
-    </RightSideWrapper>
+    </>
   );
 };
 

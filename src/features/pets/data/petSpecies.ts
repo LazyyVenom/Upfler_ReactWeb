@@ -172,36 +172,36 @@ export const PET_SPECIES_CATALOG: Record<PetSpeciesId, PetSpeciesConfig> = {
   },
   dragon: {
     id: "dragon",
-    name: "Emerald Dragon",
-    title: "The Mythic Titan",
-    description: "An ancient jade-scaled drake whose emerald flame burns with the power of relentless consistency.",
-    perk: "+30% All XP & majestic emerald aura",
+    name: "Shenron Dragon",
+    title: "The Divine Wish Dragon",
+    description: "An ancient serpentine dragon summoned through unwavering discipline, granting immense momentum and soaring vitality.",
+    perk: "+30% All XP & 7 Dragon Balls celestial aura",
     starterAvailable: false,
     palette: {
-      primary: "#10b981",    // Radiant Emerald Jade
-      secondary: "#047857",  // Deep Forest Green
-      accent: "#6ee7b7",     // Pale Mint Highlight
-      dark: "#022c22",       // Deep shadow outline
-      light: "#fef08a",      // Golden horn/chest accents
-      eye: "#f59e0b",        // Piercing Amber Dragon Eyes
-      aura: "#34d399",       // Emerald spirit flames
+      primary: "#16a34a",    // Vibrant Shenron Green
+      secondary: "#15803d",  // Deep Jade Shadow
+      accent: "#4ade80",     // Lime Green Highlight
+      dark: "#052e16",       // Dark Emerald Outline
+      light: "#fef08a",      // Cream/Yellow Underbelly Scales
+      eye: "#ef4444",        // Iconic DBZ Ruby Red Dragon Eyes
+      aura: "#fbbf24",       // Golden Dragon Ball Star Aura
     },
     dialogue: {
       sleepy: [
-        "*coils around a glowing emerald ember for a nap*",
-        "Even dragons must rest before greatness...",
+        "*coils gracefully around the 7 Dragon Balls for a rest*",
+        "Speak your wish when you are ready to focus...",
       ],
       hungry: [
-        "Feed my emerald flame with task treats!",
-        "*puffs tiny green smoke rings*",
+        "Even the eternal dragon hungers for consistency treats!",
+        "*twitches whisker barbels with appetite*",
       ],
       content: [
-        "Together, we build an empire of consistency.",
-        "Your focus burns brighter every single day.",
+        "Your discipline summons greatness. Keep charging your energy!",
+        "Every completed task brings you closer to your ultimate wish.",
       ],
       ecstatic: [
-        "ROOOAR! Absolute mastery achieved!",
-        "*soars in majestic triumphant loops*",
+        "YOUR WISH HAS BEEN GRANTED! Unstoppable power unleashed!",
+        "*soars through golden clouds with a mighty roar*",
       ],
     },
   },

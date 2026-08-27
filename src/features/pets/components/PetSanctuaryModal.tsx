@@ -102,7 +102,7 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
         </div>
 
         {hatchFeedback && (
-          <div className="p-2.5 rounded-xl bg-ui-accent/10 border border-ui-accent/20 text-xs font-bold text-ui-accent text-center animate-pulse">
+          <div className="p-2.5 rounded-xl bg-ui-accent/10 border border-ui-accent/20 text-xs font-bold text-ui-accent text-center">
             {hatchFeedback}
           </div>
         )}
@@ -137,7 +137,6 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
                       stage={petStage}
                       mood="content"
                       size={40}
-                      animate={false}
                     />
                   </div>
 
@@ -244,7 +243,6 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
                   stage={getStageFromLevel(selectedPet.level)}
                   mood={calculatePetMood(selectedPet).mood}
                   size={100}
-                  animate={true}
                 />
                 <span className="text-[11px] font-bold text-ui-text-heading mt-1 capitalize">
                   Stage: {getStageFromLevel(selectedPet.level)} Form
