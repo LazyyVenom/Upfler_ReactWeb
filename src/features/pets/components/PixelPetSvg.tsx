@@ -8,7 +8,6 @@ interface PixelPetSvgProps {
   mood?: PetMood;
   size?: number;
   className?: string;
-  animate?: boolean;
 }
 
 /**
