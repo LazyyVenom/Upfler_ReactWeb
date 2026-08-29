@@ -7,7 +7,7 @@ import ChestOpenModal from "./ChestOpenModal";
 import CardAlbumView from "./CardAlbumView";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
 import { Button } from "@/shared/components/Button";
-import { FaBoxesPacking } from "react-icons/fa6";
+import { FaBoxesPacking, FaLightbulb } from "react-icons/fa6";
 
 type ActiveTab = "chests" | "album";
 
@@ -104,13 +104,16 @@ export const TreasureMainSection: React.FC = () => {
 
           {/* Quick info note */}
           <div className="p-4 rounded-xl border border-ui-border bg-ui-surface-raised flex items-center justify-between text-xs text-ui-text-muted">
-            <span>
-              💡 <strong>Tip:</strong> Collect <strong>4 cards</strong> of any skin or pet to unlock it permanently.
+            <span className="flex items-center gap-1.5">
+              <FaLightbulb size={12} className="text-amber-400 shrink-0" />
+              <span>
+                <strong>Tip:</strong> Collect <strong>4 cards</strong> of any skin or pet to unlock it permanently.
+              </span>
             </span>
             <button
               type="button"
               onClick={() => setActiveTab("album")}
-              className="text-xs font-bold text-ui-accent hover:underline cursor-pointer"
+              className="text-xs font-bold text-ui-accent hover:underline cursor-pointer shrink-0"
             >
               View Card Album &rarr;
             </button>

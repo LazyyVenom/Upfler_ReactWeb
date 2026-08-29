@@ -139,10 +139,18 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
                 />
               </div>
 
-              <span className="text-[11px] text-ui-text-muted">
-                {isUnlocked
-                  ? "✨ 4 cards collected! This item is fully unlocked and ready to equip."
-                  : `🔒 Collect ${cardsNeeded} more card${cardsNeeded > 1 ? "s" : ""} from Wooden, Iron, or Gold chests to unlock.`}
+              <span className="text-[11px] text-ui-text-muted flex items-center gap-1.5">
+                {isUnlocked ? (
+                  <>
+                    <FaCheck size={11} className="text-emerald-400 shrink-0" />
+                    <span>4 cards collected! This item is fully unlocked and ready to equip.</span>
+                  </>
+                ) : (
+                  <>
+                    <FaLock size={11} className="text-ui-text-muted shrink-0" />
+                    <span>Collect {cardsNeeded} more card{cardsNeeded > 1 ? "s" : ""} from Wooden, Iron, or Gold chests to unlock.</span>
+                  </>
+                )}
               </span>
             </div>
           </div>

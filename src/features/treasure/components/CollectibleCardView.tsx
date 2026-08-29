@@ -5,7 +5,9 @@ import { PixelAvatarSvg } from "@/features/avatar/components/PixelAvatarSvg";
 import PixelPetSvg from "@/features/pets/components/PixelPetSvg";
 import type { PetSpeciesId } from "@/features/pets/types/pet";
 import { FaPaw, FaUserTie, FaCheck, FaLock } from "react-icons/fa6";
-import { IoSparkles } from "react-icons/io5";
+import { useThemeStore } from "@/shared/store/themeStore";
+import upflerIconDark from "@/assets/icons/upfler-icon.svg";
+import upflerIconLight from "@/assets/icons/upfler-icon-light.svg";
 
 interface CollectibleCardViewProps {
   card: CollectibleCard;
@@ -30,6 +32,9 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
   className = "",
   showProgress = true,
 }) => {
+  const theme = useThemeStore((s) => s.theme);
+  const logoSrc = theme === "dark" ? upflerIconLight : upflerIconDark;
+
   const isUnlocked = currentCount >= card.requiredCount;
   const isPet = card.category === "pet";
 
@@ -55,17 +60,18 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
     fluid: 64,
   }[size];
 
-  // Helper to compose avatar preview config
+  // Composed avatar config for item cards
   const composedAvatarConfig = {
     ...DEFAULT_AVATAR_CONFIG,
     ...(card.avatarPreviewConfig || {}),
-    displayMode: "standalone" as const,
   };
 
-  const handleCardClick = () => {
-    if (onFlip) {
+  const handleCardClick = (e: React.MouseEvent) => {
+    if (!isFlipped && isInteractive && onFlip) {
+      e.stopPropagation();
       onFlip();
     } else if (onClick) {
+      e.stopPropagation();
       onClick();
     }
   };
@@ -89,7 +95,7 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
       >
         {/* ================= BACK OF CARD (Face Down) ================= */}
         <div
-          className={`absolute inset-0 backface-hidden rounded-2xl border-2 border-ui-border bg-ui-surface-raised p-3 flex flex-col items-center justify-between shadow-xl overflow-hidden ${
+          className={`absolute inset-0 backface-hidden rounded-2xl border-2 border-ui-border bg-ui-surface-raised flex items-center justify-center shadow-xl overflow-hidden ${
             !isFlipped ? "" : "pointer-events-none"
           }`}
           style={{
@@ -97,30 +103,14 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
             transform: "rotateY(180deg)",
           }}
         >
-          <div className="absolute inset-2 rounded-xl border border-dashed border-ui-border opacity-50" />
-
-          {/* Top Label */}
-          <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-ui-text-muted z-10 pt-1">
-            <IoSparkles className="text-ui-accent animate-pulse" />
-            <span>UpFler Secret Card</span>
-          </div>
-
-          {/* Center Seal */}
-          <div className="relative z-10 flex flex-col items-center justify-center p-3 sm:p-4 rounded-2xl bg-ui-surface-inset border border-ui-border shadow-inner w-full max-w-[140px]">
-            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-ui-accent/15 border border-ui-accent/30 flex items-center justify-center text-ui-accent shadow-md mb-2">
-              <IoSparkles size={22} className="animate-spin-slow" />
-            </div>
-            <span className="text-xs font-black tracking-wider text-ui-text-heading">
-              TAP TO FLIP
-            </span>
-            <span className="text-[10px] text-ui-text-muted font-medium mt-0.5">
-              Hidden Loot
-            </span>
-          </div>
-
-          {/* Bottom Label */}
-          <div className="w-full flex items-center justify-center gap-1 text-[9px] text-ui-text-faded z-10 pb-1 font-semibold uppercase tracking-wider">
-            <span>Collectible Card</span>
+          <div className="relative z-10 flex items-center justify-center p-4 rounded-2xl bg-ui-surface-inset border border-ui-border shadow-inner">
+            <img
+              src={logoSrc}
+              alt="Upfler"
+              width={48}
+              height={48}
+              className="rounded-xl shadow-xs transition-transform duration-300 group-hover:scale-110"
+            />
           </div>
         </div>
 

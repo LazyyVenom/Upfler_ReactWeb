@@ -96,8 +96,8 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
     const isFlipped = flippedCardIds.has(activeCardIndex);
     if (!isFlipped) {
       handleFlipCard(activeCardIndex);
-    } else if (activeCardIndex < openingResult.allDrawn.length - 1) {
-      setActiveCardIndex((i) => i + 1);
+    } else if (openingResult.allDrawn.length > 1) {
+      setActiveCardIndex((i) => (i + 1) % openingResult.allDrawn.length);
     }
   };
 
@@ -225,8 +225,9 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
                         isFlipped ? drawn.newCount : drawn.previousCount
                       }
                       isFlipped={isFlipped}
-                      isInteractive={isCurrent && !isFlipped}
+                      isInteractive={isCurrent}
                       onFlip={() => handleFlipCard(idx)}
+                      onClick={isCurrent ? handleCardClick : undefined}
                       size="md"
                       showProgress={true}
                     />

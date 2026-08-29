@@ -515,9 +515,9 @@ function rollRandomCard(cardPool: CollectibleCard[]): CollectibleCard {
 
 /**
  * Generate exact loot drops for a given chest tier
- * 🪵 Wooden: 1 User Skin Card + 1 Pet Card (Total 2)
- * ⛓️ Iron: 2 User Skin Cards + 2 Pet Cards (Total 4)
- * 👑 Gold: 3 User Skin Cards + 3 Pet Cards (Total 6)
+ * - Wooden: 1 User Skin Card + 1 Pet Card (Total 2)
+ * - Iron: 2 User Skin Cards + 2 Pet Cards (Total 4)
+ * - Gold: 3 User Skin Cards + 3 Pet Cards (Total 6)
  */
 export function generateChestLoot(
   tier: ChestTier,
