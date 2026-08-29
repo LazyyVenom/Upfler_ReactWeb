@@ -5,7 +5,7 @@ import UnderlineTabs, { type TabItem } from "@/shared/components/Tabs/UnderlineT
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
 import { useLearningsStore } from "@/features/learnings/store/learningsStore";
 import { Button } from "@/shared/components/Button";
-import { FaLightbulb, FaPlus, FaTrash } from "react-icons/fa";
+import { FaLightbulb, FaPlus, FaTrash, FaTimes } from "react-icons/fa";
 
 function LearningsMainSection() {
   const learnings = useLearningsStore((s) => s.learnings);
@@ -64,7 +64,8 @@ function LearningsMainSection() {
         actions={
           <Button
             size="sm"
-            icon={<FaPlus size={10} />}
+            variant={isCreating ? "outline" : "primary"}
+            icon={isCreating ? <FaTimes size={10} /> : <FaPlus size={10} />}
             onClick={() => setIsCreating(!isCreating)}
           >
             {isCreating ? "Cancel" : "Add Learning"}
