@@ -59,12 +59,12 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
     setStage("opening");
     setChestSvgState("opening");
 
-    // 2. Burst lid open smoothly after 220ms
+    // 2. Open lid smoothly after 280ms
     setTimeout(() => {
       setChestSvgState("open");
-    }, 220);
+    }, 280);
 
-    // 3. Draw cards and deal onto deck after 650ms
+    // 3. Complete loot draw and deal cards after 800ms
     setTimeout(() => {
       const result = openChestAction(tier);
       if (result) {
@@ -75,7 +75,7 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
       } else {
         setStage("ready");
       }
-    }, 650);
+    }, 800);
   };
 
   const handleFlipCard = (index: number) => {
@@ -96,8 +96,10 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
     const isFlipped = flippedCardIds.has(activeCardIndex);
     if (!isFlipped) {
       handleFlipCard(activeCardIndex);
-    } else if (openingResult.allDrawn.length > 1) {
-      setActiveCardIndex((i) => (i + 1) % openingResult.allDrawn.length);
+    } else if (activeCardIndex === openingResult.allDrawn.length - 1) {
+      onClose();
+    } else {
+      setActiveCardIndex((i) => i + 1);
     }
   };
 
