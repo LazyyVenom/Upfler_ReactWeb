@@ -132,7 +132,7 @@ export const BACKGROUND_PALETTES: Record<
   ocean: { base: "#075985", accent: "#0284c7", label: "Deep Ocean" },
   dark: { base: "#18181b", accent: "#3f3f46", label: "Midnight Zinc" },
   slate: { base: "#334155", accent: "#64748b", label: "Steel Slate" },
-  none: { base: "#27272a", accent: "#3f3f46", label: "Neutral Slate" },
+  none: { base: "transparent", accent: "transparent", label: "None" },
 };
 
 export const DEFAULT_AVATAR_CONFIG: PixelAvatarConfig = {

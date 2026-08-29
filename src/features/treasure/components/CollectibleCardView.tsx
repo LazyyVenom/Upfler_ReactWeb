@@ -60,10 +60,12 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
     fluid: 64,
   }[size];
 
-  // Composed avatar config for item cards
+  // Composed avatar config for item cards (strictly transparent background)
   const composedAvatarConfig = {
     ...DEFAULT_AVATAR_CONFIG,
     ...(card.avatarPreviewConfig || {}),
+    background: "none" as const,
+    bgColor: "transparent",
   };
 
   const handleCardClick = (e: React.MouseEvent) => {
@@ -85,7 +87,7 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
       style={{ perspective: "1000px" }}
     >
       <div
-        className={`relative w-full h-full duration-500 transform-style-3d transition-transform ${
+        className={`relative w-full h-full duration-400 ease-[cubic-bezier(0.2,0.8,0.2,1)] transform-style-3d transition-transform will-change-transform ${
           isFlipped ? "rotate-y-0" : "rotate-y-180"
         }`}
         style={{

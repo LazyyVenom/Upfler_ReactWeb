@@ -186,22 +186,27 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
                 let opacity = 1;
 
                 if (offset === 0) {
-                  transformStyle = "translateY(0) scale(1) rotate(0deg)";
+                  // Active Card (Front of stack)
+                  transformStyle = "translateY(0px) scale(1)";
                   zIndex = 30;
                   opacity = 1;
-                } else if (offset > 0 && offset <= 3) {
-                  const yOffset = offset * 6;
-                  const scaleOffset = 1 - offset * 0.04;
-                  const rot = offset % 2 === 1 ? offset * 1.5 : offset * -1.5;
-                  transformStyle = `translateY(${yOffset}px) scale(${scaleOffset}) rotate(${rot}deg)`;
+                } else if (offset > 0 && offset <= 2) {
+                  // Cards stacked behind (waiting to be viewed)
+                  const yOffset = offset * 7;
+                  const scale = 1 - offset * 0.04;
+                  transformStyle = `translateY(${yOffset}px) scale(${scale})`;
                   zIndex = 30 - offset;
-                  opacity = 0.9 - offset * 0.15;
+                  opacity = 0.85 - offset * 0.2;
                 } else if (offset < 0) {
-                  transformStyle = "translateY(-12px) scale(0.9) rotate(-3deg)";
-                  zIndex = 5;
+                  // Previous / passed cards (float above and glide smoothly down when returning)
+                  const yOffset = offset * 14;
+                  const scale = 1 + offset * 0.03;
+                  transformStyle = `translateY(${yOffset}px) scale(${Math.max(0.92, scale)})`;
+                  zIndex = 35 + offset;
                   opacity = 0;
                 } else {
-                  transformStyle = "translateY(18px) scale(0.85)";
+                  // Far background cards
+                  transformStyle = "translateY(16px) scale(0.88)";
                   zIndex = 1;
                   opacity = 0;
                 }
@@ -209,7 +214,7 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
                 return (
                   <div
                     key={idx}
-                    className={`absolute inset-0 flex items-center justify-center transition-all duration-300 ease-out select-none ${
+                    className={`absolute inset-0 flex items-center justify-center transition-all duration-320 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform select-none ${
                       isCurrent ? "cursor-pointer" : "pointer-events-none"
                     }`}
                     style={{

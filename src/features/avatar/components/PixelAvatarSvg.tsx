@@ -667,13 +667,16 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
   };
 
   const renderBackground = () => {
+    if (config.background === "none" || config.bgColor === "transparent") {
+      return null;
+    }
     const bg =
-      (config.background && BACKGROUND_PALETTES[config.background]) ||
-      BACKGROUND_PALETTES.none;
+      (config.background && BACKGROUND_PALETTES[config.background]) || null;
     const bgColor =
       config.bgColor && config.bgColor !== "transparent"
         ? config.bgColor
-        : bg.base;
+        : bg?.base;
+    if (!bgColor || bgColor === "transparent") return null;
     return <rect width="32" height="32" fill={bgColor} />;
   };
 
