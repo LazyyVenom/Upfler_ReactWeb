@@ -83,7 +83,7 @@ function ProfileElement() {
         avatar_url={avatar_url}
         username={username || "user"}
       />
-      <div className="w-full pt-2 border-t border-ui-border">
+      <div className="w-full pt-2 border-t border-ui-border flex flex-col gap-2">
         <XpBar
           variant="compact"
           xp={xp}
@@ -91,6 +91,18 @@ function ProfileElement() {
           level={level}
           tier={tier}
         />
+        <Link
+          to="/treasures"
+          className="flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-ui-border bg-ui-surface hover:bg-ui-hover text-xs font-semibold text-ui-text transition-colors group"
+        >
+          <div className="flex items-center gap-2">
+            <span className="text-amber-500 text-sm">💎</span>
+            <span>Treasure Vault</span>
+          </div>
+          <span className="text-[10px] font-bold text-amber-500 px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/20">
+            Open
+          </span>
+        </Link>
       </div>
     </div>
   );

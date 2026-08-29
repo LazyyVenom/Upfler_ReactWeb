@@ -1,0 +1,105 @@
+import React from "react";
+import { useTreasureStore } from "../store/treasureStore";
+import { ALL_COLLECTIBLE_CARDS } from "../data/treasureCatalog";
+import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
+import { FaUserTie, FaPaw, FaArrowRight } from "react-icons/fa6";
+import { useNavigate } from "react-router-dom";
+
+export const TreasureRightSection: React.FC = () => {
+  const navigate = useNavigate();
+  const cardCounts = useTreasureStore((s) => s.cardCounts);
+  const stats = useTreasureStore((s) => s.stats);
+
+  const totalCards = ALL_COLLECTIBLE_CARDS.length;
+  const unlockedCards = ALL_COLLECTIBLE_CARDS.filter(
+    (c) => (cardCounts[c.id] || 0) >= c.requiredCount
+  );
+  const completionPercentage = Math.round((unlockedCards.length / totalCards) * 100);
+
+  return (
+    <div className="flex flex-col gap-4 w-full text-left">
+      {/* 1. Collection Progress */}
+      <RightSideWrapper heading="Collection Progress">
+        <div className="p-3.5 rounded-2xl border border-ui-border bg-ui-surface flex flex-col gap-3">
+          <div className="flex items-center justify-between text-xs font-bold">
+            <span className="text-ui-text">Unlocked Items</span>
+            <span className="text-ui-accent font-black">
+              {unlockedCards.length} / {totalCards} ({completionPercentage}%)
+            </span>
+          </div>
+
+          <div className="w-full bg-ui-surface-inset h-2 rounded-full overflow-hidden border border-ui-border">
+            <div
+              className="bg-ui-accent h-full rounded-full transition-all duration-300"
+              style={{ width: `${completionPercentage}%` }}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 pt-1 border-t border-ui-border text-center text-xs">
+            <div className="p-2 rounded-xl bg-ui-surface-inset flex flex-col">
+              <span className="font-extrabold text-ui-text">
+                {stats.totalChestsOpened}
+              </span>
+              <span className="text-[10px] text-ui-text-muted">Chests Opened</span>
+            </div>
+            <div className="p-2 rounded-xl bg-ui-surface-inset flex flex-col">
+              <span className="font-extrabold text-ui-text">
+                {stats.totalCardsCollected}
+              </span>
+              <span className="text-[10px] text-ui-text-muted">Cards Drawn</span>
+            </div>
+          </div>
+        </div>
+      </RightSideWrapper>
+
+      {/* 2. Quick Shortcuts */}
+      <RightSideWrapper heading="Equip & Welcome">
+        <div className="flex flex-col gap-2">
+          <button
+            type="button"
+            onClick={() => navigate("/settings")}
+            className="flex items-center justify-between p-3 rounded-xl border border-ui-border bg-ui-surface hover:bg-ui-surface-raised transition-colors cursor-pointer text-left group"
+          >
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 rounded-lg bg-ui-surface-inset text-cyan-500">
+                <FaUserTie size={13} />
+              </div>
+              <div className="flex flex-col">
+                <span className="text-xs font-bold text-ui-text group-hover:text-ui-accent transition-colors">
+                  Avatar Studio
+                </span>
+                <span className="text-[10px] text-ui-text-muted">
+                  Equip unlocked skins
+                </span>
+              </div>
+            </div>
+            <FaArrowRight size={11} className="text-ui-text-muted group-hover:text-ui-accent group-hover:translate-x-0.5 transition-all" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate("/pets")}
+            className="flex items-center justify-between p-3 rounded-xl border border-ui-border bg-ui-surface hover:bg-ui-surface-raised transition-colors cursor-pointer text-left group"
+          >
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 rounded-lg bg-ui-surface-inset text-amber-500">
+                <FaPaw size={13} />
+              </div>
+              <div className="flex flex-col">
+                <span className="text-xs font-bold text-ui-text group-hover:text-ui-accent transition-colors">
+                  Pet Sanctuary
+                </span>
+                <span className="text-[10px] text-ui-text-muted">
+                  Summon pet companions
+                </span>
+              </div>
+            </div>
+            <FaArrowRight size={11} className="text-ui-text-muted group-hover:text-ui-accent group-hover:translate-x-0.5 transition-all" />
+          </button>
+        </div>
+      </RightSideWrapper>
+    </div>
+  );
+};
+
+export default TreasureRightSection;

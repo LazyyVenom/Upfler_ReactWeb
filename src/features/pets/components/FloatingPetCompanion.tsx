@@ -94,7 +94,7 @@ export const FloatingPetCompanion: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsExpanded(true)}
-            className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl border-2 border-ui-accent bg-ui-surface-raised/95 backdrop-blur-md shadow-xl hover:shadow-2xl cursor-pointer flex items-center justify-center p-2 select-none"
+            className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl border-2 border-ui-accent bg-ui-surface-raised shadow-xl hover:shadow-2xl cursor-pointer flex items-center justify-center p-2 select-none"
             title={primaryPet.nickname}
           >
             <div className="w-full h-full flex items-center justify-center overflow-hidden">
@@ -110,7 +110,7 @@ export const FloatingPetCompanion: React.FC = () => {
 
         {/* EXPANDED POPUP COMPANION CARD */}
         {isExpanded && (
-          <div className="w-80 sm:w-88 rounded-2xl border border-ui-border bg-ui-surface-raised/95 backdrop-blur-xl shadow-2xl p-4 flex flex-col gap-3 text-center">
+          <div className="w-80 sm:w-88 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xl p-4 flex flex-col gap-3 text-center">
             {/* Header: Name, Stage, Sanctuary & Collapse button */}
             <div className="flex items-center justify-between w-full pb-2 border-b border-ui-border">
               <div className="flex items-center gap-1.5">

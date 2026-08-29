@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import Modal from "@/shared/components/Modal/Modal";
 import { usePetStore } from "../store/petStore";
 import {
@@ -17,10 +18,10 @@ import {
   FaBrain,
   FaPaw,
   FaCheck,
-  FaLock,
   FaEgg,
 } from "react-icons/fa6";
 import { IoSparkles } from "react-icons/io5";
+import { useTreasureStore } from "@/features/treasure";
 
 interface PetSanctuaryModalProps {
   isOpen: boolean;
@@ -56,16 +57,25 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
 
   const handleAdoptPet = (speciesId: PetSpeciesId) => {
     const config = PET_SPECIES_CATALOG[speciesId];
-    if (treatsCount < 3) {
-      setHatchFeedback("Need at least 3 treats to welcome a new companion!");
+    const petCardCount = useTreasureStore.getState().cardCounts[`pet_${speciesId}`] || 0;
+    const isUnlockedViaCards = petCardCount >= 4;
+
+    if (!isUnlockedViaCards && treatsCount < 3) {
+      setHatchFeedback("Need 4 Pet Cards from Treasure Chests or 3 treats to welcome a new companion!");
       setTimeout(() => setHatchFeedback(null), 2500);
       return;
     }
 
-    usePetStore.getState().addTreats(-3);
+    if (!isUnlockedViaCards) {
+      usePetStore.getState().addTreats(-3);
+    }
     const newPet = hatchNewPet(speciesId, config.name);
     setSelectedPetId(newPet.id);
-    setHatchFeedback(`Welcome, ${config.name}! ✨`);
+    setHatchFeedback(
+      isUnlockedViaCards
+        ? `Summoned ${config.name} with 4 Cards! ✨`
+        : `Welcome, ${config.name}! ✨`
+    );
     setTimeout(() => setHatchFeedback(null), 3000);
   };
 
@@ -92,12 +102,23 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
             </div>
           </div>
 
-          {/* Treats inventory badge */}
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-ui-border bg-ui-surface-raised shadow-2xs">
-            <FaDrumstickBite size={12} className="text-amber-500" />
-            <span className="text-xs font-bold text-ui-text">
-              {treatsCount} Treats Available
-            </span>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/treasures"
+              onClick={onClose}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-500 text-xs font-bold transition-colors shadow-2xs"
+              title="Open Treasure Vault to collect pet companion cards"
+            >
+              <span>💎</span>
+              <span>Treasures</span>
+            </Link>
+            {/* Treats inventory badge */}
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-ui-border bg-ui-surface-raised shadow-2xs">
+              <FaDrumstickBite size={12} className="text-amber-500" />
+              <span className="text-xs font-bold text-ui-text">
+                {treatsCount} Treats
+              </span>
+            </div>
           </div>
         </div>
 
@@ -165,21 +186,40 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
               .filter((sid) => !userPets.some((up) => up.speciesId === sid))
               .map((speciesId) => {
                 const config = PET_SPECIES_CATALOG[speciesId];
+                const cardCount =
+                  useTreasureStore.getState().cardCounts[`pet_${speciesId}`] || 0;
+                const isCardsUnlocked = cardCount >= 4;
+
                 return (
                   <div
                     key={speciesId}
-                    className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-dashed border-ui-border bg-ui-surface-inset opacity-80"
+                    className={`flex items-center justify-between gap-2 p-2.5 rounded-xl border ${
+                      isCardsUnlocked
+                        ? "border-amber-400/40 bg-amber-500/5"
+                        : "border-dashed border-ui-border bg-ui-surface-inset opacity-85"
+                    }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div className="w-10 h-10 rounded-lg bg-ui-surface border border-ui-border flex items-center justify-center shrink-0 text-ui-text-muted">
-                        <FaLock size={12} />
+                        <PixelPetSvg
+                          speciesId={speciesId}
+                          stage="baby"
+                          mood="content"
+                          size={32}
+                          className={isCardsUnlocked ? "" : "grayscale opacity-60"}
+                        />
                       </div>
                       <div className="flex flex-col min-w-0">
-                        <span className="text-xs font-semibold text-ui-text truncate">
-                          {config.name}
+                        <span className="text-xs font-semibold text-ui-text truncate flex items-center gap-1">
+                          <span>{config.name}</span>
+                          {isCardsUnlocked && (
+                            <span className="text-[9px] font-bold text-amber-500">✨ Ready</span>
+                          )}
                         </span>
                         <span className="text-[9px] text-ui-text-muted truncate">
-                          {config.title}
+                          {isCardsUnlocked
+                            ? "Unlocked via 4 Cards!"
+                            : `🎴 ${cardCount}/4 Cards`}
                         </span>
                       </div>
                     </div>
@@ -187,20 +227,33 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
                     <button
                       type="button"
                       onClick={() => handleAdoptPet(speciesId)}
-                      disabled={treatsCount < 3}
+                      disabled={!isCardsUnlocked && treatsCount < 3}
                       className={`px-2.5 py-1 text-[10px] font-bold rounded-lg transition-all cursor-pointer shrink-0 flex items-center gap-1 ${
-                        treatsCount >= 3
+                        isCardsUnlocked
+                          ? "bg-amber-500 text-amber-950 hover:bg-amber-400 shadow-xs font-black"
+                          : treatsCount >= 3
                           ? "bg-ui-bold text-ui-text-inverse hover:opacity-90 shadow-2xs"
                           : "bg-ui-surface border border-ui-border text-ui-text-muted opacity-50 cursor-not-allowed"
                       }`}
                       title={
-                        treatsCount >= 3
+                        isCardsUnlocked
+                          ? "Summon with 4 Cards"
+                          : treatsCount >= 3
                           ? "Adopt with 3 treats"
-                          : "Need 3 treats to adopt"
+                          : "Need 4 cards or 3 treats"
                       }
                     >
-                      <FaEgg size={10} />
-                      <span>Adopt (🍖 3)</span>
+                      {isCardsUnlocked ? (
+                        <>
+                          <IoSparkles size={10} />
+                          <span>Summon (Free)</span>
+                        </>
+                      ) : (
+                        <>
+                          <FaEgg size={10} />
+                          <span>Adopt (🍖 3)</span>
+                        </>
+                      )}
                     </button>
                   </div>
                 );

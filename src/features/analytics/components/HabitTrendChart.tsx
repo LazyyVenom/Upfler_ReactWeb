@@ -74,12 +74,6 @@ function HabitTrendChart({ stats, unitAbbreviation = "" }: Props) {
     <div className="w-full h-52">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={displayData} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
-          <defs>
-            <linearGradient id="accentGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="var(--ui-accent)" stopOpacity={0.3} />
-              <stop offset="95%" stopColor="var(--ui-accent)" stopOpacity={0} />
-            </linearGradient>
-          </defs>
           <CartesianGrid
             strokeDasharray="3 3"
             stroke="var(--ui-border)"
@@ -104,7 +98,8 @@ function HabitTrendChart({ stats, unitAbbreviation = "" }: Props) {
             dataKey="value"
             stroke="var(--ui-accent)"
             strokeWidth={2}
-            fill="url(#accentGradient)"
+            fill="var(--ui-accent)"
+            fillOpacity={0.12}
             dot={false}
             activeDot={{
               r: 4,

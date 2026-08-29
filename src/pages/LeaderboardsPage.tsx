@@ -420,7 +420,7 @@ function LeaderboardsMainSection() {
                   @{top1.username}
                 </span>
               </div>
-              <div className="w-full bg-linear-to-b from-amber-500/15 to-amber-500/5 border border-amber-500/30 rounded-2xl py-3 px-2 flex flex-col items-center gap-1 shadow-sm">
+              <div className="w-full bg-amber-500/10 border border-amber-500/30 rounded-2xl py-3 px-2 flex flex-col items-center gap-1 shadow-sm">
                 <span className="text-sm sm:text-base font-black text-ui-text">
                   {top1.score.toLocaleString()}{" "}
                   <span className="text-xs text-amber-500 font-bold">

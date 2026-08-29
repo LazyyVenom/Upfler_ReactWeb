@@ -142,12 +142,21 @@ function UserPageMainSection({
               </button>
             </div>
           ) : (
-            <Link
-              to="/settings"
-              className="px-4 py-2 text-sm font-semibold rounded-xl border border-ui-border bg-ui-surface-raised hover:bg-ui-hover text-ui-text transition-colors shadow-2xs cursor-pointer"
-            >
-              Edit Profile
-            </Link>
+            <div className="flex items-center gap-2">
+              <Link
+                to="/treasures"
+                className="px-3.5 py-2 text-sm font-semibold rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-500 transition-colors shadow-2xs cursor-pointer flex items-center gap-1.5"
+              >
+                <span>💎</span>
+                <span>Treasures</span>
+              </Link>
+              <Link
+                to="/settings"
+                className="px-4 py-2 text-sm font-semibold rounded-xl border border-ui-border bg-ui-surface-raised hover:bg-ui-hover text-ui-text transition-colors shadow-2xs cursor-pointer"
+              >
+                Edit Profile
+              </Link>
+            </div>
           )}
 
           {userInfo.social_profiles && userInfo.social_profiles.length > 0 && (

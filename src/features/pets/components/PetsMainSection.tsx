@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { usePetStore } from "../store/petStore";
 import {
   getStageFromLevel,
@@ -89,6 +90,13 @@ export const PetsMainSection: React.FC = () => {
         title="Companions & Sanctuary"
         actions={
           <div className="flex items-center gap-2">
+            <Link
+              to="/treasures"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-500 text-xs font-bold transition-colors shadow-2xs"
+            >
+              <span>💎</span>
+              <span>Treasure Vault</span>
+            </Link>
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-ui-border bg-ui-surface-raised shadow-2xs">
               <FaDrumstickBite size={13} className="text-amber-500" />
               <span className="text-xs font-bold text-ui-text">

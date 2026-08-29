@@ -109,7 +109,7 @@ function Dropdown<T extends string | number = string>({
       {isOpen && (
         <ul
           role="listbox"
-          className={`absolute z-50 mt-1.5 min-w-full max-h-60 overflow-y-auto rounded-xl border border-ui-border bg-ui-surface/95 backdrop-blur-md shadow-2xl p-1 flex flex-col gap-0.5 focus:outline-hidden ${
+          className={`absolute z-50 mt-1.5 min-w-full max-h-60 overflow-y-auto rounded-xl border border-ui-border bg-ui-surface shadow-2xl p-1 flex flex-col gap-0.5 focus:outline-hidden ${
             align === "right" ? "right-0" : "left-0"
           }`}
         >

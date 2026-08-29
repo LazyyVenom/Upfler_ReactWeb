@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import Modal from "@/shared/components/Modal/Modal";
 import PixelAvatarSvg from "./PixelAvatarSvg";
 import type {
@@ -47,6 +48,7 @@ import {
 } from "react-icons/fa";
 import { Button } from "@/shared/components/Button";
 import UnderlineTabs from "@/shared/components/Tabs/UnderlineTabs";
+import { useTreasureStore, ALL_COLLECTIBLE_CARDS } from "@/features/treasure";
 
 interface AvatarStudioModalProps {
   initialConfig: PixelAvatarConfig;
@@ -101,7 +103,7 @@ const OptionTile: React.FC<OptionTileProps> = ({
       </div>
     )}
     {!isUnlocked && (
-      <div className="absolute inset-0 bg-black/65 backdrop-blur-[0.5px] rounded-lg flex flex-col items-center justify-center text-amber-300 gap-0.5 z-10 p-0.5">
+      <div className="absolute inset-0 bg-black/75 rounded-lg flex flex-col items-center justify-center text-amber-300 gap-0.5 z-10 p-0.5">
         <FaLock size={10} />
         <span className="text-[7.5px] font-bold uppercase tracking-wider text-center leading-none">
           {unlockBadge || "Locked"}
@@ -148,17 +150,53 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
     slot: string,
     slug: string,
   ): { isUnlocked: boolean; badge?: string; desc?: string } => {
+    // 1. Check Treasure Cards Collection (4 cards unlock condition)
+    const treasureStore = useTreasureStore.getState();
+    const treasureCard = ALL_COLLECTIBLE_CARDS.find(
+      (c) => c.category === "skin" && c.slot === slot && c.targetValue === slug
+    );
+
+    if (treasureCard) {
+      const cardCount = treasureStore.cardCounts[treasureCard.id] || 0;
+      if (cardCount >= 4) {
+        return { isUnlocked: true };
+      }
+    }
+
     if (!manifest || !manifest.items_by_slot[slot]) {
+      // If item is in treasure catalog and still locked
+      if (treasureCard) {
+        const cardCount = treasureStore.cardCounts[treasureCard.id] || 0;
+        return {
+          isUnlocked: false,
+          badge: `${cardCount}/4`,
+          desc: `🎴 Collect 4 cards from Treasure Chests to unlock (${cardCount}/4 collected).`,
+        };
+      }
       return { isUnlocked: true };
     }
     const item = manifest.items_by_slot[slot].find((i) => i.slug === slug);
-    if (!item) return { isUnlocked: true };
+    if (!item) {
+      if (treasureCard) {
+        const cardCount = treasureStore.cardCounts[treasureCard.id] || 0;
+        return {
+          isUnlocked: false,
+          badge: `${cardCount}/4`,
+          desc: `🎴 Collect 4 cards from Treasure Chests to unlock (${cardCount}/4 collected).`,
+        };
+      }
+      return { isUnlocked: true };
+    }
 
     if (item.is_unlocked) return { isUnlocked: true };
 
     let badge = "Locked";
     let desc = "This item is currently locked.";
-    if (item.tier === "PREMIUM") {
+    if (treasureCard) {
+      const cardCount = treasureStore.cardCounts[treasureCard.id] || 0;
+      badge = `${cardCount}/4`;
+      desc = `🎴 Collect 4 cards from Treasure Chests to unlock (${cardCount}/4 collected).`;
+    } else if (item.tier === "PREMIUM") {
       badge = "PRO";
       desc = "👑 Requires active Upfler PRO Membership.";
     } else if (item.tier === "LEVEL") {
@@ -332,6 +370,15 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5">
+            <Link
+              to="/treasures"
+              onClick={onClose}
+              className="flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-500 transition-colors"
+              title="Open Treasure Vault to collect skin cards"
+            >
+              <span>💎</span>
+              <span>Treasures</span>
+            </Link>
             <button
               type="button"
               onClick={handleRandomize}
@@ -357,9 +404,18 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
 
         {/* Lock Notification Toast */}
         {lockNotice && (
-          <div className="px-5 py-2 bg-amber-500/10 border-b border-amber-500/20 text-amber-300 text-xs flex items-center gap-2 animate-fadeIn shrink-0">
-            <FaExclamationCircle className="shrink-0" />
-            <span className="font-medium">{lockNotice}</span>
+          <div className="px-5 py-2 bg-amber-500/10 border-b border-amber-500/20 text-amber-300 text-xs flex items-center justify-between gap-2 animate-fadeIn shrink-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <FaExclamationCircle className="shrink-0 text-amber-400" />
+              <span className="font-medium truncate">{lockNotice}</span>
+            </div>
+            <Link
+              to="/treasures"
+              onClick={onClose}
+              className="text-[11px] font-bold text-amber-400 hover:text-amber-300 underline shrink-0 cursor-pointer"
+            >
+              Open Treasures &rarr;
+            </Link>
           </div>
         )}
 
