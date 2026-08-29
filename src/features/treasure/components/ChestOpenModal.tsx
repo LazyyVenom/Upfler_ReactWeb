@@ -53,18 +53,18 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
   const availableChests = chestCounts[tier] || 0;
 
   const handleStartOpening = () => {
-    if (availableChests <= 0) return;
+    if (availableChests <= 0 || stage === "opening") return;
 
-    // 1. Trigger opening animation stage
+    // 1. Trigger lid ajar & unlock feedback
     setStage("opening");
     setChestSvgState("opening");
 
-    // Pop lid after 600ms
+    // 2. Burst lid open smoothly after 220ms
     setTimeout(() => {
       setChestSvgState("open");
-    }, 600);
+    }, 220);
 
-    // Call store action and transition to cards stage after 1200ms
+    // 3. Draw cards and deal onto deck after 650ms
     setTimeout(() => {
       const result = openChestAction(tier);
       if (result) {
@@ -75,7 +75,7 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
       } else {
         setStage("ready");
       }
-    }, 1300);
+    }, 650);
   };
 
   const handleFlipCard = (index: number) => {
@@ -130,8 +130,8 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
             <div
               className={`relative cursor-pointer transition-transform duration-300 ${
                 stage === "opening"
-                  ? "animate-pulse scale-110"
-                  : "hover:scale-105"
+                  ? "scale-105"
+                  : "hover:scale-105 active:scale-95"
               }`}
               onClick={stage === "ready" ? handleStartOpening : undefined}
             >
