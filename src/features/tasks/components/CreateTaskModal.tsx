@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import Modal from "@/shared/components/Modal/Modal";
-import { DarkButton, OutlineButton } from "@/shared/components/Button/Buttons";
+import { Button } from "@/shared/components/Button";
 import { SegmentedToggle } from "@/shared/components/Tabs";
 import { PublishingType } from "@/shared/types/publishing_types";
 import { useTasksStore } from "../store/tasksStore";
@@ -130,12 +130,12 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
 
           {/* Action Buttons */}
           <div className="flex items-center gap-2 justify-end pt-2 border-t border-ui-border">
-            <OutlineButton type="button" onClick={handleClose}>
+            <Button type="button" variant="outline" size="sm" onClick={handleClose}>
               Cancel
-            </OutlineButton>
-            <DarkButton type="submit" disabled={loading}>
-              {loading ? "Creating..." : "Add Task"}
-            </DarkButton>
+            </Button>
+            <Button type="submit" size="sm" isLoading={loading}>
+              Add Task
+            </Button>
           </div>
         </form>
       </div>

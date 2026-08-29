@@ -1,7 +1,6 @@
 import SocialProfiles from "@/features/social/components/SocialProfiles";
 import { BsThreeDots } from "react-icons/bs";
-import { OutlineButton } from "@/shared/components/Button/Buttons";
-import FollowButton from "@/shared/components/Button/FollowButton";
+import { Button, FollowButton } from "@/shared/components/Button";
 import XpBar from "@/features/gamification/components/XpBar";
 import InterestChips from "@/features/profile/components/InterestsChips";
 import { UserAvatar } from "@/features/avatar";
@@ -131,9 +130,9 @@ function UserPageMainSection({
                 followsYou={followsYou}
                 onToggle={youFollow ? onUnfollow : onFollow}
               />
-              <OutlineButton className="px-3.5 py-2 text-sm font-semibold">
+              <Button variant="outline" size="sm">
                 Compare
-              </OutlineButton>
+              </Button>
               <button
                 className="h-9 w-9 flex items-center justify-center rounded-xl border border-ui-border hover:bg-ui-hover text-ui-text-muted transition-colors cursor-pointer"
                 title="More options"

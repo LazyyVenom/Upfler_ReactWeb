@@ -45,7 +45,7 @@ import {
   FaLock,
   FaExclamationCircle,
 } from "react-icons/fa";
-import { DarkButton, OutlineButton } from "@/shared/components/Button/Buttons";
+import { Button } from "@/shared/components/Button";
 import UnderlineTabs from "@/shared/components/Tabs/UnderlineTabs";
 
 interface AvatarStudioModalProps {
@@ -1119,8 +1119,12 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
             Saved avatar applies across your public profile, posts, and leaderboard
           </span>
           <div className="flex items-center gap-2 ml-auto">
-            <OutlineButton onClick={onClose}>Cancel</OutlineButton>
-            <DarkButton onClick={handleSave}>Save Avatar</DarkButton>
+            <Button variant="outline" size="sm" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button size="sm" onClick={handleSave}>
+              Save Avatar
+            </Button>
           </div>
         </div>
       </div>

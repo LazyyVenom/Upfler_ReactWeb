@@ -6,7 +6,7 @@ import { IoEllipsisVertical } from "react-icons/io5";
 import type { UserHabitProgress } from "@/features/habits/types/habits";
 import { postHabitLog } from "@/features/habits/services/habitLogsApi";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
-import { DarkButton } from "@/shared/components/Button/Buttons";
+import { Button } from "@/shared/components/Button";
 import Modal from "@/shared/components/Modal/Modal";
 import { getApiError } from "@/core/api/errors";
 import { usePetStore } from "@/features/pets";
@@ -208,13 +208,14 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
             </div>
             {error && <p className="text-xs text-ui-danger">{error}</p>}
           </div>
-          <DarkButton
+          <Button
             onClick={handleLogHabit}
-            disabled={submitting}
-            className="w-full mt-2 text-sm"
+            isLoading={submitting}
+            fullWidth
+            className="mt-2"
           >
-            {submitting ? "Logging..." : "Submit Progress"}
-          </DarkButton>
+            Submit Progress
+          </Button>
         </Modal>
       )}
       <li
@@ -265,12 +266,12 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
           </div>
 
           <div className="shrink-0 pl-2 flex items-center gap-1.5">
-            <DarkButton
-              className="px-3.5 py-1.5 text-sm font-semibold"
+            <Button
+              size="sm"
               onClick={() => setShowModal(true)}
             >
               Log
-            </DarkButton>
+            </Button>
 
             {/* 3-dots Menu with Share & Delete */}
             <div className="relative" ref={menuRef}>

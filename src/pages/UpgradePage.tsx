@@ -1,7 +1,7 @@
 import { useState } from "react";
 import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
-import { DarkButton, OutlineButton } from "@/shared/components/Button/Buttons";
+import { Button } from "@/shared/components/Button";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
 import { SegmentedToggle } from "@/shared/components/Tabs";
 import {
@@ -238,27 +238,37 @@ function UpgradeMainSection() {
               {/* Plan Action CTA */}
               <div className="pt-6 mt-6 border-t border-ui-border">
                 {plan.isCurrent ? (
-                  <button
-                    type="button"
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    fullWidth
                     disabled
-                    className="w-full py-2.5 text-xs font-bold rounded-xl bg-ui-surface border border-ui-border text-ui-text-muted cursor-not-allowed text-center"
+                    className="text-xs font-bold text-ui-text-muted"
                   >
                     Current Plan
-                  </button>
+                  </Button>
                 ) : plan.isPopular ? (
-                  <DarkButton
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    fullWidth
+                    isLoading={upgradingPlan === plan.id}
                     onClick={() => handlePlanClick(plan.id)}
-                    className="w-full py-3 text-xs font-bold shadow-md cursor-pointer justify-center text-center"
+                    className="text-xs font-bold shadow-md"
                   >
-                    {upgradingPlan === plan.id ? "Processing..." : plan.ctaText}
-                  </DarkButton>
+                    {plan.ctaText}
+                  </Button>
                 ) : (
-                  <OutlineButton
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    fullWidth
+                    isLoading={upgradingPlan === plan.id}
                     onClick={() => handlePlanClick(plan.id)}
-                    className="w-full py-2.5 text-xs font-bold hover:border-ui-accent hover:text-ui-accent transition-colors cursor-pointer justify-center text-center"
+                    className="text-xs font-bold hover:border-ui-accent hover:text-ui-accent"
                   >
-                    {upgradingPlan === plan.id ? "Processing..." : plan.ctaText}
-                  </OutlineButton>
+                    {plan.ctaText}
+                  </Button>
                 )}
               </div>
             </div>

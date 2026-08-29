@@ -6,7 +6,7 @@ import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import Modal from "@/shared/components/Modal/Modal";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import AvatarProfilePicker from "@/features/avatar/components/AvatarProfilePicker";
-import { DarkButton, OutlineButton } from "@/shared/components/Button/Buttons";
+import { Button } from "@/shared/components/Button";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
 import {
   FaPalette,
@@ -98,19 +98,13 @@ function SettingsMainSection() {
       <PageHeader
         title="Settings"
         actions={
-          <DarkButton
+          <Button
+            size="sm"
+            icon={savedSuccess ? <FaCheck className="text-emerald-400" /> : undefined}
             onClick={handleSave}
-            className="flex items-center gap-1.5 shrink-0 cursor-pointer text-xs sm:text-sm font-semibold"
           >
-            {savedSuccess ? (
-              <>
-                <FaCheck className="text-emerald-400" />
-                <span>Saved!</span>
-              </>
-            ) : (
-              "Save Changes"
-            )}
-          </DarkButton>
+            {savedSuccess ? "Saved!" : "Save Changes"}
+          </Button>
         }
       />
 
@@ -470,21 +464,24 @@ function SettingsMainSection() {
             </p>
 
             <div className="flex items-center justify-end gap-2 pt-3 border-t border-ui-border">
-              <OutlineButton
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => setShowDeleteModal(false)}
               >
                 Cancel
-              </OutlineButton>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="danger"
+                size="sm"
                 onClick={() => {
                   setShowDeleteModal(false);
                 }}
-                className="px-4 py-2 text-sm font-semibold rounded-xl bg-ui-danger text-white hover:bg-ui-danger/90 transition-colors cursor-pointer"
               >
                 Permanently Delete
-              </button>
+              </Button>
             </div>
           </div>
         </Modal>

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Modal from "@/shared/components/Modal/Modal";
-import { DarkButton } from "@/shared/components/Button/Buttons";
+import { Button } from "@/shared/components/Button";
 import {
   fetchHabitTemplate,
   takeHabitTemplate,
@@ -143,9 +143,9 @@ function HabitTemplateModal() {
               </div>
             </div>
 
-            <DarkButton className="mt-2" onClick={handleTakeHabit}>
+            <Button size="sm" className="mt-2" onClick={handleTakeHabit}>
               Take this Habit Template
-            </DarkButton>
+            </Button>
             {feedback && (
               <div className="mt-2 text-sm text-ui-info">{feedback}</div>
             )}

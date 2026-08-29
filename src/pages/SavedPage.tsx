@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import UserAvatar from "@/features/avatar/components/UserAvatar";
-import { DarkButton } from "@/shared/components/Button/Buttons";
+import { Button } from "@/shared/components/Button";
 import SearchInput from "@/shared/components/Input/SearchInput";
 import UnderlineTabs, { type TabItem } from "@/shared/components/Tabs/UnderlineTabs";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
@@ -340,7 +340,8 @@ function SavedMainSection() {
             </p>
           </div>
           {(searchQuery || selectedTag || selectedCategory !== "all") && (
-            <DarkButton
+            <Button
+              size="sm"
               onClick={() => {
                 setSearchQuery("");
                 setSelectedTag(null);
@@ -348,7 +349,7 @@ function SavedMainSection() {
               }}
             >
               Reset Filters
-            </DarkButton>
+            </Button>
           )}
         </div>
       )}

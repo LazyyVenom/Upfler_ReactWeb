@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import type { HabitTemplateDetails } from "../services/habitsApi";
 import { useUserHabitDataStore } from "../store/userHabitProgressStore";
-import { DarkButton } from "@/shared/components/Button/Buttons";
+import { Button } from "@/shared/components/Button";
 import Modal from "@/shared/components/Modal/Modal";
 import { PublishingType } from "@/shared/types/publishing_types";
 import StreakBadge from "@/shared/components/Badge/StreakBadge";
@@ -263,9 +263,14 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
                 onChange={(e) => setLogValue(e.target.value)}
                 className="flex-1 px-3.5 py-2.5 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text placeholder:text-ui-text-muted focus:outline-hidden focus:border-ui-accent transition-colors"
               />
-              <DarkButton type="submit" disabled={!logValue || isLogging} className="px-4 py-2.5 text-sm font-semibold">
-                {isLogging ? "Logging..." : "Log Progress"}
-              </DarkButton>
+              <Button
+                type="submit"
+                size="sm"
+                isLoading={isLogging}
+                disabled={!logValue}
+              >
+                Log Progress
+              </Button>
             </form>
           )}
         </div>
@@ -368,10 +373,14 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
               </div>
 
               <div className="pt-2">
-                <DarkButton type="submit" disabled={isAdopting} className="w-full py-2.5 text-sm font-semibold flex items-center justify-center gap-2">
-                  <span>{isAdopting ? "Adding..." : "Add to My Habits"}</span>
-                  <FaArrowRight size={12} />
-                </DarkButton>
+                <Button
+                  type="submit"
+                  fullWidth
+                  isLoading={isAdopting}
+                  rightIcon={<FaArrowRight size={12} />}
+                >
+                  Add to My Habits
+                </Button>
               </div>
             </form>
           )}

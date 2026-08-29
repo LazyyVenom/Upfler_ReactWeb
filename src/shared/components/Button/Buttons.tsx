@@ -1,47 +1,55 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { Button } from "./Button";
+import type { ButtonProps } from "./Button";
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  children: ReactNode;
-  className?: string;
-  isActive?: boolean;
-};
+export type { ButtonProps, ButtonVariant, ButtonSize } from "./Button";
+export { Button } from "./Button";
 
 export function DarkButton({
-  children,
+  variant = "dark",
   className = "",
-  isActive = false,
   ...props
 }: ButtonProps) {
-  const activeStyles = isActive
-    ? "text-ui-text-inverse bg-ui-bold hover:opacity-90"
-    : "text-ui-text-inverse bg-ui-bold hover:opacity-90";
+  return <Button variant={variant} className={className} {...props} />;
+}
 
-  return (
-    <button
-      className={`px-4 py-1.5 text-sm font-medium rounded-xl
-        ${activeStyles}
-        transition disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
-      {...props}
-    >
-      {children}
-    </button>
-  );
+export function PrimaryButton({
+  variant = "primary",
+  className = "",
+  ...props
+}: ButtonProps) {
+  return <Button variant={variant} className={className} {...props} />;
 }
 
 export function OutlineButton({
-  children,
+  variant = "outline",
   className = "",
   ...props
 }: ButtonProps) {
-  return (
-    <button
-      className={`px-4 py-1.5 text-sm font-medium rounded-xl
-        border border-ui-border-bold
-        hover:bg-ui-hover
-        transition disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
-      {...props}
-    >
-      {children}
-    </button>
-  );
+  return <Button variant={variant} className={className} {...props} />;
 }
+
+export function AccentButton({
+  variant = "accent",
+  className = "",
+  ...props
+}: ButtonProps) {
+  return <Button variant={variant} className={className} {...props} />;
+}
+
+export function GhostButton({
+  variant = "ghost",
+  className = "",
+  ...props
+}: ButtonProps) {
+  return <Button variant={variant} className={className} {...props} />;
+}
+
+export function DangerButton({
+  variant = "danger",
+  className = "",
+  ...props
+}: ButtonProps) {
+  return <Button variant={variant} className={className} {...props} />;
+}
+
+export default Button;

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useTemplateDataStore } from "@/features/habits/store/habitTemplateStore";
 import Modal from "@/shared/components/Modal/Modal";
-import { DarkButton } from "@/shared/components/Button/Buttons";
+import { Button } from "@/shared/components/Button";
 import { useNavigate } from "react-router-dom";
 import { validateHabitTemplate } from "@/features/habits/validation/habitTemplateSchema";
 
@@ -105,9 +105,9 @@ function HabitTemplateCreateModal({ onClose }: { onClose?: () => void }) {
           <div className="text-ui-danger text-sm">{errorMsg || error}</div>
         )}
         <div className="flex justify-center gap-4 mt-4">
-          <DarkButton type="submit" disabled={loading}>
-            {loading ? "Creating..." : "Create"}
-          </DarkButton>
+          <Button type="submit" isLoading={loading}>
+            Create
+          </Button>
         </div>
       </form>
     </Modal>

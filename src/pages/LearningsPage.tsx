@@ -4,7 +4,7 @@ import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import UnderlineTabs, { type TabItem } from "@/shared/components/Tabs/UnderlineTabs";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
 import { useLearningsStore } from "@/features/learnings/store/learningsStore";
-import { DarkButton } from "@/shared/components/Button/Buttons";
+import { Button } from "@/shared/components/Button";
 import { FaLightbulb, FaPlus, FaTrash } from "react-icons/fa";
 
 function LearningsMainSection() {
@@ -62,10 +62,13 @@ function LearningsMainSection() {
       <PageHeader
         title="Learnings"
         actions={
-          <DarkButton onClick={() => setIsCreating(!isCreating)}>
-            <FaPlus className="mr-1.5 text-xs" />
-            <span>{isCreating ? "Cancel" : "Add Learning"}</span>
-          </DarkButton>
+          <Button
+            size="sm"
+            icon={<FaPlus size={10} />}
+            onClick={() => setIsCreating(!isCreating)}
+          >
+            {isCreating ? "Cancel" : "Add Learning"}
+          </Button>
         }
       />
 
@@ -104,16 +107,17 @@ function LearningsMainSection() {
             className="px-3.5 py-2 text-xs sm:text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent resize-none leading-relaxed"
           />
           <div className="flex justify-end gap-2 pt-1">
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={() => setIsCreating(false)}
-              className="text-xs text-ui-text-muted hover:text-ui-text px-3 py-1.5 cursor-pointer"
             >
               Cancel
-            </button>
-            <DarkButton type="submit" className="text-xs font-semibold">
+            </Button>
+            <Button type="submit" size="sm">
               Save Learning
-            </DarkButton>
+            </Button>
           </div>
         </form>
       )}
@@ -182,9 +186,13 @@ function LearningsMainSection() {
               Capture insights and takeaways as you study, work, and build habits. You can also attach them directly to your social posts!
             </p>
           </div>
-          <DarkButton onClick={() => setIsCreating(true)}>
-            <FaPlus className="mr-1.5 text-xs" /> Record First Learning
-          </DarkButton>
+          <Button
+            size="sm"
+            icon={<FaPlus size={10} />}
+            onClick={() => setIsCreating(true)}
+          >
+            Record First Learning
+          </Button>
         </div>
       )}
     </div>

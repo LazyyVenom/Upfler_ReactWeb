@@ -2,7 +2,7 @@ import { useState } from "react";
 import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import UserAvatar from "@/features/avatar/components/UserAvatar";
-import FollowButton from "@/shared/components/Button/FollowButton";
+import { FollowButton } from "@/shared/components/Button";
 import XpBar from "@/features/gamification/components/XpBar";
 import { UnderlineTabs, SegmentedToggle, type TabItem } from "@/shared/components/Tabs";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";

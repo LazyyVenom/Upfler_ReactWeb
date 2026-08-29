@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import UserAvatar from "@/features/avatar/components/UserAvatar";
-import { DarkButton } from "@/shared/components/Button/Buttons";
+import { Button } from "@/shared/components/Button";
 import UnderlineTabs, { type TabItem } from "@/shared/components/Tabs/UnderlineTabs";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
 import { IoFlame } from "react-icons/io5";
@@ -209,14 +209,14 @@ function NotificationsMainSection() {
         }
         actions={
           unreadCount > 0 ? (
-            <button
-              type="button"
+            <Button
+              size="xs"
+              variant="outline"
+              icon={<FaCheckDouble size={11} className="text-ui-accent" />}
               onClick={markAllAsRead}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-ui-accent hover:bg-ui-hover rounded-xl border border-ui-border transition-colors cursor-pointer"
             >
-              <FaCheckDouble size={11} />
-              <span>Mark all read</span>
-            </button>
+              Mark all read
+            </Button>
           ) : undefined
         }
       />
@@ -333,9 +333,9 @@ function NotificationsMainSection() {
             </p>
           </div>
           {activeCategory !== "all" && (
-            <DarkButton onClick={() => setActiveCategory("all")}>
+            <Button size="sm" onClick={() => setActiveCategory("all")}>
               View All Notifications
-            </DarkButton>
+            </Button>
           )}
         </div>
       )}

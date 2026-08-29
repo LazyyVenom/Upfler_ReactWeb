@@ -16,7 +16,7 @@ import {
   FaDice,
   FaPencilAlt,
 } from "react-icons/fa";
-import { DarkButton, OutlineButton } from "@/shared/components/Button/Buttons";
+import { Button } from "@/shared/components/Button";
 
 interface AvatarProfilePickerProps {
   currentAvatarUrl?: string | null;
@@ -131,24 +131,25 @@ export const AvatarProfilePicker: React.FC<AvatarProfilePickerProps> = ({
 
         {/* Action Controls */}
         <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
-          <OutlineButton
+          <Button
             type="button"
+            variant="outline"
+            size="xs"
+            icon={<FaDice className={`text-ui-accent ${isRandomizing ? "animate-spin" : ""}`} />}
             onClick={handleQuickRandomize}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium cursor-pointer"
             title="Randomize avatar"
           >
-            <FaDice className={`text-ui-accent ${isRandomizing ? "animate-spin" : ""}`} />
-            <span>Randomize</span>
-          </OutlineButton>
+            Randomize
+          </Button>
 
-          <DarkButton
+          <Button
             type="button"
+            size="xs"
+            icon={<FaPencilAlt size={10} />}
             onClick={() => setIsStudioOpen(true)}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium cursor-pointer"
           >
-            <FaPencilAlt size={10} />
-            <span>Customize</span>
-          </DarkButton>
+            Customize
+          </Button>
         </div>
       </div>
 

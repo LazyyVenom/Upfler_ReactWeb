@@ -1,12 +1,13 @@
 import React, { useState } from "react";
 import { FaUserPlus, FaUserCheck } from "react-icons/fa";
+import { Button } from "./Button";
 
 interface FollowButtonProps {
   isFollowing: boolean;
   followsYou?: boolean;
   onToggle: () => Promise<void> | void;
   className?: string;
-  size?: "sm" | "md";
+  size?: "xs" | "sm" | "md";
 }
 
 export const FollowButton: React.FC<FollowButtonProps> = ({
@@ -14,7 +15,7 @@ export const FollowButton: React.FC<FollowButtonProps> = ({
   followsYou = false,
   onToggle,
   className = "",
-  size = "md",
+  size = "sm",
 }) => {
   const [loading, setLoading] = useState(false);
 
@@ -28,35 +29,32 @@ export const FollowButton: React.FC<FollowButtonProps> = ({
     }
   };
 
-  const sizeStyles =
-    size === "sm"
-      ? "px-3 py-1 text-xs rounded-lg min-w-20"
-      : "px-4 py-2 text-sm font-semibold rounded-xl min-w-24";
-
   if (isFollowing) {
     return (
-      <button
-        type="button"
+      <Button
+        variant="outline"
+        size={size === "md" ? "md" : "xs"}
+        isLoading={loading}
+        icon={<FaUserCheck size={11} className="text-ui-accent" />}
         onClick={handleClick}
-        disabled={loading}
-        className={`border border-ui-border bg-ui-surface-raised text-ui-text-muted hover:bg-ui-hover hover:text-ui-text transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${sizeStyles} ${className}`}
+        className={`min-w-20 text-ui-text-muted hover:text-ui-text ${className}`}
       >
-        <FaUserCheck size={11} className="text-ui-accent" />
-        <span>Following</span>
-      </button>
+        Following
+      </Button>
     );
   }
 
   return (
-    <button
-      type="button"
+    <Button
+      variant="primary"
+      size={size === "md" ? "md" : "xs"}
+      isLoading={loading}
+      icon={<FaUserPlus size={11} />}
       onClick={handleClick}
-      disabled={loading}
-      className={`bg-ui-bold text-ui-text-inverse hover:opacity-90 transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs font-semibold ${sizeStyles} ${className}`}
+      className={`min-w-20 ${className}`}
     >
-      <FaUserPlus size={11} />
-      <span>{followsYou ? "Follow Back" : "Follow"}</span>
-    </button>
+      {followsYou ? "Follow Back" : "Follow"}
+    </Button>
   );
 };
 

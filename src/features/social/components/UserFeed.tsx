@@ -5,7 +5,7 @@ import {
 } from "../store/socialFeedStore";
 import { FeedPostCard } from "./FeedPostCard";
 import { CreatePostModal } from "./CreatePostModal";
-import { DarkButton } from "@/shared/components/Button/Buttons";
+import { Button } from "@/shared/components/Button";
 import { UnderlineTabs, type TabItem } from "@/shared/components/Tabs";
 import { FaPlus, FaCompass } from "react-icons/fa";
 
@@ -70,9 +70,13 @@ function UserFeed() {
             </p>
           </div>
           <div className="pt-2">
-            <DarkButton onClick={() => setIsCreateOpen(true)}>
-              <FaPlus className="mr-2" /> Share First Update
-            </DarkButton>
+            <Button
+              size="md"
+              icon={<FaPlus size={12} />}
+              onClick={() => setIsCreateOpen(true)}
+            >
+              Share First Update
+            </Button>
           </div>
         </div>
       )}

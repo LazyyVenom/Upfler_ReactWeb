@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import Modal from "@/shared/components/Modal/Modal";
-import { DarkButton, OutlineButton } from "@/shared/components/Button/Buttons";
+import { Button } from "@/shared/components/Button";
 import { SegmentedToggle } from "@/shared/components/Tabs";
 import { PublishingType } from "@/shared/types/publishing_types";
 import type { CreateAttachmentInput } from "../types/feed";
@@ -497,20 +497,23 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                   />
                 </div>
                 <div className="flex justify-end gap-2 pt-1">
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="xs"
                     onClick={() => setActivePicker(null)}
-                    className="text-xs text-ui-text-muted hover:text-ui-text px-2.5 py-1 cursor-pointer"
                   >
                     Cancel
-                  </button>
-                  <DarkButton
+                  </Button>
+                  <Button
                     type="button"
+                    size="xs"
+                    icon={<FaPlus size={10} />}
                     onClick={handleAddHabitAttachment}
                     disabled={!selectedHabitId}
                   >
-                    <FaPlus className="mr-1 text-xs" /> Attach Habit
-                  </DarkButton>
+                    Attach Habit
+                  </Button>
                 </div>
               </div>
             )}
@@ -584,15 +587,18 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                 )}
 
                 <div className="flex justify-end gap-2 pt-1">
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="xs"
                     onClick={() => setActivePicker(null)}
-                    className="text-xs text-ui-text-muted hover:text-ui-text px-2.5 py-1 cursor-pointer"
                   >
                     Cancel
-                  </button>
-                  <DarkButton
+                  </Button>
+                  <Button
                     type="button"
+                    size="xs"
+                    icon={<FaPlus size={10} />}
                     onClick={handleAddLearningAttachment}
                     disabled={
                       learningMode === "new"
@@ -601,8 +607,8 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                         : !selectedLearningId
                     }
                   >
-                    <FaPlus className="mr-1 text-xs" /> Attach Learning
-                  </DarkButton>
+                    Attach Learning
+                  </Button>
                 </div>
               </div>
             )}
@@ -626,20 +632,23 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                   ))}
                 </select>
                 <div className="flex justify-end gap-2 pt-1">
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="xs"
                     onClick={() => setActivePicker(null)}
-                    className="text-xs text-ui-text-muted hover:text-ui-text px-2.5 py-1 cursor-pointer"
                   >
                     Cancel
-                  </button>
-                  <DarkButton
+                  </Button>
+                  <Button
                     type="button"
+                    size="xs"
+                    icon={<FaPlus size={10} />}
                     onClick={handleAddGoalAttachment}
                     disabled={!selectedGoalId}
                   >
-                    <FaPlus className="mr-1 text-xs" /> Attach Goal
-                  </DarkButton>
+                    Attach Goal
+                  </Button>
                 </div>
               </div>
             )}
@@ -663,20 +672,23 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                   ))}
                 </select>
                 <div className="flex justify-end gap-2 pt-1">
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="xs"
                     onClick={() => setActivePicker(null)}
-                    className="text-xs text-ui-text-muted hover:text-ui-text px-2.5 py-1 cursor-pointer"
                   >
                     Cancel
-                  </button>
-                  <DarkButton
+                  </Button>
+                  <Button
                     type="button"
+                    size="xs"
+                    icon={<FaPlus size={10} />}
                     onClick={handleAddTaskAttachment}
                     disabled={!selectedTaskId}
                   >
-                    <FaPlus className="mr-1 text-xs" /> Attach Task
-                  </DarkButton>
+                    Attach Task
+                  </Button>
                 </div>
               </div>
             )}
@@ -757,12 +769,17 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
 
             {/* Action Buttons */}
             <div className="flex items-center gap-2 justify-end">
-              <OutlineButton type="button" onClick={handleClose}>
+              <Button type="button" variant="outline" size="sm" onClick={handleClose}>
                 Cancel
-              </OutlineButton>
-              <DarkButton type="submit" disabled={isSubmitting || !content.trim()}>
-                {isSubmitting ? "Publishing..." : "Publish Post"}
-              </DarkButton>
+              </Button>
+              <Button
+                type="submit"
+                size="sm"
+                isLoading={isSubmitting}
+                disabled={!content.trim()}
+              >
+                Publish Post
+              </Button>
             </div>
           </div>
         </form>
