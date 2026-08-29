@@ -159,7 +159,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
               </span>
             )}
             {children && (
-              <span className="inline-flex items-center justify-center">
+              <span className="inline-flex items-center justify-center gap-1.5">
                 {children}
               </span>
             )}

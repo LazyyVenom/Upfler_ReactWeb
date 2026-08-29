@@ -76,22 +76,16 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
           <div className="flex flex-col gap-3">
             {/* Category Banner */}
             <div className="flex items-center gap-2 flex-wrap">
-              <span
-                className={`px-2.5 py-0.5 rounded-full text-xs font-bold border capitalize flex items-center gap-1.5 ${
-                  card.category === "pet"
-                    ? "bg-amber-500/15 text-amber-400 border-amber-500/30"
-                    : "bg-cyan-500/15 text-cyan-400 border-cyan-500/30"
-                }`}
-              >
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold border border-ui-border bg-ui-surface-inset text-ui-text-secondary capitalize flex items-center gap-1.5">
                 {card.category === "pet" ? (
                   <>
-                    <FaPaw size={11} />
-                    <span>Pet Companion Card</span>
+                    <FaPaw size={11} className="text-amber-300/70" />
+                    <span>Pets</span>
                   </>
                 ) : (
                   <>
-                    <FaUserTie size={11} />
-                    <span>Skin Card: {card.slot || "Cosmetic"}</span>
+                    <FaUserTie size={11} className="text-cyan-300/70" />
+                    <span>Skin: {card.slot || "Cosmetic"}</span>
                   </>
                 )}
               </span>
@@ -109,27 +103,13 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
 
             {/* Perk / Bonus info */}
             {card.perkSummary && (
-              <div
-                className={`p-3 rounded-xl border flex items-start gap-2.5 ${
-                  card.category === "pet"
-                    ? "bg-amber-500/10 border-amber-500/25"
-                    : "bg-cyan-500/10 border-cyan-500/25"
-                }`}
-              >
-                <FaWandMagicSparkles
-                  className={`shrink-0 mt-0.5 ${
-                    card.category === "pet" ? "text-amber-400" : "text-cyan-400"
-                  }`}
-                />
+              <div className="p-3 rounded-xl border border-ui-border bg-ui-surface-raised flex items-start gap-2.5">
+                <FaWandMagicSparkles className="shrink-0 mt-0.5 text-ui-text-muted" />
                 <div className="flex flex-col">
-                  <span
-                    className={`text-xs font-bold ${
-                      card.category === "pet" ? "text-amber-400" : "text-cyan-400"
-                    }`}
-                  >
-                    Special Ability / Trait
+                  <span className="text-xs font-semibold text-ui-text">
+                    Special Trait
                   </span>
-                  <span className="text-xs text-ui-text font-medium">
+                  <span className="text-xs text-ui-text-secondary font-normal">
                     {card.perkSummary}
                   </span>
                 </div>
@@ -142,15 +122,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
                 <span className="text-xs font-bold text-ui-text">
                   Unlock Condition
                 </span>
-                <span
-                  className={`text-xs font-black ${
-                    isUnlocked
-                      ? "text-emerald-500"
-                      : card.category === "pet"
-                      ? "text-amber-400"
-                      : "text-cyan-400"
-                  }`}
-                >
+                <span className="text-xs font-bold text-ui-text">
                   {currentCount} / {card.requiredCount} Cards
                 </span>
               </div>
@@ -177,31 +149,29 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
 
           {/* Action Buttons */}
           <div className="flex items-center justify-end gap-2 pt-2 border-t border-ui-border">
-            <Button variant="ghost" onClick={onClose}>
+            <Button variant="ghost" size="sm" onClick={onClose}>
               Close
             </Button>
             {isUnlocked ? (
               <Button
                 variant="primary"
+                size="sm"
                 onClick={handleAction}
-                className="flex items-center gap-2"
+                leftIcon={<FaCheck size={12} />}
+                rightIcon={<FaArrowUpRightFromSquare size={11} />}
               >
-                <FaCheck />
-                <span>
-                  {card.category === "pet"
-                    ? "Go to Pet Sanctuary"
-                    : "Go to Avatar Studio"}
-                </span>
-                <FaArrowUpRightFromSquare size={11} />
+                {card.category === "pet"
+                  ? "Go to Pet Sanctuary"
+                  : "Go to Avatar Studio"}
               </Button>
             ) : (
               <Button
-                variant="secondary"
+                variant="outline"
+                size="sm"
                 onClick={onClose}
-                className="flex items-center gap-2"
+                icon={<FaLock size={12} />}
               >
-                <FaLock />
-                <span>Find in Chests</span>
+                Find in Chests
               </Button>
             )}
           </div>

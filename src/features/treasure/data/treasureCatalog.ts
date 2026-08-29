@@ -16,9 +16,9 @@ export const REQUIRED_CARDS_PER_UNLOCK = 4;
 export const CHEST_CONFIGS: Record<ChestTier, ChestTierConfig> = {
   wooden: {
     tier: "wooden",
-    name: "Wooden Treasure Bag",
-    subtitle: "Explorer Bag",
-    description: "Handcrafted timber chest with forged brass bindings. Grants 1 User Skin Card and 1 Pet Card.",
+    name: "Wooden Chest",
+    subtitle: "Wooden",
+    description: "Contains 2 collectible cards.",
     skinCardsCount: 1,
     petCardsCount: 1,
     totalCards: 2,
@@ -27,9 +27,9 @@ export const CHEST_CONFIGS: Record<ChestTier, ChestTierConfig> = {
   },
   iron: {
     tier: "iron",
-    name: "Iron Treasure Bag",
-    subtitle: "Adventurer Bag",
-    description: "Reinforced steel chest infused with cyan mana runes. Grants 2 User Skin Cards and 2 Pet Cards.",
+    name: "Iron Chest",
+    subtitle: "Iron",
+    description: "Contains 4 collectible cards.",
     skinCardsCount: 2,
     petCardsCount: 2,
     totalCards: 4,
@@ -38,9 +38,9 @@ export const CHEST_CONFIGS: Record<ChestTier, ChestTierConfig> = {
   },
   gold: {
     tier: "gold",
-    name: "Gold Treasure Bag",
-    subtitle: "Champion Bag",
-    description: "Ornate 24k gold reliquary embedded with celestial gems. Grants 3 User Skin Cards and 3 Pet Cards.",
+    name: "Gold Chest",
+    subtitle: "Gold",
+    description: "Contains 6 collectible cards.",
     skinCardsCount: 3,
     petCardsCount: 3,
     totalCards: 6,

@@ -12,7 +12,6 @@ interface CollectibleCardViewProps {
   currentCount?: number;
   isFlipped?: boolean;
   isInteractive?: boolean;
-  isNewUnlock?: boolean;
   onFlip?: () => void;
   onClick?: () => void;
   size?: "sm" | "md" | "lg" | "fluid";
@@ -25,7 +24,6 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
   currentCount = 0,
   isFlipped = true,
   isInteractive = false,
-  isNewUnlock = false,
   onFlip,
   onClick,
   size = "md",
@@ -128,59 +126,40 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
 
         {/* ================= FRONT OF CARD (Face Up / Revealed) ================= */}
         <div
-          className={`absolute inset-0 backface-hidden rounded-2xl border-2 ${
+          className={`absolute inset-0 backface-hidden rounded-2xl border ${
             isUnlocked
-              ? "border-emerald-500/80 shadow-emerald-500/10"
+              ? "border-emerald-500/50 shadow-xs"
               : isPet
-              ? "border-amber-500/40"
-              : "border-cyan-500/40"
-          } bg-zinc-900 p-2.5 sm:p-3 flex flex-col justify-between shadow-xl overflow-hidden text-white min-w-0`}
+              ? "border-amber-500/20"
+              : "border-cyan-500/20"
+          } bg-zinc-900 p-2.5 sm:p-3 flex flex-col justify-between shadow-lg overflow-hidden text-white min-w-0`}
           style={{ backfaceVisibility: "hidden" }}
         >
-          {/* Newly Unlocked Celebration Ribbon */}
-          {isNewUnlock && (
-            <div className="absolute -top-1 -right-8 rotate-45 bg-amber-400 text-amber-950 text-[8.5px] font-black tracking-wider px-8 py-1 shadow-lg z-30 uppercase">
-              ✨ UNLOCKED!
-            </div>
-          )}
-
-          {/* Card Header: Category & Counter */}
+          {/* Card Header: Category Tag */}
           <div className="flex items-center justify-between gap-1 z-10 w-full min-w-0">
-            <div
-              className={`flex items-center gap-1 text-[9.5px] sm:text-[10px] font-extrabold px-2 py-0.5 rounded-md min-w-0 truncate max-w-[70%] border ${
-                isPet
-                  ? "bg-amber-500/15 border-amber-500/30 text-amber-400"
-                  : "bg-cyan-500/15 border-cyan-500/30 text-cyan-400"
-              }`}
-            >
+            <div className="flex items-center gap-1.5 text-[9.5px] sm:text-[10px] font-semibold px-2 py-0.5 rounded-md min-w-0 truncate bg-white/5 border border-white/10 text-slate-300">
               {isPet ? (
                 <>
-                  <FaPaw size={9} className="shrink-0" />
-                  <span className="truncate">Pet Companion</span>
+                  <FaPaw size={9} className="shrink-0 text-amber-300/70" />
+                  <span className="truncate">Pets</span>
                 </>
               ) : (
                 <>
-                  <FaUserTie size={9} className="shrink-0" />
+                  <FaUserTie size={9} className="shrink-0 text-cyan-300/70" />
                   <span className="capitalize truncate">{card.slot || "Cosmetic"}</span>
                 </>
               )}
             </div>
 
-            <span
-              className={`text-[9.5px] sm:text-[10px] font-black px-1.5 py-0.5 rounded shrink-0 border ${
-                isUnlocked
-                  ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
-                  : isPet
-                  ? "bg-amber-500/20 text-amber-300 border-amber-500/30"
-                  : "bg-cyan-500/20 text-cyan-300 border-cyan-500/30"
-              }`}
-            >
-              {currentCount} / {card.requiredCount}
-            </span>
+            {!showProgress && (
+              <span className="text-[9.5px] sm:text-[10px] font-semibold px-1.5 py-0.5 rounded shrink-0 bg-white/5 border border-white/10 text-slate-300">
+                {currentCount}/{card.requiredCount}
+              </span>
+            )}
           </div>
 
           {/* Card Visual Artwork Window */}
-          <div className="relative my-1 flex-1 min-h-[85px] rounded-xl bg-black/60 border border-white/10 flex items-center justify-center overflow-hidden p-1 shadow-inner group-hover:bg-black/50 transition-colors w-full">
+          <div className="relative my-1 flex-1 min-h-[85px] rounded-xl bg-black/50 border border-white/10 flex items-center justify-center overflow-hidden p-1 shadow-inner group-hover:bg-black/40 transition-colors w-full">
             {/* Live SVG Render: Pet or Avatar Item */}
             <div className="relative z-10 transform transition-transform duration-300 group-hover:scale-105">
               {isPet ? (
@@ -197,22 +176,14 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
                 />
               )}
             </div>
-
-            {/* Card Status Watermark */}
-            {isUnlocked && (
-              <div className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 text-[8px] font-extrabold flex items-center gap-0.5">
-                <FaCheck size={7} />
-                <span>UNLOCKED</span>
-              </div>
-            )}
           </div>
 
           {/* Card Info: Name & Flavor Lore */}
           <div className="flex flex-col gap-0.5 z-10 px-0.5 text-center w-full min-w-0">
-            <h4 className="text-xs font-bold leading-snug text-white truncate drop-shadow-sm w-full">
+            <h4 className="text-xs font-bold leading-snug text-white truncate w-full">
               {card.name}
             </h4>
-            <p className="text-[9.5px] sm:text-[10px] text-slate-300 leading-tight line-clamp-2 font-normal w-full">
+            <p className="text-[9.5px] sm:text-[10px] text-slate-400 leading-tight line-clamp-2 font-normal w-full">
               {card.perkSummary || card.description}
             </p>
           </div>
@@ -221,9 +192,9 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
           {showProgress && (
             <div className="mt-1 pt-1.5 border-t border-white/10 flex flex-col gap-1 z-10 w-full min-w-0">
               <div className="flex items-center justify-between text-[9.5px] sm:text-[10px] w-full min-w-0">
-                <span className="text-slate-300 flex items-center gap-1 font-medium truncate">
+                <span className="text-slate-400 flex items-center gap-1 font-medium truncate">
                   {isUnlocked ? (
-                    <span className="text-emerald-400 font-bold flex items-center gap-1 truncate">
+                    <span className="text-emerald-400 font-semibold flex items-center gap-1 truncate">
                       <FaCheck size={8} className="shrink-0" /> Ready to Equip
                     </span>
                   ) : (
@@ -235,10 +206,10 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
                 <span
                   className={`shrink-0 ${
                     isUnlocked
-                      ? "text-emerald-300 font-black"
+                      ? "text-emerald-400 font-bold"
                       : isPet
-                      ? "text-amber-300 font-bold"
-                      : "text-cyan-300 font-bold"
+                      ? "text-amber-200/80 font-semibold"
+                      : "text-cyan-200/80 font-semibold"
                   }`}
                 >
                   {currentCount}/4
@@ -255,11 +226,11 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
                       className={`rounded-full transition-all duration-300 ${
                         isFilled
                           ? isUnlocked
-                            ? "bg-emerald-400 shadow-xs shadow-emerald-400/50"
+                            ? "bg-emerald-400"
                             : isPet
-                            ? "bg-amber-400 shadow-xs shadow-amber-400/50"
-                            : "bg-cyan-400 shadow-xs shadow-cyan-400/50"
-                          : "bg-white/15"
+                            ? "bg-amber-400/70"
+                            : "bg-cyan-400/70"
+                          : "bg-white/10"
                       }`}
                     />
                   );

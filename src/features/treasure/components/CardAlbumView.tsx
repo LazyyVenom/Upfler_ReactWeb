@@ -99,13 +99,13 @@ export const CardAlbumView: React.FC = () => {
                 id: "skin",
                 label: "User Skins",
                 count: ALL_COLLECTIBLE_CARDS.filter((c) => c.category === "skin").length,
-                icon: <FaUserTie size={10} className="text-cyan-400" />,
+                icon: <FaUserTie size={10} className="text-cyan-300/70" />,
               },
               {
                 id: "pet",
                 label: "Pet Cards",
                 count: ALL_COLLECTIBLE_CARDS.filter((c) => c.category === "pet").length,
-                icon: <FaPaw size={10} className="text-amber-400" />,
+                icon: <FaPaw size={10} className="text-amber-300/70" />,
               },
               { id: "unlocked", label: "Unlocked", count: unlockedCount, icon: null },
               {

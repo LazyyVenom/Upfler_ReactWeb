@@ -61,7 +61,7 @@ export const TreasureRightSection: React.FC = () => {
             className="flex items-center justify-between p-3 rounded-xl border border-ui-border bg-ui-surface hover:bg-ui-surface-raised transition-colors cursor-pointer text-left group"
           >
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-lg bg-ui-surface-inset text-cyan-500">
+              <div className="p-2 rounded-lg bg-ui-surface-inset text-cyan-300/70">
                 <FaUserTie size={13} />
               </div>
               <div className="flex flex-col">
@@ -82,7 +82,7 @@ export const TreasureRightSection: React.FC = () => {
             className="flex items-center justify-between p-3 rounded-xl border border-ui-border bg-ui-surface hover:bg-ui-surface-raised transition-colors cursor-pointer text-left group"
           >
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-lg bg-ui-surface-inset text-amber-500">
+              <div className="p-2 rounded-lg bg-ui-surface-inset text-amber-300/70">
                 <FaPaw size={13} />
               </div>
               <div className="flex flex-col">
