@@ -7,6 +7,7 @@ import { Button } from "@/shared/components/Button";
 import SearchInput from "@/shared/components/Input/SearchInput";
 import UnderlineTabs, { type TabItem } from "@/shared/components/Tabs/UnderlineTabs";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
+import { Badge } from "@/shared/components/Badge";
 import {
   FaBookmark,
   FaLeaf,
@@ -161,21 +162,21 @@ function SavedMainSection() {
     switch (type) {
       case "post":
         return (
-          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-ui-info/10 text-ui-info flex items-center gap-1">
-            <FaCommentDots size={9} /> Post
-          </span>
+          <Badge variant="info" size="sm" icon={<FaCommentDots size={9} />}>
+            Post
+          </Badge>
         );
       case "template":
         return (
-          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-ui-success/10 text-ui-success flex items-center gap-1">
-            <FaLeaf size={9} /> Habit Template
-          </span>
+          <Badge variant="success" size="sm" icon={<FaLeaf size={9} />}>
+            Habit Template
+          </Badge>
         );
       case "learning":
         return (
-          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-ui-accent/10 text-ui-accent flex items-center gap-1">
-            <FaLightbulb size={9} /> Learning
-          </span>
+          <Badge variant="accent-subtle" size="sm" icon={<FaLightbulb size={9} />}>
+            Learning
+          </Badge>
         );
     }
   };
@@ -186,9 +187,9 @@ function SavedMainSection() {
       <PageHeader
         title="Saved"
         badge={
-          <span className="px-2 py-0.2 rounded-full text-xs font-bold bg-ui-surface border border-ui-border text-ui-text-muted">
+          <Badge variant="default" pill size="sm">
             {items.length}
-          </span>
+          </Badge>
         }
       />
 
@@ -375,9 +376,9 @@ function SavedRightSection() {
                   #{item.tag}
                 </span>
               </div>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-ui-surface border border-ui-border text-ui-text-muted">
+              <Badge variant="default" pill size="sm">
                 {item.count}
-              </span>
+              </Badge>
             </div>
           ))}
         </div>

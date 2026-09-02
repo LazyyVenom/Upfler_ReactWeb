@@ -2,6 +2,7 @@ import { useState } from "react";
 import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import { Button } from "@/shared/components/Button";
+import { Badge } from "@/shared/components/Badge";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
 import { SegmentedToggle } from "@/shared/components/Tabs";
 import {
@@ -139,9 +140,9 @@ function UpgradeMainSection() {
                 label: (
                   <span className="flex items-center gap-1.5">
                     <span>Annual</span>
-                    <span className="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-ui-success text-ui-text-inverse shadow-2xs">
+                    <Badge variant="success" pill size="xs">
                       -33%
-                    </span>
+                    </Badge>
                   </span>
                 ),
               },
@@ -186,8 +187,10 @@ function UpgradeMainSection() {
             >
               {/* Popular / Value Badge */}
               {plan.badge && (
-                <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 px-3 py-0.5 rounded-full text-[11px] font-black bg-ui-accent text-ui-accent-contrast shadow-sm whitespace-nowrap">
-                  {plan.badge}
+                <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                  <Badge variant="accent" pill size="sm" className="shadow-sm whitespace-nowrap">
+                    {plan.badge}
+                  </Badge>
                 </div>
               )}
 
@@ -365,9 +368,9 @@ function UpgradeRightSection() {
               <span className="text-[10px] text-ui-text-muted font-semibold uppercase">Active Plan</span>
               <span className="font-bold text-sm text-ui-text">Free Explorer</span>
             </div>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-ui-surface border border-ui-border text-ui-text-muted">
+            <Badge variant="default" pill size="sm">
               Active
-            </span>
+            </Badge>
           </div>
 
           <div className="flex flex-col gap-1.5">

@@ -10,6 +10,7 @@ import { BlogCategoryFilter } from "@/features/blogs/components/filter/BlogCateg
 import { BlogSearchBar } from "@/features/blogs/components/filter/BlogSearchBar";
 import { BlogCtaBanner } from "@/features/blogs/components/banner/BlogCtaBanner";
 import { BlogNewsletterBanner } from "@/features/blogs/components/banner/BlogNewsletterBanner";
+import { Button } from "@/shared/components/Button";
 
 export function BlogListPage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -114,16 +115,15 @@ export function BlogListPage() {
                 <p className="text-xs text-ui-text-muted max-w-sm mx-auto mb-4">
                   We couldn't find any articles matching your search query. Try another keyword or explore other categories.
                 </p>
-                <button
-                  type="button"
+                <Button
+                  size="sm"
                   onClick={() => {
                     setSearchQuery("");
                     setSelectedCategory("All");
                   }}
-                  className="px-4 py-2 rounded-xl bg-ui-bold text-ui-text-inverse text-xs font-bold cursor-pointer"
                 >
                   View All Articles
-                </button>
+                </Button>
               </div>
             )}
           </div>

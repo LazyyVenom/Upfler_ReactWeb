@@ -27,7 +27,7 @@ export const AvatarProfilePicker: React.FC<AvatarProfilePickerProps> = ({
   currentAvatarUrl,
   onAvatarChange,
 }) => {
-  const user = useUserDataStore();
+  const username = useUserDataStore((s) => s.username);
   const [config, setConfig] = useState<PixelAvatarConfig>(() => {
     const stored = loadStoredAvatarConfig();
     if (stored) return stored;
@@ -54,8 +54,8 @@ export const AvatarProfilePicker: React.FC<AvatarProfilePickerProps> = ({
           const stored = loadStoredAvatarConfig();
           if (stored) {
             setConfig(stored);
-          } else if (user.username) {
-            const deterministic = getDeterministicAvatarConfig(user.username);
+          } else if (username) {
+            const deterministic = getDeterministicAvatarConfig(username);
             setConfig(deterministic);
           }
         }
@@ -64,12 +64,12 @@ export const AvatarProfilePicker: React.FC<AvatarProfilePickerProps> = ({
         const stored = loadStoredAvatarConfig();
         if (stored) {
           setConfig(stored);
-        } else if (user.username) {
-          const deterministic = getDeterministicAvatarConfig(user.username);
+        } else if (username) {
+          const deterministic = getDeterministicAvatarConfig(username);
           setConfig(deterministic);
         }
       });
-  }, [user.username]);
+  }, [username]);
 
   const handleSaveFromStudio = (
     newConfig: PixelAvatarConfig,

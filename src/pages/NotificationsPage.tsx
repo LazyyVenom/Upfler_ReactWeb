@@ -6,6 +6,7 @@ import UserAvatar from "@/features/avatar/components/UserAvatar";
 import { Button } from "@/shared/components/Button";
 import UnderlineTabs, { type TabItem } from "@/shared/components/Tabs/UnderlineTabs";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
+import { Badge } from "@/shared/components/Badge";
 import { IoFlame } from "react-icons/io5";
 import {
   FaBell,
@@ -202,9 +203,9 @@ function NotificationsMainSection() {
         title="Notifications"
         badge={
           unreadCount > 0 ? (
-            <span className="px-2 py-0.2 rounded-full text-[11px] font-bold bg-ui-accent text-ui-accent-contrast shadow-2xs">
+            <Badge variant="accent" pill size="sm">
               {unreadCount} new
-            </span>
+            </Badge>
           ) : undefined
         }
         actions={

@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import type { ChangeEvent } from "react";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { validateLoginField } from "@/features/auth/validation/authSchemas";
+import { Button } from "@/shared/components/Button";
 
 function LoginInputFields() {
   const [userId, setUserId] = useState("");
@@ -51,13 +52,15 @@ function LoginInputFields() {
           setPassword(e.target.value)
         }
       />
-      <button
-        className="w-full bg-ui-bold text-ui-text-inverse font-semibold py-2.5 rounded-xl text-sm hover:opacity-90 transition active:scale-[0.99] disabled:opacity-50 cursor-pointer mt-1"
+      <Button
+        fullWidth
+        size="md"
+        className="mt-1"
         onClick={performLogin}
-        disabled={loading}
+        isLoading={loading}
       >
-        {loading ? "Logging in..." : "Log In"}
-      </button>
+        Log In
+      </Button>
     </div>
   );
 }

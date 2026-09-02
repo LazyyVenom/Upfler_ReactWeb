@@ -3,6 +3,7 @@ import AuthPageGen from "@/features/auth/components/AuthSection";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { useState, useEffect } from "react";
 import { FiArrowRight, FiArrowLeft } from "react-icons/fi";
+import { Button } from "@/shared/components/Button";
 import {
   validateSignupField as validate,
   type SignupField as Fields,
@@ -136,14 +137,16 @@ function SignupInputFields() {
             onBlur={() => handleBlur("confirmPassword")}
             error={getError("confirmPassword")}
           />
-          <button
+          <Button
             type="button"
-            className="w-full inline-flex items-center justify-center gap-2 bg-ui-bold text-ui-text-inverse font-semibold py-2.5 rounded-xl text-sm hover:opacity-90 transition active:scale-[0.99] cursor-pointer mt-2"
+            fullWidth
+            size="md"
+            className="mt-2"
+            rightIcon={<FiArrowRight className="w-4 h-4" />}
             onClick={handleNextStep}
           >
-            <span>Continue</span>
-            <FiArrowRight className="w-4 h-4" />
-          </button>
+            Continue
+          </Button>
         </div>
       )}
 
@@ -181,23 +184,26 @@ function SignupInputFields() {
           </div>
 
           <div className="flex items-center gap-3 mt-3">
-            <button
+            <Button
               type="button"
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-ui-border text-ui-text-secondary font-semibold text-sm hover:bg-ui-hover transition active:scale-[0.99] cursor-pointer"
+              variant="outline"
+              size="md"
+              leftIcon={<FiArrowLeft className="w-4 h-4" />}
               onClick={() => setStep(1)}
             >
-              <FiArrowLeft className="w-4 h-4" />
-              <span>Back</span>
-            </button>
+              Back
+            </Button>
 
-            <button
+            <Button
               type="button"
-              className="flex-1 inline-flex items-center justify-center gap-2 bg-ui-bold text-ui-text-inverse font-semibold py-2.5 rounded-xl text-sm hover:opacity-90 transition active:scale-[0.99] disabled:opacity-50 cursor-pointer"
+              size="md"
+              className="flex-1"
               onClick={performRegister}
-              disabled={loading}
+              isLoading={loading}
+              loadingText="Creating Account..."
             >
-              {loading ? "Creating Account..." : "Complete Registration"}
-            </button>
+              Complete Registration
+            </Button>
           </div>
         </div>
       )}

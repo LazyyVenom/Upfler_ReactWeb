@@ -1,5 +1,6 @@
 import { MdLogout } from "react-icons/md";
 import { FaGem } from "react-icons/fa";
+import { Badge } from "@/shared/components/Badge";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
@@ -100,9 +101,9 @@ function ProfileElement() {
             <FaGem className="text-ui-accent text-xs" />
             <span>Treasure Vault</span>
           </div>
-          <span className="text-[10px] font-bold text-ui-accent px-1.5 py-0.5 rounded bg-ui-accent/10 border border-ui-accent/20">
+          <Badge variant="accent-subtle" size="xs">
             Open
-          </span>
+          </Badge>
         </Link>
       </div>
     </div>

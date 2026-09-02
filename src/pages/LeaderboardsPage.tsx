@@ -6,7 +6,7 @@ import { FollowButton } from "@/shared/components/Button";
 import XpBar from "@/features/gamification/components/XpBar";
 import { UnderlineTabs, SegmentedToggle, type TabItem } from "@/shared/components/Tabs";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
-import StreakBadge from "@/shared/components/Badge/StreakBadge";
+import { StreakBadge, Badge } from "@/shared/components/Badge";
 import {
   FaCrown,
   FaMedal,
@@ -489,10 +489,14 @@ function LeaderboardsMainSection() {
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 self-end sm:self-auto text-xs font-semibold text-ui-success bg-ui-success/10 border border-ui-success/20 px-2.5 py-1 rounded-xl">
-            <FaArrowUp size={10} />
-            <span>Promotion Zone (+120 XP to #{currentUser.rank - 1})</span>
-          </div>
+          <Badge
+            variant="success"
+            size="md"
+            icon={<FaArrowUp size={10} />}
+            className="self-end sm:self-auto rounded-xl"
+          >
+            Promotion Zone (+120 XP to #{currentUser.rank - 1})
+          </Badge>
         </div>
       )}
 
@@ -534,9 +538,9 @@ function LeaderboardsMainSection() {
                         {user.name}
                       </span>
                       {user.isCurrentUser && (
-                        <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-ui-accent text-ui-accent-contrast font-bold">
+                        <Badge variant="accent" size="xs">
                           YOU
-                        </span>
+                        </Badge>
                       )}
                     </div>
                     <span className="text-[11px] text-ui-text-muted">
