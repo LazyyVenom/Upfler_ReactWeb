@@ -151,7 +151,7 @@ function UserPageMainSection({
                 <span>Treasures</span>
               </Link>
               <Link
-                to="/settings"
+                to="/you"
                 className="px-4 py-2 text-sm font-semibold rounded-xl border border-ui-border bg-ui-surface-raised hover:bg-ui-hover text-ui-text transition-colors shadow-2xs cursor-pointer"
               >
                 Edit Profile

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
 import AccentPicker from "@/shared/components/AccentPicker/AccentPicker";
 import ThemeToggle from "@/shared/components/ThemeToggle/ThemeToggle";
@@ -7,6 +8,7 @@ import Modal from "@/shared/components/Modal/Modal";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import AvatarProfilePicker from "@/features/avatar/components/AvatarProfilePicker";
 import { Button } from "@/shared/components/Button";
+import { Badge } from "@/shared/components/Badge";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
 import {
   FaPalette,
@@ -22,6 +24,8 @@ import {
   FaPlus,
   FaTimes,
   FaExclamationTriangle,
+  FaCrown,
+  FaBolt,
 } from "react-icons/fa";
 
 const PRESET_INTERESTS = [
@@ -39,7 +43,7 @@ const PRESET_INTERESTS = [
   "Habit Building",
 ];
 
-function SettingsMainSection() {
+function YouMainSection() {
   const firstName = useUserDataStore((s) => s.first_name);
   const lastName = useUserDataStore((s) => s.last_name);
   const username = useUserDataStore((s) => s.username);
@@ -96,7 +100,7 @@ function SettingsMainSection() {
     <div className="w-full flex flex-col gap-6">
       {/* Page Header */}
       <PageHeader
-        title="Settings"
+        title="You"
         actions={
           <Button
             size="sm"
@@ -493,38 +497,138 @@ function SettingsMainSection() {
   );
 }
 
-function SettingsRightSection() {
+function YouRightSection() {
+  const navigate = useNavigate();
+
   return (
-    <RightSideWrapper heading="Account & Security" maxHeight="none">
-      <div className="flex flex-col gap-3 text-xs w-full">
-        <div className="p-3.5 rounded-xl border border-ui-border bg-ui-surface-raised flex items-center gap-2.5">
-          <FaShieldAlt className="text-ui-success shrink-0 text-base" />
-          <div className="flex flex-col">
-            <span className="font-semibold text-sm text-ui-text">Data Encryption</span>
-            <span className="text-xs text-ui-text-muted">
-              End-to-end encrypted session & credentials.
+    <div className="flex flex-col gap-4 w-full">
+      {/* Current Plan & Membership */}
+      <RightSideWrapper heading="Plan & Membership" maxHeight="none">
+        <div className="flex flex-col gap-3 text-xs w-full">
+          <div className="p-3.5 rounded-xl border border-ui-border bg-ui-surface-raised flex items-center justify-between">
+            <div className="flex flex-col">
+              <span className="text-[10px] text-ui-text-muted font-semibold uppercase tracking-wider">
+                Current Plan
+              </span>
+              <span className="font-bold text-sm text-ui-text">Free Explorer</span>
+            </div>
+            <Badge variant="default" pill size="sm">
+              Active
+            </Badge>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <div className="flex justify-between text-[11px] font-semibold">
+              <span className="text-ui-text-muted">Habits Limit</span>
+              <span className="text-ui-text">4 / 5 Habits</span>
+            </div>
+            <div className="w-full bg-ui-surface border border-ui-border rounded-full h-2 overflow-hidden">
+              <div
+                className="bg-ui-accent h-full rounded-full transition-all"
+                style={{ width: "80%" }}
+              />
+            </div>
+            <span className="text-[10px] text-ui-text-faded">
+              Upgrade to unlock unlimited habits, streak shields & AI breakdown.
             </span>
           </div>
         </div>
+      </RightSideWrapper>
 
-        <div className="p-3.5 rounded-xl border border-ui-border bg-ui-surface-raised flex flex-col gap-1.5">
-          <span className="font-semibold text-sm text-ui-text">UpFler Cloud Sync</span>
-          <span className="text-xs text-ui-text-muted">
-            All your daily progress, streaks, and settings are automatically synced.
-          </span>
+      {/* Upgrade to Pro Showcase Card */}
+      <div className="p-4 rounded-2xl border border-ui-accent/30 bg-linear-to-br from-ui-accent/10 via-ui-surface-raised to-ui-accent/5 flex flex-col gap-3.5 shadow-2xs">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="p-1.5 rounded-lg bg-ui-accent/15 text-ui-accent">
+              <FaCrown className="text-base" />
+            </div>
+            <div className="flex flex-col">
+              <span className="text-sm font-bold text-ui-text-heading">
+                UpFler Pro
+              </span>
+              <span className="text-[10px] text-ui-text-muted font-medium">
+                Unlock full potential
+              </span>
+            </div>
+          </div>
+          <Badge variant="warning" size="xs">
+            POPULAR
+          </Badge>
+        </div>
+
+        <ul className="flex flex-col gap-2 pt-1 text-xs text-ui-text">
+          <li className="flex items-center gap-2">
+            <FaCheck className="text-ui-accent text-[11px] shrink-0" />
+            <span>Unlimited habits & task checklist</span>
+          </li>
+          <li className="flex items-center gap-2">
+            <FaCheck className="text-ui-accent text-[11px] shrink-0" />
+            <span>AI Habit breakdown & smart milestones</span>
+          </li>
+          <li className="flex items-center gap-2">
+            <FaCheck className="text-ui-accent text-[11px] shrink-0" />
+            <span>3 Monthly streak freeze shields</span>
+          </li>
+          <li className="flex items-center gap-2">
+            <FaCheck className="text-ui-accent text-[11px] shrink-0" />
+            <span>Exclusive pixel avatar skins & auras</span>
+          </li>
+        </ul>
+
+        <div className="pt-2 border-t border-ui-border/70 flex flex-col gap-2.5">
+          <div className="flex items-baseline justify-between">
+            <span className="text-xs text-ui-text-muted">Starting at</span>
+            <span className="text-sm font-bold text-ui-text">
+              $6<span className="text-[10px] font-normal text-ui-text-muted">/month</span>
+            </span>
+          </div>
+
+          <Button
+            size="sm"
+            fullWidth
+            leftIcon={<FaBolt />}
+            onClick={() => navigate("/upgrade")}
+          >
+            Upgrade to Pro
+          </Button>
         </div>
       </div>
-    </RightSideWrapper>
+
+      {/* Account & Security Card */}
+      <RightSideWrapper heading="Account & Security" maxHeight="none">
+        <div className="flex flex-col gap-3 text-xs w-full">
+          <div className="p-3 rounded-xl border border-ui-border bg-ui-surface-raised flex items-center gap-2.5">
+            <FaShieldAlt className="text-ui-success shrink-0 text-base" />
+            <div className="flex flex-col">
+              <span className="font-semibold text-xs text-ui-text">Data Encryption</span>
+              <span className="text-[11px] text-ui-text-muted">
+                End-to-end encrypted session & credentials.
+              </span>
+            </div>
+          </div>
+
+          <div className="p-3 rounded-xl border border-ui-border bg-ui-surface-raised flex flex-col gap-1">
+            <span className="font-semibold text-xs text-ui-text">UpFler Cloud Sync</span>
+            <span className="text-[11px] text-ui-text-muted">
+              All daily progress, streaks, and preferences are automatically synced.
+            </span>
+          </div>
+        </div>
+      </RightSideWrapper>
+    </div>
   );
 }
 
-const SettingsPage: React.FC = () => {
+const YouPage: React.FC = () => {
   return (
-    <DashboardBase
-      main={<SettingsMainSection />}
-      right={<SettingsRightSection />}
-    />
+    <>
+      <title>You &middot; UpFler</title>
+      <DashboardBase
+        main={<YouMainSection />}
+        right={<YouRightSection />}
+      />
+    </>
   );
 };
 
-export default SettingsPage;
+export default YouPage;

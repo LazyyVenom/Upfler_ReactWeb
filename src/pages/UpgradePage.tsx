@@ -1,6 +1,5 @@
 import { useState } from "react";
 import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
-import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import { Button } from "@/shared/components/Button";
 import { Badge } from "@/shared/components/Badge";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
@@ -353,65 +352,32 @@ function UpgradeMainSection() {
           })}
         </div>
       </div>
-    </div>
-  );
-}
 
-function UpgradeRightSection() {
-  return (
-    <div className="flex flex-col gap-4 w-full">
-      {/* Current Plan Status */}
-      <RightSideWrapper heading="Your Membership" maxHeight="none">
-        <div className="flex flex-col gap-3.5 text-xs w-full">
-          <div className="p-3.5 rounded-xl border border-ui-border bg-ui-surface-raised flex items-center justify-between">
-            <div className="flex flex-col">
-              <span className="text-[10px] text-ui-text-muted font-semibold uppercase">Active Plan</span>
-              <span className="font-bold text-sm text-ui-text">Free Explorer</span>
-            </div>
-            <Badge variant="default" pill size="sm">
-              Active
-            </Badge>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <div className="flex justify-between text-[11px] font-semibold">
-              <span className="text-ui-text-muted">Habits Used</span>
-              <span className="text-ui-text">4 / 5 Habits</span>
-            </div>
-            <div className="w-full bg-ui-surface border border-ui-border rounded-full h-2 overflow-hidden">
-              <div className="bg-ui-accent h-full rounded-full transition-all" style={{ width: "80%" }} />
-            </div>
-            <span className="text-[10px] text-ui-text-faded">
-              Upgrade to Pro for unlimited habits & streak protection.
+      {/* Trust & Guarantee Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="p-5 rounded-3xl border border-ui-success/30 bg-ui-success/5 flex flex-col gap-2.5 shadow-2xs">
+          <div className="flex items-center gap-2">
+            <FaShieldAlt className="text-ui-success text-base" />
+            <span className="text-sm font-bold text-ui-text-heading">
+              14-Day Money-Back Guarantee
             </span>
           </div>
+          <p className="text-xs text-ui-text-secondary leading-relaxed">
+            Try UpFler Pro completely risk-free. If you don't feel more consistent and productive within 14 days, get a full refund instantly.
+          </p>
         </div>
-      </RightSideWrapper>
 
-      {/* Pro Guarantee Banner */}
-      <div className="p-4 rounded-2xl border border-ui-success/30 bg-ui-success/5 flex flex-col gap-2.5 shadow-2xs">
-        <div className="flex items-center gap-2">
-          <FaShieldAlt className="text-ui-success text-sm" />
-          <span className="text-xs font-bold text-ui-text-heading">
-            14-Day Money-Back Guarantee
+        <div className="p-5 rounded-3xl border border-ui-border bg-ui-surface-raised flex flex-col gap-2 shadow-2xs">
+          <div className="flex items-center gap-1 text-ui-accent text-xs">
+            <FaStar /><FaStar /><FaStar /><FaStar /><FaStar />
+          </div>
+          <p className="text-xs text-ui-text-secondary leading-relaxed italic">
+            "UpFler Pro transformed my morning routine. The streak shields and AI breakdown kept me on track for 180+ straight days."
+          </p>
+          <span className="text-xs font-bold text-ui-text pt-0.5">
+            — Alex Chen, Software Engineer
           </span>
         </div>
-        <p className="text-[11px] text-ui-text-secondary leading-relaxed">
-          Try UpFler Pro completely risk-free. If you don't feel more consistent and productive within 14 days, get a full refund instantly.
-        </p>
-      </div>
-
-      {/* Testimonial Quote */}
-      <div className="p-4 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-2 shadow-2xs">
-        <div className="flex items-center gap-1 text-ui-accent text-xs">
-          <FaStar /><FaStar /><FaStar /><FaStar /><FaStar />
-        </div>
-        <p className="text-xs text-ui-text-secondary leading-relaxed italic">
-          "UpFler Pro transformed my morning routine. The streak shields and AI breakdown kept me on track for 180+ straight days."
-        </p>
-        <span className="text-[11px] font-bold text-ui-text pt-1">
-          — Alex Chen, Software Engineer
-        </span>
       </div>
     </div>
   );
@@ -421,10 +387,7 @@ function UpgradePage() {
   return (
     <>
       <title>Upgrade &middot; UpFler</title>
-      <DashboardBase
-        main={<UpgradeMainSection />}
-        right={<UpgradeRightSection />}
-      />
+      <DashboardBase main={<UpgradeMainSection />} />
     </>
   );
 }

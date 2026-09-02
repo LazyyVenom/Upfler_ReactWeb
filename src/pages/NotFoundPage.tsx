@@ -15,7 +15,7 @@ function NotFoundPage() {
           The page you're looking for doesn't exist or has been moved.
         </p>
         <Link
-          to="/social"
+          to="/home"
           className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-ui-bold text-ui-text-inverse text-sm font-semibold hover:opacity-90 transition-all cursor-pointer"
         >
           Return to Home

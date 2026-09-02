@@ -74,7 +74,7 @@ export default function LandingSection() {
             </Link>
 
             <Link
-              to="/social"
+              to="/home"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-2xl bg-ui-hover text-ui-text font-semibold text-base hover:bg-ui-active/70 transition-all active:scale-95"
             >
               <span>Open Feed</span>

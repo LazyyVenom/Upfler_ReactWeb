@@ -57,7 +57,7 @@ export const TreasureRightSection: React.FC = () => {
         <div className="flex flex-col gap-2">
           <button
             type="button"
-            onClick={() => navigate("/settings")}
+            onClick={() => navigate("/you")}
             className="flex items-center justify-between p-3 rounded-xl border border-ui-border bg-ui-surface hover:bg-ui-surface-raised transition-colors cursor-pointer text-left group"
           >
             <div className="flex items-center gap-2.5">

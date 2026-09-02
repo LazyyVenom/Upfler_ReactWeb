@@ -48,7 +48,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
       if (onOpenAvatarStudio) {
         onOpenAvatarStudio();
       } else {
-        navigate("/settings");
+        navigate("/you");
       }
     }
   };

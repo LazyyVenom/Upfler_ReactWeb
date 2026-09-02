@@ -62,7 +62,7 @@ const INITIAL_NOTIFICATIONS: AppNotification[] = [
       username: "alex_chen",
       name: "Alex Chen",
     },
-    link: "/social",
+    link: "/home",
     actionText: "Reply",
     iconType: "comment",
   },

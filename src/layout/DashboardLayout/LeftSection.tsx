@@ -3,15 +3,13 @@ import upflerIconLight from "@/assets/icons/upfler-icon-light.svg";
 import {
   FaSearch,
   FaHome,
-  FaUsers,
   FaBell,
   FaLeaf,
-  FaStar,
   FaTrophy,
   FaBookmark,
   FaBookOpen,
   FaTasks,
-  FaCog,
+  FaUser,
 } from "react-icons/fa";
 import SideBarElement from "@/layout/DashboardLayout/SideBarElement";
 import { useThemeStore } from "@/shared/store/themeStore";
@@ -66,7 +64,6 @@ function LeftSection() {
           link="/notifications"
           icon={<FaBell />}
         />
-        <SideBarElement title="Social" link="/social" icon={<FaUsers />} />
         <SideBarElement
           title="Leaderboards"
           link="/leaderboards"
@@ -78,8 +75,7 @@ function LeftSection() {
           link="/learnings"
           icon={<FaBookOpen />}
         />
-        <SideBarElement title="Upgrade" link="/upgrade" icon={<FaStar />} />
-        <SideBarElement title="Settings" link="/settings" icon={<FaCog />} />
+        <SideBarElement title="You" link="/you" icon={<FaUser />} />
       </nav>
 
       {/* Bottom Profile Dock */}

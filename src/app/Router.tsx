@@ -22,7 +22,6 @@ const GoogleCallbackPage = lazy(() => import("@/pages/GoogleCallbackPage"));
 const DashboardPage = lazy(() => import("@/pages/DashboardPage"));
 const HabitTemplatePage = lazy(() => import("@/pages/HabitTemplatePage"));
 const TasksPage = lazy(() => import("@/pages/TasksPage"));
-const SocialPage = lazy(() => import("@/pages/SocialPage"));
 const NotificationsPage = lazy(() => import("@/pages/NotificationsPage"));
 const UpgradePage = lazy(() => import("@/pages/UpgradePage"));
 const LeaderboardsPage = lazy(() => import("@/pages/LeaderboardsPage"));
@@ -30,7 +29,7 @@ const SavedPage = lazy(() => import("@/pages/SavedPage"));
 const LearningsPage = lazy(() => import("@/pages/LearningsPage"));
 const PetsPage = lazy(() => import("@/pages/PetsPage"));
 const TreasurePage = lazy(() => import("@/pages/TreasurePage"));
-const SettingsPage = lazy(() => import("@/pages/SettingsPage"));
+const YouPage = lazy(() => import("@/pages/YouPage"));
 const UserPage = lazy(() => import("@/pages/UserPage"));
 const HabitDetailPage = lazy(() => import("@/pages/HabitDetailPage"));
 const BlogListPage = lazy(() => import("@/pages/BlogListPage"));
@@ -76,7 +75,10 @@ export function Router() {
                   <Route path="create" element={<HabitTemplateCreateModal />} />
                   <Route path=":habit_id" element={<HabitTemplateModal />} />
                 </Route>
-                <Route path="/social" element={<SocialPage />} />
+                <Route
+                  path="/social"
+                  element={<Navigate to="/home" replace />}
+                />
                 <Route path="/notifications" element={<NotificationsPage />} />
                 <Route path="/upgrade" element={<UpgradePage />} />
                 <Route path="/leaderboards" element={<LeaderboardsPage />} />
@@ -85,7 +87,11 @@ export function Router() {
                 <Route path="/tasks" element={<TasksPage />} />
                 <Route path="/pets" element={<PetsPage />} />
                 <Route path="/treasures" element={<TreasurePage />} />
-                <Route path="/settings" element={<SettingsPage />} />
+                <Route
+                  path="/settings"
+                  element={<Navigate to="/you" replace />}
+                />
+                <Route path="/you" element={<YouPage />} />
               </Route>
             </Route>
             <Route element={<OtherPageLayout />}>

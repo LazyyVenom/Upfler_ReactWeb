@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 interface Props {
   main: ReactNode;
-  right: ReactNode;
+  right?: ReactNode;
 }
 
 function DashboardBase({ main, right }: Props) {
@@ -13,10 +13,12 @@ function DashboardBase({ main, right }: Props) {
         {main}
       </main>
 
-      {/* Right Partition: Widgets Sidebar */}
-      <aside className="w-80 xl:w-88 shrink-0 h-full rounded-2xl border border-ui-border bg-ui-surface p-4 flex flex-col gap-4 shadow-2xs overflow-y-auto">
-        {right}
-      </aside>
+      {/* Right Partition: Widgets Sidebar (Optional) */}
+      {right && (
+        <aside className="w-80 xl:w-88 shrink-0 h-full rounded-2xl border border-ui-border bg-ui-surface p-4 flex flex-col gap-4 shadow-2xs overflow-y-auto">
+          {right}
+        </aside>
+      )}
     </div>
   );
 }
