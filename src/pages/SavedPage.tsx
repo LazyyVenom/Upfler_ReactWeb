@@ -390,8 +390,9 @@ function SavedRightSection() {
 
       {/* Quick Bookmark Tip */}
       <div className="p-4 rounded-2xl border border-ui-accent/30 bg-ui-accent/5 flex flex-col gap-1.5 shadow-2xs">
-        <span className="text-xs font-bold text-ui-text">
-          💡 Quick Tip
+        <span className="text-xs font-bold text-ui-text flex items-center gap-1.5">
+          <FaLightbulb className="text-ui-accent shrink-0" size={12} />
+          Quick Tip
         </span>
         <p className="text-[11px] text-ui-text-secondary leading-relaxed">
           Bookmark any habit template or learning takeaway across the community to access it quickly from this library.

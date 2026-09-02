@@ -13,6 +13,7 @@ import {
   FaClock,
   FaArrowUp,
   FaInfoCircle,
+  FaGem,
 } from "react-icons/fa";
 
 type LeaderboardCategory = "xp" | "streaks" | "tasks" | "learnings";
@@ -586,8 +587,8 @@ function LeaderboardsRightSection() {
       <RightSideWrapper heading="League Division" maxHeight="none">
         <div className="flex flex-col gap-3 text-xs w-full">
           <div className="p-3 rounded-xl border border-ui-accent/30 bg-ui-accent/5 flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-ui-accent text-ui-accent-contrast flex items-center justify-center text-base shadow-2xs shrink-0">
-              💎
+            <div className="w-9 h-9 rounded-xl bg-ui-accent text-ui-accent-contrast flex items-center justify-center text-sm shadow-2xs shrink-0">
+              <FaGem size={15} />
             </div>
             <div className="flex flex-col">
               <span className="font-bold text-sm text-ui-text">Diamond League</span>
@@ -610,15 +611,15 @@ function LeaderboardsRightSection() {
           <div className="flex flex-col gap-1 text-[11px] text-ui-text-muted border-t border-ui-border pt-2.5">
             <div className="flex items-center justify-between text-emerald-500 font-semibold">
               <span>Top 5 Finish</span>
-              <span>Promote to Master 👑</span>
+              <span className="flex items-center gap-1">Promote to Master <FaCrown size={11} className="text-amber-500" /></span>
             </div>
             <div className="flex items-center justify-between text-ui-text-muted">
               <span>Ranks 6 - 20</span>
-              <span>Maintain Diamond 💎</span>
+              <span className="flex items-center gap-1">Maintain Diamond <FaGem size={10} className="text-ui-accent" /></span>
             </div>
             <div className="flex items-center justify-between text-rose-500">
               <span>Bottom 5 Finish</span>
-              <span>Relegate to Platinum 🥇</span>
+              <span className="flex items-center gap-1">Relegate to Platinum <FaMedal size={11} /></span>
             </div>
           </div>
         </div>

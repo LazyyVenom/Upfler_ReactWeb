@@ -20,6 +20,7 @@ import {
   FaCheck,
   FaLock,
   FaEgg,
+  FaGem,
 } from "react-icons/fa6";
 import { IoSparkles } from "react-icons/io5";
 
@@ -55,7 +56,7 @@ export const PetsMainSection: React.FC = () => {
 
   const handlePetInteraction = () => {
     const result = interactWithPet(primaryPet.id);
-    setInteractionToast(result.luckyTreatFound ? "+1 Treat Found! 🍖" : "+5 Bond ❤️");
+    setInteractionToast(result.luckyTreatFound ? "+1 Treat Found" : "+5 Bond");
     setTimeout(() => setInteractionToast(null), 1500);
   };
 
@@ -63,7 +64,7 @@ export const PetsMainSection: React.FC = () => {
     if (treatsCount <= 0 || primaryPet.vitality >= 100) return;
     const success = feedPet(primaryPet.id);
     if (success) {
-      setInteractionToast("+50 Pet XP! 🍖");
+      setInteractionToast("+50 Pet XP");
       setTimeout(() => setInteractionToast(null), 1500);
     }
   };
@@ -92,9 +93,9 @@ export const PetsMainSection: React.FC = () => {
           <div className="flex items-center gap-2">
             <Link
               to="/treasures"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-500 text-xs font-bold transition-colors shadow-2xs"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-ui-accent/30 bg-ui-accent/10 hover:bg-ui-accent/20 text-ui-accent text-xs font-bold transition-colors shadow-2xs"
             >
-              <span>💎</span>
+              <FaGem size={12} />
               <span>Treasure Vault</span>
             </Link>
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-ui-border bg-ui-surface-raised shadow-2xs">
@@ -209,7 +210,7 @@ export const PetsMainSection: React.FC = () => {
                     ? `Next evolution at Level ${STAGE_1_MAX_LEVEL + 1}`
                     : primaryPet.level < 25
                     ? `Awakened evolution at Level ${STAGE_2_MAX_LEVEL + 1}`
-                    : "Max Awakened Form 🌟"}
+                    : "Max Awakened Form"}
                 </span>
                 <span>+50 XP per meal</span>
               </div>
@@ -266,7 +267,7 @@ export const PetsMainSection: React.FC = () => {
                 <span>
                   {primaryPet.vitality >= 100
                     ? "Fully Fed Today (100% Vitality)"
-                    : `Feed Treat (🍖 ${treatsCount} available)`}
+                    : `Feed Treat (${treatsCount} available)`}
                 </span>
               </button>
             </div>
@@ -329,7 +330,7 @@ export const PetsMainSection: React.FC = () => {
                       Level {pet.level}
                     </span>
                     <span className="text-[10px] text-ui-text-muted">
-                      {pet.bondPoints} ❤️ &bull; {pet.vitality}% 🍖
+                      {pet.bondPoints} Bond &bull; {pet.vitality}% Vitality
                     </span>
                   </div>
                   <p className="text-[11px] text-ui-text-muted leading-tight line-clamp-2">
@@ -408,7 +409,7 @@ export const PetsMainSection: React.FC = () => {
                       }`}
                     >
                       <FaEgg size={11} />
-                      <span>Adopt (🍖 3 Treats)</span>
+                      <span>Adopt (3 Treats)</span>
                     </button>
                   </div>
                 </div>

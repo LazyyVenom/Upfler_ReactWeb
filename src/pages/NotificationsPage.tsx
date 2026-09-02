@@ -42,7 +42,7 @@ const INITIAL_NOTIFICATIONS: AppNotification[] = [
   {
     id: "notif-1",
     category: "streaks",
-    title: "🔥 Streak Milestone Reached!",
+    title: "Streak Milestone Reached",
     message: "You've maintained your 14-day Deep Work streak! Keep the flame burning to unlock the Gold Flame badge.",
     timeAgo: "10m ago",
     isRead: false,
@@ -68,7 +68,7 @@ const INITIAL_NOTIFICATIONS: AppNotification[] = [
   {
     id: "notif-3",
     category: "system",
-    title: "⚡ Level Up: You Reached Level 12!",
+    title: "Level Up: You Reached Level 12",
     message: "Congratulations! You earned +150 XP from completing your daily focus quests and reached Master Builder rank.",
     timeAgo: "3h ago",
     isRead: false,
@@ -94,7 +94,7 @@ const INITIAL_NOTIFICATIONS: AppNotification[] = [
   {
     id: "notif-5",
     category: "streaks",
-    title: "⏰ Daily Habit Reminder",
+    title: "Daily Habit Reminder",
     message: "Your evening habit 'Read 20 pages of System Architecture' is scheduled for 8:00 PM today.",
     timeAgo: "8h ago",
     isRead: true,
@@ -105,7 +105,7 @@ const INITIAL_NOTIFICATIONS: AppNotification[] = [
   {
     id: "notif-6",
     category: "system",
-    title: "🏆 Leaderboard Division Update",
+    title: "Leaderboard Division Update",
     message: "You climbed into the Top 10 in the Diamond Division! Only 120 XP needed to enter the Top 5.",
     timeAgo: "1d ago",
     isRead: true,

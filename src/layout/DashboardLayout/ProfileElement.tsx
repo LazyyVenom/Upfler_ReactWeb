@@ -1,4 +1,5 @@
 import { MdLogout } from "react-icons/md";
+import { FaGem } from "react-icons/fa";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
@@ -96,7 +97,7 @@ function ProfileElement() {
           className="flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-ui-border bg-ui-surface hover:bg-ui-hover text-xs font-semibold text-ui-text transition-colors group"
         >
           <div className="flex items-center gap-2">
-            <span className="text-amber-500 text-sm">💎</span>
+            <FaGem className="text-ui-accent text-xs" />
             <span>Treasure Vault</span>
           </div>
           <span className="text-[10px] font-bold text-amber-500 px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/20">

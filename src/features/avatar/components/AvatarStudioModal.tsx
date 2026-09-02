@@ -45,6 +45,7 @@ import {
   FaCheck,
   FaLock,
   FaExclamationCircle,
+  FaGem,
 } from "react-icons/fa";
 import { Button } from "@/shared/components/Button";
 import UnderlineTabs from "@/shared/components/Tabs/UnderlineTabs";
@@ -170,7 +171,7 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
         return {
           isUnlocked: false,
           badge: `${cardCount}/4`,
-          desc: `🎴 Collect 4 cards from Treasure Chests to unlock (${cardCount}/4 collected).`,
+          desc: `Collect 4 cards from Treasure Chests to unlock (${cardCount}/4 collected).`,
         };
       }
       return { isUnlocked: true };
@@ -182,7 +183,7 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
         return {
           isUnlocked: false,
           badge: `${cardCount}/4`,
-          desc: `🎴 Collect 4 cards from Treasure Chests to unlock (${cardCount}/4 collected).`,
+          desc: `Collect 4 cards from Treasure Chests to unlock (${cardCount}/4 collected).`,
         };
       }
       return { isUnlocked: true };
@@ -195,19 +196,19 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
     if (treasureCard) {
       const cardCount = treasureStore.cardCounts[treasureCard.id] || 0;
       badge = `${cardCount}/4`;
-      desc = `🎴 Collect 4 cards from Treasure Chests to unlock (${cardCount}/4 collected).`;
+      desc = `Collect 4 cards from Treasure Chests to unlock (${cardCount}/4 collected).`;
     } else if (item.tier === "PREMIUM") {
       badge = "PRO";
-      desc = "👑 Requires active Upfler PRO Membership.";
+      desc = "Requires active Upfler PRO Membership.";
     } else if (item.tier === "LEVEL") {
       badge = `Lvl ${item.required_value}`;
-      desc = `🔒 Unlocks when you reach Level ${item.required_value}.`;
+      desc = `Unlocks when you reach Level ${item.required_value}.`;
     } else if (item.tier === "STREAK") {
       badge = `${item.required_value}d`;
-      desc = `🔥 Unlocks with a ${item.required_value}-day habit streak.`;
+      desc = `Unlocks with a ${item.required_value}-day habit streak.`;
     } else if (item.tier === "ACHIEVEMENT") {
       badge = "Reward";
-      desc = "🏆 Complete milestone achievements to unlock.";
+      desc = "Complete milestone achievements to unlock.";
     }
 
     return { isUnlocked: false, badge, desc };
@@ -373,10 +374,10 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
             <Link
               to="/treasures"
               onClick={onClose}
-              className="flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-500 transition-colors"
+              className="flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-ui-accent/30 bg-ui-accent/10 hover:bg-ui-accent/20 text-ui-accent transition-colors"
               title="Open Treasure Vault to collect skin cards"
             >
-              <span>💎</span>
+              <FaGem size={11} />
               <span>Treasures</span>
             </Link>
             <button

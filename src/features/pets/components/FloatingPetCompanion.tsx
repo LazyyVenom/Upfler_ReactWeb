@@ -72,7 +72,7 @@ export const FloatingPetCompanion: React.FC = () => {
   const handlePetInteraction = (e: React.MouseEvent) => {
     e.stopPropagation();
     const result = interactWithPet(primaryPet.id);
-    setToastMessage(result.luckyTreatFound ? "+1 Treat Found! 🍖" : "+5 Bond ❤️");
+    setToastMessage(result.luckyTreatFound ? "+1 Treat Found" : "+5 Bond");
     setTimeout(() => setToastMessage(null), 1200);
   };
 
@@ -81,7 +81,7 @@ export const FloatingPetCompanion: React.FC = () => {
     if (treatsCount <= 0 || primaryPet.vitality >= 100) return;
     const success = feedPet(primaryPet.id);
     if (success) {
-      setToastMessage("+50 Pet XP! 🍖");
+      setToastMessage("+50 Pet XP");
       setTimeout(() => setToastMessage(null), 1200);
     }
   };
@@ -263,7 +263,7 @@ export const FloatingPetCompanion: React.FC = () => {
                 <span>
                   {primaryPet.vitality >= 100
                     ? "Fully Fed Today (100%)"
-                    : `Feed Treat (🍖 ${treatsCount} left)`}
+                    : `Feed Treat (${treatsCount} left)`}
                 </span>
               </button>
             </div>

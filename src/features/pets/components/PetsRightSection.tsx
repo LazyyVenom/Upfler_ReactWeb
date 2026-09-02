@@ -47,8 +47,8 @@ export const PetsRightSection: React.FC = () => {
                 {speciesConfig.perk}
               </p>
               <div className="pt-1.5 border-t border-ui-border flex items-center justify-between text-[10px] text-ui-text-muted">
-                <span>Bond: {primaryPet.bondPoints} ❤️</span>
-                <span>Vitality: {primaryPet.vitality}% 🍖</span>
+                <span>Bond: {primaryPet.bondPoints}</span>
+                <span>Vitality: {primaryPet.vitality}%</span>
               </div>
             </div>
           ) : (

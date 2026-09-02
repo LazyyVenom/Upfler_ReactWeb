@@ -7,7 +7,7 @@ import { UserAvatar } from "@/features/avatar";
 import type { UserGoal, UserInfo } from "@/features/profile/types/userInfo";
 import { Link } from "react-router-dom";
 import PublishingTypeBadge from "@/shared/components/Badge/PublishingTypeBadge";
-import { FaCheckCircle, FaBullseye, FaQuoteLeft } from "react-icons/fa";
+import { FaCheckCircle, FaBullseye, FaQuoteLeft, FaGem } from "react-icons/fa";
 
 function UserGoals({
   goals,
@@ -145,9 +145,9 @@ function UserPageMainSection({
             <div className="flex items-center gap-2">
               <Link
                 to="/treasures"
-                className="px-3.5 py-2 text-sm font-semibold rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-500 transition-colors shadow-2xs cursor-pointer flex items-center gap-1.5"
+                className="px-3.5 py-2 text-sm font-semibold rounded-xl border border-ui-accent/30 bg-ui-accent/10 hover:bg-ui-accent/20 text-ui-accent transition-colors shadow-2xs cursor-pointer flex items-center gap-1.5"
               >
-                <span>💎</span>
+                <FaGem size={13} />
                 <span>Treasures</span>
               </Link>
               <Link

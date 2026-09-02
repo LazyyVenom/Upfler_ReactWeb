@@ -5,10 +5,10 @@ export type PetStage = "baby" | "companion" | "awakened";
 export type PetMood = "sleepy" | "hungry" | "content" | "ecstatic";
 
 export interface PetAttributes {
-  bond: number;     // ❤️ Affection from visits, petting, and check-ins
-  vitality: number; // 🍖 Fullness and energy (0 to 100)
-  wisdom: number;   // 🧠 Focus score from tasks & learnings
-  spirit: number;   // ✨ Streak & consistency score
+  bond: number;     // Affection from visits, petting, and check-ins
+  vitality: number; // Fullness and energy (0 to 100)
+  wisdom: number;   // Focus score from tasks & learnings
+  spirit: number;   // Streak & consistency score
 }
 
 export interface UserPet {

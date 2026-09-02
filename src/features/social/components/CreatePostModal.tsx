@@ -667,7 +667,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                   <option value="">Select from your tasks...</option>
                   {tasks.map((t) => (
                     <option key={t.id} value={t.id}>
-                      {t.completed ? "✓ " : "○ "} {t.title}
+                      {t.completed ? "[Done] " : ""} {t.title}
                     </option>
                   ))}
                 </select>

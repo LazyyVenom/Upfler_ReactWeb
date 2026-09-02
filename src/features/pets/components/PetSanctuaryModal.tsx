@@ -19,6 +19,7 @@ import {
   FaPaw,
   FaCheck,
   FaEgg,
+  FaGem,
 } from "react-icons/fa6";
 import { IoSparkles } from "react-icons/io5";
 import { useTreasureStore } from "@/features/treasure";
@@ -73,8 +74,8 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
     setSelectedPetId(newPet.id);
     setHatchFeedback(
       isUnlockedViaCards
-        ? `Summoned ${config.name} with 4 Cards! ✨`
-        : `Welcome, ${config.name}! ✨`
+        ? `Summoned ${config.name} with 4 Cards!`
+        : `Welcome, ${config.name}!`
     );
     setTimeout(() => setHatchFeedback(null), 3000);
   };
@@ -106,10 +107,10 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
             <Link
               to="/treasures"
               onClick={onClose}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-500 text-xs font-bold transition-colors shadow-2xs"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-ui-accent/30 bg-ui-accent/10 hover:bg-ui-accent/20 text-ui-accent text-xs font-bold transition-colors shadow-2xs"
               title="Open Treasure Vault to collect pet companion cards"
             >
-              <span>💎</span>
+              <FaGem size={12} />
               <span>Treasures</span>
             </Link>
             {/* Treats inventory badge */}
@@ -213,13 +214,13 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
                         <span className="text-xs font-semibold text-ui-text truncate flex items-center gap-1">
                           <span>{config.name}</span>
                           {isCardsUnlocked && (
-                            <span className="text-[9px] font-bold text-amber-500">✨ Ready</span>
+                            <span className="text-[9px] font-bold text-amber-500">Ready</span>
                           )}
                         </span>
                         <span className="text-[9px] text-ui-text-muted truncate">
                           {isCardsUnlocked
                             ? "Unlocked via 4 Cards!"
-                            : `🎴 ${cardCount}/4 Cards`}
+                            : `${cardCount}/4 Cards`}
                         </span>
                       </div>
                     </div>
@@ -251,7 +252,7 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
                       ) : (
                         <>
                           <FaEgg size={10} />
-                          <span>Adopt (🍖 3)</span>
+                          <span>Adopt (3 Treats)</span>
                         </>
                       )}
                     </button>
@@ -305,7 +306,7 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
                     ? `Evolves to Companion at Level ${STAGE_1_MAX_LEVEL + 1}`
                     : selectedPet.level < 25
                     ? `Evolves to Awakened at Level ${STAGE_2_MAX_LEVEL + 1}`
-                    : "Maximum Evolution Achieved 🌟"}
+                    : "Maximum Evolution Achieved"}
                 </span>
               </div>
 
