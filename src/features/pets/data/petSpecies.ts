@@ -177,19 +177,19 @@ export function calculatePetMood(pet: UserPet): PetMoodStatus {
   const moodMeta: Record<PetMood, { label: string; badgeClass: string }> = {
     sleepy: {
       label: "Resting",
-      badgeClass: "bg-blue-500/10 text-blue-500 border-blue-500/20",
+      badgeClass: "bg-ui-info/10 text-ui-info border-ui-info/20",
     },
     hungry: {
       label: "Hungry",
-      badgeClass: "bg-amber-500/10 text-amber-500 border-amber-500/20",
+      badgeClass: "bg-ui-warning/10 text-ui-warning border-ui-warning/20",
     },
     content: {
       label: "Content",
-      badgeClass: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
+      badgeClass: "bg-ui-success/10 text-ui-success border-ui-success/20",
     },
     ecstatic: {
       label: "In The Zone",
-      badgeClass: "bg-purple-500/10 text-purple-500 border-purple-500/20",
+      badgeClass: "bg-ui-accent/10 text-ui-accent border-ui-accent/20",
     },
   };
 

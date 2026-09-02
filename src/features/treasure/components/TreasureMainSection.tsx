@@ -105,7 +105,7 @@ export const TreasureMainSection: React.FC = () => {
           {/* Quick info note */}
           <div className="p-4 rounded-xl border border-ui-border bg-ui-surface-raised flex items-center justify-between text-xs text-ui-text-muted">
             <span className="flex items-center gap-1.5">
-              <FaLightbulb size={12} className="text-amber-400 shrink-0" />
+              <FaLightbulb size={12} className="text-ui-accent shrink-0" />
               <span>
                 <strong>Tip:</strong> Collect <strong>4 cards</strong> of any skin or pet to unlock it permanently.
               </span>

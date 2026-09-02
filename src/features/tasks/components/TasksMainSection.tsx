@@ -147,7 +147,7 @@ export const TasksMainSection: React.FC = () => {
         </div>
       )}
       {error && (
-        <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-sm text-ui-danger">
+        <div className="p-3 rounded-xl bg-ui-danger/10 border border-ui-danger/30 text-sm text-ui-danger">
           {error}
         </div>
       )}

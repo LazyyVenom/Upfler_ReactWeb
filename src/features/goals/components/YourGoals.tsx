@@ -27,7 +27,7 @@ const YourGoalsChild: React.FC = () => {
     return (
       <div className="w-full flex items-center justify-between p-2.5 rounded-xl border border-ui-border bg-ui-surface gap-2.5">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="w-7 h-7 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 shrink-0">
+          <div className="w-7 h-7 rounded-lg bg-ui-accent-muted border border-ui-accent/20 flex items-center justify-center text-ui-accent shrink-0">
             <FaTrophy size={12} />
           </div>
           <span className="text-xs font-medium text-ui-text-muted truncate">
@@ -38,7 +38,7 @@ const YourGoalsChild: React.FC = () => {
           to="/tasks"
           className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-ui-surface-raised hover:bg-ui-hover border border-ui-border text-ui-text hover:text-ui-accent text-xs font-semibold shrink-0 transition-colors shadow-2xs"
         >
-          <FaPlus size={9} className="text-amber-500" />
+          <FaPlus size={9} className="text-ui-accent" />
           <span>Add Goal</span>
         </Link>
       </div>

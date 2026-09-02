@@ -84,7 +84,7 @@ const YourTodaysTaskChild: React.FC = () => {
       ) : (
         !loading && (
           <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-ui-border bg-ui-surface text-xs text-ui-text-muted">
-            <div className="w-6 h-6 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500 shrink-0">
+            <div className="w-6 h-6 rounded-lg bg-ui-success/10 border border-ui-success/20 flex items-center justify-center text-ui-success shrink-0">
               <FaTasks size={10} />
             </div>
             <span className="truncate">All clear for today</span>

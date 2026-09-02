@@ -161,19 +161,19 @@ function SavedMainSection() {
     switch (type) {
       case "post":
         return (
-          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-500/10 text-blue-500 flex items-center gap-1">
+          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-ui-info/10 text-ui-info flex items-center gap-1">
             <FaCommentDots size={9} /> Post
           </span>
         );
       case "template":
         return (
-          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/10 text-emerald-500 flex items-center gap-1">
+          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-ui-success/10 text-ui-success flex items-center gap-1">
             <FaLeaf size={9} /> Habit Template
           </span>
         );
       case "learning":
         return (
-          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/10 text-amber-500 flex items-center gap-1">
+          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-ui-accent/10 text-ui-accent flex items-center gap-1">
             <FaLightbulb size={9} /> Learning
           </span>
         );
@@ -200,7 +200,7 @@ function SavedMainSection() {
         className="mb-0"
       />
 
-      {/* Shared UnderlineTabs */}
+      {/* Categories Underline Tabs */}
       <UnderlineTabs<SavedCategory>
         tabs={categoryTabs}
         activeKey={selectedCategory}
@@ -227,39 +227,34 @@ function SavedMainSection() {
 
       {/* Saved Items List */}
       {filteredItems.length > 0 ? (
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-3">
           {filteredItems.map((item) => (
             <div
               key={item.id}
-              className="p-4 rounded-2xl border border-ui-border bg-ui-surface-raised hover:border-ui-border-bold transition-all flex flex-col gap-2.5 shadow-2xs group relative"
+              className="p-4 sm:p-5 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-3 shadow-2xs hover:border-ui-border-bold transition-all"
             >
-              {/* Top Row */}
-              <div className="flex items-center justify-between gap-3">
+              {/* Top Row: Type Badge & Category & Delete */}
+              <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 flex-wrap">
                   {getItemTypeBadge(item.type)}
                   {item.categoryTag && (
-                    <span className="text-[11px] px-2 py-0.5 rounded-md bg-ui-surface text-ui-text-muted border border-ui-border font-medium flex items-center gap-1">
-                      <FaTag size={9} /> #{item.categoryTag}
+                    <span className="text-[10px] text-ui-text-muted flex items-center gap-1 font-medium">
+                      <FaTag size={8} /> #{item.categoryTag}
                     </span>
                   )}
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] text-ui-text-faded">
-                    {item.savedDate}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={(e) => removeItem(item.id, e)}
-                    className="p-1.5 text-ui-text-muted hover:text-ui-danger hover:bg-ui-surface rounded-lg transition-colors cursor-pointer opacity-70 group-hover:opacity-100"
-                    title="Remove from saved"
-                  >
-                    <FaTrash size={11} />
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={(e) => removeItem(item.id, e)}
+                  className="p-1.5 rounded-lg text-ui-text-muted hover:text-ui-danger hover:bg-ui-hover transition-colors cursor-pointer"
+                  title="Remove from saved"
+                >
+                  <FaTrash size={11} />
+                </button>
               </div>
 
-              {/* Title if any */}
+              {/* Title if Template */}
               {item.title && (
                 <h3 className="text-sm sm:text-base font-bold text-ui-text-heading">
                   {item.title}
@@ -270,7 +265,7 @@ function SavedMainSection() {
               <p
                 className={`text-xs sm:text-sm text-ui-text-secondary leading-relaxed ${
                   item.type === "learning"
-                    ? "italic pl-3 border-l-2 border-amber-500/50"
+                    ? "italic pl-3 border-l-2 border-ui-accent/50"
                     : ""
                 }`}
               >
@@ -375,7 +370,7 @@ function SavedRightSection() {
               className="p-2.5 rounded-xl border border-ui-border bg-ui-surface-raised hover:border-ui-border-bold flex items-center justify-between transition-colors cursor-pointer group"
             >
               <div className="flex items-center gap-2">
-                <FaFolder className="text-amber-500 text-sm" />
+                <FaFolder className="text-ui-accent text-sm" />
                 <span className="font-semibold text-ui-text group-hover:text-ui-accent transition-colors">
                   #{item.tag}
                 </span>

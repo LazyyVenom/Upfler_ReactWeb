@@ -115,7 +115,7 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
             </Link>
             {/* Treats inventory badge */}
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-ui-border bg-ui-surface-raised shadow-2xs">
-              <FaDrumstickBite size={12} className="text-amber-500" />
+              <FaDrumstickBite size={12} className="text-ui-warning" />
               <span className="text-xs font-bold text-ui-text">
                 {treatsCount} Treats
               </span>
@@ -196,7 +196,7 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
                     key={speciesId}
                     className={`flex items-center justify-between gap-2 p-2.5 rounded-xl border ${
                       isCardsUnlocked
-                        ? "border-amber-400/40 bg-amber-500/5"
+                        ? "border-ui-accent/40 bg-ui-accent/5"
                         : "border-dashed border-ui-border bg-ui-surface-inset opacity-85"
                     }`}
                   >
@@ -214,7 +214,7 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
                         <span className="text-xs font-semibold text-ui-text truncate flex items-center gap-1">
                           <span>{config.name}</span>
                           {isCardsUnlocked && (
-                            <span className="text-[9px] font-bold text-amber-500">Ready</span>
+                            <span className="text-[9px] font-bold text-ui-accent">Ready</span>
                           )}
                         </span>
                         <span className="text-[9px] text-ui-text-muted truncate">
@@ -231,7 +231,7 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
                       disabled={!isCardsUnlocked && treatsCount < 3}
                       className={`px-2.5 py-1 text-[10px] font-bold rounded-lg transition-all cursor-pointer shrink-0 flex items-center gap-1 ${
                         isCardsUnlocked
-                          ? "bg-amber-500 text-amber-950 hover:bg-amber-400 shadow-xs font-black"
+                          ? "bg-ui-accent text-ui-accent-contrast hover:bg-ui-accent-hover shadow-xs font-black"
                           : treatsCount >= 3
                           ? "bg-ui-bold text-ui-text-inverse hover:opacity-90 shadow-2xs"
                           : "bg-ui-surface border border-ui-border text-ui-text-muted opacity-50 cursor-not-allowed"
@@ -343,7 +343,7 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
               {/* 4 Attributes Grid */}
               <div className="grid grid-cols-4 gap-1.5">
                 <div className="p-2 rounded-xl border border-ui-border bg-ui-surface flex flex-col items-center text-center gap-0.5">
-                  <FaHeart size={12} className="text-rose-500" />
+                  <FaHeart size={12} className="text-ui-danger" />
                   <span className="text-xs font-bold text-ui-text">
                     {selectedPet.bondPoints}
                   </span>
@@ -353,7 +353,7 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
                 </div>
 
                 <div className="p-2 rounded-xl border border-ui-border bg-ui-surface flex flex-col items-center text-center gap-0.5">
-                  <FaDrumstickBite size={12} className="text-amber-500" />
+                  <FaDrumstickBite size={12} className="text-ui-warning" />
                   <span className="text-xs font-bold text-ui-text">
                     {selectedPet.vitality}%
                   </span>
@@ -363,7 +363,7 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
                 </div>
 
                 <div className="p-2 rounded-xl border border-ui-border bg-ui-surface flex flex-col items-center text-center gap-0.5">
-                  <FaBrain size={12} className="text-sky-500" />
+                  <FaBrain size={12} className="text-ui-info" />
                   <span className="text-xs font-bold text-ui-text">
                     {selectedPet.wisdomPoints}
                   </span>
@@ -373,7 +373,7 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
                 </div>
 
                 <div className="p-2 rounded-xl border border-ui-border bg-ui-surface flex flex-col items-center text-center gap-0.5">
-                  <IoSparkles size={12} className="text-purple-500" />
+                  <IoSparkles size={12} className="text-ui-accent" />
                   <span className="text-xs font-bold text-ui-text">
                     {selectedPet.spiritPoints}
                   </span>

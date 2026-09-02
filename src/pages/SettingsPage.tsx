@@ -100,7 +100,7 @@ function SettingsMainSection() {
         actions={
           <Button
             size="sm"
-            icon={savedSuccess ? <FaCheck className="text-emerald-400" /> : undefined}
+            icon={savedSuccess ? <FaCheck className="text-ui-success" /> : undefined}
             onClick={handleSave}
           >
             {savedSuccess ? "Saved!" : "Save Changes"}
@@ -495,7 +495,7 @@ function SettingsRightSection() {
     <RightSideWrapper heading="Account & Security" maxHeight="none">
       <div className="flex flex-col gap-3 text-xs w-full">
         <div className="p-3.5 rounded-xl border border-ui-border bg-ui-surface-raised flex items-center gap-2.5">
-          <FaShieldAlt className="text-emerald-500 shrink-0 text-base" />
+          <FaShieldAlt className="text-ui-success shrink-0 text-base" />
           <div className="flex flex-col">
             <span className="font-semibold text-sm text-ui-text">Data Encryption</span>
             <span className="text-xs text-ui-text-muted">

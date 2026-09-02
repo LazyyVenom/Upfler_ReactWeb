@@ -139,7 +139,7 @@ function UpgradeMainSection() {
                 label: (
                   <span className="flex items-center gap-1.5">
                     <span>Annual</span>
-                    <span className="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-emerald-500 text-white shadow-2xs">
+                    <span className="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-ui-success text-ui-text-inverse shadow-2xs">
                       -33%
                     </span>
                   </span>
@@ -199,9 +199,9 @@ function UpgradeMainSection() {
                       {plan.name}
                     </h3>
                     {plan.isPopular ? (
-                      <FaCrown className="text-amber-500 text-base" />
+                      <FaCrown className="text-ui-accent text-base" />
                     ) : isLifetime ? (
-                      <FaInfinity className="text-indigo-400 text-base" />
+                      <FaInfinity className="text-ui-text-muted text-base" />
                     ) : (
                       <FaBolt className="text-ui-text-muted text-base" />
                     )}
@@ -228,7 +228,7 @@ function UpgradeMainSection() {
                   </span>
                   {plan.features.map((feature, i) => (
                     <div key={i} className="flex items-start gap-2.5 text-xs text-ui-text-secondary leading-snug">
-                      <FaCheck className="text-emerald-500 shrink-0 mt-0.5" size={12} />
+                      <FaCheck className="text-ui-success shrink-0 mt-0.5" size={12} />
                       <span>{feature}</span>
                     </div>
                   ))}
@@ -289,7 +289,7 @@ function UpgradeMainSection() {
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="p-4 rounded-2xl bg-ui-surface border border-ui-border flex flex-col gap-2 shadow-2xs">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center text-lg">
+            <div className="w-10 h-10 rounded-xl bg-ui-accent-muted text-ui-accent flex items-center justify-center text-lg">
               <IoFlame />
             </div>
             <h3 className="text-sm font-bold text-ui-text">Streak Freeze Shields</h3>
@@ -299,7 +299,7 @@ function UpgradeMainSection() {
           </div>
 
           <div className="p-4 rounded-2xl bg-ui-surface border border-ui-border flex flex-col gap-2 shadow-2xs">
-            <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center text-base">
+            <div className="w-10 h-10 rounded-xl bg-ui-accent-muted text-ui-accent flex items-center justify-center text-base">
               <FaBrain />
             </div>
             <h3 className="text-sm font-bold text-ui-text">AI Habit Breakdown</h3>
@@ -309,7 +309,7 @@ function UpgradeMainSection() {
           </div>
 
           <div className="p-4 rounded-2xl bg-ui-surface border border-ui-border flex flex-col gap-2 shadow-2xs">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center text-base">
+            <div className="w-10 h-10 rounded-xl bg-ui-accent-muted text-ui-accent flex items-center justify-center text-base">
               <FaChartLine />
             </div>
             <h3 className="text-sm font-bold text-ui-text">Consistency Heatmaps</h3>
@@ -376,7 +376,7 @@ function UpgradeRightSection() {
               <span className="text-ui-text">4 / 5 Habits</span>
             </div>
             <div className="w-full bg-ui-surface border border-ui-border rounded-full h-2 overflow-hidden">
-              <div className="bg-amber-500 h-full rounded-full transition-all" style={{ width: "80%" }} />
+              <div className="bg-ui-accent h-full rounded-full transition-all" style={{ width: "80%" }} />
             </div>
             <span className="text-[10px] text-ui-text-faded">
               Upgrade to Pro for unlimited habits & streak protection.
@@ -386,9 +386,9 @@ function UpgradeRightSection() {
       </RightSideWrapper>
 
       {/* Pro Guarantee Banner */}
-      <div className="p-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 flex flex-col gap-2.5 shadow-2xs">
+      <div className="p-4 rounded-2xl border border-ui-success/30 bg-ui-success/5 flex flex-col gap-2.5 shadow-2xs">
         <div className="flex items-center gap-2">
-          <FaShieldAlt className="text-emerald-500 text-sm" />
+          <FaShieldAlt className="text-ui-success text-sm" />
           <span className="text-xs font-bold text-ui-text-heading">
             14-Day Money-Back Guarantee
           </span>
@@ -400,7 +400,7 @@ function UpgradeRightSection() {
 
       {/* Testimonial Quote */}
       <div className="p-4 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-2 shadow-2xs">
-        <div className="flex items-center gap-1 text-amber-400 text-xs">
+        <div className="flex items-center gap-1 text-ui-accent text-xs">
           <FaStar /><FaStar /><FaStar /><FaStar /><FaStar />
         </div>
         <p className="text-xs text-ui-text-secondary leading-relaxed italic">

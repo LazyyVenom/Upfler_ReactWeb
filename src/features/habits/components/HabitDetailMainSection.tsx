@@ -198,7 +198,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
         <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
           {activeUserHabit ? (
             <>
-              <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-500 text-xs font-semibold">
+              <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-ui-success/30 bg-ui-success/10 text-ui-success text-xs font-semibold">
                 <FaCheckCircle size={13} />
                 <span>Active in your routine</span>
               </div>
@@ -306,7 +306,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
           </div>
 
           {adoptSuccess ? (
-            <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-500 text-sm font-semibold flex items-center gap-2">
+            <div className="p-4 rounded-xl border border-ui-success/30 bg-ui-success/10 text-ui-success text-sm font-semibold flex items-center gap-2">
               <FaCheckCircle size={15} />
               <span>Habit successfully added to your active routine!</span>
             </div>

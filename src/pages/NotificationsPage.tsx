@@ -182,16 +182,16 @@ function NotificationsMainSection() {
   const getNotificationIcon = (type: AppNotification["iconType"]) => {
     switch (type) {
       case "streak":
-        return <IoFlame className="text-amber-500/80 dark:text-amber-300/80" size={11} />;
+        return <IoFlame className="text-ui-warning" size={11} />;
       case "comment":
-        return <FaCommentAlt className="text-blue-500" size={10} />;
+        return <FaCommentAlt className="text-ui-info" size={10} />;
       case "trophy":
-        return <FaTrophy className="text-yellow-500" size={10} />;
+        return <FaTrophy className="text-ui-accent" size={10} />;
       case "follow":
-        return <FaUserPlus className="text-emerald-500" size={10} />;
+        return <FaUserPlus className="text-ui-success" size={10} />;
       case "system":
       default:
-        return <FaBell className="text-purple-500" size={10} />;
+        return <FaBell className="text-ui-text-muted" size={10} />;
     }
   };
 
@@ -359,7 +359,7 @@ function NotificationsRightSection() {
             onClick={() => setStreakWarnings(!streakWarnings)}
           >
             <div className="flex items-center gap-2">
-              <IoFlame className="text-amber-500/80 dark:text-amber-300/80 text-sm" />
+              <IoFlame className="text-ui-warning text-sm" />
               <div className="flex flex-col">
                 <span className="font-semibold text-ui-text">Streak Protection</span>
                 <span className="text-[11px] text-ui-text-muted">
@@ -374,7 +374,7 @@ function NotificationsRightSection() {
               }`}
             >
               <div
-                className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform ${
+                className={`bg-ui-text-inverse w-4 h-4 rounded-full shadow-md transform transition-transform ${
                   streakWarnings ? "translate-x-4" : "translate-x-0"
                 }`}
               />
@@ -386,7 +386,7 @@ function NotificationsRightSection() {
             onClick={() => setSocialMentions(!socialMentions)}
           >
             <div className="flex items-center gap-2">
-              <FaCommentAlt className="text-blue-500 text-sm" />
+              <FaCommentAlt className="text-ui-info text-sm" />
               <div className="flex flex-col">
                 <span className="font-semibold text-ui-text">Social Cheers & Replies</span>
                 <span className="text-[11px] text-ui-text-muted">
@@ -401,7 +401,7 @@ function NotificationsRightSection() {
               }`}
             >
               <div
-                className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform ${
+                className={`bg-ui-text-inverse w-4 h-4 rounded-full shadow-md transform transition-transform ${
                   socialMentions ? "translate-x-4" : "translate-x-0"
                 }`}
               />
@@ -413,7 +413,7 @@ function NotificationsRightSection() {
             onClick={() => setDailyDigest(!dailyDigest)}
           >
             <div className="flex items-center gap-2">
-              <FaClock className="text-purple-500 text-sm" />
+              <FaClock className="text-ui-text-muted text-sm" />
               <div className="flex flex-col">
                 <span className="font-semibold text-ui-text">Morning Briefing</span>
                 <span className="text-[11px] text-ui-text-muted">
@@ -428,7 +428,7 @@ function NotificationsRightSection() {
               }`}
             >
               <div
-                className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform ${
+                className={`bg-ui-text-inverse w-4 h-4 rounded-full shadow-md transform transition-transform ${
                   dailyDigest ? "translate-x-4" : "translate-x-0"
                 }`}
               />
@@ -440,7 +440,7 @@ function NotificationsRightSection() {
             onClick={() => setQuietHours(!quietHours)}
           >
             <div className="flex items-center gap-2">
-              <FaMoon className="text-indigo-400 text-sm" />
+              <FaMoon className="text-ui-accent text-sm" />
               <div className="flex flex-col">
                 <span className="font-semibold text-ui-text">Quiet Hours</span>
                 <span className="text-[11px] text-ui-text-muted">
@@ -455,7 +455,7 @@ function NotificationsRightSection() {
               }`}
             >
               <div
-                className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform ${
+                className={`bg-ui-text-inverse w-4 h-4 rounded-full shadow-md transform transition-transform ${
                   quietHours ? "translate-x-4" : "translate-x-0"
                 }`}
               />

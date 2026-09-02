@@ -213,7 +213,7 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
           )}
           {maxValue > 1 && (
             <span className="flex items-center gap-1 text-[11px]">
-              <FaTrophy className="text-amber-500" />
+              <FaTrophy className="text-ui-accent" />
               <span>Peak day:</span>
               <strong className="text-ui-text font-bold">
                 {maxValue.toLocaleString()} {unitAbbreviation}

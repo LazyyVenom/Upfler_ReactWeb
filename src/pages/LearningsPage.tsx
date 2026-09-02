@@ -80,7 +80,7 @@ function LearningsMainSection() {
           className="p-4 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-3 shadow-2xs"
         >
           <span className="text-xs sm:text-sm font-semibold text-ui-text-heading flex items-center gap-1.5">
-            <FaLightbulb size={13} className="text-amber-500" /> New Learning Takeaway
+            <FaLightbulb size={13} className="text-ui-accent" /> New Learning Takeaway
           </span>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <input
@@ -176,7 +176,7 @@ function LearningsMainSection() {
         </div>
       ) : (
         <div className="w-full rounded-2xl border border-ui-border bg-ui-surface-raised p-10 flex flex-col items-center justify-center text-center gap-2.5">
-          <div className="w-12 h-12 rounded-2xl bg-ui-surface border border-ui-border flex items-center justify-center text-xl text-amber-500">
+          <div className="w-12 h-12 rounded-2xl bg-ui-surface border border-ui-border flex items-center justify-center text-xl text-ui-text-muted">
             <FaLightbulb />
           </div>
           <div className="flex flex-col gap-0.5">

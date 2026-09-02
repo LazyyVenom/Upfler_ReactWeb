@@ -401,7 +401,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                       : "bg-ui-surface border-ui-border text-ui-text-muted hover:text-ui-text hover:border-ui-border-bold"
                   }`}
                 >
-                  <IoFlame size={12} className={activePicker === "habit" ? "text-amber-300" : "text-amber-500/80 dark:text-amber-300/80"} />
+                  <IoFlame size={12} className={activePicker === "habit" ? "text-ui-accent-contrast" : "text-ui-warning"} />
                   <span>+ Habit</span>
                 </button>
 
@@ -418,7 +418,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                       : "bg-ui-surface border-ui-border text-ui-text-muted hover:text-ui-text hover:border-ui-border-bold"
                   }`}
                 >
-                  <FaLightbulb size={11} className={activePicker === "learning" ? "text-amber-300" : "text-amber-500/80 dark:text-amber-300/80"} />
+                  <FaLightbulb size={11} className={activePicker === "learning" ? "text-ui-accent-contrast" : "text-ui-accent"} />
                   <span>+ Learning</span>
                 </button>
 
@@ -458,7 +458,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
             {activePicker === "habit" && (
               <div className="p-3.5 rounded-xl border border-ui-border bg-ui-surface-raised flex flex-col gap-2.5">
                 <span className="text-sm font-semibold text-ui-text-heading flex items-center gap-1.5">
-                  <IoFlame size={13} className="text-amber-500/80 dark:text-amber-300/80" />
+                  <IoFlame size={13} className="text-ui-warning" />
                   <span>Attach Habit Check-in</span>
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -522,7 +522,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
               <div className="p-3.5 rounded-xl border border-ui-border bg-ui-surface-raised flex flex-col gap-2.5">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-semibold text-ui-text-heading flex items-center gap-1.5">
-                    <FaLightbulb size={12} className="text-amber-500" />
+                    <FaLightbulb size={12} className="text-ui-accent" />
                     <span>Attach Key Learning / Principle</span>
                   </span>
                   <div className="flex gap-2 text-xs font-medium">
@@ -702,10 +702,10 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
 
                   if (att.attachment_type === "HABIT_LOG") {
                     label = `${att.snapshot_data?.habit_name || "Habit"} (${att.snapshot_data?.logged_value || ""} ${att.snapshot_data?.unit || ""})`;
-                    icon = <IoFlame size={12} className="text-amber-500/80 dark:text-amber-300/80" />;
+                    icon = <IoFlame size={12} className="text-ui-warning" />;
                   } else if (att.attachment_type === "LEARNING") {
                     label = `Learning: ${att.snapshot_data?.title || "Key Takeaway"}`;
-                    icon = <FaLightbulb size={10} className="text-amber-500" />;
+                    icon = <FaLightbulb size={10} className="text-ui-accent" />;
                   } else if (att.attachment_type === "GOAL") {
                     label = `Goal: ${att.snapshot_data?.title || "Milestone"}`;
                     icon = <FaBullseye size={10} className="text-ui-accent" />;

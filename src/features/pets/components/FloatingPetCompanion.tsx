@@ -206,7 +206,7 @@ export const FloatingPetCompanion: React.FC = () => {
                 className="p-1.5 rounded-lg border border-ui-border bg-ui-surface flex flex-col items-center gap-0.5"
                 title="Bond: Increases with visits and petting"
               >
-                <FaHeart size={11} className="text-rose-500" />
+                <FaHeart size={11} className="text-ui-danger" />
                 <span className="text-[10px] font-bold text-ui-text">
                   {primaryPet.bondPoints}
                 </span>
@@ -217,7 +217,7 @@ export const FloatingPetCompanion: React.FC = () => {
                 className="p-1.5 rounded-lg border border-ui-border bg-ui-surface flex flex-col items-center gap-0.5"
                 title="Vitality: Kept high through daily feeding"
               >
-                <FaDrumstickBite size={11} className="text-amber-500" />
+                <FaDrumstickBite size={11} className="text-ui-warning" />
                 <span className="text-[10px] font-bold text-ui-text">
                   {primaryPet.vitality}%
                 </span>
@@ -228,7 +228,7 @@ export const FloatingPetCompanion: React.FC = () => {
                 className="p-1.5 rounded-lg border border-ui-border bg-ui-surface flex flex-col items-center gap-0.5"
                 title="Wisdom: Increases with tasks and daily learnings"
               >
-                <FaBrain size={11} className="text-sky-500" />
+                <FaBrain size={11} className="text-ui-info" />
                 <span className="text-[10px] font-bold text-ui-text">
                   {primaryPet.wisdomPoints}
                 </span>
@@ -239,7 +239,7 @@ export const FloatingPetCompanion: React.FC = () => {
                 className="p-1.5 rounded-lg border border-ui-border bg-ui-surface flex flex-col items-center gap-0.5"
                 title="Spirit: Maintained through habit streaks"
               >
-                <IoSparkles size={11} className="text-purple-500" />
+                <IoSparkles size={11} className="text-ui-accent" />
                 <span className="text-[10px] font-bold text-ui-text">
                   {primaryPet.spiritPoints}
                 </span>
@@ -259,7 +259,7 @@ export const FloatingPetCompanion: React.FC = () => {
                     : "bg-ui-surface border border-ui-border text-ui-text-muted cursor-not-allowed opacity-60"
                 }`}
               >
-                <FaDrumstickBite size={12} className="text-amber-400" />
+                <FaDrumstickBite size={12} className="text-ui-warning" />
                 <span>
                   {primaryPet.vitality >= 100
                     ? "Fully Fed Today (100%)"

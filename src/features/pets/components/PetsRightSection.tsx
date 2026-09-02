@@ -62,7 +62,7 @@ export const PetsRightSection: React.FC = () => {
         <div className="flex flex-col gap-3 p-1 text-left">
           <div className="flex items-center justify-between p-3 rounded-xl border border-ui-border bg-ui-surface">
             <div className="flex items-center gap-2">
-              <FaDrumstickBite className="text-amber-500" size={16} />
+              <FaDrumstickBite className="text-ui-warning" size={16} />
               <span className="text-xs font-bold text-ui-text">Available Treats</span>
             </div>
             <span className="text-sm font-extrabold text-ui-text-heading">
@@ -76,7 +76,7 @@ export const PetsRightSection: React.FC = () => {
             </span>
 
             <div className="flex items-start gap-2 p-2 rounded-lg bg-ui-surface border border-ui-border">
-              <FaCircleCheck className="text-emerald-500 shrink-0 mt-0.5" size={12} />
+              <FaCircleCheck className="text-ui-success shrink-0 mt-0.5" size={12} />
               <div className="flex flex-col">
                 <span className="font-semibold text-ui-text text-[11px]">
                   Complete Tasks
@@ -100,7 +100,7 @@ export const PetsRightSection: React.FC = () => {
             </div>
 
             <div className="flex items-start gap-2 p-2 rounded-lg bg-ui-surface border border-ui-border">
-              <FaJar className="text-amber-500 shrink-0 mt-0.5" size={12} />
+              <FaJar className="text-ui-accent shrink-0 mt-0.5" size={12} />
               <div className="flex flex-col">
                 <span className="font-semibold text-ui-text text-[11px]">
                   Seal 50-Task Jar
@@ -120,7 +120,7 @@ export const PetsRightSection: React.FC = () => {
           {/* Baby */}
           <div className="flex items-start gap-2.5 p-2.5 rounded-xl border border-ui-border bg-ui-surface">
             <div className="w-7 h-7 rounded-lg bg-ui-surface-raised border border-ui-border flex items-center justify-center shrink-0">
-              <FaEgg size={12} className="text-amber-500" />
+              <FaEgg size={12} className="text-ui-accent" />
             </div>
             <div className="flex flex-col">
               <div className="flex items-center gap-1.5">
@@ -178,7 +178,7 @@ export const PetsRightSection: React.FC = () => {
         <div className="flex flex-col gap-2 p-1 text-left text-xs">
           <div className="flex items-center justify-between p-2 rounded-lg bg-ui-surface border border-ui-border">
             <div className="flex items-center gap-2">
-              <FaHeart size={12} className="text-rose-500" />
+              <FaHeart size={12} className="text-ui-danger" />
               <span className="font-semibold text-ui-text text-[11px]">Bond</span>
             </div>
             <span className="text-[10px] text-ui-text-muted">Daily Petting &amp; Visits</span>
@@ -186,7 +186,7 @@ export const PetsRightSection: React.FC = () => {
 
           <div className="flex items-center justify-between p-2 rounded-lg bg-ui-surface border border-ui-border">
             <div className="flex items-center gap-2">
-              <FaDrumstickBite size={12} className="text-amber-500" />
+              <FaDrumstickBite size={12} className="text-ui-warning" />
               <span className="font-semibold text-ui-text text-[11px]">Vitality</span>
             </div>
             <span className="text-[10px] text-ui-text-muted">Daily Food &amp; Feeding</span>
@@ -194,7 +194,7 @@ export const PetsRightSection: React.FC = () => {
 
           <div className="flex items-center justify-between p-2 rounded-lg bg-ui-surface border border-ui-border">
             <div className="flex items-center gap-2">
-              <FaBrain size={12} className="text-sky-500" />
+              <FaBrain size={12} className="text-ui-info" />
               <span className="font-semibold text-ui-text text-[11px]">Wisdom</span>
             </div>
             <span className="text-[10px] text-ui-text-muted">Completed Tasks</span>
@@ -202,7 +202,7 @@ export const PetsRightSection: React.FC = () => {
 
           <div className="flex items-center justify-between p-2 rounded-lg bg-ui-surface border border-ui-border">
             <div className="flex items-center gap-2">
-              <IoSparkles size={12} className="text-purple-500" />
+              <IoSparkles size={12} className="text-ui-accent" />
               <span className="font-semibold text-ui-text text-[11px]">Spirit</span>
             </div>
             <span className="text-[10px] text-ui-text-muted">Active Habit Streaks</span>

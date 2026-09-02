@@ -34,9 +34,9 @@ export function StreakBadge({
   return (
     <span
       title={`${streak} Day Streak`}
-      className={`inline-flex items-center font-medium rounded-md bg-amber-400/8 dark:bg-amber-400/10 text-amber-600 dark:text-amber-300/85 border border-amber-400/20 dark:border-amber-400/15 leading-none shrink-0 ${sizeClasses[size]} ${className}`}
+      className={`inline-flex items-center font-medium rounded-md bg-ui-warning/10 text-ui-warning border border-ui-warning/20 leading-none shrink-0 ${sizeClasses[size]} ${className}`}
     >
-      <IoFlame size={iconSizes[size]} className="shrink-0 text-amber-500/70 dark:text-amber-300/70" />
+      <IoFlame size={iconSizes[size]} className="shrink-0 text-ui-warning" />
       <span>
         {streak}
         {suffix}

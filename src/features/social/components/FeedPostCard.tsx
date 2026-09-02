@@ -90,7 +90,7 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
                 className="text-xs px-2 py-0.5 rounded-md font-semibold bg-ui-surface-raised text-ui-text-muted border border-ui-border inline-flex items-center gap-1"
                 title={`Level ${post.user.level} (${post.user.tierName})`}
               >
-                <FaBolt size={9} className="text-amber-500" />
+                <FaBolt size={9} className="text-ui-accent" />
                 <span>{post.user.level}</span>
               </span>
             </div>
@@ -148,7 +148,7 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
               {
                 type: "fire",
                 icon: <IoFlame size={12} />,
-                activeClass: "bg-amber-500/15 text-amber-500 border-amber-500/30",
+                activeClass: "bg-ui-warning/15 text-ui-warning border-ui-warning/30",
               },
               {
                 type: "clap",
@@ -158,12 +158,12 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
               {
                 type: "rocket",
                 icon: <FaRocket size={12} />,
-                activeClass: "bg-sky-500/15 text-sky-400 border-sky-500/30",
+                activeClass: "bg-ui-info/15 text-ui-info border-ui-info/30",
               },
               {
                 type: "inspired",
                 icon: <FaLightbulb size={12} />,
-                activeClass: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+                activeClass: "bg-ui-success/15 text-ui-success border-ui-success/30",
               },
             ] as {
               type: ReactionType;
@@ -199,7 +199,7 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
             title={copied ? "Link Copied!" : "Copy Link"}
             className="p-1.5 rounded-lg text-ui-text-muted hover:text-ui-text hover:bg-ui-hover transition-colors cursor-pointer"
           >
-            {copied ? <FaCheck size={11} className="text-emerald-500" /> : <FaShare size={11} />}
+            {copied ? <FaCheck size={11} className="text-ui-success" /> : <FaShare size={11} />}
           </button>
           <button
             type="button"

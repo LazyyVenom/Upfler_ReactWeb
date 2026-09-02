@@ -44,7 +44,7 @@ export const PostAttachmentCard: React.FC<PostAttachmentCardProps> = ({
           <span
             className={`text-xs font-semibold px-2.5 py-0.5 rounded-md shrink-0 ${
               isComplete
-                ? "bg-emerald-500/15 text-emerald-500 border border-emerald-500/30"
+                ? "bg-ui-success/15 text-ui-success border border-ui-success/30"
                 : "bg-ui-surface-raised border border-ui-border text-ui-text-muted"
             }`}
           >
@@ -78,7 +78,7 @@ export const PostAttachmentCard: React.FC<PostAttachmentCardProps> = ({
       <div className={ATTACHMENT_BASE_CLASS}>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-6 h-6 rounded-md bg-ui-surface-raised border border-ui-border flex items-center justify-center text-amber-500 shrink-0">
+            <div className="w-6 h-6 rounded-md bg-ui-surface-raised border border-ui-border flex items-center justify-center text-ui-accent shrink-0">
               <FaLightbulb size={12} />
             </div>
             <span className="font-semibold text-ui-text text-sm leading-tight truncate">

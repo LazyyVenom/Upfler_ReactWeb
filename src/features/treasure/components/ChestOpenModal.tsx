@@ -168,7 +168,7 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
           <div className="flex flex-col items-center justify-between flex-1 w-full gap-2 py-2 animate-in fade-in duration-300">
             {/* New Unlock Celebration Alert */}
             {openingResult.newUnlocks.length > 0 && isAllFlipped && (
-              <div className="w-full p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center gap-2 text-xs font-semibold text-emerald-400">
+              <div className="w-full p-2 rounded-xl bg-ui-success/10 border border-ui-success/25 flex items-center justify-center gap-2 text-xs font-semibold text-ui-success">
                 <IoSparkles size={12} />
                 <span>
                   {openingResult.newUnlocks.length} New Item{openingResult.newUnlocks.length > 1 ? "s" : ""} Unlocked!
@@ -268,7 +268,7 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
                         isCurrent
                           ? "w-4 h-1.5 bg-ui-text"
                           : isFlipped
-                          ? "w-1.5 h-1.5 bg-emerald-500/80"
+                          ? "w-1.5 h-1.5 bg-ui-success/80"
                           : "w-1.5 h-1.5 bg-ui-border"
                       }`}
                       title={`Go to Card ${idx + 1}`}

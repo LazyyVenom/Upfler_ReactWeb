@@ -7,12 +7,12 @@ const CONFIG: Partial<Record<PublishingType, { icon: React.ReactNode; tooltip: s
   FRIENDS: {
     icon: <FaUserFriends size={11} />,
     tooltip: "Only shared with friends",
-    className: "border-sky-500/30 bg-sky-500/10 text-sky-400 hover:bg-sky-500/20",
+    className: "border-ui-info/30 bg-ui-info/10 text-ui-info hover:bg-ui-info/20",
   },
   PRIVATE: {
     icon: <MdLock size={11} />,
     tooltip: "Private (only visible to you)",
-    className: "border-amber-500/30 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20",
+    className: "border-ui-warning/30 bg-ui-warning/10 text-ui-warning hover:bg-ui-warning/20",
   },
 };
 

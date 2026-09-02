@@ -79,12 +79,12 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
               <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold border border-ui-border bg-ui-surface-inset text-ui-text-secondary capitalize flex items-center gap-1.5">
                 {card.category === "pet" ? (
                   <>
-                    <FaPaw size={11} className="text-amber-300/70" />
+                    <FaPaw size={11} className="text-ui-accent" />
                     <span>Pets</span>
                   </>
                 ) : (
                   <>
-                    <FaUserTie size={11} className="text-cyan-300/70" />
+                    <FaUserTie size={11} className="text-ui-accent" />
                     <span>Skin: {card.slot || "Cosmetic"}</span>
                   </>
                 )}
@@ -131,7 +131,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
               <div className="w-full bg-ui-surface-inset h-2 rounded-full overflow-hidden border border-ui-border">
                 <div
                   className={`h-full rounded-full transition-all duration-500 ${
-                    isUnlocked ? "bg-emerald-500" : "bg-amber-500"
+                    isUnlocked ? "bg-ui-success" : "bg-ui-accent"
                   }`}
                   style={{
                     width: `${Math.min(100, (currentCount / card.requiredCount) * 100)}%`,
@@ -142,7 +142,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
               <span className="text-[11px] text-ui-text-muted flex items-center gap-1.5">
                 {isUnlocked ? (
                   <>
-                    <FaCheck size={11} className="text-emerald-400 shrink-0" />
+                    <FaCheck size={11} className="text-ui-success shrink-0" />
                     <span>4 cards collected! This item is fully unlocked and ready to equip.</span>
                   </>
                 ) : (

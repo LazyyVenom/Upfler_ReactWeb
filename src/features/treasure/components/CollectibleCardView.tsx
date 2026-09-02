@@ -120,38 +120,36 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
         <div
           className={`absolute inset-0 backface-hidden rounded-2xl border ${
             isUnlocked
-              ? "border-emerald-500/50 shadow-xs"
-              : isPet
-              ? "border-amber-500/20"
-              : "border-cyan-500/20"
-          } bg-zinc-900 p-2.5 sm:p-3 flex flex-col justify-between shadow-lg overflow-hidden text-white min-w-0`}
+              ? "border-ui-success/50 shadow-xs"
+              : "border-ui-border"
+          } bg-ui-surface-raised p-2.5 sm:p-3 flex flex-col justify-between shadow-lg overflow-hidden text-ui-text min-w-0`}
           style={{ backfaceVisibility: "hidden" }}
         >
           {/* Card Header: Category Tag */}
           <div className="flex items-center justify-between gap-1 z-10 w-full min-w-0">
-            <div className="flex items-center gap-1.5 text-[9.5px] sm:text-[10px] font-semibold px-2 py-0.5 rounded-md min-w-0 truncate bg-white/5 border border-white/10 text-slate-300">
+            <div className="flex items-center gap-1.5 text-[9.5px] sm:text-[10px] font-semibold px-2 py-0.5 rounded-md min-w-0 truncate bg-ui-surface border border-ui-border text-ui-text-secondary">
               {isPet ? (
                 <>
-                  <FaPaw size={9} className="shrink-0 text-amber-300/70" />
+                  <FaPaw size={9} className="shrink-0 text-ui-accent" />
                   <span className="truncate">Pets</span>
                 </>
               ) : (
                 <>
-                  <FaUserTie size={9} className="shrink-0 text-cyan-300/70" />
+                  <FaUserTie size={9} className="shrink-0 text-ui-accent" />
                   <span className="capitalize truncate">{card.slot || "Cosmetic"}</span>
                 </>
               )}
             </div>
 
             {!showProgress && (
-              <span className="text-[9.5px] sm:text-[10px] font-semibold px-1.5 py-0.5 rounded shrink-0 bg-white/5 border border-white/10 text-slate-300">
+              <span className="text-[9.5px] sm:text-[10px] font-semibold px-1.5 py-0.5 rounded shrink-0 bg-ui-surface border border-ui-border text-ui-text-muted">
                 {currentCount}/{card.requiredCount}
               </span>
             )}
           </div>
 
           {/* Card Visual Artwork Window */}
-          <div className="relative my-1 flex-1 min-h-[85px] rounded-xl bg-black/50 border border-white/10 flex items-center justify-center overflow-hidden p-1 shadow-inner group-hover:bg-black/40 transition-colors w-full">
+          <div className="relative my-1 flex-1 min-h-[85px] rounded-xl bg-ui-surface-inset border border-ui-border flex items-center justify-center overflow-hidden p-1 shadow-inner group-hover:bg-ui-hover transition-colors w-full">
             {/* Live SVG Render: Pet or Avatar Item */}
             <div className="relative z-10 transform transition-transform duration-300 group-hover:scale-105">
               {isPet ? (
@@ -172,25 +170,25 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
 
           {/* Card Info: Name & Flavor Lore */}
           <div className="flex flex-col gap-0.5 z-10 px-0.5 text-center w-full min-w-0">
-            <h4 className="text-xs font-bold leading-snug text-white truncate w-full">
+            <h4 className="text-xs font-bold leading-snug text-ui-text truncate w-full">
               {card.name}
             </h4>
-            <p className="text-[9.5px] sm:text-[10px] text-slate-400 leading-tight line-clamp-2 font-normal w-full">
+            <p className="text-[9.5px] sm:text-[10px] text-ui-text-muted leading-tight line-clamp-2 font-normal w-full">
               {card.perkSummary || card.description}
             </p>
           </div>
 
           {/* Card Footer: 4-Card Progress Segmented Gauge */}
           {showProgress && (
-            <div className="mt-1 pt-1.5 border-t border-white/10 flex flex-col gap-1 z-10 w-full min-w-0">
+            <div className="mt-1 pt-1.5 border-t border-ui-border flex flex-col gap-1 z-10 w-full min-w-0">
               <div className="flex items-center justify-between text-[9.5px] sm:text-[10px] w-full min-w-0">
-                <span className="text-slate-400 flex items-center gap-1 font-medium truncate">
+                <span className="text-ui-text-muted flex items-center gap-1 font-medium truncate">
                   {isUnlocked ? (
-                    <span className="text-emerald-400 font-semibold flex items-center gap-1 truncate">
+                    <span className="text-ui-success font-semibold flex items-center gap-1 truncate">
                       <FaCheck size={8} className="shrink-0" /> Ready to Equip
                     </span>
                   ) : (
-                    <span className="text-slate-400 flex items-center gap-1 truncate">
+                    <span className="text-ui-text-muted flex items-center gap-1 truncate">
                       <FaLock size={8} className="shrink-0" /> Unlock Progress
                     </span>
                   )}
@@ -198,10 +196,8 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
                 <span
                   className={`shrink-0 ${
                     isUnlocked
-                      ? "text-emerald-400 font-bold"
-                      : isPet
-                      ? "text-amber-200/80 font-semibold"
-                      : "text-cyan-200/80 font-semibold"
+                      ? "text-ui-success font-bold"
+                      : "text-ui-accent font-semibold"
                   }`}
                 >
                   {currentCount}/4
@@ -218,11 +214,9 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
                       className={`rounded-full transition-all duration-300 ${
                         isFilled
                           ? isUnlocked
-                            ? "bg-emerald-400"
-                            : isPet
-                            ? "bg-amber-400/70"
-                            : "bg-cyan-400/70"
-                          : "bg-white/10"
+                            ? "bg-ui-success"
+                            : "bg-ui-accent"
+                          : "bg-ui-surface-overlay"
                       }`}
                     />
                   );

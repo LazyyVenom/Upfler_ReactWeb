@@ -99,7 +99,7 @@ export const PetsMainSection: React.FC = () => {
               <span>Treasure Vault</span>
             </Link>
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-ui-border bg-ui-surface-raised shadow-2xs">
-              <FaDrumstickBite size={13} className="text-amber-500" />
+              <FaDrumstickBite size={13} className="text-ui-warning" />
               <span className="text-xs font-bold text-ui-text">
                 {treatsCount} Treats Available
               </span>
@@ -219,7 +219,7 @@ export const PetsMainSection: React.FC = () => {
             {/* 4 Attributes Grid */}
             <div className="grid grid-cols-4 gap-2">
               <div className="p-2.5 rounded-xl border border-ui-border bg-ui-surface flex flex-col items-center text-center gap-0.5 shadow-2xs">
-                <FaHeart size={13} className="text-rose-500" />
+                <FaHeart size={13} className="text-ui-danger" />
                 <span className="text-xs font-bold text-ui-text">
                   {primaryPet.bondPoints}
                 </span>
@@ -227,7 +227,7 @@ export const PetsMainSection: React.FC = () => {
               </div>
 
               <div className="p-2.5 rounded-xl border border-ui-border bg-ui-surface flex flex-col items-center text-center gap-0.5 shadow-2xs">
-                <FaDrumstickBite size={13} className="text-amber-500" />
+                <FaDrumstickBite size={13} className="text-ui-warning" />
                 <span className="text-xs font-bold text-ui-text">
                   {primaryPet.vitality}%
                 </span>
@@ -235,7 +235,7 @@ export const PetsMainSection: React.FC = () => {
               </div>
 
               <div className="p-2.5 rounded-xl border border-ui-border bg-ui-surface flex flex-col items-center text-center gap-0.5 shadow-2xs">
-                <FaBrain size={13} className="text-sky-500" />
+                <FaBrain size={13} className="text-ui-info" />
                 <span className="text-xs font-bold text-ui-text">
                   {primaryPet.wisdomPoints}
                 </span>
@@ -243,7 +243,7 @@ export const PetsMainSection: React.FC = () => {
               </div>
 
               <div className="p-2.5 rounded-xl border border-ui-border bg-ui-surface flex flex-col items-center text-center gap-0.5 shadow-2xs">
-                <IoSparkles size={13} className="text-purple-500" />
+                <IoSparkles size={13} className="text-ui-accent" />
                 <span className="text-xs font-bold text-ui-text">
                   {primaryPet.spiritPoints}
                 </span>
@@ -263,7 +263,7 @@ export const PetsMainSection: React.FC = () => {
                     : "bg-ui-surface border border-ui-border text-ui-text-muted cursor-not-allowed opacity-60"
                 }`}
               >
-                <FaDrumstickBite size={13} className="text-amber-400" />
+                <FaDrumstickBite size={13} className="text-ui-warning" />
                 <span>
                   {primaryPet.vitality >= 100
                     ? "Fully Fed Today (100% Vitality)"

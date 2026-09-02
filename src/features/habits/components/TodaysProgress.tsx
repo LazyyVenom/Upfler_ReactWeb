@@ -53,7 +53,7 @@ export function ProgressItem({
         <span
           className={`font-semibold text-xs px-2 py-0.5 rounded-md flex items-center gap-1 ${
             isCompleted
-              ? "bg-emerald-500/15 text-emerald-500 border border-emerald-500/30"
+              ? "bg-ui-success/15 text-ui-success border border-ui-success/30"
               : "bg-ui-surface-raised border border-ui-border text-ui-text-muted"
           }`}
         >
@@ -72,7 +72,7 @@ export function ProgressItem({
       <div className="w-full bg-ui-surface-raised rounded-full h-1.5 overflow-hidden border border-ui-border">
         <div
           className={`h-full rounded-full transition-all duration-300 ${
-            isCompleted ? "bg-emerald-500" : "bg-ui-accent"
+            isCompleted ? "bg-ui-success" : "bg-ui-accent"
           }`}
           style={{ width: `${percent}%` }}
         />

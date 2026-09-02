@@ -243,7 +243,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
               <span
                 className={`text-xs font-semibold px-2.5 py-0.5 rounded-md shrink-0 ${
                   isComplete
-                    ? "bg-emerald-500/15 text-emerald-500 border border-emerald-500/30"
+                    ? "bg-ui-success/15 text-ui-success border border-ui-success/30"
                     : "bg-ui-surface-raised border border-ui-border text-ui-text-muted"
                 }`}
               >
@@ -297,8 +297,8 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
                   >
                     {copied ? (
                       <>
-                        <FaCheck size={11} className="text-emerald-500 shrink-0" />
-                        <span className="text-emerald-500 font-semibold">Link Copied!</span>
+                        <FaCheck size={11} className="text-ui-success shrink-0" />
+                        <span className="text-ui-success font-semibold">Link Copied!</span>
                       </>
                     ) : (
                       <>

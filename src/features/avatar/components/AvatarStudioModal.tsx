@@ -104,7 +104,7 @@ const OptionTile: React.FC<OptionTileProps> = ({
       </div>
     )}
     {!isUnlocked && (
-      <div className="absolute inset-0 bg-black/75 rounded-lg flex flex-col items-center justify-center text-amber-300 gap-0.5 z-10 p-0.5">
+      <div className="absolute inset-0 bg-black/75 rounded-lg flex flex-col items-center justify-center text-ui-accent gap-0.5 z-10 p-0.5">
         <FaLock size={10} />
         <span className="text-[7.5px] font-bold uppercase tracking-wider text-center leading-none">
           {unlockBadge || "Locked"}
@@ -405,15 +405,15 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
 
         {/* Lock Notification Toast */}
         {lockNotice && (
-          <div className="px-5 py-2 bg-amber-500/10 border-b border-amber-500/20 text-amber-300 text-xs flex items-center justify-between gap-2 animate-fadeIn shrink-0">
+          <div className="px-5 py-2 bg-ui-warning/10 border-b border-ui-warning/20 text-ui-warning text-xs flex items-center justify-between gap-2 animate-fadeIn shrink-0">
             <div className="flex items-center gap-2 min-w-0">
-              <FaExclamationCircle className="shrink-0 text-amber-400" />
+              <FaExclamationCircle className="shrink-0 text-ui-warning" />
               <span className="font-medium truncate">{lockNotice}</span>
             </div>
             <Link
               to="/treasures"
               onClick={onClose}
-              className="text-[11px] font-bold text-amber-400 hover:text-amber-300 underline shrink-0 cursor-pointer"
+              className="text-[11px] font-bold text-ui-warning underline shrink-0 cursor-pointer"
             >
               Open Treasures &rarr;
             </Link>
@@ -439,7 +439,7 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
               >
                 {copiedNotification ? (
                   <>
-                    <FaCheck className="text-emerald-500" />
+                    <FaCheck className="text-ui-success" />
                     <span>SVG Exported!</span>
                   </>
                 ) : (
@@ -506,7 +506,7 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                               }`}
                             >
                               {!unlockInfo.isUnlocked && (
-                                <div className="absolute inset-0 bg-black/60 rounded-full flex items-center justify-center text-amber-300 text-[8px]">
+                                <div className="absolute inset-0 bg-black/60 rounded-full flex items-center justify-center text-ui-accent text-[8px]">
                                   <FaLock />
                                 </div>
                               )}
@@ -714,7 +714,7 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                             }`}
                           >
                             {!unlockInfo.isUnlocked && (
-                              <div className="absolute inset-0 bg-black/60 rounded-full flex items-center justify-center text-amber-300 text-[8px]">
+                              <div className="absolute inset-0 bg-black/60 rounded-full flex items-center justify-center text-ui-accent text-[8px]">
                                 <FaLock />
                               </div>
                             )}
@@ -887,7 +887,7 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                               }`}
                             >
                               {!unlockInfo.isUnlocked && (
-                                <div className="absolute inset-0 bg-black/60 rounded-full flex items-center justify-center text-amber-300 text-[8px]">
+                                <div className="absolute inset-0 bg-black/60 rounded-full flex items-center justify-center text-ui-accent text-[8px]">
                                   <FaLock />
                                 </div>
                               )}
@@ -981,7 +981,7 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                               }`}
                             >
                               {!unlockInfo.isUnlocked && (
-                                <div className="absolute inset-0 bg-black/60 rounded-full flex items-center justify-center text-amber-300 text-[8px]">
+                                <div className="absolute inset-0 bg-black/60 rounded-full flex items-center justify-center text-ui-accent text-[8px]">
                                   <FaLock />
                                 </div>
                               )}
@@ -1070,7 +1070,7 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                                 }`}
                               >
                                 {!unlockInfo.isUnlocked && (
-                                  <div className="absolute inset-0 bg-black/60 rounded-full flex items-center justify-center text-amber-300 text-[8px]">
+                                  <div className="absolute inset-0 bg-black/60 rounded-full flex items-center justify-center text-ui-accent text-[8px]">
                                     <FaLock />
                                   </div>
                                 )}

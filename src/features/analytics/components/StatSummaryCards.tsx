@@ -19,12 +19,12 @@ function StatSummaryCards({ stats }: Props) {
 
   const cards = [
     {
-      icon: <IoFlame className="text-amber-500" />,
+      icon: <IoFlame className="text-ui-warning" />,
       label: "Current Streak",
       value: `${stats.streak}`,
       suffix: "days",
-      accent: "text-amber-500",
-      bg: "bg-amber-500/10 border-amber-500/20",
+      accent: "text-ui-warning",
+      bg: "bg-ui-warning/10 border-ui-warning/20",
     },
     {
       icon: <FaCheckCircle className="text-ui-success" />,
@@ -32,7 +32,7 @@ function StatSummaryCards({ stats }: Props) {
       value: `${stats.total_count}`,
       suffix: "days logged",
       accent: "text-ui-success",
-      bg: "bg-emerald-500/10 border-emerald-500/20",
+      bg: "bg-ui-success/10 border-ui-success/20",
     },
     {
       icon: <FaChartPie className="text-ui-accent" />,

@@ -369,9 +369,9 @@ function LeaderboardsMainSection() {
                   name={top2.name}
                   src={top2.avatarUrl}
                   size="lg"
-                  className="border-2 border-slate-300 shadow-md"
+                  className="border-2 border-ui-border shadow-md"
                 />
-                <span className="absolute -bottom-2 -right-1 w-6 h-6 rounded-full bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200 text-xs font-black flex items-center justify-center border border-ui-surface shadow-xs">
+                <span className="absolute -bottom-2 -right-1 w-6 h-6 rounded-full bg-ui-surface-overlay text-ui-text-secondary text-xs font-black flex items-center justify-center border border-ui-border shadow-xs">
                   2
                 </span>
               </div>
@@ -390,7 +390,7 @@ function LeaderboardsMainSection() {
                     {top2.scoreUnit}
                   </span>
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-500/10 text-slate-400 font-semibold flex items-center gap-1">
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-ui-surface-overlay text-ui-text-muted font-semibold flex items-center gap-1">
                   <FaMedal size={9} /> Silver
                 </span>
               </div>
@@ -399,7 +399,7 @@ function LeaderboardsMainSection() {
             {/* Rank 1 (Gold - Center & Elevated) */}
             <div className="flex flex-col items-center gap-2 text-center order-2 -mt-4">
               <div className="relative">
-                <div className="absolute -top-5 left-1/2 transform -translate-x-1/2 text-amber-400">
+                <div className="absolute -top-5 left-1/2 transform -translate-x-1/2 text-ui-accent">
                   <FaCrown size={20} />
                 </div>
                 <UserAvatar
@@ -407,9 +407,9 @@ function LeaderboardsMainSection() {
                   name={top1.name}
                   src={top1.avatarUrl}
                   size="xl"
-                  className="border-3 border-amber-400 shadow-lg ring-4 ring-amber-400/20"
+                  className="border-2 border-ui-accent shadow-md ring-2 ring-ui-accent/20"
                 />
-                <span className="absolute -bottom-2 -right-1 w-7 h-7 rounded-full bg-amber-400 text-amber-950 text-xs font-black flex items-center justify-center border-2 border-ui-surface shadow-md">
+                <span className="absolute -bottom-2 -right-1 w-7 h-7 rounded-full bg-ui-accent text-ui-accent-contrast text-xs font-black flex items-center justify-center border-2 border-ui-surface shadow-md">
                   1
                 </span>
               </div>
@@ -421,14 +421,14 @@ function LeaderboardsMainSection() {
                   @{top1.username}
                 </span>
               </div>
-              <div className="w-full bg-amber-500/10 border border-amber-500/30 rounded-2xl py-3 px-2 flex flex-col items-center gap-1 shadow-sm">
+              <div className="w-full bg-ui-surface-raised border border-ui-accent/30 rounded-2xl py-3 px-2 flex flex-col items-center gap-1 shadow-xs">
                 <span className="text-sm sm:text-base font-black text-ui-text">
                   {top1.score.toLocaleString()}{" "}
-                  <span className="text-xs text-amber-500 font-bold">
+                  <span className="text-xs text-ui-accent font-bold">
                     {top1.scoreUnit}
                   </span>
                 </span>
-                <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-amber-500 text-amber-950 font-bold flex items-center gap-1 shadow-2xs">
+                <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-ui-accent text-ui-accent-contrast font-bold flex items-center gap-1 shadow-2xs">
                   <FaCrown size={9} /> Champion
                 </span>
               </div>
@@ -442,9 +442,9 @@ function LeaderboardsMainSection() {
                   name={top3.name}
                   src={top3.avatarUrl}
                   size="lg"
-                  className="border-2 border-amber-700 shadow-md"
+                  className="border-2 border-ui-border-bold shadow-md"
                 />
-                <span className="absolute -bottom-2 -right-1 w-6 h-6 rounded-full bg-amber-700 text-amber-100 text-xs font-black flex items-center justify-center border border-ui-surface shadow-xs">
+                <span className="absolute -bottom-2 -right-1 w-6 h-6 rounded-full bg-ui-surface-overlay text-ui-text-muted text-xs font-black flex items-center justify-center border border-ui-border shadow-xs">
                   3
                 </span>
               </div>
@@ -463,7 +463,7 @@ function LeaderboardsMainSection() {
                     {top3.scoreUnit}
                   </span>
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-700/15 text-amber-700 dark:text-amber-400 font-semibold flex items-center gap-1">
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-ui-surface-overlay text-ui-text-muted font-semibold flex items-center gap-1">
                   <FaMedal size={9} /> Bronze
                 </span>
               </div>
@@ -489,7 +489,7 @@ function LeaderboardsMainSection() {
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 self-end sm:self-auto text-xs font-semibold text-emerald-500 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-xl">
+          <div className="flex items-center gap-1.5 self-end sm:self-auto text-xs font-semibold text-ui-success bg-ui-success/10 border border-ui-success/20 px-2.5 py-1 rounded-xl">
             <FaArrowUp size={10} />
             <span>Promotion Zone (+120 XP to #{currentUser.rank - 1})</span>
           </div>
@@ -609,15 +609,15 @@ function LeaderboardsRightSection() {
           />
 
           <div className="flex flex-col gap-1 text-[11px] text-ui-text-muted border-t border-ui-border pt-2.5">
-            <div className="flex items-center justify-between text-emerald-500 font-semibold">
+            <div className="flex items-center justify-between text-ui-success font-semibold">
               <span>Top 5 Finish</span>
-              <span className="flex items-center gap-1">Promote to Master <FaCrown size={11} className="text-amber-500" /></span>
+              <span className="flex items-center gap-1">Promote to Master <FaCrown size={11} className="text-ui-accent" /></span>
             </div>
             <div className="flex items-center justify-between text-ui-text-muted">
               <span>Ranks 6 - 20</span>
               <span className="flex items-center gap-1">Maintain Diamond <FaGem size={10} className="text-ui-accent" /></span>
             </div>
-            <div className="flex items-center justify-between text-rose-500">
+            <div className="flex items-center justify-between text-ui-danger">
               <span>Bottom 5 Finish</span>
               <span className="flex items-center gap-1">Relegate to Platinum <FaMedal size={11} /></span>
             </div>
@@ -628,7 +628,7 @@ function LeaderboardsRightSection() {
       {/* Season Countdown */}
       <div className="p-4 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-2 shadow-2xs">
         <div className="flex items-center gap-2">
-          <FaClock className="text-amber-500 text-sm" />
+          <FaClock className="text-ui-accent text-sm" />
           <span className="text-xs font-bold text-ui-text-heading">
             Season 4 Countdown
           </span>
@@ -658,7 +658,7 @@ function LeaderboardsRightSection() {
           </div>
           <div className="flex items-center justify-between">
             <span>Daily streak bonus</span>
-            <span className="font-bold text-amber-500">+20 XP/day</span>
+            <span className="font-bold text-ui-accent">+20 XP/day</span>
           </div>
           <div className="flex items-center justify-between">
             <span>Task completed</span>
