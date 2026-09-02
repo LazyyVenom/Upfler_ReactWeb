@@ -5,7 +5,8 @@ import api, { endpoints } from "@/core/api/client";
 import { followUser, unfollowUser } from "../services/socialApi";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import { UserAvatar } from "@/features/avatar";
-import { FaUserPlus, FaUserCheck } from "react-icons/fa";
+import { FollowButton } from "@/shared/components/Button";
+import { FaUserCheck } from "react-icons/fa";
 
 interface SuggestedUser {
   id?: string;
@@ -130,29 +131,13 @@ const PeopleWithYourInterestsChild: React.FC = () => {
             </div>
           </Link>
 
-          <button
-            type="button"
-            onClick={() =>
+          <FollowButton
+            isFollowing={!!person.isFollowing}
+            onToggle={() =>
               handleToggleFollow(person.username, !!person.isFollowing)
             }
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-all shrink-0 cursor-pointer ${
-              person.isFollowing
-                ? "bg-ui-surface-raised border border-ui-border text-ui-text-muted hover:border-ui-danger hover:text-ui-danger"
-                : "bg-ui-bold text-ui-text-inverse hover:opacity-90 shadow-2xs"
-            }`}
-          >
-            {person.isFollowing ? (
-              <>
-                <FaUserCheck className="text-xs" />
-                <span>Following</span>
-              </>
-            ) : (
-              <>
-                <FaUserPlus className="text-xs" />
-                <span>Follow</span>
-              </>
-            )}
-          </button>
+            size="xs"
+          />
         </li>
       ))}
     </ul>

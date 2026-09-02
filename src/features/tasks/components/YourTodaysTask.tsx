@@ -4,6 +4,7 @@ import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import TaskList from "@/features/tasks/components/TaskList";
 import { PublishingType } from "@/shared/types/publishing_types";
 import { FaPlus, FaTasks } from "react-icons/fa";
+import { Button } from "@/shared/components/Button";
 
 const YourTodaysTaskChild: React.FC = () => {
   const tasks = useTasksStore((s) => s.tasks);
@@ -102,13 +103,13 @@ const YourTodaysTaskChild: React.FC = () => {
           className="flex-1 px-3.5 py-2 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text placeholder:text-ui-text-muted focus:outline-hidden focus:border-ui-accent transition-colors"
         />
         {newTaskTitle.trim() && (
-          <button
+          <Button
             type="submit"
-            disabled={isSubmitting}
-            className="px-3 py-2 rounded-xl bg-ui-bold text-ui-text-inverse text-xs font-semibold hover:opacity-90 transition-all shrink-0 cursor-pointer"
-          >
-            <FaPlus className="text-xs" />
-          </button>
+            size="sm"
+            iconOnly
+            icon={<FaPlus className="text-xs" />}
+            isLoading={isSubmitting}
+          />
         )}
       </form>
     </div>

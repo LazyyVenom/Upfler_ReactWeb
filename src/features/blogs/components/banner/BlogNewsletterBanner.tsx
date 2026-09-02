@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { FiCheck, FiMail } from "react-icons/fi";
+import { Button } from "@/shared/components/Button";
 
 export const BlogNewsletterBanner: React.FC = () => {
   const [email, setEmail] = useState("");
@@ -45,12 +46,13 @@ export const BlogNewsletterBanner: React.FC = () => {
                   className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-ui-border bg-ui-surface-overlay text-xs sm:text-sm text-ui-text placeholder:text-ui-text-faded focus:outline-hidden focus:border-ui-border-bold transition-colors"
                 />
               </div>
-              <button
+              <Button
                 type="submit"
-                className="w-full sm:w-auto shrink-0 px-4 py-2 rounded-xl bg-ui-bold text-ui-text-inverse text-xs sm:text-sm font-bold hover:opacity-90 transition-all active:scale-95 cursor-pointer"
+                size="sm"
+                className="w-full sm:w-auto shrink-0"
               >
                 Subscribe
-              </button>
+              </Button>
             </form>
           )}
         </div>

@@ -12,6 +12,7 @@ import {
 import type { PetSpeciesId } from "../types/pet";
 import PixelPetSvg from "./PixelPetSvg";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
+import { Badge } from "@/shared/components/Badge";
 import {
   FaHeart,
   FaDrumstickBite,
@@ -134,9 +135,9 @@ export const PetsMainSection: React.FC = () => {
             >
               {moodStatus.label}
             </span>
-            <span className="text-xs font-bold text-ui-accent px-2 py-0.5 rounded-lg bg-ui-accent/10 border border-ui-accent/20">
+            <Badge variant="accent-subtle" size="sm">
               {stageLabels[stage]} Form
-            </span>
+            </Badge>
           </div>
         </div>
 
@@ -308,9 +309,9 @@ export const PetsMainSection: React.FC = () => {
                   <span className="text-sm font-bold text-ui-text-heading truncate">
                     {pet.nickname}
                   </span>
-                  <span className="text-[10px] font-bold text-ui-accent px-2 py-0.5 rounded-md bg-ui-accent/10 border border-ui-accent/20 capitalize shrink-0">
+                  <Badge variant="accent-subtle" size="xs" className="capitalize">
                     {petStage}
-                  </span>
+                  </Badge>
                 </div>
 
                 {/* Sprite Display */}

@@ -390,9 +390,9 @@ function LeaderboardsMainSection() {
                     {top2.scoreUnit}
                   </span>
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-ui-surface-overlay text-ui-text-muted font-semibold flex items-center gap-1">
-                  <FaMedal size={9} /> Silver
-                </span>
+                <Badge variant="default" pill size="xs" icon={<FaMedal size={9} />}>
+                  Silver
+                </Badge>
               </div>
             </div>
 
@@ -428,9 +428,9 @@ function LeaderboardsMainSection() {
                     {top1.scoreUnit}
                   </span>
                 </span>
-                <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-ui-accent text-ui-accent-contrast font-bold flex items-center gap-1 shadow-2xs">
-                  <FaCrown size={9} /> Champion
-                </span>
+                <Badge variant="accent" pill size="xs" icon={<FaCrown size={9} />}>
+                  Champion
+                </Badge>
               </div>
             </div>
 
@@ -463,9 +463,9 @@ function LeaderboardsMainSection() {
                     {top3.scoreUnit}
                   </span>
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-ui-surface-overlay text-ui-text-muted font-semibold flex items-center gap-1">
-                  <FaMedal size={9} /> Bronze
-                </span>
+                <Badge variant="default" pill size="xs" icon={<FaMedal size={9} />}>
+                  Bronze
+                </Badge>
               </div>
             </div>
           </div>

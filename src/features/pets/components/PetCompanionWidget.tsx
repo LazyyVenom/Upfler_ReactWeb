@@ -8,6 +8,7 @@ import {
 } from "../data/petSpecies";
 import PixelPetSvg from "./PixelPetSvg";
 import PetSanctuaryModal from "./PetSanctuaryModal";
+import { Badge } from "@/shared/components/Badge";
 import {
   FaHeart,
   FaDrumstickBite,
@@ -72,9 +73,9 @@ export const PetCompanionWidget: React.FC = () => {
             <span className="text-sm font-bold text-ui-text-heading">
               {primaryPet.nickname}
             </span>
-            <span className="text-[10px] font-semibold text-ui-accent px-1.5 py-0.2 rounded-md bg-ui-accent/10 border border-ui-accent/20">
+            <Badge variant="accent-subtle" size="xs">
               {stageLabels[stage]}
-            </span>
+            </Badge>
           </div>
 
           <button

@@ -5,7 +5,7 @@ import {
   FaBullseye,
   FaCheckSquare,
 } from "react-icons/fa";
-import StreakBadge from "@/shared/components/Badge/StreakBadge";
+import { StreakBadge, Badge } from "@/shared/components/Badge";
 import type { PostAttachment } from "../types/feed";
 
 export const ATTACHMENT_BASE_CLASS =
@@ -86,9 +86,9 @@ export const PostAttachmentCard: React.FC<PostAttachmentCardProps> = ({
             </span>
           </div>
           {snapshot_data?.category && (
-            <span className="text-xs px-2 py-0.5 rounded-md bg-ui-surface-raised text-ui-text-muted border border-ui-border shrink-0 font-medium">
+            <Badge variant="default" size="xs">
               #{snapshot_data.category}
-            </span>
+            </Badge>
           )}
         </div>
         <p className="italic text-sm text-ui-text-secondary leading-relaxed pl-2.5 border-l-2 border-ui-border-bold mt-1">
@@ -110,9 +110,9 @@ export const PostAttachmentCard: React.FC<PostAttachmentCardProps> = ({
               {snapshot_data?.title || "Goal Milestone"}
             </span>
           </div>
-          <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-ui-surface-raised border border-ui-border text-ui-text-muted shrink-0">
+          <Badge variant="default" size="xs">
             Milestone
-          </span>
+          </Badge>
         </div>
       </div>
     );
@@ -130,9 +130,9 @@ export const PostAttachmentCard: React.FC<PostAttachmentCardProps> = ({
               {snapshot_data?.title || "Completed Task"}
             </span>
           </div>
-          <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-ui-surface-raised border border-ui-border text-ui-text-muted shrink-0">
+          <Badge variant="default" size="xs">
             Task Done
-          </span>
+          </Badge>
         </div>
       </div>
     );

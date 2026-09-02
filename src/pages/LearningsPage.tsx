@@ -5,6 +5,7 @@ import UnderlineTabs, { type TabItem } from "@/shared/components/Tabs/UnderlineT
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
 import { useLearningsStore } from "@/features/learnings/store/learningsStore";
 import { Button } from "@/shared/components/Button";
+import { Badge } from "@/shared/components/Badge";
 import { FaLightbulb, FaPlus, FaTrash, FaTimes } from "react-icons/fa";
 
 function LearningsMainSection() {
@@ -151,9 +152,9 @@ function LearningsMainSection() {
                     {item.title}
                   </span>
                   {item.category && (
-                    <span className="text-[11px] px-2 py-0.5 rounded-md bg-ui-surface text-ui-text-muted border border-ui-border font-medium">
+                    <Badge variant="default" size="xs">
                       #{item.category}
-                    </span>
+                    </Badge>
                   )}
                 </div>
                 <button

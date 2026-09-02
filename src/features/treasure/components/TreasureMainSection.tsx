@@ -7,6 +7,7 @@ import ChestOpenModal from "./ChestOpenModal";
 import CardAlbumView from "./CardAlbumView";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
 import { Button } from "@/shared/components/Button";
+import { SegmentedToggle } from "@/shared/components/Tabs";
 import { FaBoxesPacking, FaLightbulb } from "react-icons/fa6";
 
 type ActiveTab = "chests" | "album";
@@ -37,30 +38,15 @@ export const TreasureMainSection: React.FC = () => {
       />
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-ui-border pb-2">
-        <button
-          type="button"
-          onClick={() => setActiveTab("chests")}
-          className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-            activeTab === "chests"
-              ? "bg-ui-bold text-ui-text-inverse shadow-xs"
-              : "text-ui-text-muted hover:text-ui-text hover:bg-ui-surface-raised"
-          }`}
-        >
-          Open Chests
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab("album")}
-          className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-            activeTab === "album"
-              ? "bg-ui-bold text-ui-text-inverse shadow-xs"
-              : "text-ui-text-muted hover:text-ui-text hover:bg-ui-surface-raised"
-          }`}
-        >
-          Card Album
-        </button>
-      </div>
+      <SegmentedToggle
+        options={[
+          { key: "chests", label: "Open Chests" },
+          { key: "album", label: "Card Album" },
+        ]}
+        activeKey={activeTab}
+        onChange={(k) => setActiveTab(k as ActiveTab)}
+        size="sm"
+      />
 
       {/* ================= TAB 1: CHESTS ================= */}
       {activeTab === "chests" && (

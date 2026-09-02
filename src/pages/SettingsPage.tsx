@@ -237,14 +237,15 @@ function SettingsMainSection() {
             onChange={(e) => setCustomInterestInput(e.target.value)}
             className="px-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors flex-1"
           />
-          <button
+          <Button
             type="submit"
+            variant="secondary"
+            size="md"
+            leftIcon={<FaPlus size={11} />}
             disabled={!customInterestInput.trim()}
-            className="px-3.5 py-2.5 text-sm rounded-xl bg-ui-surface-raised border border-ui-border hover:border-ui-border-bold text-ui-text font-semibold disabled:opacity-50 transition-colors flex items-center gap-1.5 cursor-pointer"
           >
-            <FaPlus size={11} />
-            <span>Add</span>
-          </button>
+            Add
+          </Button>
         </form>
       </div>
 
@@ -427,13 +428,15 @@ function SettingsMainSection() {
             </span>
           </div>
 
-          <button
+          <Button
             type="button"
+            variant="danger"
+            size="md"
             onClick={() => setShowDeleteModal(true)}
-            className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-ui-danger/10 text-ui-danger border border-ui-danger/30 hover:bg-ui-danger hover:text-white transition-all cursor-pointer shrink-0"
+            className="shrink-0"
           >
             Delete Account
-          </button>
+          </Button>
         </div>
       </div>
 

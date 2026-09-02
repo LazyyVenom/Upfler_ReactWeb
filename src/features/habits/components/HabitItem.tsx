@@ -156,21 +156,23 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
               Are you sure you want to remove <span className="font-semibold text-ui-text-heading">{habit.name}</span> from your daily habits? Your streak and tracking for this habit will be removed.
             </p>
             <div className="flex items-center justify-end gap-2 pt-3 border-t border-ui-border">
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => setShowRemoveModal(false)}
-                className="px-4 py-2 text-sm font-semibold rounded-xl border border-ui-border hover:bg-ui-hover text-ui-text transition-colors cursor-pointer"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
-                disabled={isRemoving}
+                variant="danger"
+                size="sm"
+                isLoading={isRemoving}
                 onClick={handleRemove}
-                className="px-4 py-2 text-sm font-semibold rounded-xl bg-ui-danger text-white hover:bg-ui-danger/90 disabled:opacity-50 transition-colors cursor-pointer"
               >
-                {isRemoving ? "Removing..." : "Remove Habit"}
-              </button>
+                Remove Habit
+              </Button>
             </div>
           </div>
         </Modal>

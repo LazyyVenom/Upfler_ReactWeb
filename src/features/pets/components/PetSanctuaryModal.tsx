@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import Modal from "@/shared/components/Modal/Modal";
+import { Badge } from "@/shared/components/Badge";
+import { Button } from "@/shared/components/Button";
 import { usePetStore } from "../store/petStore";
 import {
   getStageFromLevel,
@@ -168,9 +170,9 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
                         {pet.nickname}
                       </span>
                       {pet.isPrimary && (
-                        <span className="text-[9px] font-bold text-ui-accent px-1.5 py-0.2 rounded-md bg-ui-accent/10 border border-ui-accent/20 shrink-0">
+                        <Badge variant="accent-subtle" size="xs">
                           Primary
-                        </span>
+                        </Badge>
                       )}
                     </div>
                     <span className="text-[10px] text-ui-text-muted block">
@@ -276,17 +278,20 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
                 </div>
 
                 {selectedPet.isPrimary ? (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-ui-accent px-2.5 py-1 rounded-lg bg-ui-accent/10 border border-ui-accent/20">
-                    <FaCheck size={10} /> Active Companion
-                  </span>
+                  <Badge
+                    variant="accent-subtle"
+                    size="sm"
+                    icon={<FaCheck size={10} />}
+                  >
+                    Active Companion
+                  </Badge>
                 ) : (
-                  <button
-                    type="button"
+                  <Button
+                    size="xs"
                     onClick={() => handleMakePrimary(selectedPet.id)}
-                    className="px-3 py-1 text-xs font-semibold rounded-lg bg-ui-bold text-ui-text-inverse hover:opacity-90 transition-all cursor-pointer shadow-2xs"
                   >
                     Set as Primary
-                  </button>
+                  </Button>
                 )}
               </div>
 

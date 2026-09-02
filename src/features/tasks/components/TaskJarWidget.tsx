@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import Modal from "@/shared/components/Modal/Modal";
+import { Badge } from "@/shared/components/Badge";
 import { useTasksStore } from "../store/tasksStore";
 import { usePetStore } from "@/features/pets";
 import { FaLayerGroup } from "react-icons/fa6";
@@ -220,9 +221,9 @@ const TaskJarWidget: React.FC = () => {
         <div className="flex flex-col items-center gap-3 w-full text-center">
           {/* Active Jar Badge & Shelf Link */}
           <div className="flex items-center justify-between w-full px-1">
-            <span className="text-xs font-bold text-ui-accent px-2.5 py-0.5 rounded-lg bg-ui-accent/10 border border-ui-accent/20">
+            <Badge variant="accent-subtle" size="md">
               Jar #{currentJarNumber} Active
-            </span>
+            </Badge>
             <button
               type="button"
               onClick={() => setShowCollectionModal(true)}

@@ -4,7 +4,8 @@ import { useUserHabitDataStore } from "../store/userHabitProgressStore";
 import { Button } from "@/shared/components/Button";
 import Modal from "@/shared/components/Modal/Modal";
 import { PublishingType } from "@/shared/types/publishing_types";
-import StreakBadge from "@/shared/components/Badge/StreakBadge";
+import { StreakBadge, Badge } from "@/shared/components/Badge";
+import { SegmentedToggle } from "@/shared/components/Tabs";
 import {
   FaLeaf,
   FaCheckCircle,
@@ -139,21 +140,23 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
             )}
 
             <div className="flex items-center justify-end gap-2 pt-3 border-t border-ui-border">
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => setShowRemoveModal(false)}
-                className="px-4 py-2 text-sm font-semibold rounded-xl border border-ui-border hover:bg-ui-hover text-ui-text transition-colors cursor-pointer"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
-                disabled={isRemoving}
+                variant="danger"
+                size="sm"
+                isLoading={isRemoving}
                 onClick={handleRemoveHabit}
-                className="px-4 py-2 text-sm font-semibold rounded-xl bg-ui-danger text-white hover:bg-ui-danger/90 disabled:opacity-50 transition-colors cursor-pointer"
               >
-                {isRemoving ? "Removing..." : "Remove Habit"}
-              </button>
+                Remove Habit
+              </Button>
             </div>
           </div>
         </Modal>
@@ -176,12 +179,12 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
 
           <div className="flex flex-col min-w-0 flex-1 gap-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-ui-accent/10 text-ui-accent uppercase tracking-wider">
+              <Badge variant="accent-subtle" size="sm" className="uppercase tracking-wider">
                 {template.category_name}
-              </span>
-              <span className="text-xs font-medium px-2.5 py-0.5 rounded-md bg-ui-surface-raised border border-ui-border text-ui-text-muted">
+              </Badge>
+              <Badge variant="default" size="sm">
                 {template.habit_type} Habit
-              </span>
+              </Badge>
             </div>
 
             <h1 className="text-xl sm:text-2xl font-bold text-ui-text-heading truncate">
@@ -198,19 +201,19 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
         <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
           {activeUserHabit ? (
             <>
-              <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-ui-success/30 bg-ui-success/10 text-ui-success text-xs font-semibold">
-                <FaCheckCircle size={13} />
-                <span>Active in your routine</span>
-              </div>
-              <button
+              <Badge variant="success" size="md" icon={<FaCheckCircle size={13} />} className="rounded-xl">
+                Active in your routine
+              </Badge>
+              <Button
                 type="button"
+                variant="danger"
+                size="xs"
+                leftIcon={<FaTrash size={11} />}
                 onClick={() => setShowRemoveModal(true)}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-ui-danger/30 bg-ui-danger/10 hover:bg-ui-danger hover:text-white text-ui-danger text-xs font-semibold transition-all cursor-pointer shadow-2xs"
                 title="Remove habit from your routine"
               >
-                <FaTrash size={11} />
-                <span>Remove Habit</span>
-              </button>
+                Remove Habit
+              </Button>
             </>
           ) : (
             <span className="text-xs text-ui-text-muted">
@@ -350,26 +353,16 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
                 <label className="text-sm font-semibold text-ui-text-heading">
                   Privacy & Visibility
                 </label>
-                <div className="flex gap-2">
-                  {[
-                    { type: PublishingType.PUBLIC, label: "Public" },
-                    { type: PublishingType.FRIENDS, label: "Friends Only" },
-                    { type: PublishingType.PRIVATE, label: "Private" },
-                  ].map((item) => (
-                    <button
-                      key={item.type}
-                      type="button"
-                      onClick={() => setPublishingType(item.type)}
-                      className={`px-3.5 py-2 text-xs font-medium rounded-xl border transition-all cursor-pointer ${
-                        publishingType === item.type
-                          ? "bg-ui-bold text-ui-text-inverse border-ui-bold font-semibold shadow-2xs"
-                          : "bg-ui-surface border-ui-border text-ui-text hover:bg-ui-hover"
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
+                <SegmentedToggle
+                  options={[
+                    { key: PublishingType.PUBLIC, label: "Public" },
+                    { key: PublishingType.FRIENDS, label: "Friends Only" },
+                    { key: PublishingType.PRIVATE, label: "Private" },
+                  ]}
+                  activeKey={publishingType}
+                  onChange={setPublishingType}
+                  size="sm"
+                />
               </div>
 
               <div className="pt-2">

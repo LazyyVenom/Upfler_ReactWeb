@@ -6,6 +6,7 @@ import { getApiUrl, endpoints } from "@/core/api/client";
 import { useCallback } from "react";
 import { useThemeStore } from "@/shared/store/themeStore";
 import ThemeToggle from "@/shared/components/ThemeToggle/ThemeToggle";
+import { Button } from "@/shared/components/Button";
 import upflerIconDark from "@/assets/icons/upfler-icon.svg";
 import upflerIconLight from "@/assets/icons/upfler-icon-light.svg";
 
@@ -60,16 +61,17 @@ function AuthPageGen({ Inputs, isLogin }: InputFieldsSetType) {
 
           <div className="flex flex-col gap-5">
             {/* Google OAuth Button */}
-            <button
+            <Button
               type="button"
+              variant="outline"
+              fullWidth
+              size="md"
+              leftIcon={<FaGoogle className="w-4 h-4 text-ui-text" />}
               onClick={handleGoogleAuth}
-              className="w-full py-3 px-4 rounded-xl border border-ui-border bg-ui-hover hover:bg-ui-active/80 text-ui-text text-sm sm:text-base font-semibold flex items-center justify-center gap-3 transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
+              className="py-3 text-sm sm:text-base font-semibold"
             >
-              <FaGoogle className="w-4 h-4 text-ui-text" />
-              <span>
-                {isLogin ? "Log In with Google" : "Sign Up with Google"}
-              </span>
-            </button>
+              {isLogin ? "Log In with Google" : "Sign Up with Google"}
+            </Button>
 
             {/* Divider */}
             <div className="flex items-center gap-3">
