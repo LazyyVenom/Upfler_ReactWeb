@@ -32,20 +32,24 @@ const TaskJarWidget: React.FC = () => {
   useEffect(() => {
     const prev = prevTotalRef.current;
     if (totalCompleted > prev) {
-      setIsDropping(true);
-      setIsJiggling(true);
+      const oldJars = Math.floor(prev / JAR_CAPACITY);
+      const newJars = Math.floor(totalCompleted / JAR_CAPACITY);
+
+      const tTrigger = setTimeout(() => {
+        setIsDropping(true);
+        setIsJiggling(true);
+        if (newJars > oldJars) {
+          setDisplayTotal(oldJars * JAR_CAPACITY + JAR_CAPACITY);
+          setIsSealingPause(true);
+        } else {
+          setDisplayTotal(totalCompleted);
+        }
+      }, 0);
 
       const tDrop = setTimeout(() => setIsDropping(false), 700);
       const tJiggle = setTimeout(() => setIsJiggling(false), 450);
 
-      const oldJars = Math.floor(prev / JAR_CAPACITY);
-      const newJars = Math.floor(totalCompleted / JAR_CAPACITY);
-
       if (newJars > oldJars) {
-        // Step 1: Temporarily show the active jar filled to 50/50
-        setDisplayTotal(oldJars * JAR_CAPACITY + JAR_CAPACITY);
-        setIsSealingPause(true);
-
         // Step 2: Once drop finishes and user sees full jar, reset to new jar & smoothly highlight collection color
         const tReset = setTimeout(() => {
           setDisplayTotal(totalCompleted);
@@ -71,26 +75,27 @@ const TaskJarWidget: React.FC = () => {
 
         prevTotalRef.current = totalCompleted;
         return () => {
+          clearTimeout(tTrigger);
           clearTimeout(tDrop);
           clearTimeout(tJiggle);
           clearTimeout(tReset);
           clearTimeout(tHighlightEnd);
         };
-      } else {
-        setDisplayTotal(totalCompleted);
       }
 
       prevTotalRef.current = totalCompleted;
       return () => {
+        clearTimeout(tTrigger);
         clearTimeout(tDrop);
         clearTimeout(tJiggle);
       };
     } else if (totalCompleted < prev) {
       // Reset or decreased
-      setDisplayTotal(totalCompleted);
-      setIsSealingPause(false);
-      setIsCollectionHighlighted(false);
+      const tResetDec = setTimeout(() => {
+        setDisplayTotal(totalCompleted);
+      }, 0);
       prevTotalRef.current = totalCompleted;
+      return () => clearTimeout(tResetDec);
     }
   }, [totalCompleted]);
 

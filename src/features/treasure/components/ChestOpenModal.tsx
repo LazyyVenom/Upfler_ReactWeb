@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Modal from "@/shared/components/Modal/Modal";
 import type { ChestTier, ChestOpeningResult } from "../types/treasure";
 import { CHEST_CONFIGS } from "../data/treasureCatalog";
@@ -37,7 +37,9 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
   const [chestSvgState, setChestSvgState] = useState<"closed" | "opening" | "open">("closed");
 
   // Reset state whenever modal opens or tier changes
-  useEffect(() => {
+  const [prevOpenState, setPrevOpenState] = useState({ isOpen, tier });
+  if (prevOpenState.isOpen !== isOpen || prevOpenState.tier !== tier) {
+    setPrevOpenState({ isOpen, tier });
     if (isOpen && tier) {
       setStage("ready");
       setOpeningResult(null);
@@ -45,7 +47,7 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
       setFlippedCardIds(new Set());
       setChestSvgState("closed");
     }
-  }, [isOpen, tier]);
+  }
 
   if (!isOpen || !tier) return null;
 

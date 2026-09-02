@@ -10,6 +10,7 @@ import {
   toggleReactionApi,
   deletePostApi,
 } from "../services/socialApi";
+import { getApiError } from "@/core/api/errors";
 
 export type FeedFilterType = "all" | "interests" | "following" | "my_logs";
 
@@ -42,10 +43,10 @@ export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
     try {
       const { items } = await fetchFeedApi(currentFilter);
       set({ posts: items, loading: false });
-    } catch (err: any) {
+    } catch (err: unknown) {
       set({
         loading: false,
-        error: err?.response?.data?.detail || "Failed to load feed",
+        error: getApiError(err, "Failed to load feed"),
       });
     }
   },
@@ -54,7 +55,7 @@ export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
     try {
       const newPost = await createPostApi(data);
       set((state) => ({ posts: [newPost, ...state.posts] }));
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Failed to create post:", err);
       throw err;
     }

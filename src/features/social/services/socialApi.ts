@@ -3,7 +3,9 @@ import type {
   FeedPost,
   CreatePostData,
   ReactionType,
+  SnapshotData,
 } from "../types/feed";
+import { PublishingType } from "@/shared/types/publishing_types";
 
 export async function followUser(username: string): Promise<void> {
   await api.put(`${endpoints.follow_unfollow}/${username}`);
@@ -25,7 +27,7 @@ interface RawPostResponse {
     name: string;
     avatar_url?: string | null;
     level: number;
-    tier_name: string;
+    tier_name?: string | null;
   };
   attachments: {
     id: string;
@@ -34,7 +36,7 @@ interface RawPostResponse {
     learning_id?: string | null;
     goal_id?: string | null;
     task_id?: string | null;
-    snapshot_data?: any;
+    snapshot_data?: SnapshotData | null;
     created_at: string;
   }[];
   reactions: {
@@ -59,12 +61,12 @@ function mapRawPostToFeedPost(p: RawPostResponse): FeedPost {
       displayName: p.author.name,
       avatarUrl: p.author.avatar_url,
       level: p.author.level,
-      tierName: p.author.tier_name,
+      tierName: p.author.tier_name || "Novice",
     },
     title: p.title,
     content: p.content,
     createdAt: p.created_at,
-    publishingType: p.publishing_type as any,
+    publishingType: p.publishing_type as PublishingType,
     attachments: (p.attachments || []).map((att) => ({
       id: att.id,
       attachment_type: att.attachment_type,

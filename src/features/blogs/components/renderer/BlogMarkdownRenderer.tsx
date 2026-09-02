@@ -95,7 +95,7 @@ export const BlogMarkdownRenderer: React.FC<BlogMarkdownRendererProps> = ({ cont
             const firstChild = childrenArray[0];
 
             let alertType: "TIP" | "NOTE" | "WARNING" | "IMPORTANT" | null = null;
-            let strippedChildren = children;
+            const strippedChildren = children;
 
             if (
               React.isValidElement<{ children?: React.ReactNode }>(firstChild) &&

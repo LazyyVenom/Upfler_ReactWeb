@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import type { PixelAvatarConfig } from "../types/avatar";
 import { getDeterministicAvatarConfig, pixelAvatarToDataUri } from "../utils/avatarUtils";
 
@@ -56,7 +56,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
   className = "",
   onClick,
 }) => {
-  const [hasError, setHasError] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const pixelSize = typeof size === "number" ? size : SIZE_MAP[size] || 40;
 
   // Resolve the best avatar source:
@@ -77,9 +77,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
     return null;
   }, [src, config, username, name]);
 
-  useEffect(() => {
-    setHasError(false);
-  }, [avatarSrc]);
+  const hasError = failedSrc === avatarSrc;
 
   const getInitials = () => {
     const target = name || username || "UP";
@@ -107,7 +105,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
         <img
           src={avatarSrc}
           alt={name || username || "Avatar"}
-          onError={() => setHasError(true)}
+          onError={() => setFailedSrc(avatarSrc)}
           className="w-full h-full object-cover select-none"
           draggable="false"
           loading="lazy"

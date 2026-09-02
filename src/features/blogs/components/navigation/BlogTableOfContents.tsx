@@ -20,30 +20,32 @@ export const BlogTableOfContents: React.FC<BlogTableOfContentsProps> = ({ items 
   const [tocList, setTocList] = useState<{ id: string; title: string; level: number }[]>([]);
 
   useEffect(() => {
-    // Collect headings from DOM or from items
-    const headingElements = Array.from(
-      document.querySelectorAll<HTMLElement>(".blog-content h2, .blog-content h3")
-    );
-
-    if (headingElements.length > 0) {
-      const generated = headingElements.map((el) => ({
-        id: el.id,
-        title: el.innerText.replace(/#$/, "").trim(),
-        level: el.tagName.toLowerCase() === "h3" ? 3 : 2,
-      }));
-      setTocList(generated);
-      if (generated.length > 0) {
-        setActiveId(generated[0].id);
-      }
-    } else if (items.length > 0) {
-      setTocList(
-        items.map((it) => ({
-          id: slugify(it.title),
-          title: it.title,
-          level: it.level,
-        }))
+    // Collect headings from DOM or from items after DOM paint
+    const frameId = requestAnimationFrame(() => {
+      const headingElements = Array.from(
+        document.querySelectorAll<HTMLElement>(".blog-content h2, .blog-content h3")
       );
-    }
+
+      if (headingElements.length > 0) {
+        const generated = headingElements.map((el) => ({
+          id: el.id,
+          title: el.innerText.replace(/#$/, "").trim(),
+          level: el.tagName.toLowerCase() === "h3" ? 3 : 2,
+        }));
+        setTocList(generated);
+        if (generated.length > 0) {
+          setActiveId(generated[0].id);
+        }
+      } else if (items.length > 0) {
+        setTocList(
+          items.map((it) => ({
+            id: slugify(it.title),
+            title: it.title,
+            level: it.level,
+          }))
+        );
+      }
+    });
 
     const handleScroll = () => {
       const headings = Array.from(
@@ -70,6 +72,7 @@ export const BlogTableOfContents: React.FC<BlogTableOfContentsProps> = ({ items 
     handleScroll();
 
     return () => {
+      cancelAnimationFrame(frameId);
       window.removeEventListener("scroll", handleScroll);
     };
   }, [items]);

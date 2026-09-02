@@ -128,11 +128,13 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
   const [lockNotice, setLockNotice] = useState<string | null>(null);
 
   // Synchronize config with currently selected avatar whenever modal opens
-  useEffect(() => {
+  const [prevOpen, setPrevOpen] = useState(isOpen);
+  if (isOpen !== prevOpen) {
+    setPrevOpen(isOpen);
     if (isOpen && initialConfig) {
       setConfig({ ...initialConfig });
     }
-  }, [isOpen, initialConfig]);
+  }
 
   // Fetch live asset manifest with unlock criteria
   useEffect(() => {

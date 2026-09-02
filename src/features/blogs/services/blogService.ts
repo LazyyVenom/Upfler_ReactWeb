@@ -21,7 +21,7 @@ export const BlogService = {
 
   searchPosts(query: string, category: BlogCategory | "All" = "All"): BlogPost[] {
     const q = query.trim().toLowerCase();
-    let posts = category === "All" ? BLOG_POSTS : BLOG_POSTS.filter((p) => p.category === category);
+    const posts = category === "All" ? BLOG_POSTS : BLOG_POSTS.filter((p) => p.category === category);
 
     if (!q) return posts;
 

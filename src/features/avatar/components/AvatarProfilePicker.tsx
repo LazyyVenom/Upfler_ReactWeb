@@ -69,7 +69,7 @@ export const AvatarProfilePicker: React.FC<AvatarProfilePickerProps> = ({
           setConfig(deterministic);
         }
       });
-  }, [username]);
+  }, [username, onAvatarChange]);
 
   const handleSaveFromStudio = (
     newConfig: PixelAvatarConfig,

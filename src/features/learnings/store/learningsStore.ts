@@ -6,6 +6,7 @@ import {
   createLearningApi,
   deleteLearningApi,
 } from "../services/learningsApi";
+import { getApiError } from "@/core/api/errors";
 
 interface LearningsState {
   learnings: LearningItem[];
@@ -26,10 +27,10 @@ export const useLearningsStore = create<LearningsState>((set, get) => ({
     try {
       const items = await fetchLearningsApi();
       set({ learnings: items, loading: false });
-    } catch (err: any) {
+    } catch (err: unknown) {
       set({
         loading: false,
-        error: err?.response?.data?.detail || "Failed to fetch learnings",
+        error: getApiError(err, "Failed to fetch learnings"),
       });
     }
   },
@@ -46,7 +47,7 @@ export const useLearningsStore = create<LearningsState>((set, get) => ({
     }));
     try {
       await deleteLearningApi(id);
-    } catch (err) {
+    } catch {
       get().fetchLearnings();
     }
   },

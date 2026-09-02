@@ -189,7 +189,7 @@ export const BlogSeoHelmet: React.FC<BlogSeoHelmetProps> = ({
       const tag = document.getElementById(jsonLdId);
       if (tag) tag.remove();
     };
-  }, [pageTitle, pageDescription, pageKeywords, canonicalUrl, post, type]);
+  }, [pageTitle, pageDescription, pageKeywords, canonicalUrl, post, type, siteUrl]);
 
   return null;
 };
