@@ -8,6 +8,7 @@ import {
 } from "recharts";
 import { FaFireAlt } from "react-icons/fa";
 import { FiTrendingUp, FiCheck, FiAward, FiActivity } from "react-icons/fi";
+import { Badge } from "@/shared/components/Badge/Badge";
 
 const TREND_DATA = [
   { day: "Mon", value: 72, label: "Monday: 72%" },
@@ -48,10 +49,14 @@ export const HeroOverlappingGraphs: React.FC = () => {
               </div>
               <span className="text-xs font-semibold text-ui-text">Daily Targets</span>
             </div>
-            <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-ui-surface-inset border border-ui-border-subtle text-[11px] font-medium text-ui-text-secondary">
-              <FaFireAlt className="w-2.5 h-2.5 text-ui-accent" />
-              <span>28d streak</span>
-            </div>
+            <Badge
+              variant="accent-subtle"
+              size="xs"
+              pill
+              icon={<FaFireAlt className="w-2.5 h-2.5" />}
+            >
+              28d streak
+            </Badge>
           </div>
 
           <div className="space-y-2.5">
@@ -102,12 +107,14 @@ export const HeroOverlappingGraphs: React.FC = () => {
               </div>
               <div className="flex items-baseline gap-2">
                 <span className="text-2xl font-bold tracking-tight text-ui-text">94.2%</span>
-                <span className="text-xs font-semibold text-ui-success">+18% this week</span>
+                <Badge variant="success" size="xs" pill>
+                  +18% this week
+                </Badge>
               </div>
             </div>
-            <div className="px-2 py-1 rounded-lg bg-ui-surface-inset border border-ui-border-subtle text-[11px] font-medium text-ui-text-secondary">
+            <Badge variant="default" size="xs">
               7 Days
-            </div>
+            </Badge>
           </div>
 
           {/* Mini Area Chart */}
@@ -153,7 +160,9 @@ export const HeroOverlappingGraphs: React.FC = () => {
               </div>
               <span className="text-[11px] font-bold text-ui-text">Level 14</span>
             </div>
-            <span className="text-[10px] font-semibold text-ui-accent">+150 XP today</span>
+            <Badge variant="accent-subtle" size="xs" pill>
+              +150 XP today
+            </Badge>
           </div>
 
           <div className="w-full h-1.5 rounded-full bg-ui-surface-inset overflow-hidden mb-1">

@@ -1,6 +1,6 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { LazyMotion, domAnimation, m } from "motion/react";
-import { FaFireAlt } from "react-icons/fa";
 import { FiArrowRight } from "react-icons/fi";
 import { useThemeStore } from "@/shared/store/themeStore";
 import upflerIconDark from "@/assets/icons/upfler-icon.svg";
@@ -10,6 +10,18 @@ import HeroAvatarOrbit from "./components/HeroAvatarOrbit";
 
 export default function LandingSection() {
   const theme = useThemeStore((s) => s.theme);
+  const navigate = useNavigate();
+  const [claimUsername, setClaimUsername] = useState("");
+
+  const handleClaim = (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = claimUsername.trim().replace(/^u\//i, "").replace(/^@/, "");
+    if (clean) {
+      navigate(`/signup?username=${encodeURIComponent(clean)}`);
+    } else {
+      navigate("/signup");
+    }
+  };
 
   return (
     <LazyMotion features={domAnimation}>
@@ -63,38 +75,39 @@ export default function LandingSection() {
             other. No brainrot, no doomscrolling, only progress.
           </m.p>
 
-          {/* Main Call To Action */}
-          <m.div
+          {/* Enterable Username Form: u/{username} leading to signup */}
+          <m.form
+            onSubmit={handleClaim}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.25 }}
-            className="flex flex-col items-center gap-3 w-full max-w-md mt-8"
+            className="w-full max-w-sm mt-8"
           >
-            <div className="flex flex-col sm:flex-row items-center gap-2.5 w-full justify-center">
-              <Link
-                to="/signup"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 py-3 px-5 rounded-2xl bg-ui-bold text-ui-text-inverse font-semibold text-sm hover:opacity-90 transition-all active:scale-95 group shadow-xs"
+            <div className="flex items-center rounded-2xl bg-ui-surface border border-ui-border p-1.5 shadow-sm transition-all focus-within:border-ui-border-bold focus-within:shadow-md">
+              <span className="pl-3.5 pr-0.5 text-base font-semibold text-ui-text-muted select-none font-mono">
+                u/
+              </span>
+              <input
+                type="text"
+                value={claimUsername}
+                onChange={(e) =>
+                  setClaimUsername(
+                    e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "")
+                  )
+                }
+                placeholder="username"
+                maxLength={24}
+                className="w-full bg-transparent px-1.5 py-2 text-sm sm:text-base font-medium text-ui-text placeholder:text-ui-text-faded outline-none"
+              />
+              <button
+                type="submit"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-ui-bold px-4 py-2.5 text-sm font-semibold text-ui-text-inverse hover:opacity-90 active:scale-95 transition-all shrink-0 cursor-pointer shadow-xs"
               >
-                <span>Join Our Community</span>
-                <FaFireAlt className="w-3.5 h-3.5 text-ui-accent group-hover:scale-110 transition-transform" />
-              </Link>
-
-              <Link
-                to="/login"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 py-3 px-5 rounded-2xl border border-ui-border text-ui-text font-semibold text-sm hover:bg-ui-hover transition-all active:scale-95"
-              >
-                <span>Log In</span>
+                <span>Join</span>
                 <FiArrowRight className="w-3.5 h-3.5" />
-              </Link>
-
-              <Link
-                to="/home"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 py-3 px-5 rounded-2xl bg-ui-hover text-ui-text font-semibold text-sm hover:bg-ui-active/70 transition-all active:scale-95"
-              >
-                <span>Open Feed</span>
-              </Link>
+              </button>
             </div>
-          </m.div>
+          </m.form>
         </div>
 
         {/* ─── Right Side: Semicircle Avatar Orbit (Diameter Connected to Right Edge) ─── */}
@@ -102,17 +115,17 @@ export default function LandingSection() {
           initial={{ opacity: 0, x: 40 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, delay: 0.15 }}
-          className="hidden lg:block absolute right-0 top-1/2 -translate-y-1/2 z-10 lg:scale-90 xl:scale-100 origin-right"
+          className="hidden lg:block absolute right-0 top-1/2 -translate-y-1/2 z-10 lg:scale-95 xl:scale-100 origin-right"
         >
           <HeroAvatarOrbit />
         </m.div>
 
         {/* ─── Mobile / Tablet View (< lg): Stacked below CTAs ─── */}
-        <div className="flex lg:hidden flex-col sm:flex-row items-center justify-center gap-10 mt-12 w-full max-w-2xl mx-auto px-4">
+        <div className="flex lg:hidden flex-col items-center justify-center gap-10 mt-12 w-full max-w-2xl mx-auto px-4 overflow-hidden">
           <div className="w-full max-w-[380px]">
             <HeroOverlappingGraphs />
           </div>
-          <div className="w-full max-w-[360px] flex justify-center overflow-hidden">
+          <div className="w-full flex justify-center overflow-hidden scale-80 sm:scale-90 origin-center -my-8">
             <HeroAvatarOrbit />
           </div>
         </div>

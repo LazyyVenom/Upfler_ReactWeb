@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import InputComponents from "@/features/auth/components/InputComponents";
 import AuthPageGen from "@/features/auth/components/AuthSection";
 import { useAuthStore } from "@/features/auth/store/authStore";
@@ -10,11 +11,14 @@ import {
 } from "@/features/auth/validation/authSchemas";
 
 function SignupInputFields() {
+  const [searchParams] = useSearchParams();
+  const initialUsername = searchParams.get("username") || "";
+
   const [step, setStep] = useState<1 | 2>(1);
   const [fields, setFields] = useState({
     firstName: "",
     lastName: "",
-    username: "",
+    username: initialUsername,
     email: "",
     password: "",
     confirmPassword: "",
