@@ -10,7 +10,7 @@ export default function LandingNavBar() {
 
   return (
     <header className="w-full fixed top-0 left-0 right-0 z-50 px-4 sm:px-6 pt-4">
-      <div className="max-w-5xl mx-auto">
+      <div className="max-w-6xl mx-auto">
         <div className="flex items-center justify-between px-4 sm:px-6 py-2.5 rounded-2xl bg-ui-surface border border-ui-border transition-colors duration-200">
           {/* Brand Logo */}
           <Link

@@ -15,7 +15,7 @@ export function HomePage() {
 
       {/* Minimal Footer */}
       <footer className="w-full py-4 text-center text-xs text-ui-text-faded border-t border-ui-border-subtle relative z-10">
-        <div className="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
           <span>© {new Date().getFullYear()} UpFler.</span>
           <div className="flex items-center gap-4">
             <Link
