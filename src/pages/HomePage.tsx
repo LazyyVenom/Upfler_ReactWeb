@@ -1,10 +1,14 @@
 import { Link } from "react-router-dom";
 import LandingNavBar from "@/layout/MarketingLayout/LandingNavBar";
 import LandingSection from "@/layout/MarketingLayout/LandingSection";
+import HeroBackground from "@/layout/MarketingLayout/components/HeroBackground";
 
 export function HomePage() {
   return (
     <div className="min-h-screen w-full flex flex-col justify-between items-center relative overflow-hidden bg-ui-base text-ui-text transition-colors duration-200">
+      {/* Precision Technical Background */}
+      <HeroBackground />
+
       {/* Top Floating Glass Navigation */}
       <LandingNavBar />
 
