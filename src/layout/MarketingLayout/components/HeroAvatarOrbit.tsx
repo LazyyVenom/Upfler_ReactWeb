@@ -167,43 +167,23 @@ export const HeroAvatarOrbit: React.FC = () => {
             const dur = 3.2 + (idx % 3) * 0.7;
 
             return (
-              <g key={`pulse-group-${idx}`}>
-                {/* Soft glow halo */}
-                <circle r="7" fill="var(--ui-accent)" opacity="0.3">
-                  <animateMotion
-                    dur={`${dur}s`}
-                    repeatCount="indefinite"
-                    path={`M ${posA.x} ${posA.y} L ${posB.x} ${posB.y}`}
-                  />
-                </circle>
-                {/* Bright core packet */}
-                <circle r="4" fill="var(--ui-accent)" opacity="0.95">
-                  <animateMotion
-                    dur={`${dur}s`}
-                    repeatCount="indefinite"
-                    path={`M ${posA.x} ${posA.y} L ${posB.x} ${posB.y}`}
-                  />
-                </circle>
-              </g>
+              <circle
+                key={`pulse-${idx}`}
+                r="3.5"
+                fill="var(--ui-accent)"
+                opacity={0.9}
+              >
+                <animateMotion
+                  dur={`${dur}s`}
+                  repeatCount="indefinite"
+                  path={`M ${posA.x} ${posA.y} L ${posB.x} ${posB.y}`}
+                />
+              </circle>
             );
           })}
-
-          {/* Node Hub Pins at each avatar coordinate */}
-          {nodePositions.map((pos, i) => (
-            <circle
-              key={`pin-${i}`}
-              cx={pos.x}
-              cy={pos.y}
-              r={hoveredIndex === i ? 6 : 4.5}
-              fill="var(--ui-accent)"
-              stroke="var(--ui-surface)"
-              strokeWidth="2"
-              className="transition-all duration-200"
-            />
-          ))}
         </svg>
 
-        {/* ─── 1.5X Avatars (Clean Nodes with Permanent Connection Ring) ─── */}
+        {/* ─── 1.5X Avatars (Clean Nodes) ─── */}
         {AVATAR_SEEDS.map((seed, index) => {
           const pos = nodePositions[index];
 
@@ -222,21 +202,12 @@ export const HeroAvatarOrbit: React.FC = () => {
             >
               {/* Counter-rotating container keeps avatar upright */}
               <div className="animate-hero-counter-orbit relative transition-transform duration-300 hover:scale-108 cursor-pointer">
-                {/* Connection Node Ring around Avatar (Noticeable at rest, glows on hover) */}
-                <div
-                  className={`absolute -inset-1.5 rounded-full border-2 transition-all duration-300 pointer-events-none ${
-                    hoveredIndex === index
-                      ? "border-ui-accent opacity-100 scale-105"
-                      : "border-ui-accent/40 opacity-75 scale-100"
-                  }`}
-                />
-
                 {/* 1.5X User Avatar */}
                 <UserAvatar
                   username={seed}
                   size={AVATAR_SIZE}
                   className={`border-2 transition-colors duration-300 bg-ui-surface shadow-md rounded-full overflow-hidden ${
-                    hoveredIndex === index ? "border-ui-accent" : "border-ui-border-bold/80"
+                    hoveredIndex === index ? "border-ui-accent" : "border-ui-border"
                   }`}
                 />
               </div>
