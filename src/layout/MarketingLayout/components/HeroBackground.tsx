@@ -32,7 +32,7 @@ export const HeroBackground: React.FC = () => {
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
-          {/* Base Grid: Clean, fine monochrome lines & intersection dots */}
+          {/* Base Grid: Distinct, crisp monochrome lines & intersection dots visible at all times */}
           <pattern
             id="hero-tech-grid-base"
             width="40"
@@ -43,19 +43,19 @@ export const HeroBackground: React.FC = () => {
               d="M 40 0 L 0 0 0 40"
               fill="none"
               stroke="currentColor"
-              strokeWidth="0.6"
-              strokeOpacity="0.07"
+              strokeWidth="0.75"
+              strokeOpacity="0.14"
             />
             <circle
               cx="0"
               cy="0"
-              r="0.8"
+              r="1"
               fill="currentColor"
-              fillOpacity="0.12"
+              fillOpacity="0.25"
             />
           </pattern>
 
-          {/* Mouse Spotlight Grid: Noticeably illuminated nodes around cursor */}
+          {/* Mouse Spotlight Grid: Illuminated nodes and lines around cursor */}
           <pattern
             id="hero-tech-grid-spotlight"
             width="40"
@@ -66,15 +66,15 @@ export const HeroBackground: React.FC = () => {
               d="M 40 0 L 0 0 0 40"
               fill="none"
               stroke="currentColor"
-              strokeWidth="0.85"
-              strokeOpacity="0.22"
+              strokeWidth="1"
+              strokeOpacity="0.32"
             />
             <circle
               cx="0"
               cy="0"
-              r="1.2"
+              r="1.4"
               fill="currentColor"
-              fillOpacity="0.45"
+              fillOpacity="0.55"
             />
           </pattern>
         </defs>
@@ -85,16 +85,16 @@ export const HeroBackground: React.FC = () => {
       {/* ─── 2. Soft Ambient Luminescence Following Cursor ─── */}
       <div
         style={{
-          background: `radial-gradient(320px circle at var(--mouse-x) var(--mouse-y), currentColor, transparent 75%)`,
+          background: `radial-gradient(340px circle at var(--mouse-x) var(--mouse-y), currentColor, transparent 75%)`,
         }}
-        className="absolute inset-0 w-full h-full opacity-[0.035]"
+        className="absolute inset-0 w-full h-full opacity-[0.055]"
       />
 
       {/* ─── 3. Interactive Spotlight Follower (Reveals brightened grid around cursor) ─── */}
       <div
         style={{
-          maskImage: `radial-gradient(320px circle at var(--mouse-x) var(--mouse-y), black 0%, transparent 75%)`,
-          WebkitMaskImage: `radial-gradient(320px circle at var(--mouse-x) var(--mouse-y), black 0%, transparent 75%)`,
+          maskImage: `radial-gradient(340px circle at var(--mouse-x) var(--mouse-y), black 0%, transparent 75%)`,
+          WebkitMaskImage: `radial-gradient(340px circle at var(--mouse-x) var(--mouse-y), black 0%, transparent 75%)`,
         }}
         className="absolute inset-0 w-full h-full"
       >

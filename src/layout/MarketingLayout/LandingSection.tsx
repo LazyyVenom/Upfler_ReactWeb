@@ -31,7 +31,7 @@ export default function LandingSection() {
           initial={{ opacity: 0, x: -40 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, delay: 0.15 }}
-          className="hidden lg:block absolute left-0 top-1/2 -translate-y-1/2 z-10 lg:scale-90 xl:scale-100 origin-left"
+          className="hidden lg:block absolute left-0 top-1/2 -translate-y-1/2 z-10 lg:scale-95 xl:scale-105 2xl:scale-115 origin-left"
         >
           <HeroOverlappingGraphs />
         </m.div>
@@ -122,7 +122,7 @@ export default function LandingSection() {
 
         {/* ─── Mobile / Tablet View (< lg): Stacked below CTAs ─── */}
         <div className="flex lg:hidden flex-col items-center justify-center gap-10 mt-12 w-full max-w-2xl mx-auto px-4 overflow-hidden">
-          <div className="w-full max-w-[380px]">
+          <div className="w-full max-w-[480px]">
             <HeroOverlappingGraphs />
           </div>
           <div className="w-full flex justify-center overflow-hidden scale-80 sm:scale-90 origin-center -my-8">
