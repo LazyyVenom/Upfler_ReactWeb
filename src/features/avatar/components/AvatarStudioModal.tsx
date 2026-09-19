@@ -21,6 +21,7 @@ import type {
   BackgroundPattern,
   AuraEffect,
   AvatarManifestResponse,
+  ShirtColor,
 } from "../types/avatar";
 import {
   DEFAULT_AVATAR_CONFIG,
@@ -30,6 +31,7 @@ import {
   HEADWEAR_PALETTES,
   GLASSES_PALETTES,
   BACKGROUND_PALETTES,
+  SHIRT_PALETTES,
 } from "../data/avatarPresets";
 import {
   getRandomPixelAvatar,
@@ -58,7 +60,13 @@ interface AvatarStudioModalProps {
   onSave: (config: PixelAvatarConfig, dataUri: string) => void;
 }
 
-type StudioTab = "face" | "expression" | "hair" | "headwear" | "backdrop";
+type StudioTab =
+  | "face"
+  | "expression"
+  | "hair"
+  | "headwear"
+  | "outfit"
+  | "backdrop";
 
 interface OptionTileProps {
   label: string;
@@ -346,11 +354,19 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
     { id: "sparkles", label: "Sparkles" },
   ];
 
+  const shirtOptions: { id: ShirtColor; label: string }[] = (
+    Object.keys(SHIRT_PALETTES) as ShirtColor[]
+  ).map((key) => ({
+    id: key,
+    label: SHIRT_PALETTES[key].label,
+  }));
+
   const studioTabs = [
     { key: "face" as const, label: "Face" },
     { key: "expression" as const, label: "Expression" },
     { key: "hair" as const, label: "Hair" },
     { key: "headwear" as const, label: "Hats" },
+    { key: "outfit" as const, label: "Outfit" },
     { key: "backdrop" as const, label: "Backdrop" },
   ];
 
@@ -1086,7 +1102,59 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                 </div>
               )}
 
-              {/* TAB 5: BACKDROP & AURA */}
+              {/* TAB 5: OUTFIT & T-SHIRT */}
+              {activeTab === "outfit" && (
+                <div className="flex flex-col gap-3.5">
+                  {/* T-Shirt Color */}
+                  <div className="flex flex-col gap-1.5">
+                    <div className="flex items-center gap-2">
+                      <label className="text-xs font-semibold text-ui-text-heading">
+                        T-Shirt Color
+                      </label>
+                      <span className="text-[11px] text-ui-text-muted">
+                        {SHIRT_PALETTES[config.shirtColor || "navy"]?.label}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {shirtOptions.map((opt) => {
+                        const isSelected =
+                          (config.shirtColor || "navy") === opt.id;
+                        const pal = SHIRT_PALETTES[opt.id];
+                        const unlockInfo = checkUnlock("shirtColor", opt.id);
+                        return (
+                          <OptionTile
+                            key={opt.id}
+                            label={opt.label}
+                            isSelected={isSelected}
+                            isUnlocked={unlockInfo.isUnlocked}
+                            unlockBadge={unlockInfo.badge}
+                            onClick={() =>
+                              handleSelectOption(
+                                "shirtColor",
+                                opt.id,
+                                "shirtColor",
+                                opt.id,
+                              )
+                            }
+                          >
+                            <div
+                              className="w-5 h-5 rounded-full border border-white/20 shadow-xs flex items-center justify-center overflow-hidden"
+                              style={{ backgroundColor: pal.base }}
+                            >
+                              <div
+                                className="w-2.5 h-2.5 rounded-full"
+                                style={{ backgroundColor: pal.collar }}
+                              />
+                            </div>
+                          </OptionTile>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 6: BACKDROP & AURA */}
               {activeTab === "backdrop" && (
                 <div className="flex flex-col gap-3.5">
                   {/* Background Theme */}
