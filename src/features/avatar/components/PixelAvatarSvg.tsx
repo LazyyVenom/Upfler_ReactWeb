@@ -136,11 +136,22 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
       case "blush":
         return (
           <g>
-            <rect x="8" y="17" width="3" height="1" fill="#d97757" />
-            <rect x="21" y="17" width="3" height="1" fill="#d97757" />
+            <rect x="9" y="17" width="3" height="1" fill="#f43f5e" opacity="0.65" />
+            <rect x="19" y="17" width="3" height="1" fill="#f43f5e" opacity="0.65" />
           </g>
         );
-      case "earring":
+      case "earring": {
+        const isHeadphones = config.headwear === "headphones";
+        if (isHeadphones) {
+          return (
+            <g>
+              <rect x="4" y="21" width="2" height="2" fill="#f59e0b" />
+              <rect x="4" y="21" width="1" height="1" fill="#fef08a" />
+              <rect x="26" y="21" width="2" height="2" fill="#f59e0b" />
+              <rect x="27" y="21" width="1" height="1" fill="#fef08a" />
+            </g>
+          );
+        }
         return (
           <g>
             <rect x="4" y="17" width="2" height="2" fill="#f59e0b" />
@@ -149,6 +160,7 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
             <rect x="27" y="17" width="1" height="1" fill="#fef08a" />
           </g>
         );
+      }
       case "freckles":
       default:
         return null;
@@ -290,6 +302,39 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
 
   // 5. FACIAL HAIR (Chunky Retro Wrap)
   const renderFacialHair = () => {
+    const renderBeardMouthSlot = () => {
+      switch (config.mouth) {
+        case "grin":
+          return (
+            <g>
+              <rect x="12" y="19" width="8" height="2" fill={outline} />
+              <rect x="13" y="19" width="6" height="1" fill="#ffffff" />
+            </g>
+          );
+        case "smirk":
+          return (
+            <g>
+              <rect x="13" y="19" width="6" height="2" fill={outline} />
+              <rect x="14" y="19" width="4" height="1" fill="#dc2626" />
+            </g>
+          );
+        case "smile":
+          return (
+            <g>
+              <rect x="13" y="19" width="6" height="2" fill={outline} />
+              <rect x="14" y="19" width="4" height="1" fill="#dc2626" />
+            </g>
+          );
+        case "neutral":
+        default:
+          return (
+            <g>
+              <rect x="13" y="19" width="6" height="1" fill={outline} />
+            </g>
+          );
+      }
+    };
+
     switch (config.facialHair) {
       case "shaved":
       case "stubble":
@@ -349,60 +394,33 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
       case "lightBeard":
         return (
           <g>
-            {/* Mustache */}
-            <rect x="11" y="18" width="10" height="2" fill={outline} />
-            <rect x="12" y="18" width="8" height="1" fill={hair.base} />
-            <rect x="10" y="19" width="1" height="1" fill={outline} />
-            <rect x="21" y="19" width="1" height="1" fill={outline} />
+            {/* Sideburns seamlessly connected from ear to jaw */}
+            <rect x="6" y="16" width="2" height="6" fill={outline} />
+            <rect x="7" y="17" width="1" height="4" fill={hair.base} />
+            <rect x="24" y="16" width="2" height="6" fill={outline} />
+            <rect x="24" y="17" width="1" height="4" fill={hair.base} />
 
-            {/* Side Straps */}
-            <rect x="6" y="17" width="2" height="4" fill={outline} />
-            <rect x="7" y="17" width="1" height="3" fill={hair.base} />
-            <rect x="24" y="17" width="2" height="4" fill={outline} />
-            <rect x="24" y="17" width="1" height="3" fill={hair.base} />
+            {/* Jawline Trim */}
+            <rect x="8" y="21" width="3" height="2" fill={outline} />
+            <rect x="8" y="21" width="2" height="1" fill={hair.base} />
+            <rect x="21" y="21" width="3" height="2" fill={outline} />
+            <rect x="22" y="21" width="2" height="1" fill={hair.base} />
 
-            {/* Jawline & Chin Trim */}
-            <rect x="8" y="22" width="16" height="2" fill={outline} />
-            <rect x="9" y="22" width="14" height="1" fill={hair.base} />
+            {/* Neat Trimmed Chin */}
             <rect x="10" y="23" width="12" height="2" fill={outline} />
             <rect x="11" y="23" width="10" height="1" fill={hair.base} />
             <rect x="12" y="24" width="8" height="1" fill={outline} />
+
+            {/* Trimmed Mustache */}
+            <rect x="11" y="18" width="10" height="2" fill={outline} />
+            <rect x="12" y="18" width="8" height="2" fill={hair.base} />
+            <rect x="10" y="19" width="1" height="1" fill={outline} />
+            <rect x="21" y="19" width="1" height="1" fill={outline} />
+            <rect x="13" y="18" width="2" height="1" fill={hair.highlight} />
+            <rect x="17" y="18" width="2" height="1" fill={hair.highlight} />
           </g>
         );
-      case "beard": {
-        const renderBeardMouthSlot = () => {
-          switch (config.mouth) {
-            case "grin":
-              return (
-                <g>
-                  <rect x="12" y="19" width="8" height="2" fill={outline} />
-                  <rect x="13" y="19" width="6" height="1" fill="#ffffff" />
-                </g>
-              );
-            case "smirk":
-              return (
-                <g>
-                  <rect x="13" y="19" width="6" height="2" fill={outline} />
-                  <rect x="14" y="19" width="4" height="1" fill="#dc2626" />
-                </g>
-              );
-            case "smile":
-              return (
-                <g>
-                  <rect x="13" y="19" width="6" height="2" fill={outline} />
-                  <rect x="14" y="19" width="4" height="1" fill="#dc2626" />
-                </g>
-              );
-            case "neutral":
-            default:
-              return (
-                <g>
-                  <rect x="13" y="19" width="6" height="1" fill={outline} />
-                </g>
-              );
-          }
-        };
-
+      case "beard":
         return (
           <g>
             {/* Sideburns */}
@@ -431,7 +449,6 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
             {renderBeardMouthSlot()}
           </g>
         );
-      }
       case "none":
       default:
         return null;
@@ -478,44 +495,57 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
 
   // 7. HAIR FRONT (Chunky Silhouette Locks)
   const renderHairFront = () => {
+    const hasHat = config.headwear === "trainerCap" || config.headwear === "beanie";
+    const hasHeadwearExceptBandana = config.headwear && config.headwear !== "none" && config.headwear !== "bandana";
+
     switch (config.hairStyle) {
       case "spiky":
         return (
           <g>
             {/* Chunky Anime Spikes */}
-            <rect x="8" y="2" width="3" height="3" fill={outline} />
-            <rect x="9" y="3" width="1" height="2" fill={hair.base} />
-            <rect x="13" y="1" width="4" height="4" fill={outline} />
-            <rect x="14" y="2" width="2" height="3" fill={hair.base} />
-            <rect x="14" y="2" width="1" height="2" fill={hair.highlight} />
-            <rect x="19" y="2" width="4" height="3" fill={outline} />
-            <rect x="20" y="3" width="2" height="2" fill={hair.base} />
-            <rect x="24" y="4" width="3" height="3" fill={outline} />
-            <rect x="24" y="5" width="2" height="2" fill={hair.base} />
+            {!hasHeadwearExceptBandana && (
+              <g>
+                <rect x="8" y="2" width="3" height="3" fill={outline} />
+                <rect x="9" y="3" width="1" height="2" fill={hair.base} />
+                <rect x="13" y="1" width="4" height="4" fill={outline} />
+                <rect x="14" y="2" width="2" height="3" fill={hair.base} />
+                <rect x="14" y="2" width="1" height="2" fill={hair.highlight} />
+                <rect x="19" y="2" width="4" height="3" fill={outline} />
+                <rect x="20" y="3" width="2" height="2" fill={hair.base} />
+                <rect x="24" y="4" width="3" height="3" fill={outline} />
+                <rect x="24" y="5" width="2" height="2" fill={hair.base} />
+              </g>
+            )}
             <rect x="5" y="5" width="22" height="6" fill={outline} />
             <rect x="6" y="5" width="20" height="6" fill={hair.base} />
             <rect x="8" y="6" width="15" height="2" fill={hair.highlight} />
 
-            {/* Bangs */}
+            {/* Bangs & Side Locks */}
             <rect x="6" y="9" width="3" height="4" fill={outline} />
             <rect x="7" y="9" width="2" height="3" fill={hair.base} />
+            <rect x="7" y="12" width="1" height="1" fill={outline} />
             <rect x="13" y="8" width="5" height="3" fill={outline} />
             <rect x="14" y="8" width="3" height="2" fill={hair.base} />
             <rect x="23" y="9" width="3" height="4" fill={outline} />
             <rect x="23" y="9" width="2" height="3" fill={hair.base} />
+            <rect x="24" y="12" width="1" height="1" fill={outline} />
           </g>
         );
       case "messy":
         return (
           <g>
-            <rect x="7" y="3" width="3" height="3" fill={outline} />
-            <rect x="8" y="4" width="1" height="2" fill={hair.base} />
-            <rect x="11" y="2" width="4" height="4" fill={outline} />
-            <rect x="12" y="3" width="2" height="3" fill={hair.base} />
-            <rect x="17" y="2" width="4" height="4" fill={outline} />
-            <rect x="18" y="3" width="2" height="3" fill={hair.base} />
-            <rect x="22" y="3" width="4" height="3" fill={outline} />
-            <rect x="23" y="4" width="2" height="2" fill={hair.base} />
+            {!hasHat && (
+              <g>
+                <rect x="7" y="3" width="3" height="3" fill={outline} />
+                <rect x="8" y="4" width="1" height="2" fill={hair.base} />
+                <rect x="11" y="2" width="4" height="4" fill={outline} />
+                <rect x="12" y="3" width="2" height="3" fill={hair.base} />
+                <rect x="17" y="2" width="4" height="4" fill={outline} />
+                <rect x="18" y="3" width="2" height="3" fill={hair.base} />
+                <rect x="22" y="3" width="4" height="3" fill={outline} />
+                <rect x="23" y="4" width="2" height="2" fill={hair.base} />
+              </g>
+            )}
             <rect x="5" y="5" width="22" height="7" fill={outline} />
             <rect x="6" y="6" width="20" height="6" fill={hair.base} />
             <rect x="6" y="9" width="4" height="4" fill={outline} />
@@ -529,7 +559,9 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
       case "sidePart":
         return (
           <g>
-            <rect x="8" y="3" width="16" height="4" fill={outline} />
+            {!hasHat && (
+              <rect x="8" y="3" width="16" height="4" fill={outline} />
+            )}
             <rect x="6" y="5" width="20" height="6" fill={outline} />
             <rect x="9" y="4" width="14" height="4" fill={hair.base} />
             <rect x="7" y="5" width="18" height="6" fill={hair.base} />
@@ -546,12 +578,16 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
       case "curly":
         return (
           <g>
-            <rect x="7" y="2" width="5" height="4" fill={outline} />
-            <rect x="8" y="3" width="3" height="3" fill={hair.base} />
-            <rect x="13" y="2" width="5" height="4" fill={outline} />
-            <rect x="14" y="3" width="3" height="3" fill={hair.base} />
-            <rect x="19" y="2" width="5" height="4" fill={outline} />
-            <rect x="20" y="3" width="3" height="3" fill={hair.base} />
+            {!hasHat && (
+              <g>
+                <rect x="7" y="2" width="5" height="4" fill={outline} />
+                <rect x="8" y="3" width="3" height="3" fill={hair.base} />
+                <rect x="13" y="2" width="5" height="4" fill={outline} />
+                <rect x="14" y="3" width="3" height="3" fill={hair.base} />
+                <rect x="19" y="2" width="5" height="4" fill={outline} />
+                <rect x="20" y="3" width="3" height="3" fill={hair.base} />
+              </g>
+            )}
             <rect x="5" y="5" width="22" height="7" fill={outline} />
             <rect x="6" y="6" width="20" height="6" fill={hair.base} />
             <rect x="4" y="8" width="4" height="5" fill={outline} />
@@ -581,9 +617,13 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
         return (
           <g>
             {/* Top Tufts matching reference */}
-            <rect x="9" y="3" width="2" height="2" fill={outline} />
-            <rect x="15" y="3" width="3" height="2" fill={outline} />
-            <rect x="23" y="4" width="2" height="2" fill={outline} />
+            {!hasHat && (
+              <g>
+                <rect x="9" y="3" width="2" height="2" fill={outline} />
+                <rect x="15" y="3" width="3" height="2" fill={outline} />
+                <rect x="23" y="4" width="2" height="2" fill={outline} />
+              </g>
+            )}
 
             {/* Hair Body */}
             <rect x="6" y="5" width="20" height="7" fill={outline} />
@@ -673,34 +713,46 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
       case "pixelShades":
         return (
           <g>
-            <rect x="6" y="13" width="20" height="6" fill={outline} />
-            <rect x="7" y="14" width="18" height="4" fill={glassesColor.lens} />
+            <rect x="6" y="13" width="20" height="5" fill={outline} />
+            <rect x="7" y="14" width="18" height="3" fill={glassesColor.lens} />
             <rect x="8" y="14" width="2" height="1" fill={glassesColor.glint} />
             <rect x="10" y="15" width="2" height="1" fill={glassesColor.glint} />
-            <rect x="12" y="16" width="2" height="1" fill={glassesColor.glint} />
             <rect x="18" y="14" width="2" height="1" fill={glassesColor.glint} />
             <rect x="20" y="15" width="2" height="1" fill={glassesColor.glint} />
-            <rect x="22" y="16" width="2" height="1" fill={glassesColor.glint} />
           </g>
         );
       case "retroRound":
         return (
           <g>
-            <rect x="7" y="12" width="8" height="7" fill={outline} />
-            <rect x="8" y="13" width="6" height="5" fill="#ffffff" opacity="0.35" />
-            <rect x="9" y="13" width="1" height="2" fill="#ffffff" />
-            <rect x="17" y="12" width="8" height="7" fill={outline} />
-            <rect x="18" y="13" width="6" height="5" fill="#ffffff" opacity="0.35" />
-            <rect x="19" y="13" width="1" height="2" fill="#ffffff" />
+            {/* Left Frame & Lens */}
+            <rect x="8" y="12" width="6" height="1" fill={outline} />
+            <rect x="7" y="13" width="8" height="5" fill={outline} />
+            <rect x="8" y="18" width="6" height="1" fill={outline} />
+            <rect x="9" y="13" width="4" height="1" fill="#ffffff" opacity="0.35" />
+            <rect x="8" y="14" width="6" height="3" fill="#ffffff" opacity="0.35" />
+            <rect x="9" y="17" width="4" height="1" fill="#ffffff" opacity="0.35" />
+            <rect x="9" y="14" width="1" height="2" fill="#ffffff" />
+
+            {/* Right Frame & Lens */}
+            <rect x="18" y="12" width="6" height="1" fill={outline} />
+            <rect x="17" y="13" width="8" height="5" fill={outline} />
+            <rect x="18" y="18" width="6" height="1" fill={outline} />
+            <rect x="19" y="13" width="4" height="1" fill="#ffffff" opacity="0.35" />
+            <rect x="18" y="14" width="6" height="3" fill="#ffffff" opacity="0.35" />
+            <rect x="19" y="17" width="4" height="1" fill="#ffffff" opacity="0.35" />
+            <rect x="19" y="14" width="1" height="2" fill="#ffffff" />
+
+            {/* Bridge */}
             <rect x="14" y="14" width="4" height="2" fill={outline} />
           </g>
         );
       case "vrVisor":
         return (
           <g>
-            <rect x="5" y="13" width="22" height="6" fill={outline} />
-            <rect x="6" y="14" width="20" height="4" fill="#0f172a" />
-            <rect x="7" y="15" width="18" height="2" fill="#38bdf8" />
+            <rect x="5" y="13" width="22" height="5" fill={outline} />
+            <rect x="6" y="14" width="20" height="3" fill="#0f172a" />
+            <rect x="7" y="14" width="18" height="2" fill="#38bdf8" />
+            <rect x="8" y="14" width="3" height="1" fill="#e0f2fe" />
           </g>
         );
       case "none":
@@ -755,12 +807,12 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
       {renderBackground()}
       {renderNeckAndShirt()}
       {renderHeadAndSkin()}
-      {renderAccessory()}
       {renderEyesAndBrows()}
       {renderMouth()}
       {renderHairFront()}
       {renderFacialHair()}
       {renderHeadwear()}
+      {renderAccessory()}
       {renderGlasses()}
       {renderAura()}
     </svg>
@@ -768,3 +820,4 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
 };
 
 export default PixelAvatarSvg;
+

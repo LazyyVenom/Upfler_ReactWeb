@@ -388,9 +388,9 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
     { id: "none", label: "Clean" },
     { id: "shaved", label: "Shaved" },
     { id: "mustache", label: "Mustache" },
-    { id: "beard", label: "Beard" },
+    { id: "lightBeard", label: "Light Beard" },
+    { id: "beard", label: "Full Beard" },
     ...(config.facialHair === "stubble" ? [{ id: "stubble" as FacialHair, label: "Stubble" }] : []),
-    ...(config.facialHair === "lightBeard" ? [{ id: "lightBeard" as FacialHair, label: "Light Beard" }] : []),
   ];
 
   const headwearOptions: { id: Headwear; label: string }[] = [

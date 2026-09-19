@@ -88,6 +88,7 @@ export function getRandomPixelAvatar(): PixelAvatarConfig {
     "none",
     "shaved",
     "mustache",
+    "lightBeard",
     "beard",
   ];
   const headwears: Headwear[] = [
@@ -179,6 +180,7 @@ export function getDeterministicAvatarConfig(seed: string): PixelAvatarConfig {
     "none",
     "shaved",
     "mustache",
+    "lightBeard",
     "beard",
   ];
   const headwears: Headwear[] = [
@@ -275,9 +277,13 @@ export function pixelAvatarToSvgMarkup(config: PixelAvatarConfig): string {
   // Accents
   let accentMarkup = "";
   if (config.accessory === "blush") {
-    accentMarkup = `<rect x="8" y="17" width="3" height="1" fill="#d97757"/><rect x="21" y="17" width="3" height="1" fill="#d97757"/>`;
+    accentMarkup = `<rect x="9" y="17" width="3" height="1" fill="#f43f5e" opacity="0.65"/><rect x="19" y="17" width="3" height="1" fill="#f43f5e" opacity="0.65"/>`;
   } else if (config.accessory === "earring") {
-    accentMarkup = `<rect x="4" y="17" width="2" height="2" fill="#f59e0b"/><rect x="4" y="17" width="1" height="1" fill="#fef08a"/><rect x="26" y="17" width="2" height="2" fill="#f59e0b"/><rect x="27" y="17" width="1" height="1" fill="#fef08a"/>`;
+    if (config.headwear === "headphones") {
+      accentMarkup = `<rect x="4" y="21" width="2" height="2" fill="#f59e0b"/><rect x="4" y="21" width="1" height="1" fill="#fef08a"/><rect x="26" y="21" width="2" height="2" fill="#f59e0b"/><rect x="27" y="21" width="1" height="1" fill="#fef08a"/>`;
+    } else {
+      accentMarkup = `<rect x="4" y="17" width="2" height="2" fill="#f59e0b"/><rect x="4" y="17" width="1" height="1" fill="#fef08a"/><rect x="26" y="17" width="2" height="2" fill="#f59e0b"/><rect x="27" y="17" width="1" height="1" fill="#fef08a"/>`;
+    }
   }
 
   // Eyebrows
@@ -320,7 +326,7 @@ export function pixelAvatarToSvgMarkup(config: PixelAvatarConfig): string {
   } else if (config.facialHair === "mustache") {
     facialHairMarkup = `<rect x="11" y="18" width="10" height="2" fill="${outline}"/><rect x="12" y="18" width="8" height="1" fill="${hair.base}"/><rect x="10" y="19" width="1" height="1" fill="${outline}"/><rect x="21" y="19" width="1" height="1" fill="${outline}"/>`;
   } else if (config.facialHair === "lightBeard") {
-    facialHairMarkup = `<rect x="11" y="18" width="10" height="2" fill="${outline}"/><rect x="12" y="18" width="8" height="1" fill="${hair.base}"/><rect x="10" y="19" width="1" height="1" fill="${outline}"/><rect x="21" y="19" width="1" height="1" fill="${outline}"/><rect x="6" y="17" width="2" height="4" fill="${outline}"/><rect x="7" y="17" width="1" height="3" fill="${hair.base}"/><rect x="24" y="17" width="2" height="4" fill="${outline}"/><rect x="24" y="17" width="1" height="3" fill="${hair.base}"/><rect x="8" y="22" width="16" height="2" fill="${outline}"/><rect x="9" y="22" width="14" height="1" fill="${hair.base}"/><rect x="10" y="23" width="12" height="2" fill="${outline}"/><rect x="11" y="23" width="10" height="1" fill="${hair.base}"/><rect x="12" y="24" width="8" height="1" fill="${outline}"/>`;
+    facialHairMarkup = `<rect x="6" y="16" width="2" height="6" fill="${outline}"/><rect x="7" y="17" width="1" height="4" fill="${hair.base}"/><rect x="24" y="16" width="2" height="6" fill="${outline}"/><rect x="24" y="17" width="1" height="4" fill="${hair.base}"/><rect x="8" y="21" width="3" height="2" fill="${outline}"/><rect x="8" y="21" width="2" height="1" fill="${hair.base}"/><rect x="21" y="21" width="3" height="2" fill="${outline}"/><rect x="22" y="21" width="2" height="1" fill="${hair.base}"/><rect x="10" y="23" width="12" height="2" fill="${outline}"/><rect x="11" y="23" width="10" height="1" fill="${hair.base}"/><rect x="12" y="24" width="8" height="1" fill="${outline}"/><rect x="11" y="18" width="10" height="2" fill="${outline}"/><rect x="12" y="18" width="8" height="2" fill="${hair.base}"/><rect x="10" y="19" width="1" height="1" fill="${outline}"/><rect x="21" y="19" width="1" height="1" fill="${outline}"/><rect x="13" y="18" width="2" height="1" fill="${hair.highlight}"/><rect x="17" y="18" width="2" height="1" fill="${hair.highlight}"/>`;
   } else if (config.facialHair === "beard") {
     let mouthSlot = "";
     if (config.mouth === "grin") {
@@ -336,7 +342,7 @@ export function pixelAvatarToSvgMarkup(config: PixelAvatarConfig): string {
     facialHairMarkup = `<rect x="6" y="16" width="2" height="6" fill="${outline}"/><rect x="7" y="17" width="1" height="5" fill="${hair.base}"/><rect x="24" y="16" width="2" height="6" fill="${outline}"/><rect x="24" y="17" width="1" height="5" fill="${hair.base}"/><rect x="7" y="21" width="18" height="4" fill="${outline}"/><rect x="8" y="21" width="16" height="3" fill="${hair.base}"/><rect x="9" y="24" width="14" height="2" fill="${outline}"/><rect x="10" y="24" width="12" height="1" fill="${hair.base}"/><rect x="11" y="25" width="10" height="1" fill="${outline}"/><rect x="10" y="18" width="12" height="2" fill="${outline}"/><rect x="11" y="18" width="10" height="1" fill="${hair.base}"/><rect x="10" y="19" width="1" height="1" fill="${outline}"/><rect x="21" y="19" width="1" height="1" fill="${outline}"/><rect x="12" y="19" width="8" height="2" fill="${skin.base}"/>${mouthSlot}`;
   }
 
-  // Mouth (rendered if not beard)
+  // Mouth (rendered if not full beard)
   let mouthMarkup = "";
   if (config.facialHair !== "beard") {
     if (config.mouth === "smirk") {
@@ -351,20 +357,38 @@ export function pixelAvatarToSvgMarkup(config: PixelAvatarConfig): string {
   }
 
   // Hair Front
+  const hasHat = config.headwear === "trainerCap" || config.headwear === "beanie";
+  const hasHeadwearExceptBandana = config.headwear && config.headwear !== "none" && config.headwear !== "bandana";
+
   let hairFrontMarkup = "";
   if (config.hairStyle === "spiky") {
-    hairFrontMarkup = `<rect x="8" y="2" width="3" height="3" fill="${outline}"/><rect x="9" y="3" width="1" height="2" fill="${hair.base}"/><rect x="13" y="1" width="4" height="4" fill="${outline}"/><rect x="14" y="2" width="2" height="3" fill="${hair.base}"/><rect x="14" y="2" width="1" height="2" fill="${hair.highlight}"/><rect x="19" y="2" width="4" height="3" fill="${outline}"/><rect x="20" y="3" width="2" height="2" fill="${hair.base}"/><rect x="24" y="4" width="3" height="3" fill="${outline}"/><rect x="24" y="5" width="2" height="2" fill="${hair.base}"/><rect x="5" y="5" width="22" height="6" fill="${outline}"/><rect x="6" y="5" width="20" height="6" fill="${hair.base}"/><rect x="8" y="6" width="15" height="2" fill="${hair.highlight}"/><rect x="6" y="9" width="3" height="4" fill="${outline}"/><rect x="7" y="9" width="2" height="3" fill="${hair.base}"/><rect x="13" y="8" width="5" height="3" fill="${outline}"/><rect x="14" y="8" width="3" height="2" fill="${hair.base}"/><rect x="23" y="9" width="3" height="4" fill="${outline}"/><rect x="23" y="9" width="2" height="3" fill="${hair.base}"/>`;
+    const topSpikes = !hasHeadwearExceptBandana
+      ? `<rect x="8" y="2" width="3" height="3" fill="${outline}"/><rect x="9" y="3" width="1" height="2" fill="${hair.base}"/><rect x="13" y="1" width="4" height="4" fill="${outline}"/><rect x="14" y="2" width="2" height="3" fill="${hair.base}"/><rect x="14" y="2" width="1" height="2" fill="${hair.highlight}"/><rect x="19" y="2" width="4" height="3" fill="${outline}"/><rect x="20" y="3" width="2" height="2" fill="${hair.base}"/><rect x="24" y="4" width="3" height="3" fill="${outline}"/><rect x="24" y="5" width="2" height="2" fill="${hair.base}"/>`
+      : "";
+    hairFrontMarkup = `${topSpikes}<rect x="5" y="5" width="22" height="6" fill="${outline}"/><rect x="6" y="5" width="20" height="6" fill="${hair.base}"/><rect x="8" y="6" width="15" height="2" fill="${hair.highlight}"/><rect x="6" y="9" width="3" height="4" fill="${outline}"/><rect x="7" y="9" width="2" height="3" fill="${hair.base}"/><rect x="7" y="12" width="1" height="1" fill="${outline}"/><rect x="13" y="8" width="5" height="3" fill="${outline}"/><rect x="14" y="8" width="3" height="2" fill="${hair.base}"/><rect x="23" y="9" width="3" height="4" fill="${outline}"/><rect x="23" y="9" width="2" height="3" fill="${hair.base}"/><rect x="24" y="12" width="1" height="1" fill="${outline}"/>`;
   } else if (config.hairStyle === "messy") {
-    hairFrontMarkup = `<rect x="7" y="3" width="3" height="3" fill="${outline}"/><rect x="8" y="4" width="1" height="2" fill="${hair.base}"/><rect x="11" y="2" width="4" height="4" fill="${outline}"/><rect x="12" y="3" width="2" height="3" fill="${hair.base}"/><rect x="17" y="2" width="4" height="4" fill="${outline}"/><rect x="18" y="3" width="2" height="3" fill="${hair.base}"/><rect x="22" y="3" width="4" height="3" fill="${outline}"/><rect x="23" y="4" width="2" height="2" fill="${hair.base}"/><rect x="5" y="5" width="22" height="7" fill="${outline}"/><rect x="6" y="6" width="20" height="6" fill="${hair.base}"/><rect x="6" y="9" width="4" height="4" fill="${outline}"/><rect x="7" y="9" width="2" height="3" fill="${hair.base}"/><rect x="12" y="8" width="7" height="3" fill="${outline}"/><rect x="13" y="8" width="5" height="2" fill="${hair.base}"/><rect x="22" y="9" width="4" height="4" fill="${outline}"/><rect x="23" y="9" width="2" height="3" fill="${hair.base}"/>`;
+    const topMessy = !hasHat
+      ? `<rect x="7" y="3" width="3" height="3" fill="${outline}"/><rect x="8" y="4" width="1" height="2" fill="${hair.base}"/><rect x="11" y="2" width="4" height="4" fill="${outline}"/><rect x="12" y="3" width="2" height="3" fill="${hair.base}"/><rect x="17" y="2" width="4" height="4" fill="${outline}"/><rect x="18" y="3" width="2" height="3" fill="${hair.base}"/><rect x="22" y="3" width="4" height="3" fill="${outline}"/><rect x="23" y="4" width="2" height="2" fill="${hair.base}"/>`
+      : "";
+    hairFrontMarkup = `${topMessy}<rect x="5" y="5" width="22" height="7" fill="${outline}"/><rect x="6" y="6" width="20" height="6" fill="${hair.base}"/><rect x="6" y="9" width="4" height="4" fill="${outline}"/><rect x="7" y="9" width="2" height="3" fill="${hair.base}"/><rect x="12" y="8" width="7" height="3" fill="${outline}"/><rect x="13" y="8" width="5" height="2" fill="${hair.base}"/><rect x="22" y="9" width="4" height="4" fill="${outline}"/><rect x="23" y="9" width="2" height="3" fill="${hair.base}"/>`;
   } else if (config.hairStyle === "sidePart") {
-    hairFrontMarkup = `<rect x="8" y="3" width="16" height="4" fill="${outline}"/><rect x="6" y="5" width="20" height="6" fill="${outline}"/><rect x="9" y="4" width="14" height="4" fill="${hair.base}"/><rect x="7" y="5" width="18" height="6" fill="${hair.base}"/><rect x="9" y="5" width="12" height="2" fill="${hair.highlight}"/><rect x="6" y="9" width="4" height="5" fill="${outline}"/><rect x="7" y="9" width="2" height="4" fill="${hair.base}"/><rect x="10" y="8" width="10" height="3" fill="${outline}"/><rect x="10" y="8" width="9" height="2" fill="${hair.base}"/><rect x="23" y="9" width="3" height="3" fill="${outline}"/><rect x="23" y="9" width="2" height="2" fill="${hair.base}"/>`;
+    const topDome = !hasHat
+      ? `<rect x="8" y="3" width="16" height="4" fill="${outline}"/>`
+      : "";
+    hairFrontMarkup = `${topDome}<rect x="6" y="5" width="20" height="6" fill="${outline}"/><rect x="9" y="4" width="14" height="4" fill="${hair.base}"/><rect x="7" y="5" width="18" height="6" fill="${hair.base}"/><rect x="9" y="5" width="12" height="2" fill="${hair.highlight}"/><rect x="6" y="9" width="4" height="5" fill="${outline}"/><rect x="7" y="9" width="2" height="4" fill="${hair.base}"/><rect x="10" y="8" width="10" height="3" fill="${outline}"/><rect x="10" y="8" width="9" height="2" fill="${hair.base}"/><rect x="23" y="9" width="3" height="3" fill="${outline}"/><rect x="23" y="9" width="2" height="2" fill="${hair.base}"/>`;
   } else if (config.hairStyle === "curly") {
-    hairFrontMarkup = `<rect x="7" y="2" width="5" height="4" fill="${outline}"/><rect x="8" y="3" width="3" height="3" fill="${hair.base}"/><rect x="13" y="2" width="5" height="4" fill="${outline}"/><rect x="14" y="3" width="3" height="3" fill="${hair.base}"/><rect x="19" y="2" width="5" height="4" fill="${outline}"/><rect x="20" y="3" width="3" height="3" fill="${hair.base}"/><rect x="5" y="5" width="22" height="7" fill="${outline}"/><rect x="6" y="6" width="20" height="6" fill="${hair.base}"/><rect x="4" y="8" width="4" height="5" fill="${outline}"/><rect x="5" y="9" width="2" height="4" fill="${hair.base}"/><rect x="24" y="8" width="4" height="5" fill="${outline}"/><rect x="25" y="9" width="2" height="4" fill="${hair.base}"/><rect x="9" y="9" width="14" height="2" fill="${outline}"/><rect x="10" y="9" width="12" height="1" fill="${hair.base}"/>`;
+    const topCurls = !hasHat
+      ? `<rect x="7" y="2" width="5" height="4" fill="${outline}"/><rect x="8" y="3" width="3" height="3" fill="${hair.base}"/><rect x="13" y="2" width="5" height="4" fill="${outline}"/><rect x="14" y="3" width="3" height="3" fill="${hair.base}"/><rect x="19" y="2" width="5" height="4" fill="${outline}"/><rect x="20" y="3" width="3" height="3" fill="${hair.base}"/>`
+      : "";
+    hairFrontMarkup = `${topCurls}<rect x="5" y="5" width="22" height="7" fill="${outline}"/><rect x="6" y="6" width="20" height="6" fill="${hair.base}"/><rect x="4" y="8" width="4" height="5" fill="${outline}"/><rect x="5" y="9" width="2" height="4" fill="${hair.base}"/><rect x="24" y="8" width="4" height="5" fill="${outline}"/><rect x="25" y="9" width="2" height="4" fill="${hair.base}"/><rect x="9" y="9" width="14" height="2" fill="${outline}"/><rect x="10" y="9" width="12" height="1" fill="${hair.base}"/>`;
   } else if (config.hairStyle === "buzz") {
     hairFrontMarkup = `<rect x="7" y="5" width="18" height="5" fill="${outline}"/><rect x="6" y="7" width="20" height="4" fill="${outline}"/><rect x="8" y="6" width="16" height="4" fill="${hair.base}"/><rect x="7" y="7" width="18" height="3" fill="${hair.base}"/><rect x="8" y="8" width="16" height="1" fill="${hair.highlight}" opacity="0.6"/><rect x="6" y="9" width="2" height="4" fill="${outline}"/><rect x="7" y="9" width="1" height="3" fill="${hair.base}"/><rect x="24" y="9" width="2" height="4" fill="${outline}"/><rect x="24" y="9" width="1" height="3" fill="${hair.base}"/>`;
   } else {
     // trainer
-    hairFrontMarkup = `<rect x="9" y="3" width="2" height="2" fill="${outline}"/><rect x="15" y="3" width="3" height="2" fill="${outline}"/><rect x="23" y="4" width="2" height="2" fill="${outline}"/><rect x="6" y="5" width="20" height="7" fill="${outline}"/><rect x="5" y="7" width="22" height="6" fill="${outline}"/><rect x="7" y="5" width="18" height="6" fill="${hair.base}"/><rect x="6" y="7" width="20" height="5" fill="${hair.base}"/><rect x="8" y="6" width="15" height="2" fill="${hair.highlight}"/><rect x="5" y="8" width="3" height="9" fill="${outline}"/><rect x="6" y="8" width="2" height="8" fill="${hair.base}"/><rect x="24" y="8" width="3" height="9" fill="${outline}"/><rect x="24" y="8" width="2" height="8" fill="${hair.base}"/><rect x="6" y="9" width="3" height="4" fill="${outline}"/><rect x="7" y="9" width="2" height="3" fill="${hair.base}"/><rect x="10" y="8" width="4" height="3" fill="${outline}"/><rect x="11" y="8" width="3" height="2" fill="${hair.base}"/><rect x="16" y="8" width="4" height="3" fill="${outline}"/><rect x="17" y="8" width="3" height="2" fill="${hair.base}"/><rect x="23" y="9" width="3" height="4" fill="${outline}"/><rect x="23" y="9" width="2" height="3" fill="${hair.base}"/>`;
+    const topTufts = !hasHat
+      ? `<rect x="9" y="3" width="2" height="2" fill="${outline}"/><rect x="15" y="3" width="3" height="2" fill="${outline}"/><rect x="23" y="4" width="2" height="2" fill="${outline}"/>`
+      : "";
+    hairFrontMarkup = `${topTufts}<rect x="6" y="5" width="20" height="7" fill="${outline}"/><rect x="5" y="7" width="22" height="6" fill="${outline}"/><rect x="7" y="5" width="18" height="6" fill="${hair.base}"/><rect x="6" y="7" width="20" height="5" fill="${hair.base}"/><rect x="8" y="6" width="15" height="2" fill="${hair.highlight}"/><rect x="5" y="8" width="3" height="9" fill="${outline}"/><rect x="6" y="8" width="2" height="8" fill="${hair.base}"/><rect x="24" y="8" width="3" height="9" fill="${outline}"/><rect x="24" y="8" width="2" height="8" fill="${hair.base}"/><rect x="6" y="9" width="3" height="4" fill="${outline}"/><rect x="7" y="9" width="2" height="3" fill="${hair.base}"/><rect x="10" y="8" width="4" height="3" fill="${outline}"/><rect x="11" y="8" width="3" height="2" fill="${hair.base}"/><rect x="16" y="8" width="4" height="3" fill="${outline}"/><rect x="17" y="8" width="3" height="2" fill="${hair.base}"/><rect x="23" y="9" width="3" height="4" fill="${outline}"/><rect x="23" y="9" width="2" height="3" fill="${hair.base}"/>`;
   }
 
   // Headwear
@@ -382,11 +406,11 @@ export function pixelAvatarToSvgMarkup(config: PixelAvatarConfig): string {
   // Glasses
   let glassesMarkup = "";
   if (config.glasses === "pixelShades") {
-    glassesMarkup = `<rect x="6" y="13" width="20" height="6" fill="${outline}"/><rect x="7" y="14" width="18" height="4" fill="${glassesColor.lens}"/><rect x="8" y="14" width="2" height="1" fill="${glassesColor.glint}"/><rect x="10" y="15" width="2" height="1" fill="${glassesColor.glint}"/><rect x="12" y="16" width="2" height="1" fill="${glassesColor.glint}"/><rect x="18" y="14" width="2" height="1" fill="${glassesColor.glint}"/><rect x="20" y="15" width="2" height="1" fill="${glassesColor.glint}"/><rect x="22" y="16" width="2" height="1" fill="${glassesColor.glint}"/>`;
+    glassesMarkup = `<rect x="6" y="13" width="20" height="5" fill="${outline}"/><rect x="7" y="14" width="18" height="3" fill="${glassesColor.lens}"/><rect x="8" y="14" width="2" height="1" fill="${glassesColor.glint}"/><rect x="10" y="15" width="2" height="1" fill="${glassesColor.glint}"/><rect x="18" y="14" width="2" height="1" fill="${glassesColor.glint}"/><rect x="20" y="15" width="2" height="1" fill="${glassesColor.glint}"/>`;
   } else if (config.glasses === "retroRound") {
-    glassesMarkup = `<rect x="7" y="12" width="8" height="7" fill="${outline}"/><rect x="8" y="13" width="6" height="5" fill="#ffffff" opacity="0.35"/><rect x="9" y="13" width="1" height="2" fill="#ffffff"/><rect x="17" y="12" width="8" height="7" fill="${outline}"/><rect x="18" y="13" width="6" height="5" fill="#ffffff" opacity="0.35"/><rect x="19" y="13" width="1" height="2" fill="#ffffff"/><rect x="14" y="14" width="4" height="2" fill="${outline}"/>`;
+    glassesMarkup = `<rect x="8" y="12" width="6" height="1" fill="${outline}"/><rect x="7" y="13" width="8" height="5" fill="${outline}"/><rect x="8" y="18" width="6" height="1" fill="${outline}"/><rect x="9" y="13" width="4" height="1" fill="#ffffff" opacity="0.35"/><rect x="8" y="14" width="6" height="3" fill="#ffffff" opacity="0.35"/><rect x="9" y="17" width="4" height="1" fill="#ffffff" opacity="0.35"/><rect x="9" y="14" width="1" height="2" fill="#ffffff"/><rect x="18" y="12" width="6" height="1" fill="${outline}"/><rect x="17" y="13" width="8" height="5" fill="${outline}"/><rect x="18" y="18" width="6" height="1" fill="${outline}"/><rect x="19" y="13" width="4" height="1" fill="#ffffff" opacity="0.35"/><rect x="18" y="14" width="6" height="3" fill="#ffffff" opacity="0.35"/><rect x="19" y="17" width="4" height="1" fill="#ffffff" opacity="0.35"/><rect x="19" y="14" width="1" height="2" fill="#ffffff"/><rect x="14" y="14" width="4" height="2" fill="${outline}"/>`;
   } else if (config.glasses === "vrVisor") {
-    glassesMarkup = `<rect x="5" y="13" width="22" height="6" fill="${outline}"/><rect x="6" y="14" width="20" height="4" fill="#0f172a"/><rect x="7" y="15" width="18" height="2" fill="#38bdf8"/>`;
+    glassesMarkup = `<rect x="5" y="13" width="22" height="5" fill="${outline}"/><rect x="6" y="14" width="20" height="3" fill="#0f172a"/><rect x="7" y="14" width="18" height="2" fill="#38bdf8"/><rect x="8" y="14" width="3" height="1" fill="#e0f2fe"/>`;
   }
 
   // Aura (Clean Subtle Pixel Sparkles)
@@ -405,7 +429,7 @@ export function pixelAvatarToSvgMarkup(config: PixelAvatarConfig): string {
       : bg.base;
   const bgMarkup = `<rect width="32" height="32" fill="${bgColor}"/>`;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="200" height="200" shape-rendering="crispEdges" style="image-rendering:pixelated;">${bgMarkup}${shirtMarkup}${headMarkup}${accentMarkup}${browsMarkup}${leftEyeMarkup}${rightEyeMarkup}${mouthMarkup}${hairFrontMarkup}${facialHairMarkup}${headwearMarkup}${glassesMarkup}${auraMarkup}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="200" height="200" shape-rendering="crispEdges" style="image-rendering:pixelated;">${bgMarkup}${shirtMarkup}${headMarkup}${browsMarkup}${leftEyeMarkup}${rightEyeMarkup}${mouthMarkup}${hairFrontMarkup}${facialHairMarkup}${headwearMarkup}${accentMarkup}${glassesMarkup}${auraMarkup}</svg>`;
 }
 
 /**

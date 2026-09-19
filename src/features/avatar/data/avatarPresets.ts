@@ -32,9 +32,9 @@ export const SKIN_PALETTES: Record<
     label: "Warm Caramel",
   },
   deepBronze: {
-    base: "#62391e",
-    shadow: "#41210f",
-    highlight: "#7e4a2a",
+    base: "#734122",
+    shadow: "#4a2712",
+    highlight: "#8d532e",
     label: "Deep Bronze",
   },
   light: {
