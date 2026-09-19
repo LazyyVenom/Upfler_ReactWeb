@@ -90,6 +90,16 @@ export type BackgroundPattern =
 
 export type AuraEffect = "none" | "sparkles";
 
+export type ShirtColor =
+  | "navy"
+  | "crimson"
+  | "charcoal"
+  | "emerald"
+  | "purple"
+  | "amber"
+  | "white"
+  | "teal";
+
 export interface PixelAvatarConfig {
   skinTone: SkinTone;
   headShape: HeadShape;
@@ -105,6 +115,7 @@ export interface PixelAvatarConfig {
   glasses: Glasses;
   glassesColor: GlassesColor;
   accessory: FaceAccessory;
+  shirtColor?: ShirtColor;
   background: BackgroundPattern;
   bgColor: string;
   aura: AuraEffect;

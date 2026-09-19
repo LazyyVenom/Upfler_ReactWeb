@@ -16,6 +16,7 @@ import type {
   FaceAccessory,
   BackgroundPattern,
   AuraEffect,
+  ShirtColor,
 } from "../types/avatar";
 import {
   DEFAULT_AVATAR_CONFIG,
@@ -25,6 +26,7 @@ import {
   HEADWEAR_PALETTES,
   GLASSES_PALETTES,
   BACKGROUND_PALETTES,
+  SHIRT_PALETTES,
 } from "../data/avatarPresets";
 
 const AVATAR_CONFIG_STORAGE_KEY = "upfler_custom_pixel_avatar";
@@ -151,6 +153,16 @@ export function getRandomPixelAvatar(): PixelAvatarConfig {
     "earring",
     "freckles",
   ];
+  const shirtColors: ShirtColor[] = [
+    "navy",
+    "crimson",
+    "charcoal",
+    "emerald",
+    "purple",
+    "amber",
+    "white",
+    "teal",
+  ];
   const backgrounds: BackgroundPattern[] = [
     "emerald",
     "ocean",
@@ -176,6 +188,7 @@ export function getRandomPixelAvatar(): PixelAvatarConfig {
     glasses: pickRandom(glassesList),
     glassesColor: pickRandom(glassesColors),
     accessory: pickRandom(accessories),
+    shirtColor: pickRandom(shirtColors),
     background: pickRandom(backgrounds),
     bgColor: "#15803d",
     aura: pickRandom(auras),
@@ -210,6 +223,16 @@ export function getDeterministicAvatarConfig(seed: string): PixelAvatarConfig {
   const glassesList: Glasses[] = ["none", "none", "none", "pixelShades", "retroRound", "vrVisor"];
   const glassesColors: GlassesColor[] = ["black", "gold", "neonCyan", "silver"];
   const accessories: FaceAccessory[] = ["none", "none", "none", "blush", "earring", "freckles"];
+  const shirtColors: ShirtColor[] = [
+    "navy",
+    "crimson",
+    "charcoal",
+    "emerald",
+    "purple",
+    "amber",
+    "white",
+    "teal",
+  ];
   const auras: AuraEffect[] = ["none", "none", "none", "sparkles"];
 
   const backgrounds: BackgroundPattern[] = [
@@ -238,6 +261,7 @@ export function getDeterministicAvatarConfig(seed: string): PixelAvatarConfig {
     glasses: glassesList[(hash >> 21) % glassesList.length],
     glassesColor: glassesColors[(hash >> 23) % glassesColors.length],
     accessory: accessories[(hash >> 25) % accessories.length],
+    shirtColor: shirtColors[(hash >> 26) % shirtColors.length],
     background: selectedBg,
     bgColor: bgPalette.base,
     aura: auras[(hash >> 27) % auras.length],
@@ -256,8 +280,13 @@ export function pixelAvatarToSvgMarkup(config: PixelAvatarConfig): string {
     HEADWEAR_PALETTES[config.headwearColor] || HEADWEAR_PALETTES.red;
   const glassesColor =
     GLASSES_PALETTES[config.glassesColor] || GLASSES_PALETTES.black;
+  const shirt =
+    SHIRT_PALETTES[config.shirtColor || "navy"] || SHIRT_PALETTES.navy;
 
   const outline = "#0c0805";
+
+  // Neck & T-Shirt Shoulders
+  const shirtMarkup = `<polygon points="10,27 22,27 22,28 24,28 24,29 26,29 26,30 28,30 28,32 4,32 4,30 6,30 6,29 8,29 8,28 10,28" fill="${outline}"/><polygon points="11,28 21,28 21,29 23,29 23,30 25,30 25,31 27,31 27,32 5,32 5,31 7,31 7,30 9,30 9,29 11,29" fill="${shirt.base}"/><rect x="5" y="31" width="2" height="1" fill="${shirt.shadow}"/><rect x="25" y="31" width="2" height="1" fill="${shirt.shadow}"/><rect x="7" y="30" width="2" height="1" fill="${shirt.shadow}"/><rect x="23" y="30" width="2" height="1" fill="${shirt.shadow}"/><rect x="9" y="29" width="1" height="1" fill="${shirt.shadow}"/><rect x="22" y="29" width="1" height="1" fill="${shirt.shadow}"/><rect x="11" y="26" width="10" height="2" fill="${outline}"/><rect x="12" y="26" width="8" height="1" fill="${shirt.collar}"/><rect x="13" y="27" width="6" height="1" fill="${shirt.collar}"/><rect x="13" y="28" width="6" height="1" fill="${shirt.shadow}"/><rect x="11" y="22" width="10" height="5" fill="${outline}"/><rect x="12" y="22" width="8" height="4" fill="${skin.base}"/><rect x="12" y="22" width="8" height="3" fill="${skin.shadow}"/><rect x="12" y="25" width="1" height="1" fill="${skin.shadow}"/><rect x="19" y="25" width="1" height="1" fill="${skin.shadow}"/>`;
 
   // Head & Skin
   let jawMarkup = "";
@@ -407,7 +436,7 @@ export function pixelAvatarToSvgMarkup(config: PixelAvatarConfig): string {
       : bg.base;
   const bgMarkup = `<rect width="32" height="32" fill="${bgColor}"/>`;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="200" height="200" shape-rendering="crispEdges" style="image-rendering:pixelated;">${bgMarkup}${headMarkup}${accentMarkup}${browsMarkup}${leftEyeMarkup}${rightEyeMarkup}${mouthMarkup}${hairFrontMarkup}${facialHairMarkup}${headwearMarkup}${glassesMarkup}${auraMarkup}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="200" height="200" shape-rendering="crispEdges" style="image-rendering:pixelated;">${bgMarkup}${shirtMarkup}${headMarkup}${accentMarkup}${browsMarkup}${leftEyeMarkup}${rightEyeMarkup}${mouthMarkup}${hairFrontMarkup}${facialHairMarkup}${headwearMarkup}${glassesMarkup}${auraMarkup}</svg>`;
 }
 
 /**

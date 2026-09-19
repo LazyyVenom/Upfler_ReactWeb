@@ -6,6 +6,7 @@ import type {
   HeadwearColor,
   GlassesColor,
   BackgroundPattern,
+  ShirtColor,
 } from "../types/avatar";
 
 export const SKIN_PALETTES: Record<
@@ -135,6 +136,20 @@ export const BACKGROUND_PALETTES: Record<
   none: { base: "transparent", accent: "transparent", label: "None" },
 };
 
+export const SHIRT_PALETTES: Record<
+  ShirtColor,
+  { base: string; shadow: string; collar: string; label: string }
+> = {
+  navy: { base: "#2563eb", shadow: "#1d4ed8", collar: "#3b82f6", label: "Royal Navy" },
+  crimson: { base: "#dc2626", shadow: "#b91c1c", collar: "#ef4444", label: "Crimson Red" },
+  charcoal: { base: "#27272a", shadow: "#18181b", collar: "#3f3f46", label: "Charcoal Black" },
+  emerald: { base: "#059669", shadow: "#047857", collar: "#10b981", label: "Emerald Green" },
+  purple: { base: "#7c3aed", shadow: "#6d28d9", collar: "#8b5cf6", label: "Royal Purple" },
+  amber: { base: "#d97706", shadow: "#b45309", collar: "#f59e0b", label: "Amber Gold" },
+  white: { base: "#f1f5f9", shadow: "#cbd5e1", collar: "#ffffff", label: "Crisp White" },
+  teal: { base: "#0d9488", shadow: "#0f766e", collar: "#14b8a6", label: "Deep Teal" },
+};
+
 export const DEFAULT_AVATAR_CONFIG: PixelAvatarConfig = {
   skinTone: "peach",
   headShape: "classic",
@@ -150,6 +165,7 @@ export const DEFAULT_AVATAR_CONFIG: PixelAvatarConfig = {
   glasses: "none",
   glassesColor: "black",
   accessory: "none",
+  shirtColor: "navy",
   background: "none",
   bgColor: "#27272a",
   aura: "none",
