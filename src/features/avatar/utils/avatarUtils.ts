@@ -57,131 +57,84 @@ function pickRandom<T>(items: T[]): T {
   return items[Math.floor(Math.random() * items.length)];
 }
 
+export const CURATED_EXPRESSIONS: {
+  id: string;
+  label: string;
+  eyes: EyeExpression;
+  eyebrows: EyebrowStyle;
+  mouth: MouthExpression;
+}[] = [
+  { id: "confident", label: "Confident", eyes: "trainer", eyebrows: "neutral", mouth: "smile" },
+  { id: "joyful", label: "Joyful", eyes: "happy", eyebrows: "soft", mouth: "grin" },
+  { id: "chill", label: "Chill", eyes: "cool", eyebrows: "soft", mouth: "smile" },
+  { id: "focused", label: "Focused", eyes: "focused", eyebrows: "intense", mouth: "neutral" },
+  { id: "playful", label: "Playful", eyes: "wink", eyebrows: "soft", mouth: "smirk" },
+];
+
 export function getRandomPixelAvatar(): PixelAvatarConfig {
-  const skinTones: SkinTone[] = [
-    "peach",
-    "light",
-    "tan",
-    "warmBrown",
-    "deepBronze",
-    "paleGhost",
-  ];
-  const headShapes: HeadShape[] = ["classic", "round", "square"];
-  const hairStyles: HairStyle[] = [
-    "trainer",
-    "spiky",
-    "messy",
-    "sidePart",
-    "curly",
-    "buzz",
-  ];
+  const skinTones: SkinTone[] = ["peach", "tan", "warmBrown", "deepBronze"];
+  const headShapes: HeadShape[] = ["classic", "classic", "round"];
+  const hairStyles: HairStyle[] = ["trainer", "spiky", "curly", "sidePart"];
   const hairColors: HairColor[] = [
-    "brown",
     "black",
+    "brown",
     "golden",
     "fireRed",
-    "emerald",
     "silver",
   ];
-  const eyes: EyeExpression[] = [
-    "trainer",
-    "focused",
-    "happy",
-    "cool",
-    "wink",
-  ];
-  const eyeColors: EyeColor[] = [
-    "dark",
-    "darkBrown",
-    "oceanBlue",
-    "amber",
-    "emerald",
-    "crimson",
-  ];
-  const eyebrows: EyebrowStyle[] = [
-    "neutral",
-    "intense",
-    "raised",
-    "soft",
-  ];
-  const mouths: MouthExpression[] = [
-    "smile",
-    "smirk",
-    "grin",
-    "neutral",
-  ];
+  const eyeColors: EyeColor[] = ["dark", "oceanBlue", "emerald", "amber"];
   const facialHairs: FacialHair[] = [
     "none",
     "none",
-    "stubble",
+    "shaved",
     "mustache",
-    "lightBeard",
     "beard",
   ];
   const headwears: Headwear[] = [
     "none",
     "none",
     "trainerCap",
-    "beanie",
     "headphones",
-    "bandana",
+    "beanie",
   ];
-  const headwearColors: HeadwearColor[] = [
-    "red",
-    "blue",
-    "charcoal",
-    "emerald",
-    "gold",
-  ];
-  const glassesList: Glasses[] = [
-    "none",
-    "none",
-    "pixelShades",
-    "retroRound",
-    "vrVisor",
-  ];
-  const glassesColors: GlassesColor[] = [
-    "black",
-    "gold",
-    "neonCyan",
-    "silver",
-  ];
+  const headwearColors: HeadwearColor[] = ["red", "blue", "charcoal", "gold"];
+  const glassesList: Glasses[] = ["none", "none", "pixelShades", "vrVisor"];
+  const glassesColors: GlassesColor[] = ["black", "neonCyan", "gold"];
   const accessories: FaceAccessory[] = [
     "none",
     "none",
     "blush",
     "earring",
-    "freckles",
   ];
   const shirtColors: ShirtColor[] = [
     "navy",
     "crimson",
     "charcoal",
     "emerald",
-    "purple",
     "amber",
     "white",
-    "teal",
   ];
   const backgrounds: BackgroundPattern[] = [
     "emerald",
     "ocean",
     "sunset",
-    "purple",
     "dark",
-    "slate",
   ];
-  const auras: AuraEffect[] = ["none", "sparkles"];
+  const auras: AuraEffect[] = ["none", "none", "none", "sparkles"];
+
+  const selectedBg = pickRandom(backgrounds);
+  const bgPalette = BACKGROUND_PALETTES[selectedBg] || BACKGROUND_PALETTES.emerald;
+  const expr = pickRandom(CURATED_EXPRESSIONS);
 
   return {
     skinTone: pickRandom(skinTones),
     headShape: pickRandom(headShapes),
     hairStyle: pickRandom(hairStyles),
     hairColor: pickRandom(hairColors),
-    eyes: pickRandom(eyes),
+    eyes: expr.eyes,
     eyeColor: pickRandom(eyeColors),
-    eyebrows: pickRandom(eyebrows),
-    mouth: pickRandom(mouths),
+    eyebrows: expr.eyebrows,
+    mouth: expr.mouth,
     facialHair: pickRandom(facialHairs),
     headwear: pickRandom(headwears),
     headwearColor: pickRandom(headwearColors),
@@ -189,9 +142,10 @@ export function getRandomPixelAvatar(): PixelAvatarConfig {
     glassesColor: pickRandom(glassesColors),
     accessory: pickRandom(accessories),
     shirtColor: pickRandom(shirtColors),
-    background: pickRandom(backgrounds),
-    bgColor: "#15803d",
+    background: selectedBg,
+    bgColor: bgPalette.base,
     aura: pickRandom(auras),
+    displayMode: "framed",
   };
 }
 
@@ -209,58 +163,75 @@ function hashString(str: string): number {
 export function getDeterministicAvatarConfig(seed: string): PixelAvatarConfig {
   const hash = hashString(seed.toLowerCase().trim() || "upfler");
 
-  const skinTones: SkinTone[] = ["peach", "light", "tan", "warmBrown", "deepBronze", "paleGhost"];
-  const headShapes: HeadShape[] = ["classic", "classic", "round", "square"];
-  const hairStyles: HairStyle[] = ["trainer", "spiky", "messy", "curly", "sidePart", "buzz"];
-  const hairColors: HairColor[] = ["brown", "silver", "black", "golden", "fireRed", "emerald"];
-  const eyes: EyeExpression[] = ["trainer", "focused", "happy", "cool", "wink"];
-  const eyeColors: EyeColor[] = ["dark", "darkBrown", "oceanBlue", "amber", "emerald", "crimson"];
-  const eyebrows: EyebrowStyle[] = ["neutral", "intense", "raised", "soft"];
-  const mouths: MouthExpression[] = ["smile", "smirk", "grin", "neutral"];
-  const facialHairs: FacialHair[] = ["none", "none", "none", "lightBeard", "mustache", "stubble", "beard"];
-  const headwears: Headwear[] = ["none", "none", "none", "trainerCap", "beanie", "headphones", "bandana"];
-  const headwearColors: HeadwearColor[] = ["red", "blue", "charcoal", "emerald", "gold"];
-  const glassesList: Glasses[] = ["none", "none", "none", "pixelShades", "retroRound", "vrVisor"];
-  const glassesColors: GlassesColor[] = ["black", "gold", "neonCyan", "silver"];
-  const accessories: FaceAccessory[] = ["none", "none", "none", "blush", "earring", "freckles"];
+  const skinTones: SkinTone[] = ["peach", "tan", "warmBrown", "deepBronze"];
+  const headShapes: HeadShape[] = ["classic", "classic", "round"];
+  const hairStyles: HairStyle[] = ["trainer", "spiky", "curly", "sidePart"];
+  const hairColors: HairColor[] = [
+    "black",
+    "brown",
+    "golden",
+    "fireRed",
+    "silver",
+  ];
+  const eyeColors: EyeColor[] = ["dark", "oceanBlue", "emerald", "amber"];
+  const facialHairs: FacialHair[] = [
+    "none",
+    "none",
+    "shaved",
+    "mustache",
+    "beard",
+  ];
+  const headwears: Headwear[] = [
+    "none",
+    "none",
+    "trainerCap",
+    "headphones",
+    "beanie",
+  ];
+  const headwearColors: HeadwearColor[] = ["red", "blue", "charcoal", "gold"];
+  const glassesList: Glasses[] = ["none", "none", "pixelShades", "vrVisor"];
+  const glassesColors: GlassesColor[] = ["black", "neonCyan", "gold"];
+  const accessories: FaceAccessory[] = [
+    "none",
+    "none",
+    "blush",
+    "earring",
+  ];
   const shirtColors: ShirtColor[] = [
     "navy",
     "crimson",
     "charcoal",
     "emerald",
-    "purple",
     "amber",
     "white",
-    "teal",
   ];
   const auras: AuraEffect[] = ["none", "none", "none", "sparkles"];
 
   const backgrounds: BackgroundPattern[] = [
     "emerald",
-    "sunset",
-    "purple",
     "ocean",
+    "sunset",
     "dark",
-    "slate",
   ];
   const selectedBg = backgrounds[(hash >> 24) % backgrounds.length];
-  const bgPalette = BACKGROUND_PALETTES[selectedBg] || BACKGROUND_PALETTES.none;
+  const bgPalette = BACKGROUND_PALETTES[selectedBg] || BACKGROUND_PALETTES.emerald;
+  const expr = CURATED_EXPRESSIONS[(hash >> 7) % CURATED_EXPRESSIONS.length];
 
   return {
     skinTone: skinTones[hash % skinTones.length],
     headShape: headShapes[(hash >> 1) % headShapes.length],
     hairStyle: hairStyles[(hash >> 3) % hairStyles.length],
     hairColor: hairColors[(hash >> 5) % hairColors.length],
-    eyes: eyes[(hash >> 7) % eyes.length],
+    eyes: expr.eyes,
     eyeColor: eyeColors[(hash >> 9) % eyeColors.length],
-    eyebrows: eyebrows[(hash >> 11) % eyebrows.length],
-    mouth: mouths[(hash >> 13) % mouths.length],
-    facialHair: facialHairs[(hash >> 15) % facialHairs.length],
-    headwear: headwears[(hash >> 17) % headwears.length],
-    headwearColor: headwearColors[(hash >> 19) % headwearColors.length],
-    glasses: glassesList[(hash >> 21) % glassesList.length],
-    glassesColor: glassesColors[(hash >> 23) % glassesColors.length],
-    accessory: accessories[(hash >> 25) % accessories.length],
+    eyebrows: expr.eyebrows,
+    mouth: expr.mouth,
+    facialHair: facialHairs[(hash >> 12) % facialHairs.length],
+    headwear: headwears[(hash >> 14) % headwears.length],
+    headwearColor: headwearColors[(hash >> 16) % headwearColors.length],
+    glasses: glassesList[(hash >> 18) % glassesList.length],
+    glassesColor: glassesColors[(hash >> 20) % glassesColors.length],
+    accessory: accessories[(hash >> 22) % accessories.length],
     shirtColor: shirtColors[(hash >> 26) % shirtColors.length],
     background: selectedBg,
     bgColor: bgPalette.base,
@@ -299,7 +270,7 @@ export function pixelAvatarToSvgMarkup(config: PixelAvatarConfig): string {
     jawMarkup = `<rect x="8" y="22" width="16" height="2" fill="${outline}"/><rect x="9" y="22" width="14" height="1" fill="${skin.base}"/><rect x="10" y="23" width="12" height="2" fill="${outline}"/><rect x="11" y="23" width="10" height="1" fill="${skin.shadow}"/><rect x="12" y="24" width="8" height="1" fill="${outline}"/>`;
   }
 
-  const headMarkup = `<rect x="4" y="13" width="3" height="6" fill="${outline}"/><rect x="5" y="14" width="2" height="4" fill="${skin.base}"/><rect x="5" y="15" width="1" height="2" fill="${skin.shadow}"/><rect x="25" y="13" width="3" height="6" fill="${outline}"/><rect x="25" y="14" width="2" height="4" fill="${skin.base}"/><rect x="26" y="15" width="1" height="2" fill="${skin.shadow}"/><rect x="6" y="8" width="20" height="15" fill="${outline}"/><rect x="7" y="8" width="18" height="14" fill="${skin.base}"/>${jawMarkup}<rect x="15" y="13" width="1" height="1" fill="${skin.shadow}"/><rect x="14" y="16" width="1" height="1" fill="${skin.shadow}"/>`;
+  const headMarkup = `<rect x="4" y="13" width="3" height="6" fill="${outline}"/><rect x="5" y="14" width="2" height="4" fill="${skin.base}"/><rect x="5" y="15" width="1" height="2" fill="${skin.shadow}"/><rect x="25" y="13" width="3" height="6" fill="${outline}"/><rect x="25" y="14" width="2" height="4" fill="${skin.base}"/><rect x="26" y="15" width="1" height="2" fill="${skin.shadow}"/><rect x="6" y="8" width="20" height="15" fill="${outline}"/><rect x="7" y="8" width="18" height="14" fill="${skin.base}"/>${jawMarkup}`;
 
   // Accents
   let accentMarkup = "";
@@ -307,8 +278,6 @@ export function pixelAvatarToSvgMarkup(config: PixelAvatarConfig): string {
     accentMarkup = `<rect x="8" y="17" width="3" height="1" fill="#d97757"/><rect x="21" y="17" width="3" height="1" fill="#d97757"/>`;
   } else if (config.accessory === "earring") {
     accentMarkup = `<rect x="4" y="17" width="2" height="2" fill="#f59e0b"/><rect x="4" y="17" width="1" height="1" fill="#fef08a"/><rect x="26" y="17" width="2" height="2" fill="#f59e0b"/><rect x="27" y="17" width="1" height="1" fill="#fef08a"/>`;
-  } else if (config.accessory === "freckles") {
-    accentMarkup = `<g fill="#92400e" opacity="0.85"><rect x="9" y="16" width="1" height="1"/><rect x="11" y="17" width="1" height="1"/><rect x="14" y="15" width="1" height="1"/><rect x="17" y="15" width="1" height="1"/><rect x="20" y="17" width="1" height="1"/><rect x="22" y="16" width="1" height="1"/></g>`;
   }
 
   // Eyebrows
@@ -346,8 +315,8 @@ export function pixelAvatarToSvgMarkup(config: PixelAvatarConfig): string {
 
   // Facial Hair
   let facialHairMarkup = "";
-  if (config.facialHair === "stubble") {
-    facialHairMarkup = `<g fill="${outline}" opacity="0.35"><rect x="8" y="18" width="2" height="3"/><rect x="22" y="18" width="2" height="3"/><rect x="10" y="20" width="12" height="1"/><rect x="10" y="22" width="12" height="2"/><rect x="12" y="24" width="8" height="1"/></g>`;
+  if (config.facialHair === "shaved" || config.facialHair === "stubble") {
+    facialHairMarkup = `<g fill="${outline}" opacity="0.35"><rect x="12" y="18" width="1" height="1"/><rect x="14" y="18" width="1" height="1"/><rect x="17" y="18" width="1" height="1"/><rect x="19" y="18" width="1" height="1"/><rect x="7" y="18" width="1" height="1"/><rect x="8" y="19" width="1" height="1"/><rect x="7" y="20" width="1" height="1"/><rect x="9" y="21" width="1" height="1"/><rect x="24" y="18" width="1" height="1"/><rect x="23" y="19" width="1" height="1"/><rect x="24" y="20" width="1" height="1"/><rect x="22" y="21" width="1" height="1"/><rect x="11" y="21" width="1" height="1"/><rect x="13" y="21" width="1" height="1"/><rect x="15" y="21" width="1" height="1"/><rect x="18" y="21" width="1" height="1"/><rect x="20" y="21" width="1" height="1"/><rect x="10" y="22" width="1" height="1"/><rect x="12" y="22" width="1" height="1"/><rect x="14" y="22" width="1" height="1"/><rect x="17" y="22" width="1" height="1"/><rect x="19" y="22" width="1" height="1"/><rect x="21" y="22" width="1" height="1"/><rect x="11" y="23" width="1" height="1"/><rect x="13" y="23" width="1" height="1"/><rect x="15" y="23" width="1" height="1"/><rect x="18" y="23" width="1" height="1"/><rect x="12" y="24" width="1" height="1"/><rect x="14" y="24" width="1" height="1"/><rect x="17" y="24" width="1" height="1"/></g>`;
   } else if (config.facialHair === "mustache") {
     facialHairMarkup = `<rect x="11" y="18" width="10" height="2" fill="${outline}"/><rect x="12" y="18" width="8" height="1" fill="${hair.base}"/><rect x="10" y="19" width="1" height="1" fill="${outline}"/><rect x="21" y="19" width="1" height="1" fill="${outline}"/>`;
   } else if (config.facialHair === "lightBeard") {
@@ -355,16 +324,16 @@ export function pixelAvatarToSvgMarkup(config: PixelAvatarConfig): string {
   } else if (config.facialHair === "beard") {
     let mouthSlot = "";
     if (config.mouth === "grin") {
-      mouthSlot = `<rect x="12" y="19" width="8" height="4" fill="${outline}"/><rect x="13" y="19" width="6" height="2" fill="#ffffff"/><rect x="14" y="21" width="4" height="1" fill="#dc2626"/>`;
+      mouthSlot = `<rect x="12" y="19" width="8" height="2" fill="${outline}"/><rect x="13" y="19" width="6" height="1" fill="#ffffff"/>`;
     } else if (config.mouth === "smirk") {
-      mouthSlot = `<rect x="13" y="20" width="7" height="2" fill="${outline}"/><rect x="13" y="20" width="5" height="1" fill="${skin.base}"/><rect x="17" y="19" width="2" height="1" fill="${outline}"/>`;
+      mouthSlot = `<rect x="13" y="19" width="6" height="2" fill="${outline}"/><rect x="14" y="19" width="4" height="1" fill="#dc2626"/>`;
     } else if (config.mouth === "smile") {
-      mouthSlot = `<rect x="12" y="20" width="8" height="2" fill="${outline}"/><rect x="13" y="20" width="6" height="1" fill="${skin.base}"/>`;
+      mouthSlot = `<rect x="13" y="19" width="6" height="2" fill="${outline}"/><rect x="14" y="19" width="4" height="1" fill="#dc2626"/>`;
     } else {
-      mouthSlot = `<rect x="13" y="20" width="6" height="2" fill="${outline}"/><rect x="13" y="20" width="5" height="1" fill="${skin.base}"/>`;
+      mouthSlot = `<rect x="13" y="19" width="6" height="1" fill="${outline}"/>`;
     }
 
-    facialHairMarkup = `<rect x="6" y="16" width="2" height="7" fill="${outline}"/><rect x="24" y="16" width="2" height="7" fill="${outline}"/><rect x="7" y="20" width="18" height="6" fill="${outline}"/><rect x="9" y="26" width="14" height="2" fill="${outline}"/><rect x="11" y="27" width="10" height="1" fill="${outline}"/><rect x="7" y="17" width="1" height="6" fill="${hair.base}"/><rect x="24" y="17" width="1" height="6" fill="${hair.base}"/><rect x="8" y="20" width="16" height="5" fill="${hair.base}"/><rect x="10" y="25" width="12" height="2" fill="${hair.base}"/><rect x="10" y="18" width="12" height="2" fill="${outline}"/><rect x="11" y="18" width="10" height="1" fill="${hair.base}" />${mouthSlot}`;
+    facialHairMarkup = `<rect x="6" y="16" width="2" height="6" fill="${outline}"/><rect x="7" y="17" width="1" height="5" fill="${hair.base}"/><rect x="24" y="16" width="2" height="6" fill="${outline}"/><rect x="24" y="17" width="1" height="5" fill="${hair.base}"/><rect x="7" y="21" width="18" height="4" fill="${outline}"/><rect x="8" y="21" width="16" height="3" fill="${hair.base}"/><rect x="9" y="24" width="14" height="2" fill="${outline}"/><rect x="10" y="24" width="12" height="1" fill="${hair.base}"/><rect x="11" y="25" width="10" height="1" fill="${outline}"/><rect x="10" y="18" width="12" height="2" fill="${outline}"/><rect x="11" y="18" width="10" height="1" fill="${hair.base}"/><rect x="10" y="19" width="1" height="1" fill="${outline}"/><rect x="21" y="19" width="1" height="1" fill="${outline}"/><rect x="12" y="19" width="8" height="2" fill="${skin.base}"/>${mouthSlot}`;
   }
 
   // Mouth (rendered if not beard)

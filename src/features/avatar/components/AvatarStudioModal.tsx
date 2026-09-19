@@ -244,6 +244,21 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
     }));
   };
 
+  const handleSelectExpression = (expr: (typeof expressionOptions)[number]) => {
+    const unlockInfo = checkUnlock("eyes", expr.eyes);
+    if (!unlockInfo.isUnlocked) {
+      setLockNotice(unlockInfo.desc || `Item locked: ${unlockInfo.badge}`);
+      setTimeout(() => setLockNotice(null), 3000);
+      return;
+    }
+    setConfig((prev) => ({
+      ...prev,
+      eyes: expr.eyes,
+      eyebrows: expr.eyebrows,
+      mouth: expr.mouth,
+    }));
+  };
+
   const handleRandomize = () => {
     setIsRolling(true);
     setTimeout(() => setIsRolling(false), 300);
@@ -272,81 +287,135 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
     setTimeout(() => setCopiedNotification(false), 2000);
   };
 
-  // Options Data
+  // Curated Mascot Options & Color Palettes (with graceful backwards-compatibility)
+  const curatedSkinTones: SkinTone[] = ["peach", "tan", "warmBrown", "deepBronze"];
+  const skinTonesToShow: SkinTone[] = [
+    ...curatedSkinTones,
+    ...(!curatedSkinTones.includes(config.skinTone) ? [config.skinTone] : []),
+  ];
+
+  const curatedEyeColors: EyeColor[] = ["dark", "oceanBlue", "emerald", "amber"];
+  const eyeColorsToShow: EyeColor[] = [
+    ...curatedEyeColors,
+    ...(!curatedEyeColors.includes(config.eyeColor) ? [config.eyeColor] : []),
+  ];
+
+  const curatedHairColors: HairColor[] = ["black", "brown", "golden", "fireRed", "silver"];
+  const hairColorsToShow: HairColor[] = [
+    ...curatedHairColors,
+    ...(!curatedHairColors.includes(config.hairColor) ? [config.hairColor] : []),
+  ];
+
+  const curatedHeadwearColors: HeadwearColor[] = ["red", "blue", "charcoal", "gold"];
+  const headwearColorsToShow: HeadwearColor[] = [
+    ...curatedHeadwearColors,
+    ...(!curatedHeadwearColors.includes(config.headwearColor) ? [config.headwearColor] : []),
+  ];
+
+  const curatedGlassesColors: GlassesColor[] = ["black", "neonCyan", "gold"];
+  const glassesColorsToShow: GlassesColor[] = [
+    ...curatedGlassesColors,
+    ...(!curatedGlassesColors.includes(config.glassesColor) ? [config.glassesColor] : []),
+  ];
+
   const headShapeOptions: { id: HeadShape; label: string }[] = [
     { id: "classic", label: "Classic" },
     { id: "round", label: "Round" },
-    { id: "square", label: "Square" },
+    ...(config.headShape === "square" ? [{ id: "square" as HeadShape, label: "Square" }] : []),
   ];
 
   const accessoryOptions: { id: FaceAccessory; label: string }[] = [
     { id: "none", label: "None" },
     { id: "blush", label: "Blush" },
     { id: "earring", label: "Earring" },
-    { id: "freckles", label: "Freckles" },
   ];
 
-  const eyeOptions: { id: EyeExpression; label: string }[] = [
-    { id: "trainer", label: "Keen" },
-    { id: "focused", label: "Focus" },
-    { id: "happy", label: "Happy" },
-    { id: "cool", label: "Lidded" },
-    { id: "wink", label: "Wink" },
+  const expressionOptions = [
+    {
+      id: "confident",
+      label: "Confident",
+      eyes: "trainer" as EyeExpression,
+      eyebrows: "neutral" as EyebrowStyle,
+      mouth: "smile" as MouthExpression,
+    },
+    {
+      id: "joyful",
+      label: "Joyful",
+      eyes: "happy" as EyeExpression,
+      eyebrows: "soft" as EyebrowStyle,
+      mouth: "grin" as MouthExpression,
+    },
+    {
+      id: "chill",
+      label: "Chill",
+      eyes: "cool" as EyeExpression,
+      eyebrows: "soft" as EyebrowStyle,
+      mouth: "smile" as MouthExpression,
+    },
+    {
+      id: "focused",
+      label: "Focused",
+      eyes: "focused" as EyeExpression,
+      eyebrows: "intense" as EyebrowStyle,
+      mouth: "neutral" as MouthExpression,
+    },
+    {
+      id: "playful",
+      label: "Playful",
+      eyes: "wink" as EyeExpression,
+      eyebrows: "soft" as EyebrowStyle,
+      mouth: "smirk" as MouthExpression,
+    },
   ];
 
-  const eyebrowOptions: { id: EyebrowStyle; label: string }[] = [
-    { id: "neutral", label: "Neutral" },
-    { id: "intense", label: "Intense" },
-    { id: "raised", label: "Raised" },
-    { id: "soft", label: "Soft" },
-  ];
-
-  const mouthOptions: { id: MouthExpression; label: string }[] = [
-    { id: "smile", label: "Smile" },
-    { id: "smirk", label: "Smirk" },
-    { id: "grin", label: "Grin" },
-    { id: "neutral", label: "Neutral" },
-  ];
+  const currentExpressionId =
+    expressionOptions.find(
+      (opt) => opt.eyes === config.eyes && opt.mouth === config.mouth,
+    )?.id ||
+    expressionOptions.find((opt) => opt.eyes === config.eyes)?.id ||
+    "confident";
 
   const hairOptions: { id: HairStyle; label: string }[] = [
     { id: "trainer", label: "Classic" },
     { id: "spiky", label: "Spiky" },
-    { id: "messy", label: "Tousled" },
-    { id: "sidePart", label: "Side Part" },
     { id: "curly", label: "Curls" },
-    { id: "buzz", label: "Buzz" },
+    { id: "sidePart", label: "Side Part" },
+    ...(config.hairStyle === "messy" ? [{ id: "messy" as HairStyle, label: "Tousled" }] : []),
+    ...(config.hairStyle === "buzz" ? [{ id: "buzz" as HairStyle, label: "Buzz" }] : []),
   ];
 
   const facialHairOptions: { id: FacialHair; label: string }[] = [
     { id: "none", label: "Clean" },
-    { id: "stubble", label: "Stubble" },
+    { id: "shaved", label: "Shaved" },
     { id: "mustache", label: "Mustache" },
-    { id: "lightBeard", label: "Light Beard" },
     { id: "beard", label: "Beard" },
+    ...(config.facialHair === "stubble" ? [{ id: "stubble" as FacialHair, label: "Stubble" }] : []),
+    ...(config.facialHair === "lightBeard" ? [{ id: "lightBeard" as FacialHair, label: "Light Beard" }] : []),
   ];
 
   const headwearOptions: { id: Headwear; label: string }[] = [
     { id: "none", label: "None" },
     { id: "trainerCap", label: "Cap" },
-    { id: "beanie", label: "Beanie" },
     { id: "headphones", label: "Headset" },
-    { id: "bandana", label: "Bandana" },
+    { id: "beanie", label: "Beanie" },
+    ...(config.headwear === "bandana" ? [{ id: "bandana" as Headwear, label: "Bandana" }] : []),
   ];
 
   const glassesOptions: { id: Glasses; label: string }[] = [
     { id: "none", label: "None" },
     { id: "pixelShades", label: "Shades" },
-    { id: "retroRound", label: "Round" },
     { id: "vrVisor", label: "Visor" },
+    ...(config.glasses === "retroRound" ? [{ id: "retroRound" as Glasses, label: "Round" }] : []),
   ];
 
   const backgroundOptions: { id: BackgroundPattern; label: string }[] = [
     { id: "ocean", label: "Ocean" },
     { id: "emerald", label: "Emerald" },
     { id: "sunset", label: "Sunset" },
-    { id: "purple", label: "Purple" },
     { id: "dark", label: "Midnight" },
-    { id: "slate", label: "Slate" },
+    { id: "none", label: "None" },
+    ...(config.background === "purple" ? [{ id: "purple" as BackgroundPattern, label: "Purple" }] : []),
+    ...(config.background === "slate" ? [{ id: "slate" as BackgroundPattern, label: "Slate" }] : []),
   ];
 
   const auraOptions: { id: AuraEffect; label: string }[] = [
@@ -354,11 +423,15 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
     { id: "sparkles", label: "Sparkles" },
   ];
 
-  const shirtOptions: { id: ShirtColor; label: string }[] = (
-    Object.keys(SHIRT_PALETTES) as ShirtColor[]
-  ).map((key) => ({
+  const curatedShirtColors: ShirtColor[] = ["navy", "crimson", "charcoal", "emerald", "amber", "white"];
+  const shirtColorsToShow: ShirtColor[] = [
+    ...curatedShirtColors,
+    ...(config.shirtColor && !curatedShirtColors.includes(config.shirtColor) ? [config.shirtColor] : []),
+  ];
+
+  const shirtOptions: { id: ShirtColor; label: string }[] = shirtColorsToShow.map((key) => ({
     id: key,
-    label: SHIRT_PALETTES[key].label,
+    label: SHIRT_PALETTES[key]?.label || key,
   }));
 
   const studioTabs = [
@@ -498,9 +571,8 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      {(Object.keys(SKIN_PALETTES) as SkinTone[]).map(
-                        (skinKey) => {
-                          const pal = SKIN_PALETTES[skinKey];
+                      {skinTonesToShow.map((skinKey) => {
+                        const pal = SKIN_PALETTES[skinKey];
                           const isSelected = config.skinTone === skinKey;
                           const unlockInfo = checkUnlock("skinTone", skinKey);
                           return (
@@ -657,18 +729,18 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                 </div>
               )}
 
-              {/* TAB 2: EXPRESSIONS & EYES */}
+              {/* TAB 2: UNIFIED EXPRESSIONS & EYE COLOR */}
               {activeTab === "expression" && (
                 <div className="flex flex-col gap-3.5">
-                  {/* Eye Expressions */}
+                  {/* Unified Mascot Expressions */}
                   <div className="flex flex-col gap-1.5">
                     <label className="text-xs font-semibold text-ui-text-heading">
-                      Eye Expression
+                      Expression
                     </label>
                     <div className="flex flex-wrap gap-2">
-                      {eyeOptions.map((opt) => {
-                        const isSelected = config.eyes === opt.id;
-                        const unlockInfo = checkUnlock("eyes", opt.id);
+                      {expressionOptions.map((opt) => {
+                        const isSelected = currentExpressionId === opt.id;
+                        const unlockInfo = checkUnlock("eyes", opt.eyes);
                         return (
                           <OptionTile
                             key={opt.id}
@@ -676,14 +748,15 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                             isSelected={isSelected}
                             isUnlocked={unlockInfo.isUnlocked}
                             unlockBadge={unlockInfo.badge}
-                            onClick={() =>
-                              handleSelectOption("eyes", opt.id, "eyes", opt.id)
-                            }
+                            onClick={() => handleSelectExpression(opt)}
                           >
                             <PixelAvatarSvg
                               config={{
                                 ...config,
-                                eyes: opt.id,
+                                eyes: opt.eyes,
+                                eyebrows: opt.eyebrows,
+                                mouth: opt.mouth,
+                                facialHair: "none",
                                 glasses: "none",
                                 headwear: "none",
                                 aura: "none",
@@ -707,7 +780,7 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      {(Object.keys(EYE_PALETTES) as EyeColor[]).map((eyeKey) => {
+                      {eyeColorsToShow.map((eyeKey) => {
                         const pal = EYE_PALETTES[eyeKey];
                         const isSelected = config.eyeColor === eyeKey;
                         const unlockInfo = checkUnlock("eyeColor", eyeKey);
@@ -737,87 +810,6 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                               </div>
                             )}
                           </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Eyebrows */}
-                  <div className="flex flex-col gap-1.5 pt-3 border-t border-ui-border">
-                    <label className="text-xs font-semibold text-ui-text-heading">
-                      Eyebrows
-                    </label>
-                    <div className="flex flex-wrap gap-2">
-                      {eyebrowOptions.map((opt) => {
-                        const isSelected = config.eyebrows === opt.id;
-                        const unlockInfo = checkUnlock("eyebrows", opt.id);
-                        return (
-                          <OptionTile
-                            key={opt.id}
-                            label={opt.label}
-                            isSelected={isSelected}
-                            isUnlocked={unlockInfo.isUnlocked}
-                            unlockBadge={unlockInfo.badge}
-                            onClick={() =>
-                              handleSelectOption(
-                                "eyebrows",
-                                opt.id,
-                                "eyebrows",
-                                opt.id,
-                              )
-                            }
-                          >
-                            <PixelAvatarSvg
-                              config={{
-                                ...config,
-                                eyebrows: opt.id,
-                                headwear: "none",
-                                aura: "none",
-                              }}
-                              size={32}
-                            />
-                          </OptionTile>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Mouth Expression */}
-                  <div className="flex flex-col gap-1.5 pt-3 border-t border-ui-border">
-                    <label className="text-xs font-semibold text-ui-text-heading">
-                      Mouth Expression
-                    </label>
-                    <div className="flex flex-wrap gap-2">
-                      {mouthOptions.map((opt) => {
-                        const isSelected = config.mouth === opt.id;
-                        const unlockInfo = checkUnlock("mouth", opt.id);
-                        return (
-                          <OptionTile
-                            key={opt.id}
-                            label={opt.label}
-                            isSelected={isSelected}
-                            isUnlocked={unlockInfo.isUnlocked}
-                            unlockBadge={unlockInfo.badge}
-                            onClick={() =>
-                              handleSelectOption(
-                                "mouth",
-                                opt.id,
-                                "mouth",
-                                opt.id,
-                              )
-                            }
-                          >
-                            <PixelAvatarSvg
-                              config={{
-                                ...config,
-                                mouth: opt.id,
-                                facialHair: "none",
-                                headwear: "none",
-                                aura: "none",
-                              }}
-                              size={32}
-                            />
-                          </OptionTile>
                         );
                       })}
                     </div>
@@ -879,9 +871,8 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      {(Object.keys(HAIR_PALETTES) as HairColor[]).map(
-                        (hairKey) => {
-                          const pal = HAIR_PALETTES[hairKey];
+                      {hairColorsToShow.map((hairKey) => {
+                        const pal = HAIR_PALETTES[hairKey];
                           const isSelected = config.hairColor === hairKey;
                           const unlockInfo = checkUnlock("hairColor", hairKey);
                           return (
@@ -972,9 +963,7 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                         </span>
                       </div>
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        {(
-                          Object.keys(HEADWEAR_PALETTES) as HeadwearColor[]
-                        ).map((hwKey) => {
+                        {headwearColorsToShow.map((hwKey) => {
                           const pal = HEADWEAR_PALETTES[hwKey];
                           const isSelected = config.headwearColor === hwKey;
                           const unlockInfo = checkUnlock("headwearColor", hwKey);
@@ -1062,9 +1051,8 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                         </span>
                       </div>
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        {(Object.keys(GLASSES_PALETTES) as GlassesColor[]).map(
-                          (gKey) => {
-                            const pal = GLASSES_PALETTES[gKey];
+                        {glassesColorsToShow.map((gKey) => {
+                          const pal = GLASSES_PALETTES[gKey];
                             const isSelected = config.glassesColor === gKey;
                             const unlockInfo = checkUnlock("glassesColor", gKey);
                             return (
@@ -1192,13 +1180,19 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                               )
                             }
                           >
-                            <div
-                              className="w-5 h-5 rounded-full border border-white/20 shadow-xs"
-                              style={{
-                                backgroundColor:
-                                  BACKGROUND_PALETTES[opt.id]?.base || "#27272a",
-                              }}
-                            />
+                            {opt.id === "none" ? (
+                              <div className="w-5 h-5 rounded-full border border-white/20 shadow-xs flex items-center justify-center bg-zinc-800 text-zinc-400 text-[10px] font-bold">
+                                ✕
+                              </div>
+                            ) : (
+                              <div
+                                className="w-5 h-5 rounded-full border border-white/20 shadow-xs"
+                                style={{
+                                  backgroundColor:
+                                    BACKGROUND_PALETTES[opt.id]?.base || "#27272a",
+                                }}
+                              />
+                            )}
                           </OptionTile>
                         );
                       })}

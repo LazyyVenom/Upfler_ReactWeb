@@ -47,7 +47,7 @@ export type MouthExpression =
   | "grin"
   | "neutral";
 
-export type FacialHair = "none" | "stubble" | "mustache" | "lightBeard" | "beard";
+export type FacialHair = "none" | "shaved" | "mustache" | "beard" | "stubble" | "lightBeard";
 
 export type Headwear =
   | "none"

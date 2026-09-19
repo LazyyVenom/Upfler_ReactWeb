@@ -126,10 +126,6 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
 
         {/* Jaw & Chin */}
         {renderJawAndChin()}
-
-        {/* Nose & Detail Dots */}
-        <rect x="15" y="13" width="1" height="1" fill={skin.shadow} />
-        <rect x="14" y="16" width="1" height="1" fill={skin.shadow} />
       </g>
     );
   };
@@ -154,16 +150,6 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
           </g>
         );
       case "freckles":
-        return (
-          <g fill="#92400e" opacity="0.85">
-            <rect x="9" y="16" width="1" height="1" />
-            <rect x="11" y="17" width="1" height="1" />
-            <rect x="14" y="15" width="1" height="1" />
-            <rect x="17" y="15" width="1" height="1" />
-            <rect x="20" y="17" width="1" height="1" />
-            <rect x="22" y="16" width="1" height="1" />
-          </g>
-        );
       default:
         return null;
     }
@@ -305,14 +291,50 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
   // 5. FACIAL HAIR (Chunky Retro Wrap)
   const renderFacialHair = () => {
     switch (config.facialHair) {
+      case "shaved":
       case "stubble":
         return (
           <g fill={outline} opacity="0.35">
-            <rect x="8" y="18" width="2" height="3" />
-            <rect x="22" y="18" width="2" height="3" />
-            <rect x="10" y="20" width="12" height="1" />
-            <rect x="10" y="22" width="12" height="2" />
-            <rect x="12" y="24" width="8" height="1" />
+            {/* Upper lip */}
+            <rect x="12" y="18" width="1" height="1" />
+            <rect x="14" y="18" width="1" height="1" />
+            <rect x="17" y="18" width="1" height="1" />
+            <rect x="19" y="18" width="1" height="1" />
+
+            {/* Left jaw/sideburn */}
+            <rect x="7" y="18" width="1" height="1" />
+            <rect x="8" y="19" width="1" height="1" />
+            <rect x="7" y="20" width="1" height="1" />
+            <rect x="9" y="21" width="1" height="1" />
+
+            {/* Right jaw/sideburn */}
+            <rect x="24" y="18" width="1" height="1" />
+            <rect x="23" y="19" width="1" height="1" />
+            <rect x="24" y="20" width="1" height="1" />
+            <rect x="22" y="21" width="1" height="1" />
+
+            {/* Chin & lower jawline */}
+            <rect x="11" y="21" width="1" height="1" />
+            <rect x="13" y="21" width="1" height="1" />
+            <rect x="15" y="21" width="1" height="1" />
+            <rect x="18" y="21" width="1" height="1" />
+            <rect x="20" y="21" width="1" height="1" />
+
+            <rect x="10" y="22" width="1" height="1" />
+            <rect x="12" y="22" width="1" height="1" />
+            <rect x="14" y="22" width="1" height="1" />
+            <rect x="17" y="22" width="1" height="1" />
+            <rect x="19" y="22" width="1" height="1" />
+            <rect x="21" y="22" width="1" height="1" />
+
+            <rect x="11" y="23" width="1" height="1" />
+            <rect x="13" y="23" width="1" height="1" />
+            <rect x="15" y="23" width="1" height="1" />
+            <rect x="18" y="23" width="1" height="1" />
+
+            <rect x="12" y="24" width="1" height="1" />
+            <rect x="14" y="24" width="1" height="1" />
+            <rect x="17" y="24" width="1" height="1" />
           </g>
         );
       case "mustache":
@@ -353,32 +375,29 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
             case "grin":
               return (
                 <g>
-                  <rect x="12" y="19" width="8" height="4" fill={outline} />
-                  <rect x="13" y="19" width="6" height="2" fill="#ffffff" />
-                  <rect x="14" y="21" width="4" height="1" fill="#dc2626" />
+                  <rect x="12" y="19" width="8" height="2" fill={outline} />
+                  <rect x="13" y="19" width="6" height="1" fill="#ffffff" />
                 </g>
               );
             case "smirk":
               return (
                 <g>
-                  <rect x="13" y="20" width="7" height="2" fill={outline} />
-                  <rect x="13" y="20" width="5" height="1" fill={skin.base} />
-                  <rect x="17" y="19" width="2" height="1" fill={outline} />
+                  <rect x="13" y="19" width="6" height="2" fill={outline} />
+                  <rect x="14" y="19" width="4" height="1" fill="#dc2626" />
                 </g>
               );
             case "smile":
               return (
                 <g>
-                  <rect x="12" y="20" width="8" height="2" fill={outline} />
-                  <rect x="13" y="20" width="6" height="1" fill={skin.base} />
+                  <rect x="13" y="19" width="6" height="2" fill={outline} />
+                  <rect x="14" y="19" width="4" height="1" fill="#dc2626" />
                 </g>
               );
             case "neutral":
             default:
               return (
                 <g>
-                  <rect x="13" y="20" width="6" height="2" fill={outline} />
-                  <rect x="13" y="20" width="5" height="1" fill={skin.base} />
+                  <rect x="13" y="19" width="6" height="1" fill={outline} />
                 </g>
               );
           }
@@ -386,20 +405,27 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
 
         return (
           <g>
-            {/* Full Wrap Beard matching reference image */}
-            <rect x="6" y="16" width="2" height="7" fill={outline} />
-            <rect x="24" y="16" width="2" height="7" fill={outline} />
-            <rect x="7" y="20" width="18" height="6" fill={outline} />
-            <rect x="9" y="26" width="14" height="2" fill={outline} />
-            <rect x="11" y="27" width="10" height="1" fill={outline} />
+            {/* Sideburns */}
+            <rect x="6" y="16" width="2" height="6" fill={outline} />
+            <rect x="7" y="17" width="1" height="5" fill={hair.base} />
+            <rect x="24" y="16" width="2" height="6" fill={outline} />
+            <rect x="24" y="17" width="1" height="5" fill={hair.base} />
 
-            <rect x="7" y="17" width="1" height="6" fill={hair.base} />
-            <rect x="24" y="17" width="1" height="6" fill={hair.base} />
-            <rect x="8" y="20" width="16" height="5" fill={hair.base} />
-            <rect x="10" y="25" width="12" height="2" fill={hair.base} />
+            {/* Chin beard base */}
+            <rect x="7" y="21" width="18" height="4" fill={outline} />
+            <rect x="8" y="21" width="16" height="3" fill={hair.base} />
+            <rect x="9" y="24" width="14" height="2" fill={outline} />
+            <rect x="10" y="24" width="12" height="1" fill={hair.base} />
+            <rect x="11" y="25" width="10" height="1" fill={outline} />
 
+            {/* Mustache */}
             <rect x="10" y="18" width="12" height="2" fill={outline} />
             <rect x="11" y="18" width="10" height="1" fill={hair.base} />
+            <rect x="10" y="19" width="1" height="1" fill={outline} />
+            <rect x="21" y="19" width="1" height="1" fill={outline} />
+
+            {/* Skin Cutout behind mouth */}
+            <rect x="12" y="19" width="8" height="2" fill={skin.base} />
 
             {/* Dynamic Mouth Open Slot in Beard */}
             {renderBeardMouthSlot()}
