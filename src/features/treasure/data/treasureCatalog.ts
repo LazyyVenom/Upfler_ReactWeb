@@ -150,15 +150,15 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     avatarPreviewConfig: { accessory: "earring" },
   },
   {
-    id: "skin_accessory_freckles",
-    name: "Sunlit Freckles",
+    id: "skin_facialhair_lightBeard",
+    name: "Designer Trim Light Beard",
     category: "skin",
-    slot: "accessory",
-    targetValue: "freckles",
+    slot: "facialHair",
+    targetValue: "lightBeard",
     requiredCount: REQUIRED_CARDS_PER_UNLOCK,
-    description: "Charming sun-kissed freckle pixels across both cheeks.",
+    description: "Cleanly contoured designer stubble beard that hugs the jawline.",
     colorAccent: "#06b6d4",
-    avatarPreviewConfig: { accessory: "freckles" },
+    avatarPreviewConfig: { facialHair: "lightBeard" },
   },
 
   // --- Glasses & Cyber Visors ---
@@ -452,15 +452,15 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
 
   // --- Skin Tone & Backdrops ---
   {
-    id: "skin_skintone_paleGhost",
-    name: "Mystic Slate Spirit Tone",
+    id: "skin_skintone_deepBronze",
+    name: "Radiant Deep Bronze Tone",
     category: "skin",
     slot: "skinTone",
-    targetValue: "paleGhost",
+    targetValue: "deepBronze",
     requiredCount: REQUIRED_CARDS_PER_UNLOCK,
-    description: "Ethereal mystical slate-silver skin tone of astral travellers.",
+    description: "Warm, radiant rich bronze skin tone with polished highlights.",
     colorAccent: "#06b6d4",
-    avatarPreviewConfig: { skinTone: "paleGhost" },
+    avatarPreviewConfig: { skinTone: "deepBronze" },
   },
   {
     id: "skin_bg_purple",

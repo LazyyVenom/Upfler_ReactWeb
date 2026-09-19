@@ -3,8 +3,7 @@ export type SkinTone =
   | "light"
   | "tan"
   | "warmBrown"
-  | "deepBronze"
-  | "paleGhost";
+  | "deepBronze";
 
 export type HeadShape = "classic" | "round" | "square";
 
@@ -74,8 +73,7 @@ export type GlassesColor = "black" | "gold" | "neonCyan" | "silver";
 export type FaceAccessory =
   | "none"
   | "blush"
-  | "earring"
-  | "freckles";
+  | "earring";
 
 export type AvatarDisplayMode = "standalone" | "framed";
 

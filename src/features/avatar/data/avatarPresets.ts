@@ -43,12 +43,6 @@ export const SKIN_PALETTES: Record<
     highlight: "#fff3e3",
     label: "Light",
   },
-  paleGhost: {
-    base: "#e3e8f0",
-    shadow: "#b4bfd2",
-    highlight: "#f4f6fa",
-    label: "Mystic Slate",
-  },
 };
 
 export const HAIR_PALETTES: Record<

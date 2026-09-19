@@ -161,7 +161,6 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
           </g>
         );
       }
-      case "freckles":
       default:
         return null;
     }

@@ -294,13 +294,13 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
     ...(!curatedSkinTones.includes(config.skinTone) ? [config.skinTone] : []),
   ];
 
-  const curatedEyeColors: EyeColor[] = ["dark", "oceanBlue", "emerald", "amber"];
+  const curatedEyeColors: EyeColor[] = ["dark", "oceanBlue", "emerald", "amber", "crimson"];
   const eyeColorsToShow: EyeColor[] = [
     ...curatedEyeColors,
     ...(!curatedEyeColors.includes(config.eyeColor) ? [config.eyeColor] : []),
   ];
 
-  const curatedHairColors: HairColor[] = ["black", "brown", "golden", "fireRed", "silver"];
+  const curatedHairColors: HairColor[] = ["black", "brown", "golden", "fireRed", "silver", "emerald"];
   const hairColorsToShow: HairColor[] = [
     ...curatedHairColors,
     ...(!curatedHairColors.includes(config.hairColor) ? [config.hairColor] : []),
