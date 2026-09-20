@@ -43,7 +43,7 @@ export const CardItem = forwardRef<HTMLElement, CardItemProps>(
     if (variant === "completed") {
       variantClasses = "border-ui-border/60 bg-ui-surface/40 hover:border-ui-border-bold";
     } else if (variant === "highlighted") {
-      variantClasses = "border-ui-accent ring-1 ring-ui-accent/40 bg-ui-surface";
+      variantClasses = "border-ui-accent/35 bg-ui-accent/[0.03] hover:border-ui-accent/50";
     }
 
     const baseClasses = `w-full rounded-xl border transition-all duration-200 group shadow-2xs ${SIZE_CLASSES[size]} ${variantClasses} ${className}`;

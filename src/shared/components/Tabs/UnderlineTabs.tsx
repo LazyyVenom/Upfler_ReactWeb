@@ -43,10 +43,10 @@ export function UnderlineTabs<T extends string = string>({
             <span>{tab.label}</span>
             {typeof tab.count === "number" && (
               <span
-                className={`text-xs leading-none px-2 py-0.5 rounded-full font-semibold border transition-colors ${
+                className={`text-[11px] leading-none px-1.5 py-0.5 rounded-full font-semibold border transition-colors tabular-nums ${
                   isActive
-                    ? "bg-ui-bold border-ui-bold text-ui-text-inverse"
-                    : "bg-ui-surface border-ui-border text-ui-text-muted"
+                    ? "bg-ui-accent/15 border-ui-accent/30 text-ui-accent"
+                    : "bg-ui-surface-overlay/60 border-ui-border/70 text-ui-text-muted"
                 }`}
               >
                 {tab.count}

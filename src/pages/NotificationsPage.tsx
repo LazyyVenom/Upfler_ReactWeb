@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
-import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
+import { CardItem, RightSideWrapper } from "@/shared/components";
 import UserAvatar from "@/features/avatar/components/UserAvatar";
 import { Button } from "@/shared/components/Button";
 import UnderlineTabs, { type TabItem } from "@/shared/components/Tabs/UnderlineTabs";
@@ -17,7 +17,6 @@ import {
   FaMoon,
   FaClock,
   FaCheckDouble,
-  FaCircle,
 } from "react-icons/fa";
 
 type NotificationCategory = "all" | "unread" | "streaks" | "social" | "system";
@@ -183,16 +182,16 @@ function NotificationsMainSection() {
   const getNotificationIcon = (type: AppNotification["iconType"]) => {
     switch (type) {
       case "streak":
-        return <IoFlame className="text-ui-warning" size={11} />;
+        return <IoFlame className="text-amber-500" size={12} />;
       case "comment":
-        return <FaCommentAlt className="text-ui-info" size={10} />;
+        return <FaCommentAlt className="text-ui-accent" size={10} />;
       case "trophy":
-        return <FaTrophy className="text-ui-accent" size={10} />;
+        return <FaTrophy className="text-ui-accent" size={11} />;
       case "follow":
-        return <FaUserPlus className="text-ui-success" size={10} />;
+        return <FaUserPlus className="text-ui-success" size={11} />;
       case "system":
       default:
-        return <FaBell className="text-ui-text-muted" size={10} />;
+        return <FaBell className="text-ui-text-muted" size={11} />;
     }
   };
 
@@ -203,7 +202,7 @@ function NotificationsMainSection() {
         title="Notifications"
         badge={
           unreadCount > 0 ? (
-            <Badge variant="accent" pill size="sm">
+            <Badge variant="accent-subtle" pill size="sm">
               {unreadCount} new
             </Badge>
           ) : undefined
@@ -213,7 +212,7 @@ function NotificationsMainSection() {
             <Button
               size="xs"
               variant="outline"
-              icon={<FaCheckDouble size={11} className="text-ui-accent" />}
+              icon={<FaCheckDouble size={10} className="text-ui-accent" />}
               onClick={markAllAsRead}
             >
               Mark all read
@@ -234,77 +233,71 @@ function NotificationsMainSection() {
       {filteredNotifications.length > 0 ? (
         <div className="flex flex-col gap-1.5">
           {filteredNotifications.map((item) => (
-            <div
+            <CardItem
               key={item.id}
+              variant={item.isRead ? "completed" : "default"}
               onClick={() => toggleReadStatus(item.id)}
-              className={`py-2 px-3 sm:py-2.5 sm:px-3.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 group shadow-2xs relative overflow-hidden ${
-                item.isRead
-                  ? "border-ui-border bg-ui-surface-raised hover:border-ui-border-bold"
-                  : "border-ui-accent/40 bg-ui-accent/5 hover:border-ui-accent"
-              }`}
+              className="flex items-center justify-between gap-3 cursor-pointer"
             >
-              {/* Unread indicator bar */}
-              {!item.isRead && (
-                <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-ui-accent" />
-              )}
-
               {/* Left: Avatar or Icon Badge */}
               <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                <div className="relative shrink-0">
-                  {item.user ? (
+                {item.user ? (
+                  <div className="relative shrink-0">
                     <UserAvatar
                       username={item.user.username}
                       name={item.user.name}
                       src={item.user.avatarUrl}
-                      size="sm"
+                      size={32}
                     />
-                  ) : (
-                    <div className="w-8 h-8 rounded-full bg-ui-surface border border-ui-border flex items-center justify-center text-sm shadow-2xs">
+                    <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-ui-surface border border-ui-border flex items-center justify-center shadow-2xs">
                       {getNotificationIcon(item.iconType)}
-                    </div>
-                  )}
-                  <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-ui-surface border border-ui-border flex items-center justify-center shadow-2xs">
+                    </span>
+                  </div>
+                ) : (
+                  <div className="w-8 h-8 rounded-lg bg-ui-surface-overlay/80 border border-ui-border/80 flex items-center justify-center shrink-0 shadow-2xs">
                     {getNotificationIcon(item.iconType)}
-                  </span>
-                </div>
+                  </div>
+                )}
 
                 {/* Center Content */}
                 <div className="flex flex-col min-w-0 flex-1 gap-0.5">
-                  <div className="flex items-center gap-2 flex-wrap">
+                  <div className="flex items-center gap-1.5 min-w-0">
                     <span
-                      className={`text-xs sm:text-sm line-clamp-1 ${
+                      className={`text-xs truncate ${
                         item.isRead
-                          ? "font-medium text-ui-text-heading"
-                          : "font-bold text-ui-text"
+                          ? "font-medium text-ui-text-secondary"
+                          : "font-semibold text-ui-text group-hover:text-ui-accent transition-colors"
                       }`}
                     >
                       {item.title}
                     </span>
                     {!item.isRead && (
-                      <span className="text-ui-accent inline-flex items-center">
-                        <FaCircle size={5} />
-                      </span>
+                      <span
+                        className="w-1.5 h-1.5 rounded-full bg-ui-accent shrink-0"
+                        title="Unread"
+                      />
                     )}
-                    <span className="text-[11px] text-ui-text-faded">
+                    <span className="text-[11px] text-ui-text-muted shrink-0 ml-auto sm:ml-0 font-normal">
                       &bull; {item.timeAgo}
                     </span>
                   </div>
 
-                  <p className="text-xs text-ui-text-muted line-clamp-1 leading-snug">
+                  <p className="text-xs text-ui-text-muted truncate leading-relaxed">
                     {item.message}
                   </p>
                 </div>
               </div>
 
               {/* Right Action Links & Buttons */}
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex items-center gap-2 shrink-0 ml-1">
                 {item.link && (
                   <Link
                     to={item.link}
                     onClick={(e) => e.stopPropagation()}
-                    className="text-xs font-semibold text-ui-accent hover:underline hidden sm:inline-block mr-1"
+                    className="text-xs font-semibold text-ui-accent hover:underline hidden sm:inline-flex items-center gap-1"
                   >
-                    {item.actionText || "View"} &rarr;
+                    <span>{item.actionText || "View"}</span>
+                    <span className="text-[10px]">&rarr;</span>
                   </Link>
                 )}
 
@@ -312,29 +305,34 @@ function NotificationsMainSection() {
                   type="button"
                   title="Delete notification"
                   onClick={(e) => deleteNotification(item.id, e)}
-                  className="p-1.5 text-xs text-ui-text-muted hover:text-ui-danger hover:bg-ui-surface rounded-lg transition-colors cursor-pointer opacity-70 group-hover:opacity-100"
+                  className="p-1.5 text-ui-text-muted hover:text-ui-danger hover:bg-ui-surface-overlay/80 rounded-lg transition-all opacity-0 group-hover:opacity-100 cursor-pointer"
                 >
                   <FaTrash size={10} />
                 </button>
               </div>
-            </div>
+            </CardItem>
           ))}
         </div>
       ) : (
-        <div className="w-full rounded-2xl border border-ui-border bg-ui-surface-raised p-10 flex flex-col items-center justify-center text-center gap-2.5">
-          <div className="w-12 h-12 rounded-2xl bg-ui-surface border border-ui-border flex items-center justify-center text-xl text-ui-text-muted">
+        <div className="w-full rounded-xl border border-dashed border-ui-border/70 bg-ui-surface/40 p-8 flex flex-col items-center justify-center text-center gap-2">
+          <div className="w-9 h-9 rounded-xl bg-ui-accent/10 border border-ui-accent/20 flex items-center justify-center text-sm text-ui-accent shadow-2xs">
             <FaBell />
           </div>
           <div className="flex flex-col gap-0.5">
-            <h3 className="font-semibold text-sm text-ui-text-heading">
+            <h3 className="font-semibold text-xs text-ui-text-heading">
               No notifications in this tab
             </h3>
-            <p className="text-xs text-ui-text-muted max-w-sm">
+            <p className="text-[11px] text-ui-text-muted max-w-sm">
               You're completely caught up! We'll notify you when new activity occurs.
             </p>
           </div>
           {activeCategory !== "all" && (
-            <Button size="sm" onClick={() => setActiveCategory("all")}>
+            <Button
+              size="xs"
+              variant="outline"
+              onClick={() => setActiveCategory("all")}
+              className="mt-1"
+            >
               View All Notifications
             </Button>
           )}
@@ -350,121 +348,93 @@ function NotificationsRightSection() {
   const [dailyDigest, setDailyDigest] = useState(true);
   const [quietHours, setQuietHours] = useState(true);
 
+  const preferences = [
+    {
+      id: "streaks",
+      title: "Streak Protection",
+      desc: "Alert 2h before streak reset",
+      enabled: streakWarnings,
+      toggle: () => setStreakWarnings(!streakWarnings),
+      icon: <IoFlame className="text-amber-500" size={12} />,
+    },
+    {
+      id: "social",
+      title: "Social Cheers & Replies",
+      desc: "Comments on your daily logs",
+      enabled: socialMentions,
+      toggle: () => setSocialMentions(!socialMentions),
+      icon: <FaCommentAlt className="text-ui-accent" size={10} />,
+    },
+    {
+      id: "digest",
+      title: "Morning Briefing",
+      desc: "8:00 AM daily habits overview",
+      enabled: dailyDigest,
+      toggle: () => setDailyDigest(!dailyDigest),
+      icon: <FaClock className="text-ui-text-muted" size={11} />,
+    },
+    {
+      id: "quiet",
+      title: "Quiet Hours",
+      desc: "10:00 PM – 7:00 AM (Mute all)",
+      enabled: quietHours,
+      toggle: () => setQuietHours(!quietHours),
+      icon: <FaMoon className="text-ui-accent" size={11} />,
+    },
+  ];
+
+  const activeCount = preferences.filter((p) => p.enabled).length;
+
   return (
-    <div className="flex flex-col gap-4 w-full">
-      {/* Preferences Widget */}
-      <RightSideWrapper heading="Notification Preferences" maxHeight="none">
-        <div className="flex flex-col gap-3.5 text-xs w-full">
-          <div
-            className="flex items-center justify-between cursor-pointer"
-            onClick={() => setStreakWarnings(!streakWarnings)}
+    <RightSideWrapper
+      heading="Notification Preferences"
+      count={`${activeCount}/${preferences.length}`}
+      maxHeight="none"
+    >
+      <div className="flex flex-col gap-1.5 w-full">
+        {preferences.map((pref) => (
+          <CardItem
+            key={pref.id}
+            onClick={pref.toggle}
+            className="flex items-center justify-between gap-2.5 cursor-pointer"
           >
-            <div className="flex items-center gap-2">
-              <IoFlame className="text-ui-warning text-sm" />
-              <div className="flex flex-col">
-                <span className="font-semibold text-ui-text">Streak Protection</span>
-                <span className="text-[11px] text-ui-text-muted">
-                  Alert 2h before streak reset
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-7 h-7 rounded-lg bg-ui-surface-overlay/80 border border-ui-border/80 flex items-center justify-center shrink-0 shadow-2xs">
+                {pref.icon}
+              </div>
+              <div className="flex flex-col min-w-0">
+                <span className="text-xs font-semibold text-ui-text truncate">
+                  {pref.title}
+                </span>
+                <span className="text-[11px] text-ui-text-muted truncate">
+                  {pref.desc}
                 </span>
               </div>
             </div>
-            <button
-              type="button"
-              className={`w-9 h-5 flex items-center rounded-full p-0.5 transition-colors ${
-                streakWarnings ? "bg-ui-accent" : "bg-ui-surface border border-ui-border"
-              }`}
-            >
-              <div
-                className={`bg-ui-text-inverse w-4 h-4 rounded-full shadow-md transform transition-transform ${
-                  streakWarnings ? "translate-x-4" : "translate-x-0"
-                }`}
-              />
-            </button>
-          </div>
 
-          <div
-            className="flex items-center justify-between cursor-pointer border-t border-ui-border pt-3"
-            onClick={() => setSocialMentions(!socialMentions)}
-          >
-            <div className="flex items-center gap-2">
-              <FaCommentAlt className="text-ui-info text-sm" />
-              <div className="flex flex-col">
-                <span className="font-semibold text-ui-text">Social Cheers & Replies</span>
-                <span className="text-[11px] text-ui-text-muted">
-                  Comments on your daily logs
-                </span>
-              </div>
-            </div>
             <button
               type="button"
-              className={`w-9 h-5 flex items-center rounded-full p-0.5 transition-colors ${
-                socialMentions ? "bg-ui-accent" : "bg-ui-surface border border-ui-border"
+              aria-label={`Toggle ${pref.title}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                pref.toggle();
+              }}
+              className={`w-8 h-[18px] flex items-center rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${
+                pref.enabled
+                  ? "bg-ui-accent"
+                  : "bg-ui-surface-overlay/90 border border-ui-border"
               }`}
             >
               <div
-                className={`bg-ui-text-inverse w-4 h-4 rounded-full shadow-md transform transition-transform ${
-                  socialMentions ? "translate-x-4" : "translate-x-0"
+                className={`bg-white w-3.5 h-3.5 rounded-full shadow-2xs transform transition-transform ${
+                  pref.enabled ? "translate-x-3.5" : "translate-x-0"
                 }`}
               />
             </button>
-          </div>
-
-          <div
-            className="flex items-center justify-between cursor-pointer border-t border-ui-border pt-3"
-            onClick={() => setDailyDigest(!dailyDigest)}
-          >
-            <div className="flex items-center gap-2">
-              <FaClock className="text-ui-text-muted text-sm" />
-              <div className="flex flex-col">
-                <span className="font-semibold text-ui-text">Morning Briefing</span>
-                <span className="text-[11px] text-ui-text-muted">
-                  8:00 AM daily habits overview
-                </span>
-              </div>
-            </div>
-            <button
-              type="button"
-              className={`w-9 h-5 flex items-center rounded-full p-0.5 transition-colors ${
-                dailyDigest ? "bg-ui-accent" : "bg-ui-surface border border-ui-border"
-              }`}
-            >
-              <div
-                className={`bg-ui-text-inverse w-4 h-4 rounded-full shadow-md transform transition-transform ${
-                  dailyDigest ? "translate-x-4" : "translate-x-0"
-                }`}
-              />
-            </button>
-          </div>
-
-          <div
-            className="flex items-center justify-between cursor-pointer border-t border-ui-border pt-3"
-            onClick={() => setQuietHours(!quietHours)}
-          >
-            <div className="flex items-center gap-2">
-              <FaMoon className="text-ui-accent text-sm" />
-              <div className="flex flex-col">
-                <span className="font-semibold text-ui-text">Quiet Hours</span>
-                <span className="text-[11px] text-ui-text-muted">
-                  10:00 PM – 7:00 AM (Mute all)
-                </span>
-              </div>
-            </div>
-            <button
-              type="button"
-              className={`w-9 h-5 flex items-center rounded-full p-0.5 transition-colors ${
-                quietHours ? "bg-ui-accent" : "bg-ui-surface border border-ui-border"
-              }`}
-            >
-              <div
-                className={`bg-ui-text-inverse w-4 h-4 rounded-full shadow-md transform transition-transform ${
-                  quietHours ? "translate-x-4" : "translate-x-0"
-                }`}
-              />
-            </button>
-          </div>
-        </div>
-      </RightSideWrapper>
-    </div>
+          </CardItem>
+        ))}
+      </div>
+    </RightSideWrapper>
   );
 }
 

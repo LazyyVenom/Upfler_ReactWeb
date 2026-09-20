@@ -46,12 +46,12 @@ export const FollowButton: React.FC<FollowButtonProps> = ({
 
   return (
     <Button
-      variant="primary"
+      variant="secondary"
       size={size === "md" ? "md" : "xs"}
       isLoading={loading}
-      icon={<FaUserPlus size={11} />}
+      icon={<FaUserPlus size={11} className="text-ui-accent" />}
       onClick={handleClick}
-      className={`min-w-20 ${className}`}
+      className={`min-w-20 text-ui-text hover:text-ui-accent hover:border-ui-border-bold ${className}`}
     >
       {followsYou ? "Follow Back" : "Follow"}
     </Button>

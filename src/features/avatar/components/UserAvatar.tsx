@@ -8,6 +8,7 @@ export interface UserAvatarProps {
   name?: string;
   config?: PixelAvatarConfig;
   size?: number | "xs" | "sm" | "md" | "lg" | "xl";
+  shape?: "circle" | "squircle";
   className?: string;
   onClick?: () => void;
 }
@@ -53,11 +54,13 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
   name,
   config,
   size = "md",
+  shape = "circle",
   className = "",
   onClick,
 }) => {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const pixelSize = typeof size === "number" ? size : SIZE_MAP[size] || 40;
+  const shapeClass = shape === "squircle" ? "rounded-2xl" : "rounded-full";
 
   // Resolve the best avatar source:
   // 1. Explicit normalized src
@@ -97,7 +100,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
         minWidth: pixelSize,
         minHeight: pixelSize,
       }}
-      className={`relative inline-flex items-center justify-center font-bold text-xs select-none shrink-0 rounded-full overflow-hidden border border-ui-border-bold/40 shadow-xs bg-ui-card transition-transform ${
+      className={`relative inline-flex items-center justify-center font-bold text-xs select-none shrink-0 ${shapeClass} overflow-hidden border border-ui-border-bold/40 shadow-xs bg-ui-card transition-transform ${
         onClick ? "cursor-pointer hover:scale-105 hover:border-brand-primary/50" : ""
       } ${className}`}
     >

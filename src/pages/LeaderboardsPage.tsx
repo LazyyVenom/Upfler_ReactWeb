@@ -1,6 +1,6 @@
 import { useState } from "react";
 import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
-import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
+import { CardItem, RightSideWrapper } from "@/shared/components";
 import UserAvatar from "@/features/avatar/components/UserAvatar";
 import { FollowButton } from "@/shared/components/Button";
 import XpBar from "@/features/gamification/components/XpBar";
@@ -12,7 +12,6 @@ import {
   FaMedal,
   FaClock,
   FaArrowUp,
-  FaInfoCircle,
   FaGem,
 } from "react-icons/fa";
 
@@ -331,7 +330,7 @@ function LeaderboardsMainSection() {
   ];
 
   return (
-    <div className="w-full flex flex-col gap-5">
+    <div className="w-full flex flex-col gap-3.5">
       {/* Page Header */}
       <PageHeader
         title="Leaderboards"
@@ -357,115 +356,132 @@ function LeaderboardsMainSection() {
         size="sm"
       />
 
-      {/* Top 3 Podium */}
+      {/* Top 3 Podium (Streamlined & Compact) */}
+      {/* Top 3 Podium (Creative Pixel Avatar Showcase) */}
       {top1 && top2 && top3 && (
-        <div className="p-5 sm:p-6 rounded-3xl border border-ui-border bg-ui-surface-raised flex flex-col items-center justify-center gap-4 shadow-2xs relative overflow-hidden">
-          <div className="grid grid-cols-3 gap-2 sm:gap-6 items-end w-full max-w-lg mx-auto pt-4 pb-2">
+        <div className="p-4 sm:p-5 rounded-xl border border-ui-border/70 bg-ui-surface/60 flex flex-col items-center justify-center gap-3 shadow-2xs">
+          <div className="grid grid-cols-3 gap-2.5 sm:gap-4 items-end w-full max-w-lg mx-auto pt-2 pb-1">
             {/* Rank 2 (Silver) */}
-            <div className="flex flex-col items-center gap-2 text-center order-1">
+            <div className="flex flex-col items-center gap-2 text-center order-1 group">
               <div className="relative">
                 <UserAvatar
                   username={top2.username}
                   name={top2.name}
                   src={top2.avatarUrl}
-                  size="lg"
-                  className="border-2 border-ui-border shadow-md"
+                  size={64}
+                  shape="squircle"
+                  className="border-2 border-slate-300/40 shadow-[0_0_16px_rgba(203,213,225,0.12)] bg-ui-surface-overlay group-hover:scale-105 transition-transform duration-200"
                 />
-                <span className="absolute -bottom-2 -right-1 w-6 h-6 rounded-full bg-ui-surface-overlay text-ui-text-secondary text-xs font-black flex items-center justify-center border border-ui-border shadow-xs">
+                <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-slate-300 text-slate-950 font-bold text-[10px] flex items-center justify-center border-2 border-ui-surface shadow-xs">
                   2
                 </span>
               </div>
-              <div className="flex flex-col items-center">
-                <span className="text-xs sm:text-sm font-bold text-ui-text-heading line-clamp-1">
+              <div className="flex flex-col items-center min-w-0 w-full px-1">
+                <span className="text-xs font-semibold text-ui-text truncate max-w-full">
                   {top2.name}
                 </span>
-                <span className="text-[11px] text-ui-text-muted">
-                  @{top2.username}
+                <span className="text-[11px] text-ui-text-muted truncate">
+                  @{top2.username} &bull; Lvl {top2.level}
                 </span>
               </div>
-              <div className="w-full bg-ui-surface border border-ui-border rounded-2xl py-3 px-2 flex flex-col items-center gap-1 shadow-2xs">
-                <span className="text-xs sm:text-sm font-extrabold text-ui-text">
+              <div className="flex flex-col items-center gap-1 w-full">
+                <span className="text-xs sm:text-sm font-bold text-ui-text tabular-nums">
                   {top2.score.toLocaleString()}{" "}
                   <span className="text-[10px] text-ui-text-muted font-normal">
                     {top2.scoreUnit}
                   </span>
                 </span>
-                <Badge variant="default" pill size="xs" icon={<FaMedal size={9} />}>
+                <Badge variant="default" pill size="xs" icon={<FaMedal size={8} />}>
                   Silver
                 </Badge>
               </div>
+              {/* Stepped Pedestal Shelf */}
+              <div className="w-full h-7 rounded-t-lg bg-ui-surface-overlay/50 border-t border-x border-ui-border/60 flex items-center justify-center text-[10px] font-bold text-slate-400/90 tracking-wider">
+                2ND
+              </div>
             </div>
 
-            {/* Rank 1 (Gold - Center & Elevated) */}
-            <div className="flex flex-col items-center gap-2 text-center order-2 -mt-4">
+            {/* Rank 1 (Gold / Champion - Center & Towering) */}
+            <div className="flex flex-col items-center gap-2 text-center order-2 -mt-4 group">
               <div className="relative">
-                <div className="absolute -top-5 left-1/2 transform -translate-x-1/2 text-ui-accent">
+                {/* Floating Champion Crown */}
+                <div className="absolute -top-6 left-1/2 transform -translate-x-1/2 text-amber-400 drop-shadow-[0_2px_8px_rgba(251,191,36,0.6)]">
                   <FaCrown size={20} />
                 </div>
                 <UserAvatar
                   username={top1.username}
                   name={top1.name}
                   src={top1.avatarUrl}
-                  size="xl"
-                  className="border-2 border-ui-accent shadow-md ring-2 ring-ui-accent/20"
+                  size={80}
+                  shape="squircle"
+                  className="border-2 border-amber-400/60 ring-4 ring-amber-400/15 shadow-[0_0_28px_rgba(245,158,11,0.25)] bg-ui-surface-overlay group-hover:scale-105 transition-transform duration-200"
                 />
-                <span className="absolute -bottom-2 -right-1 w-7 h-7 rounded-full bg-ui-accent text-ui-accent-contrast text-xs font-black flex items-center justify-center border-2 border-ui-surface shadow-md">
+                <span className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full bg-amber-500 text-slate-950 font-black text-xs flex items-center justify-center border-2 border-ui-surface shadow-xs">
                   1
                 </span>
               </div>
-              <div className="flex flex-col items-center">
-                <span className="text-xs sm:text-sm font-black text-ui-text-heading line-clamp-1">
+              <div className="flex flex-col items-center min-w-0 w-full px-1">
+                <span className="text-sm font-bold text-ui-text truncate max-w-full">
                   {top1.name}
                 </span>
-                <span className="text-[11px] text-ui-text-muted">
-                  @{top1.username}
+                <span className="text-[11px] text-ui-text-muted truncate">
+                  @{top1.username} &bull; Lvl {top1.level}
                 </span>
               </div>
-              <div className="w-full bg-ui-surface-raised border border-ui-accent/30 rounded-2xl py-3 px-2 flex flex-col items-center gap-1 shadow-xs">
-                <span className="text-sm sm:text-base font-black text-ui-text">
+              <div className="flex flex-col items-center gap-1 w-full">
+                <span className="text-sm sm:text-base font-black text-ui-text tabular-nums">
                   {top1.score.toLocaleString()}{" "}
-                  <span className="text-xs text-ui-accent font-bold">
+                  <span className="text-[11px] text-amber-400 font-bold">
                     {top1.scoreUnit}
                   </span>
                 </span>
-                <Badge variant="accent" pill size="xs" icon={<FaCrown size={9} />}>
+                <Badge variant="accent-subtle" pill size="xs" icon={<FaCrown size={8} />}>
                   Champion
                 </Badge>
+              </div>
+              {/* Stepped Pedestal Shelf */}
+              <div className="w-full h-11 rounded-t-lg bg-amber-500/10 border-t border-x border-amber-400/30 flex items-center justify-center text-xs font-black text-amber-400 tracking-wider shadow-2xs">
+                1ST
               </div>
             </div>
 
             {/* Rank 3 (Bronze) */}
-            <div className="flex flex-col items-center gap-2 text-center order-3">
+            <div className="flex flex-col items-center gap-2 text-center order-3 group">
               <div className="relative">
                 <UserAvatar
                   username={top3.username}
                   name={top3.name}
                   src={top3.avatarUrl}
-                  size="lg"
-                  className="border-2 border-ui-border-bold shadow-md"
+                  size={64}
+                  shape="squircle"
+                  className="border-2 border-amber-700/40 shadow-[0_0_16px_rgba(180,83,9,0.12)] bg-ui-surface-overlay group-hover:scale-105 transition-transform duration-200"
                 />
-                <span className="absolute -bottom-2 -right-1 w-6 h-6 rounded-full bg-ui-surface-overlay text-ui-text-muted text-xs font-black flex items-center justify-center border border-ui-border shadow-xs">
+                <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-amber-700 text-amber-100 font-bold text-[10px] flex items-center justify-center border-2 border-ui-surface shadow-xs">
                   3
                 </span>
               </div>
-              <div className="flex flex-col items-center">
-                <span className="text-xs sm:text-sm font-bold text-ui-text-heading line-clamp-1">
+              <div className="flex flex-col items-center min-w-0 w-full px-1">
+                <span className="text-xs font-semibold text-ui-text truncate max-w-full">
                   {top3.name}
                 </span>
-                <span className="text-[11px] text-ui-text-muted">
-                  @{top3.username}
+                <span className="text-[11px] text-ui-text-muted truncate">
+                  @{top3.username} &bull; Lvl {top3.level}
                 </span>
               </div>
-              <div className="w-full bg-ui-surface border border-ui-border rounded-2xl py-3 px-2 flex flex-col items-center gap-1 shadow-2xs">
-                <span className="text-xs sm:text-sm font-extrabold text-ui-text">
+              <div className="flex flex-col items-center gap-1 w-full">
+                <span className="text-xs sm:text-sm font-bold text-ui-text tabular-nums">
                   {top3.score.toLocaleString()}{" "}
                   <span className="text-[10px] text-ui-text-muted font-normal">
                     {top3.scoreUnit}
                   </span>
                 </span>
-                <Badge variant="default" pill size="xs" icon={<FaMedal size={9} />}>
+                <Badge variant="default" pill size="xs" icon={<FaMedal size={8} />}>
                   Bronze
                 </Badge>
+              </div>
+              {/* Stepped Pedestal Shelf */}
+              <div className="w-full h-5 rounded-t-lg bg-ui-surface-overlay/30 border-t border-x border-ui-border/50 flex items-center justify-center text-[10px] font-bold text-amber-700/80 tracking-wider">
+                3RD
               </div>
             </div>
           </div>
@@ -474,36 +490,35 @@ function LeaderboardsMainSection() {
 
       {/* Current User Standings Banner */}
       {currentUser && (
-        <div className="p-3.5 rounded-2xl border border-ui-accent/40 bg-ui-accent/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-ui-accent text-ui-accent-contrast font-black text-xs flex items-center justify-center shadow-2xs">
+        <CardItem
+          variant="highlighted"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-7 h-7 rounded-lg bg-ui-surface-overlay/90 border border-ui-border/80 text-ui-text font-bold text-xs flex items-center justify-center shadow-2xs shrink-0">
               #{currentUser.rank}
             </div>
-            <div className="flex flex-col">
-              <span className="text-xs sm:text-sm font-bold text-ui-text-heading">
+            <div className="flex flex-col min-w-0">
+              <span className="text-xs font-semibold text-ui-text truncate">
                 You are #{currentUser.rank} in {currentUser.league} League!
               </span>
-              <span className="text-xs text-ui-text-muted">
+              <span className="text-[11px] text-ui-text-muted truncate">
                 {currentUser.score.toLocaleString()} {currentUser.scoreUnit} earned &bull; Top 5% this week
               </span>
             </div>
           </div>
 
-          <Badge
-            variant="success"
-            size="md"
-            icon={<FaArrowUp size={10} />}
-            className="self-end sm:self-auto rounded-xl"
-          >
-            Promotion Zone (+120 XP to #{currentUser.rank - 1})
-          </Badge>
-        </div>
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-ui-surface-overlay/80 border border-ui-border/70 text-ui-text-secondary self-start sm:self-auto shrink-0">
+            <FaArrowUp size={8} className="text-ui-accent" />
+            <span>Promotion Zone (+120 XP to #{currentUser.rank - 1})</span>
+          </div>
+        </CardItem>
       )}
 
       {/* Full Leaderboard Table */}
-      <div className="p-4 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-2.5 shadow-2xs">
-        <div className="flex items-center justify-between border-b border-ui-border pb-2.5">
-          <span className="text-xs font-bold text-ui-text-heading uppercase tracking-wide">
+      <div className="flex flex-col gap-1.5 w-full">
+        <div className="flex items-center justify-between px-1 pt-1">
+          <span className="text-xs font-bold text-ui-text-muted uppercase tracking-wider">
             Division Standings
           </span>
           <span className="text-[11px] text-ui-text-muted">
@@ -511,39 +526,42 @@ function LeaderboardsMainSection() {
           </span>
         </div>
 
-        <div className="flex flex-col divide-y divide-ui-border">
+        <div className="flex flex-col gap-1.5 w-full">
           {restUsers.map((user) => {
             const isFollowing = Boolean(followedUsers[user.username]);
             return (
-              <div
+              <CardItem
                 key={user.username}
-                className={`py-2.5 px-2 flex items-center justify-between gap-3 rounded-xl transition-colors ${
-                  user.isCurrentUser ? "bg-ui-accent/10 font-bold" : "hover:bg-ui-hover"
-                }`}
+                variant={user.isCurrentUser ? "highlighted" : "default"}
+                className="flex items-center justify-between gap-3"
               >
                 {/* Left: Rank & User */}
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="w-5 text-center font-bold text-xs text-ui-text-muted">
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <span
+                    className={`w-6 text-center font-bold text-xs shrink-0 tabular-nums ${
+                      user.isCurrentUser ? "text-ui-text" : "text-ui-text-muted"
+                    }`}
+                  >
                     #{user.rank}
                   </span>
                   <UserAvatar
                     username={user.username}
                     name={user.name}
                     src={user.avatarUrl}
-                    size="sm"
+                    size={32}
                   />
                   <div className="flex flex-col min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-xs sm:text-sm font-semibold text-ui-text line-clamp-1">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="text-xs font-semibold text-ui-text truncate">
                         {user.name}
                       </span>
                       {user.isCurrentUser && (
-                        <Badge variant="accent" size="xs">
+                        <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-ui-surface-overlay/80 border border-ui-border/80 text-ui-text-muted leading-none">
                           YOU
-                        </Badge>
+                        </span>
                       )}
                     </div>
-                    <span className="text-[11px] text-ui-text-muted">
+                    <span className="text-[11px] text-ui-text-muted truncate">
                       @{user.username} &bull; Lvl {user.level}
                     </span>
                   </div>
@@ -551,17 +569,13 @@ function LeaderboardsMainSection() {
 
                 {/* Right: Streak & Score & Shared FollowButton */}
                 <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-                  <StreakBadge
-                    streak={user.streakDays}
-                    suffix="d"
-                    className="hidden sm:inline-flex"
-                  />
+                  <StreakBadge streak={user.streakDays} size="xs" />
 
-                  <div className="text-right flex flex-col">
-                    <span className="text-xs sm:text-sm font-bold text-ui-text">
+                  <div className="text-right flex flex-col min-w-16">
+                    <span className="text-xs font-bold text-ui-text tabular-nums leading-tight">
                       {user.score.toLocaleString()}
                     </span>
-                    <span className="text-[10px] text-ui-text-muted font-medium">
+                    <span className="text-[10px] text-ui-text-muted font-medium leading-none">
                       {user.scoreUnit}
                     </span>
                   </div>
@@ -570,12 +584,12 @@ function LeaderboardsMainSection() {
                     <FollowButton
                       isFollowing={isFollowing}
                       onToggle={() => toggleFollow(user.username)}
-                      size="sm"
+                      size="xs"
                       className="hidden sm:flex"
                     />
                   )}
                 </div>
-              </div>
+              </CardItem>
             );
           })}
         </div>
@@ -588,19 +602,21 @@ function LeaderboardsRightSection() {
   return (
     <div className="flex flex-col gap-4 w-full">
       {/* Current League Card */}
-      <RightSideWrapper heading="League Division" maxHeight="none">
-        <div className="flex flex-col gap-3 text-xs w-full">
-          <div className="p-3 rounded-xl border border-ui-accent/30 bg-ui-accent/5 flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-ui-accent text-ui-accent-contrast flex items-center justify-center text-sm shadow-2xs shrink-0">
-              <FaGem size={15} />
+      <RightSideWrapper heading="League Division" count="Div 4" maxHeight="none">
+        <div className="flex flex-col gap-2.5 text-xs w-full">
+          <CardItem className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-ui-surface-overlay/80 border border-ui-border/80 flex items-center justify-center text-ui-accent shrink-0 shadow-2xs">
+              <FaGem size={13} />
             </div>
-            <div className="flex flex-col">
-              <span className="font-bold text-sm text-ui-text">Diamond League</span>
-              <span className="text-[11px] text-ui-text-muted">
+            <div className="flex flex-col min-w-0">
+              <span className="font-semibold text-xs text-ui-text truncate">
+                Diamond League
+              </span>
+              <span className="text-[11px] text-ui-text-muted truncate">
                 Division 4 of 5 &bull; Top 5% Builders
               </span>
             </div>
-          </div>
+          </CardItem>
 
           {/* Shared XpBar */}
           <XpBar
@@ -612,68 +628,62 @@ function LeaderboardsRightSection() {
             variant="compact"
           />
 
-          <div className="flex flex-col gap-1 text-[11px] text-ui-text-muted border-t border-ui-border pt-2.5">
-            <div className="flex items-center justify-between text-ui-success font-semibold">
-              <span>Top 5 Finish</span>
-              <span className="flex items-center gap-1">Promote to Master <FaCrown size={11} className="text-ui-accent" /></span>
-            </div>
-            <div className="flex items-center justify-between text-ui-text-muted">
-              <span>Ranks 6 - 20</span>
-              <span className="flex items-center gap-1">Maintain Diamond <FaGem size={10} className="text-ui-accent" /></span>
-            </div>
-            <div className="flex items-center justify-between text-ui-danger">
-              <span>Bottom 5 Finish</span>
-              <span className="flex items-center gap-1">Relegate to Platinum <FaMedal size={11} /></span>
-            </div>
+          <div className="flex items-center justify-between text-[11px] pt-1.5 border-t border-ui-border/60 text-ui-text font-medium">
+            <span>Top 5 Finish</span>
+            <span className="flex items-center gap-1.5 text-ui-text">
+              <FaArrowUp size={8} className="text-ui-text" />
+              <span>Promote to Master</span>
+              <FaCrown size={9} className="text-amber-400/80" />
+            </span>
           </div>
         </div>
       </RightSideWrapper>
 
       {/* Season Countdown */}
-      <div className="p-4 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-2 shadow-2xs">
-        <div className="flex items-center gap-2">
-          <FaClock className="text-ui-accent text-sm" />
-          <span className="text-xs font-bold text-ui-text-heading">
-            Season 4 Countdown
-          </span>
-        </div>
-        <div className="p-2.5 rounded-xl bg-ui-surface border border-ui-border text-center flex flex-col gap-0.5">
-          <span className="text-sm font-black text-ui-text tracking-wide">
+      <RightSideWrapper heading="Season 4 Countdown" count="Active" maxHeight="none">
+        <CardItem className="flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-7 h-7 rounded-lg bg-ui-surface-overlay/80 border border-ui-border/80 flex items-center justify-center text-ui-accent shrink-0 shadow-2xs">
+              <FaClock size={11} />
+            </div>
+            <div className="flex flex-col min-w-0">
+              <span className="text-xs font-semibold text-ui-text truncate">
+                Weekly Reset
+              </span>
+              <span className="text-[11px] text-ui-text-muted truncate">
+                Sunday midnight UTC
+              </span>
+            </div>
+          </div>
+          <span className="text-xs font-bold text-ui-text px-2 py-1 rounded-lg bg-ui-surface-overlay/80 border border-ui-border/80 tabular-nums shrink-0">
             3d : 14h : 28m
           </span>
-          <span className="text-[10px] text-ui-text-muted">
-            Resets every Sunday at midnight UTC
-          </span>
-        </div>
-      </div>
+        </CardItem>
+      </RightSideWrapper>
 
       {/* Scoring Guide */}
-      <div className="p-4 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-2 shadow-2xs">
-        <div className="flex items-center gap-2">
-          <FaInfoCircle className="text-ui-accent text-sm" />
-          <span className="text-xs font-bold text-ui-text-heading">
-            How XP is Scored
-          </span>
+      <RightSideWrapper heading="How XP is Scored" count="Guide" maxHeight="none">
+        <div className="flex flex-col gap-1.5 w-full">
+          {[
+            { title: "Daily habit checked off", xp: "+50 XP" },
+            { title: "Daily streak bonus", xp: "+20 XP/d" },
+            { title: "Task completed", xp: "+30 XP" },
+            { title: "Insight / learning logged", xp: "+40 XP" },
+          ].map((rule) => (
+            <CardItem
+              key={rule.title}
+              className="flex items-center justify-between gap-2"
+            >
+              <span className="text-xs text-ui-text-muted truncate">
+                {rule.title}
+              </span>
+              <span className="text-xs font-bold text-ui-accent shrink-0 tabular-nums">
+                {rule.xp}
+              </span>
+            </CardItem>
+          ))}
         </div>
-        <div className="flex flex-col gap-1.5 text-[11px] text-ui-text-secondary pt-0.5">
-          <div className="flex items-center justify-between">
-            <span>Daily habit checked off</span>
-            <span className="font-bold text-ui-text">+50 XP</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span>Daily streak bonus</span>
-            <span className="font-bold text-ui-accent">+20 XP/day</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span>Task completed</span>
-            <span className="font-bold text-ui-text">+30 XP</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span>Insight / learning logged</span>
-            <span className="font-bold text-ui-text">+40 XP</span>
-          </div>
-        </div>
-      </div>
+      </RightSideWrapper>
     </div>
   );
 }

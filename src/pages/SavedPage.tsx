@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
@@ -8,6 +8,7 @@ import SearchInput from "@/shared/components/Input/SearchInput";
 import UnderlineTabs, { type TabItem } from "@/shared/components/Tabs/UnderlineTabs";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
 import { Badge } from "@/shared/components/Badge";
+import { CardItem } from "@/shared/components/Card/CardItem";
 import {
   FaBookmark,
   FaLeaf,
@@ -17,6 +18,7 @@ import {
   FaFolder,
   FaExternalLinkAlt,
   FaTag,
+  FaTimes,
 } from "react-icons/fa";
 
 type SavedCategory = "all" | "posts" | "templates" | "learnings";
@@ -41,7 +43,8 @@ const INITIAL_SAVED_ITEMS: SavedItem[] = [
   {
     id: "save-1",
     type: "post",
-    content: "Deep work session complete: Built the entire avatar studio and optimized SVG rendering pipeline to 60fps. The key is separating static canvas layers from dynamic color palettes.",
+    content:
+      "Deep work session complete: Built the entire avatar studio and optimized SVG rendering pipeline to 60fps. The key is separating static canvas layers from dynamic color palettes.",
     categoryTag: "SystemDesign",
     author: {
       name: "Alex Chen",
@@ -54,7 +57,8 @@ const INITIAL_SAVED_ITEMS: SavedItem[] = [
     id: "save-2",
     type: "template",
     title: "10,000 Steps Daily Routine",
-    content: "Maintain cardiovascular endurance with a low-impact daily step goal split between morning and post-dinner walks.",
+    content:
+      "Maintain cardiovascular endurance with a low-impact daily step goal split between morning and post-dinner walks.",
     categoryTag: "Health & Fitness",
     author: {
       name: "Sophia Huang",
@@ -68,7 +72,8 @@ const INITIAL_SAVED_ITEMS: SavedItem[] = [
     id: "save-3",
     type: "learning",
     title: "The Two-Minute Rule for Habit Activation",
-    content: '"When you start a new habit, it should take less than two minutes to do. Optimize for showing up rather than perfection."',
+    content:
+      '"When you start a new habit, it should take less than two minutes to do. Optimize for showing up rather than perfection."',
     categoryTag: "Productivity",
     author: {
       name: "Marcus Vance",
@@ -81,7 +86,8 @@ const INITIAL_SAVED_ITEMS: SavedItem[] = [
     id: "save-4",
     type: "template",
     title: "Morning Sun & 15m Mobility",
-    content: "Get outdoor sunlight exposure within 30 minutes of waking and do a 15-minute full body joint mobility flow.",
+    content:
+      "Get outdoor sunlight exposure within 30 minutes of waking and do a 15-minute full body joint mobility flow.",
     categoryTag: "Health & Fitness",
     author: {
       name: "Elena Rostova",
@@ -95,7 +101,8 @@ const INITIAL_SAVED_ITEMS: SavedItem[] = [
     id: "save-5",
     type: "learning",
     title: "First-Principles Thinking in Architecture",
-    content: '"Boil things down to their fundamental truths and reason up from there, rather than reasoning by analogy."',
+    content:
+      '"Boil things down to their fundamental truths and reason up from there, rather than reasoning by analogy."',
     categoryTag: "SystemDesign",
     author: {
       name: "Anubhav Choubey",
@@ -106,75 +113,90 @@ const INITIAL_SAVED_ITEMS: SavedItem[] = [
   },
 ];
 
-function SavedMainSection() {
-  const [items, setItems] = useState<SavedItem[]>(INITIAL_SAVED_ITEMS);
-  const [selectedCategory, setSelectedCategory] = useState<SavedCategory>("all");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedTag, setSelectedTag] = useState<string | null>(null);
+interface SavedMainSectionProps {
+  items: SavedItem[];
+  onRemoveItem: (id: string) => void;
+  selectedCategory: SavedCategory;
+  onSelectCategory: (category: SavedCategory) => void;
+  searchQuery: string;
+  onSearchChange: (query: string) => void;
+  selectedTag: string | null;
+  onSelectTag: (tag: string | null) => void;
+}
 
-  const removeItem = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setItems((prev) => prev.filter((item) => item.id !== id));
-  };
+function SavedMainSection({
+  items,
+  onRemoveItem,
+  selectedCategory,
+  onSelectCategory,
+  searchQuery,
+  onSearchChange,
+  selectedTag,
+  onSelectTag,
+}: SavedMainSectionProps) {
+  const filteredItems = useMemo(() => {
+    return items.filter((item) => {
+      // Category filter
+      if (selectedCategory === "posts" && item.type !== "post") return false;
+      if (selectedCategory === "templates" && item.type !== "template") return false;
+      if (selectedCategory === "learnings" && item.type !== "learning") return false;
 
-  const filteredItems = items.filter((item) => {
-    // Category filter
-    if (selectedCategory === "posts" && item.type !== "post") return false;
-    if (selectedCategory === "templates" && item.type !== "template") return false;
-    if (selectedCategory === "learnings" && item.type !== "learning") return false;
+      // Tag filter
+      if (selectedTag && item.categoryTag !== selectedTag) return false;
 
-    // Tag filter
-    if (selectedTag && item.categoryTag !== selectedTag) return false;
+      // Search query filter
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        const matchTitle = item.title?.toLowerCase().includes(q) ?? false;
+        const matchContent = item.content.toLowerCase().includes(q);
+        const matchAuthor = item.author?.name.toLowerCase().includes(q) ?? false;
+        const matchTag = item.categoryTag?.toLowerCase().includes(q) ?? false;
+        return matchTitle || matchContent || matchAuthor || matchTag;
+      }
 
-    // Search query filter
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      const matchTitle = item.title?.toLowerCase().includes(q) ?? false;
-      const matchContent = item.content.toLowerCase().includes(q);
-      const matchAuthor = item.author?.name.toLowerCase().includes(q) ?? false;
-      const matchTag = item.categoryTag?.toLowerCase().includes(q) ?? false;
-      return matchTitle || matchContent || matchAuthor || matchTag;
-    }
+      return true;
+    });
+  }, [items, selectedCategory, selectedTag, searchQuery]);
 
-    return true;
-  });
-
-  const categoryTabs: TabItem<SavedCategory>[] = [
-    { key: "all", label: "All Items", count: items.length },
-    {
-      key: "posts",
-      label: "Posts",
-      count: items.filter((i) => i.type === "post").length,
-    },
-    {
-      key: "templates",
-      label: "Habit Templates",
-      count: items.filter((i) => i.type === "template").length,
-    },
-    {
-      key: "learnings",
-      label: "Learnings",
-      count: items.filter((i) => i.type === "learning").length,
-    },
-  ];
+  const categoryTabs: TabItem<SavedCategory>[] = useMemo(
+    () => [
+      { key: "all", label: "All Items", count: items.length },
+      {
+        key: "posts",
+        label: "Posts",
+        count: items.filter((i) => i.type === "post").length,
+      },
+      {
+        key: "templates",
+        label: "Habit Templates",
+        count: items.filter((i) => i.type === "template").length,
+      },
+      {
+        key: "learnings",
+        label: "Learnings",
+        count: items.filter((i) => i.type === "learning").length,
+      },
+    ],
+    [items]
+  );
 
   const getItemTypeBadge = (type: SavedItem["type"]) => {
     switch (type) {
       case "post":
         return (
-          <Badge variant="info" size="sm" icon={<FaCommentDots size={9} />}>
+          <Badge variant="default" pill size="xs" icon={<FaCommentDots size={8} />}>
             Post
           </Badge>
         );
       case "template":
         return (
-          <Badge variant="success" size="sm" icon={<FaLeaf size={9} />}>
+          <Badge variant="accent-subtle" pill size="xs" icon={<FaLeaf size={8} />}>
             Habit Template
           </Badge>
         );
       case "learning":
         return (
-          <Badge variant="accent-subtle" size="sm" icon={<FaLightbulb size={9} />}>
+          <Badge variant="default" pill size="xs" icon={<FaLightbulb size={8} />}>
             Learning
           </Badge>
         );
@@ -182,7 +204,7 @@ function SavedMainSection() {
   };
 
   return (
-    <div className="w-full flex flex-col gap-4">
+    <div className="w-full flex flex-col gap-3.5">
       {/* Page Header */}
       <PageHeader
         title="Saved"
@@ -196,7 +218,7 @@ function SavedMainSection() {
       {/* Shared SearchInput */}
       <SearchInput
         value={searchQuery}
-        onChange={(e) => setSearchQuery(e.target.value)}
+        onChange={(e) => onSearchChange(e.target.value)}
         placeholder="Search saved items by keyword, tag, or author..."
         className="mb-0"
       />
@@ -205,22 +227,24 @@ function SavedMainSection() {
       <UnderlineTabs<SavedCategory>
         tabs={categoryTabs}
         activeKey={selectedCategory}
-        onChange={setSelectedCategory}
+        onChange={onSelectCategory}
         size="sm"
       />
 
-      {/* Active Tag Filter indicator */}
+      {/* Active Tag Filter Indicator */}
       {selectedTag && (
         <div className="flex items-center gap-2 text-xs text-ui-text-muted">
-          <span>Filtering by collection:</span>
-          <span className="px-2 py-0.5 rounded-lg bg-ui-accent/15 text-ui-accent font-bold flex items-center gap-1">
-            #{selectedTag}
+          <span>Filtered by collection:</span>
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-ui-accent/10 border border-ui-accent/25 text-ui-accent text-xs font-semibold">
+            <FaFolder size={10} />
+            <span>#{selectedTag}</span>
             <button
               type="button"
-              onClick={() => setSelectedTag(null)}
-              className="ml-1 hover:opacity-75 cursor-pointer"
+              onClick={() => onSelectTag(null)}
+              className="p-0.5 hover:text-ui-accent-hover cursor-pointer"
+              title="Clear tag filter"
             >
-              &times;
+              <FaTimes size={9} />
             </button>
           </span>
         </div>
@@ -228,45 +252,58 @@ function SavedMainSection() {
 
       {/* Saved Items List */}
       {filteredItems.length > 0 ? (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2 w-full">
           {filteredItems.map((item) => (
-            <div
+            <CardItem
               key={item.id}
-              className="p-4 sm:p-5 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-3 shadow-2xs hover:border-ui-border-bold transition-all"
+              className="flex flex-col gap-2.5 p-3.5 sm:p-4 group"
             >
-              {/* Top Row: Type Badge & Category & Delete */}
+              {/* Top Row: Type Badge, Category Tag, Saved Date & Delete Action */}
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex items-center gap-2 flex-wrap min-w-0">
                   {getItemTypeBadge(item.type)}
                   {item.categoryTag && (
-                    <span className="text-[10px] text-ui-text-muted flex items-center gap-1 font-medium">
-                      <FaTag size={8} /> #{item.categoryTag}
-                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onSelectTag(item.categoryTag || null)}
+                      className="text-[11px] text-ui-text-muted hover:text-ui-accent flex items-center gap-1 font-medium cursor-pointer transition-colors"
+                      title={`Filter by #${item.categoryTag}`}
+                    >
+                      <FaTag size={8} />
+                      <span>#{item.categoryTag}</span>
+                    </button>
                   )}
+                  <span className="text-[10px] text-ui-text-muted">
+                    &bull; {item.savedDate}
+                  </span>
                 </div>
 
+                {/* Hover-revealed delete action */}
                 <button
                   type="button"
-                  onClick={(e) => removeItem(item.id, e)}
-                  className="p-1.5 rounded-lg text-ui-text-muted hover:text-ui-danger hover:bg-ui-hover transition-colors cursor-pointer"
-                  title="Remove from saved"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onRemoveItem(item.id);
+                  }}
+                  className="p-1 rounded-md text-ui-text-muted hover:text-ui-danger hover:bg-ui-surface-overlay/80 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100 cursor-pointer"
+                  title="Remove bookmark"
                 >
-                  <FaTrash size={11} />
+                  <FaTrash size={10} />
                 </button>
               </div>
 
-              {/* Title if Template */}
+              {/* Title if Template or Learning */}
               {item.title && (
-                <h3 className="text-sm sm:text-base font-bold text-ui-text-heading">
+                <h3 className="text-xs sm:text-sm font-semibold text-ui-text line-clamp-1 group-hover:text-ui-accent transition-colors">
                   {item.title}
                 </h3>
               )}
 
               {/* Content Body */}
               <p
-                className={`text-xs sm:text-sm text-ui-text-secondary leading-relaxed ${
+                className={`text-xs text-ui-text-secondary leading-relaxed ${
                   item.type === "learning"
-                    ? "italic pl-3 border-l-2 border-ui-accent/50"
+                    ? "italic pl-2.5 border-l-2 border-ui-accent/40"
                     : ""
                 }`}
               >
@@ -274,30 +311,30 @@ function SavedMainSection() {
               </p>
 
               {/* Bottom Details & Author */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-ui-border">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-ui-border/60">
                 {item.author && (
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
                     <UserAvatar
                       username={item.author.username}
                       name={item.author.name}
                       src={item.author.avatarUrl}
-                      size="xs"
+                      size={22}
                     />
-                    <div className="flex items-center gap-1 text-xs">
-                      <span className="font-semibold text-ui-text">
+                    <div className="flex items-center gap-1 text-xs min-w-0">
+                      <span className="font-semibold text-ui-text truncate">
                         {item.author.name}
                       </span>
-                      <span className="text-ui-text-muted">
+                      <span className="text-[11px] text-ui-text-muted truncate">
                         (@{item.author.username})
                       </span>
                     </div>
                   </div>
                 )}
 
-                <div className="flex items-center gap-3 ml-auto sm:ml-0">
+                <div className="flex items-center gap-3 ml-auto sm:ml-0 shrink-0">
                   {item.metadata && (
                     <span
-                      className="text-xs text-ui-text-muted font-medium"
+                      className="text-[11px] text-ui-text-muted font-medium"
                       dangerouslySetInnerHTML={{ __html: item.metadata }}
                     />
                   )}
@@ -305,44 +342,44 @@ function SavedMainSection() {
                   {item.link && (
                     <Link
                       to={item.link}
-                      className="text-xs font-bold text-ui-accent hover:underline flex items-center gap-1 shrink-0"
+                      className="text-xs font-semibold text-ui-accent hover:underline flex items-center gap-1 shrink-0"
                     >
                       <span>
-                        {item.type === "template"
-                          ? "View Template"
-                          : "Open"}
+                        {item.type === "template" ? "View Template" : "Open"}
                       </span>
-                      <FaExternalLinkAlt size={9} />
+                      <FaExternalLinkAlt size={8} />
                     </Link>
                   )}
                 </div>
               </div>
-            </div>
+            </CardItem>
           ))}
         </div>
       ) : (
-        <div className="w-full rounded-2xl border border-ui-border bg-ui-surface-raised p-10 flex flex-col items-center justify-center text-center gap-2.5">
-          <div className="w-12 h-12 rounded-2xl bg-ui-surface border border-ui-border flex items-center justify-center text-xl text-ui-text-muted">
+        <div className="w-full rounded-xl border border-dashed border-ui-border/70 bg-ui-surface/40 p-8 flex flex-col items-center justify-center text-center gap-2">
+          <div className="w-9 h-9 rounded-xl bg-ui-accent/10 border border-ui-accent/20 flex items-center justify-center text-sm text-ui-accent shadow-2xs">
             <FaBookmark />
           </div>
           <div className="flex flex-col gap-0.5">
-            <h3 className="font-semibold text-sm text-ui-text-heading">
+            <h3 className="font-semibold text-xs text-ui-text-heading">
               No saved items found
             </h3>
-            <p className="text-xs text-ui-text-muted max-w-sm">
+            <p className="text-[11px] text-ui-text-muted max-w-sm">
               {searchQuery || selectedTag
-                ? "No bookmarks match your search or filter tags. Try clearing your filters."
+                ? "No bookmarks match your search or collection filter. Try clearing your filters."
                 : "You haven't bookmarked any items yet. Bookmark habit templates, learnings, or community logs as you browse!"}
             </p>
           </div>
           {(searchQuery || selectedTag || selectedCategory !== "all") && (
             <Button
-              size="sm"
+              size="xs"
+              variant="outline"
               onClick={() => {
-                setSearchQuery("");
-                setSelectedTag(null);
-                setSelectedCategory("all");
+                onSearchChange("");
+                onSelectTag(null);
+                onSelectCategory("all");
               }}
+              className="mt-1"
             >
               Reset Filters
             </Button>
@@ -353,61 +390,133 @@ function SavedMainSection() {
   );
 }
 
-function SavedRightSection() {
-  const collectionTags = [
-    { tag: "SystemDesign", count: 2 },
-    { tag: "Health & Fitness", count: 2 },
-    { tag: "Productivity", count: 1 },
-  ];
+interface SavedRightSectionProps {
+  items: SavedItem[];
+  selectedTag: string | null;
+  onSelectTag: (tag: string | null) => void;
+}
+
+function SavedRightSection({
+  items,
+  selectedTag,
+  onSelectTag,
+}: SavedRightSectionProps) {
+  const collectionTags = useMemo(() => {
+    const counts: Record<string, number> = {};
+    items.forEach((item) => {
+      if (item.categoryTag) {
+        counts[item.categoryTag] = (counts[item.categoryTag] || 0) + 1;
+      }
+    });
+    return Object.entries(counts).map(([tag, count]) => ({ tag, count }));
+  }, [items]);
 
   return (
     <div className="flex flex-col gap-4 w-full">
       {/* Collections Folder Widget */}
-      <RightSideWrapper heading="Saved Collections" maxHeight="none">
-        <div className="flex flex-col gap-2 text-xs w-full">
-          {collectionTags.map((item) => (
-            <div
-              key={item.tag}
-              className="p-2.5 rounded-xl border border-ui-border bg-ui-surface-raised hover:border-ui-border-bold flex items-center justify-between transition-colors cursor-pointer group"
-            >
-              <div className="flex items-center gap-2">
-                <FaFolder className="text-ui-accent text-sm" />
-                <span className="font-semibold text-ui-text group-hover:text-ui-accent transition-colors">
-                  #{item.tag}
+      <RightSideWrapper
+        heading="Saved Collections"
+        count={collectionTags.length}
+        maxHeight="none"
+      >
+        <div className="flex flex-col gap-1.5 text-xs w-full">
+          {collectionTags.map((item) => {
+            const isSelected = selectedTag === item.tag;
+            return (
+              <CardItem
+                key={item.tag}
+                as="button"
+                onClick={() => onSelectTag(isSelected ? null : item.tag)}
+                variant={isSelected ? "highlighted" : "default"}
+                className="flex items-center justify-between gap-2 w-full text-left cursor-pointer transition-colors"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <FaFolder
+                    size={11}
+                    className={`shrink-0 transition-colors ${
+                      isSelected
+                        ? "text-ui-accent"
+                        : "text-ui-text-muted group-hover:text-ui-accent"
+                    }`}
+                  />
+                  <span
+                    className={`text-xs truncate transition-colors ${
+                      isSelected
+                        ? "font-semibold text-ui-text"
+                        : "font-medium text-ui-text-secondary group-hover:text-ui-text"
+                    }`}
+                  >
+                    #{item.tag}
+                  </span>
+                </div>
+                <span className="text-[10px] font-semibold text-ui-text-muted tabular-nums px-1.5 py-0.5 rounded-full bg-ui-surface-overlay/80 border border-ui-border/80 shrink-0">
+                  {item.count}
                 </span>
-              </div>
-              <Badge variant="default" pill size="sm">
-                {item.count}
-              </Badge>
-            </div>
-          ))}
+              </CardItem>
+            );
+          })}
         </div>
       </RightSideWrapper>
 
       {/* Quick Bookmark Tip */}
-      <div className="p-4 rounded-2xl border border-ui-accent/30 bg-ui-accent/5 flex flex-col gap-1.5 shadow-2xs">
-        <span className="text-xs font-bold text-ui-text flex items-center gap-1.5">
-          <FaLightbulb className="text-ui-accent shrink-0" size={12} />
-          Quick Tip
-        </span>
-        <p className="text-[11px] text-ui-text-secondary leading-relaxed">
-          Bookmark any habit template or learning takeaway across the community to access it quickly from this library.
-        </p>
-      </div>
+      <RightSideWrapper heading="Quick Tip" count="Guide" maxHeight="none">
+        <CardItem className="flex items-start gap-2.5">
+          <div className="w-7 h-7 rounded-lg bg-ui-surface-overlay/80 border border-ui-border/80 flex items-center justify-center text-ui-accent shrink-0 shadow-2xs mt-0.5">
+            <FaBookmark size={11} />
+          </div>
+          <div className="flex flex-col gap-0.5 min-w-0">
+            <span className="text-xs font-semibold text-ui-text">
+              Personal Knowledge Vault
+            </span>
+            <p className="text-[11px] text-ui-text-muted leading-relaxed">
+              Bookmark habit templates, learning insights, or community logs as
+              you browse to build your library.
+            </p>
+          </div>
+        </CardItem>
+      </RightSideWrapper>
     </div>
   );
 }
 
 function SavedPage() {
+  const [items, setItems] = useState<SavedItem[]>(INITIAL_SAVED_ITEMS);
+  const [selectedCategory, setSelectedCategory] =
+    useState<SavedCategory>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedTag, setSelectedTag] = useState<string | null>(null);
+
+  const removeItem = (id: string) => {
+    setItems((prev) => prev.filter((item) => item.id !== id));
+  };
+
   return (
     <>
       <title>Saved Bookmarks &middot; UpFler</title>
       <DashboardBase
-        main={<SavedMainSection />}
-        right={<SavedRightSection />}
+        main={
+          <SavedMainSection
+            items={items}
+            onRemoveItem={removeItem}
+            selectedCategory={selectedCategory}
+            onSelectCategory={setSelectedCategory}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            selectedTag={selectedTag}
+            onSelectTag={setSelectedTag}
+          />
+        }
+        right={
+          <SavedRightSection
+            items={items}
+            selectedTag={selectedTag}
+            onSelectTag={setSelectedTag}
+          />
+        }
       />
     </>
   );
 }
 
 export default SavedPage;
+
