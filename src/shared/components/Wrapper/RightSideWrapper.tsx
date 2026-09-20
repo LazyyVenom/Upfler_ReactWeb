@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { FaEdit } from "react-icons/fa";
 
 interface RightSideWrapperProps {
-  heading: string;
+  heading: ReactNode;
+  count?: ReactNode;
   is_owner?: boolean;
   edit_redirect?: string;
   children: ReactNode;
@@ -13,6 +14,7 @@ interface RightSideWrapperProps {
 
 function RightSideWrapper({
   heading,
+  count,
   children,
   is_owner,
   edit_redirect,
@@ -24,8 +26,13 @@ function RightSideWrapper({
       className={`w-full flex flex-col items-start p-4 rounded-2xl border border-ui-border bg-ui-surface-raised transition-colors hover:border-ui-border-bold shadow-2xs ${className}`}
     >
       <div className="flex items-center justify-between w-full mb-3 shrink-0">
-        <h3 className="text-sm font-semibold text-ui-text-heading tracking-tight">
-          {heading}
+        <h3 className="text-sm font-semibold text-ui-text-heading tracking-tight flex items-center gap-2">
+          {typeof heading === "string" ? <span>{heading}</span> : heading}
+          {count !== undefined && count !== null && (
+            <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-ui-surface-overlay/70 border border-ui-border/80 text-ui-text-muted tabular-nums">
+              {count}
+            </span>
+          )}
         </h3>
         {is_owner && edit_redirect && (
           <Link

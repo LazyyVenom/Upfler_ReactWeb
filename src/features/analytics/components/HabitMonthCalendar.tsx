@@ -339,10 +339,11 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
                 <span className="font-bold text-ui-accent">
                   {tooltip.value.toLocaleString()}
                 </span>
-                <span>{unitAbbreviation || "completed"}</span>
-                <span className="text-ui-success font-semibold ml-1 inline-flex items-center gap-1">
-                  <FaCheck size={10} /> Done
-                </span>
+                <FaCheck
+                  size={10}
+                  className="text-ui-success shrink-0 ml-0.5"
+                  title="Completed"
+                />
               </>
             ) : (
               <span className="text-ui-text-faded">No activity logged</span>

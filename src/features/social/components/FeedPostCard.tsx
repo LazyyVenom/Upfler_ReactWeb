@@ -87,7 +87,7 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
                 {post.user.displayName}
               </Link>
               <span
-                className="text-xs px-2 py-0.5 rounded-md font-semibold bg-ui-surface-raised text-ui-text-muted border border-ui-border inline-flex items-center gap-1"
+                className="text-xs px-2 py-0.5 rounded-md font-semibold bg-ui-surface/60 text-ui-text-muted border border-ui-border/70 inline-flex items-center gap-1"
                 title={`Level ${post.user.level} (${post.user.tierName})`}
               >
                 <FaBolt size={9} className="text-ui-accent" />
@@ -125,7 +125,27 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
 
       {/* Markdown Content */}
       <div className="text-sm text-ui-text leading-relaxed prose max-w-none text-left break-words space-y-2.5">
-        <ReactMarkdown remarkPlugins={[remarkGfm]}>
+        <ReactMarkdown
+          remarkPlugins={[remarkGfm]}
+          components={{
+            input: ({ node, ...props }) => (
+              <input
+                {...props}
+                className="accent-ui-accent rounded-xs cursor-default inline-block align-middle mr-1.5"
+              />
+            ),
+            a: ({ node, children, ...props }) => (
+              <a
+                {...props}
+                className="text-ui-accent hover:underline font-medium transition-colors"
+                target="_blank"
+                rel="noreferrer"
+              >
+                {children}
+              </a>
+            ),
+          }}
+        >
           {post.content}
         </ReactMarkdown>
       </div>
@@ -181,7 +201,7 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition-colors cursor-pointer ${
                   isActive
                     ? activeClass
-                    : "bg-ui-surface-raised border-ui-border text-ui-text-muted hover:border-ui-border-bold hover:text-ui-text"
+                    : "bg-ui-surface/60 border-ui-border/70 text-ui-text-muted hover:border-ui-border-bold hover:bg-ui-hover/60 hover:text-ui-text"
                 }`}
               >
                 <span>{icon}</span>

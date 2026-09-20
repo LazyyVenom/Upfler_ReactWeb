@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
+import { CardItem } from "@/shared/components";
 import api, { endpoints } from "@/core/api/client";
 import { followUser, unfollowUser } from "../services/socialApi";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
@@ -35,7 +36,8 @@ const PeopleWithYourInterestsChild: React.FC = () => {
                 u.username.toLowerCase() !== myUsername?.toLowerCase(),
             )
             .slice(0, 5)
-            .map((u: { username: string; name?: string; avatar_url?: string; bio?: string }) => ({
+            .map((u: { id?: string; username: string; name?: string; avatar_url?: string; bio?: string }) => ({
+              id: u.id,
               username: u.username,
               name: u.name || `@${u.username}`,
               avatar_url: u.avatar_url,
@@ -87,45 +89,46 @@ const PeopleWithYourInterestsChild: React.FC = () => {
   };
 
   return (
-    <ul className="text-ui-text-secondary w-full flex flex-col gap-2">
+    <ul className="text-ui-text-secondary w-full flex flex-col gap-1.5">
       {loading && users.length === 0 && (
         <li className="text-xs text-ui-text-faded py-3 text-center">Finding members...</li>
       )}
       {!loading && users.length === 0 && (
-        <li className="flex flex-col items-center justify-center p-5 text-center gap-2.5 rounded-xl border border-dashed border-ui-border bg-ui-surface/60">
-          <div className="w-9 h-9 rounded-xl bg-ui-accent/10 border border-ui-accent/20 flex items-center justify-center text-ui-accent shadow-2xs">
-            <FaUserCheck className="text-sm" />
+        <li className="flex flex-col items-center justify-center p-4 text-center gap-2 rounded-xl border border-dashed border-ui-border/70 bg-ui-surface/40">
+          <div className="w-8 h-8 rounded-lg bg-ui-accent/10 border border-ui-accent/20 flex items-center justify-center text-ui-accent shadow-2xs">
+            <FaUserCheck size={13} />
           </div>
           <div className="flex flex-col gap-0.5">
-            <span className="text-sm font-semibold text-ui-text-heading">
+            <span className="text-xs font-semibold text-ui-text-heading">
               All caught up!
             </span>
-            <span className="text-xs text-ui-text-muted leading-relaxed max-w-[200px]">
+            <span className="text-[11px] text-ui-text-muted leading-relaxed max-w-[200px]">
               You're following all suggested members.
             </span>
           </div>
         </li>
       )}
       {users.map((person) => (
-        <li
+        <CardItem
           key={person.username}
-          className="flex items-center justify-between border border-ui-border bg-ui-surface rounded-xl px-3 py-2.5 transition-all hover:border-ui-border-bold shadow-2xs"
+          as="li"
+          className="flex items-center justify-between"
         >
           <Link
             to={`/u/${person.username}`}
-            className="flex items-center gap-2.5 min-w-0 group"
+            className="flex items-center gap-2.5 min-w-0 group/user"
           >
             <UserAvatar
               src={person.avatar_url}
               name={person.name}
               username={person.username}
-              size={36}
+              size={32}
             />
             <div className="flex flex-col min-w-0">
-              <span className="text-sm font-semibold text-ui-text-heading group-hover:text-ui-accent transition-colors truncate">
+              <span className="text-xs font-semibold text-ui-text-heading group-hover/user:text-ui-accent transition-colors truncate">
                 {person.name}
               </span>
-              <span className="text-xs text-ui-text-muted truncate">
+              <span className="text-[11px] text-ui-text-muted truncate">
                 @{person.username}
               </span>
             </div>
@@ -138,7 +141,7 @@ const PeopleWithYourInterestsChild: React.FC = () => {
             }
             size="xs"
           />
-        </li>
+        </CardItem>
       ))}
     </ul>
   );

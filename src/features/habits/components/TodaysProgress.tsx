@@ -2,97 +2,10 @@ import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
-import type { PublishingType } from "@/shared/types/publishing_types";
-import PublishingTypeBadge from "@/shared/components/Badge/PublishingTypeBadge";
-import StreakBadge from "@/shared/components/Badge/StreakBadge";
-import { FaPlus, FaBullseye, FaCheck } from "react-icons/fa";
+import HabitProgressItem, { ProgressItem } from "@/features/habits/components/HabitProgressItem";
+import { FaPlus, FaBullseye } from "react-icons/fa";
 
-export function ProgressItem({
-  template_id,
-  name,
-  value,
-  target_value,
-  unit_abbreviation,
-  streak,
-  publishing_type,
-}: {
-  template_id?: string;
-  name: string;
-  value: number;
-  target_value: number;
-  unit_abbreviation: string;
-  streak?: number;
-  publishing_type?: PublishingType | null;
-}) {
-  const percent =
-    target_value > 0
-      ? Math.min(Math.round((value / target_value) * 100), 100)
-      : 0;
-  const isCompleted = percent >= 100;
-
-  const content = (
-    <div className="w-full flex flex-col gap-2 p-3 rounded-xl border border-ui-border bg-ui-surface hover:border-ui-border-bold transition-all group shadow-2xs">
-      {/* Top Row: Habit Name & Badges */}
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-semibold text-ui-text group-hover:text-ui-accent transition-colors truncate">
-          {name}
-        </span>
-        <div className="flex items-center gap-1.5 shrink-0">
-          <StreakBadge streak={streak} />
-          {publishing_type && (
-            <PublishingTypeBadge publishing_type={publishing_type} />
-          )}
-        </div>
-      </div>
-
-      {/* Middle Row: Progress Counts & Percentage */}
-      <div className="flex items-center justify-between text-xs font-medium">
-        <span className="text-ui-text-muted">
-          <span className="font-bold text-sm text-ui-text">{value}</span> / {target_value} {unit_abbreviation}
-        </span>
-        <span
-          className={`font-semibold text-xs px-2 py-0.5 rounded-md flex items-center gap-1 ${
-            isCompleted
-              ? "bg-ui-success/15 text-ui-success border border-ui-success/30"
-              : "bg-ui-surface-raised border border-ui-border text-ui-text-muted"
-          }`}
-        >
-          {isCompleted ? (
-            <>
-              <FaCheck size={10} />
-              <span>Done</span>
-            </>
-          ) : (
-            `${percent}%`
-          )}
-        </span>
-      </div>
-
-      {/* Bottom: Smooth Accent Progress Bar */}
-      <div className="w-full bg-ui-surface-raised rounded-full h-1.5 overflow-hidden border border-ui-border">
-        <div
-          className={`h-full rounded-full transition-all duration-300 ${
-            isCompleted ? "bg-ui-success" : "bg-ui-accent"
-          }`}
-          style={{ width: `${percent}%` }}
-        />
-      </div>
-    </div>
-  );
-
-  if (template_id) {
-    return (
-      <Link
-        to={`/habits?highlight=${template_id}#habit-${template_id}`}
-        className="block w-full cursor-pointer"
-      >
-        {content}
-      </Link>
-    );
-  }
-
-  return content;
-}
+export { HabitProgressItem, ProgressItem };
 
 const TodaysProgressChild: React.FC = () => {
   const user_habits = useUserHabitDataStore((s) => s.user_habits);
@@ -138,9 +51,9 @@ const TodaysProgressChild: React.FC = () => {
   }
 
   return (
-    <div className="w-full flex flex-col gap-2">
+    <div className="w-full flex flex-col gap-1.5">
       {user_habits.map((habit) => (
-        <ProgressItem
+        <HabitProgressItem
           key={habit.template_id}
           template_id={habit.template_id}
           name={habit.name}
@@ -148,6 +61,7 @@ const TodaysProgressChild: React.FC = () => {
           target_value={habit.target_value}
           unit_abbreviation={habit.unit_abbreviation}
           streak={habit.streak}
+          publishing_type={habit.publishing_type}
         />
       ))}
     </div>
@@ -155,11 +69,19 @@ const TodaysProgressChild: React.FC = () => {
 };
 
 function TodaysProgress() {
+  const user_habits = useUserHabitDataStore((s) => s.user_habits);
+  const totalCount = user_habits?.length ?? 0;
+  const completedCount =
+    user_habits?.filter((h) => h.target_value > 0 && h.value >= h.target_value)
+      .length ?? 0;
+
   return (
     <RightSideWrapper
       children={<TodaysProgressChild />}
       heading="Today's Progress"
+      count={totalCount > 0 ? `${completedCount}/${totalCount}` : undefined}
       edit_redirect="/habits"
+      is_owner={true}
     />
   );
 }

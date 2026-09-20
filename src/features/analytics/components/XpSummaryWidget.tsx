@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
+import { CardItem } from "@/shared/components";
 import XpBar from "@/features/gamification/components/XpBar";
 import { useXpDataStore } from "@/features/gamification/store/userXpStore";
 import { FaStar } from "react-icons/fa";
@@ -26,7 +27,7 @@ function XpSummaryWidgetChild() {
   return (
     <div className="flex flex-col gap-3 w-full">
       {/* Level badge */}
-      <div className="flex items-center gap-2 p-3 rounded-xl border border-ui-border bg-ui-surface">
+      <CardItem className="flex items-center gap-2.5">
         <div className="w-8 h-8 rounded-lg bg-ui-accent/10 border border-ui-accent/20 flex items-center justify-center shrink-0">
           <FaStar className="text-ui-accent text-sm" />
         </div>
@@ -38,7 +39,7 @@ function XpSummaryWidgetChild() {
             Level {level} · {tier}
           </span>
         </div>
-      </div>
+      </CardItem>
 
       {/* XP Bar — reusing existing component */}
       <XpBar
@@ -60,8 +61,9 @@ function XpSummaryWidgetChild() {
 }
 
 function XpSummaryWidget() {
+  const level = useXpDataStore((s) => s.level);
   return (
-    <RightSideWrapper heading="Your Level">
+    <RightSideWrapper heading="Your Level" count={level ? `Lvl ${level}` : undefined}>
       <XpSummaryWidgetChild />
     </RightSideWrapper>
   );

@@ -2,14 +2,17 @@ import React from "react";
 import { Link } from "react-router-dom";
 import {
   FaLightbulb,
-  FaBullseye,
+  FaTrophy,
   FaCheckSquare,
+  FaCheck,
 } from "react-icons/fa";
 import { StreakBadge, Badge } from "@/shared/components/Badge";
+import { CardItem } from "@/shared/components/Card";
+import { ProgressCapsule } from "@/shared/components/Progress";
 import type { PostAttachment } from "../types/feed";
 
 export const ATTACHMENT_BASE_CLASS =
-  "rounded-2xl border border-ui-border bg-ui-surface-inset hover:border-ui-border-bold p-4 flex flex-col gap-2 transition-colors";
+  "rounded-xl border border-ui-border/70 bg-ui-surface/60 hover:bg-ui-hover/60 hover:border-ui-border-bold px-3 py-2 flex flex-col gap-2 transition-all shadow-2xs";
 
 interface PostAttachmentCardProps {
   attachment: PostAttachment;
@@ -23,65 +26,51 @@ export const PostAttachmentCard: React.FC<PostAttachmentCardProps> = ({
   if (attachment_type === "HABIT_LOG") {
     const val = snapshot_data?.logged_value || 0;
     const tgt = snapshot_data?.target_value || 0;
-    const percent = tgt > 0 ? Math.min(Math.round((val / tgt) * 100), 100) : 0;
-    const isComplete = percent >= 100;
+    const isComplete = tgt > 0 && val >= tgt;
     const habitId = habit_log_id || snapshot_data?.habit_id;
 
     return (
-      <div className={ATTACHMENT_BASE_CLASS}>
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 flex-wrap min-w-0">
+      <CardItem
+        variant={isComplete ? "completed" : "default"}
+        className="flex flex-col gap-2"
+      >
+        <div className="flex items-center justify-between gap-2 min-w-0">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
             {snapshot_data?.habit_name && (
               <Link
                 to={habitId ? `/h/${habitId}` : "/habits"}
-                className="font-semibold text-ui-text text-sm leading-tight truncate hover:text-ui-accent transition-colors cursor-pointer"
+                className="font-semibold text-ui-text text-xs leading-tight truncate hover:text-ui-accent transition-colors cursor-pointer"
               >
                 {snapshot_data.habit_name}
               </Link>
             )}
-            <StreakBadge streak={snapshot_data?.streak_days} />
+            <StreakBadge streak={snapshot_data?.streak_days} size="xs" />
           </div>
-          <span
-            className={`text-xs font-semibold px-2.5 py-0.5 rounded-md shrink-0 ${
-              isComplete
-                ? "bg-ui-success/15 text-ui-success border border-ui-success/30"
-                : "bg-ui-surface-raised border border-ui-border text-ui-text-muted"
-            }`}
-          >
-            {isComplete ? "Done" : `${percent}%`}
-          </span>
+          {isComplete && (
+            <FaCheck size={10} className="text-ui-accent shrink-0" title="Completed" />
+          )}
         </div>
 
-        {/* Progress bar */}
-        <div>
-          <div className="w-full bg-ui-surface-raised rounded-full h-2 my-1 overflow-hidden border border-ui-border">
-            <div
-              className="h-full rounded-full transition-all duration-300 bg-ui-accent"
-              style={{ width: `${percent}%` }}
-            />
+        {/* Progress bar + counts */}
+        <div className="flex items-center gap-2.5">
+          <div className="flex-1">
+            <ProgressCapsule value={val} max={tgt} size="sm" />
           </div>
-          <div className="flex justify-between text-xs text-ui-text-muted font-medium">
-            <span>
-              {val} {snapshot_data?.unit || ""}
-            </span>
-            <span>
-              {tgt} {snapshot_data?.unit || ""}
-            </span>
+          <div className="text-xs text-ui-text-muted font-medium tabular-nums shrink-0 leading-none">
+            <span className="text-ui-text font-semibold">{val}</span>/{tgt} {snapshot_data?.unit || ""}
           </div>
         </div>
-      </div>
+      </CardItem>
     );
   }
 
   if (attachment_type === "LEARNING") {
     return (
-      <div className={ATTACHMENT_BASE_CLASS}>
+      <CardItem className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-6 h-6 rounded-md bg-ui-surface-raised border border-ui-border flex items-center justify-center text-ui-accent shrink-0">
-              <FaLightbulb size={12} />
-            </div>
-            <span className="font-semibold text-ui-text text-sm leading-tight truncate">
+            <FaLightbulb size={12} className="text-ui-accent shrink-0" />
+            <span className="font-semibold text-ui-text text-xs leading-tight truncate">
               {snapshot_data?.title || "Key Principle"}
             </span>
           </div>
@@ -91,50 +80,37 @@ export const PostAttachmentCard: React.FC<PostAttachmentCardProps> = ({
             </Badge>
           )}
         </div>
-        <p className="italic text-sm text-ui-text-secondary leading-relaxed pl-2.5 border-l-2 border-ui-border-bold mt-1">
+        <p className="italic text-xs text-ui-text-secondary leading-relaxed pl-2.5 border-l-2 border-ui-border-bold mt-0.5">
           "{snapshot_data?.takeaway}"
         </p>
-      </div>
+      </CardItem>
     );
   }
 
   if (attachment_type === "GOAL") {
     return (
-      <div className={ATTACHMENT_BASE_CLASS}>
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="w-6 h-6 rounded-md bg-ui-surface-raised border border-ui-border flex items-center justify-center text-ui-accent shrink-0">
-              <FaBullseye size={12} />
-            </div>
-            <span className="font-semibold text-ui-text text-sm leading-tight truncate">
-              {snapshot_data?.title || "Goal Milestone"}
-            </span>
-          </div>
-          <Badge variant="default" size="xs">
-            Milestone
-          </Badge>
+      <CardItem className="flex items-center justify-between">
+        <div className="flex items-center gap-2 min-w-0">
+          <FaTrophy size={12} className="text-ui-accent shrink-0" />
+          <span className="font-semibold text-ui-text text-xs leading-tight truncate">
+            {snapshot_data?.title || "Goal Milestone"}
+          </span>
         </div>
-      </div>
+        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md shrink-0 bg-ui-accent/15 text-ui-accent border border-ui-accent/30">
+          Milestone
+        </span>
+      </CardItem>
     );
   }
 
   if (attachment_type === "TASK") {
     return (
-      <div className={ATTACHMENT_BASE_CLASS}>
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="w-6 h-6 rounded-md bg-ui-surface-raised border border-ui-border flex items-center justify-center text-ui-accent shrink-0">
-              <FaCheckSquare size={12} />
-            </div>
-            <span className="font-semibold text-ui-text text-sm leading-tight truncate">
-              {snapshot_data?.title || "Completed Task"}
-            </span>
-          </div>
-          <Badge variant="default" size="xs">
-            Task Done
-          </Badge>
-        </div>
-      </div>
+      <CardItem className="flex items-center gap-2.5 min-w-0">
+        <FaCheckSquare size={13} className="text-ui-accent shrink-0" />
+        <span className="font-semibold text-ui-text text-xs leading-tight truncate">
+          {snapshot_data?.title || "Completed Task"}
+        </span>
+      </CardItem>
     );
   }
 

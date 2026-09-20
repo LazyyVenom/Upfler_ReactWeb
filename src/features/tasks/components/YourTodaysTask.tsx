@@ -84,30 +84,28 @@ const YourTodaysTaskChild: React.FC = () => {
         />
       ) : (
         !loading && (
-          <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-ui-border bg-ui-surface text-xs text-ui-text-muted">
-            <div className="w-6 h-6 rounded-lg bg-ui-success/10 border border-ui-success/20 flex items-center justify-center text-ui-success shrink-0">
-              <FaTasks size={10} />
-            </div>
+          <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-ui-border/70 bg-ui-surface/60 text-xs text-ui-text-muted">
+            <FaTasks size={11} className="text-ui-accent shrink-0" />
             <span className="truncate">All clear for today</span>
           </div>
         )
       )}
 
       {/* Inline Quick Add Task */}
-      <form onSubmit={handleQuickAdd} className="flex items-center gap-1.5 pt-1">
+      <form onSubmit={handleQuickAdd} className="flex items-center gap-1.5 pt-0.5">
         <input
           type="text"
           placeholder="+ Add a quick task..."
           value={newTaskTitle}
           onChange={(e) => setNewTaskTitle(e.target.value)}
-          className="flex-1 px-3.5 py-2 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text placeholder:text-ui-text-muted focus:outline-hidden focus:border-ui-accent transition-colors"
+          className="flex-1 px-3 py-1.5 text-xs bg-ui-surface/60 border border-ui-border/70 rounded-xl text-ui-text placeholder:text-ui-text-muted focus:outline-hidden focus:border-ui-accent transition-colors"
         />
         {newTaskTitle.trim() && (
           <Button
             type="submit"
-            size="sm"
+            size="xs"
             iconOnly
-            icon={<FaPlus className="text-xs" />}
+            icon={<FaPlus className="text-[10px]" />}
             isLoading={isSubmitting}
           />
         )}
@@ -117,10 +115,49 @@ const YourTodaysTaskChild: React.FC = () => {
 };
 
 function YourTodaysTask() {
+  const tasks = useTasksStore((s) => s.tasks);
+
+  const today = new Date();
+  const startOfDay = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate(),
+  );
+  const endOfDay = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate(),
+    23,
+    59,
+    59,
+    999,
+  );
+
+  const todaysTasks = tasks.filter((task) => {
+    const created = new Date(task.created_at);
+    return created >= startOfDay && created <= endOfDay;
+  });
+
+  const completedCount = todaysTasks.filter((t) => t.completed).length;
+  const totalCount = todaysTasks.length;
+
   return (
     <RightSideWrapper
       children={<YourTodaysTaskChild />}
-      heading="Today's Tasks"
+      heading={
+        totalCount > 0 ? (
+          <>
+            <span>Today's Tasks</span>
+            <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-ui-surface-overlay/70 border border-ui-border/80 text-ui-text-muted tabular-nums">
+              {completedCount}/{totalCount}
+            </span>
+          </>
+        ) : (
+          "Today's Tasks"
+        )
+      }
+      edit_redirect="/tasks"
+      is_owner={true}
     />
   );
 }

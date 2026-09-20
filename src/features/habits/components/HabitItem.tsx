@@ -16,18 +16,6 @@ interface HabitItemProps {
   isHighlighted?: boolean;
 }
 
-function ProgressBar({ value, target }: { value: number; target: number }) {
-  const percent = target > 0 ? Math.min((value / target) * 100, 100) : 0;
-  return (
-    <div className="w-full bg-ui-surface rounded-full h-2 my-1 overflow-hidden border border-ui-border">
-      <div
-        className="h-full rounded-full transition-all duration-300 bg-ui-accent"
-        style={{ width: `${percent}%` }}
-      />
-    </div>
-  );
-}
-
 function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
   const percent =
     habit.target_value > 0
@@ -223,54 +211,33 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
       <li
         ref={itemRef}
         id={`habit-${habit.template_id}`}
-        className={`border rounded-2xl p-4 transition-colors duration-200 flex flex-col gap-2 ${
+        className={`border rounded-xl px-4 py-3 transition-all duration-200 flex flex-col gap-2 shadow-2xs ${
           isHighlighted
             ? "border-ui-accent ring-1 ring-ui-accent/40 bg-ui-surface"
-            : "border-ui-border bg-ui-surface hover:border-ui-border-bold"
+            : "border-ui-border/80 bg-ui-surface hover:border-ui-border-bold"
         }`}
       >
-        {/* Header */}
-        <div className="flex flex-row items-center justify-between gap-3">
-          <div className="flex-1 min-w-0 flex flex-col gap-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 flex-wrap min-w-0">
-                <Link
-                  to={`/h/${habit.template_id}`}
-                  className="font-semibold text-ui-text text-base leading-tight hover:text-ui-accent transition-colors truncate"
-                >
-                  {habit.name}
-                </Link>
-                <StreakBadge streak={habit.streak} />
-              </div>
-              <span
-                className={`text-xs font-semibold px-2.5 py-0.5 rounded-md shrink-0 ${
-                  isComplete
-                    ? "bg-ui-success/15 text-ui-success border border-ui-success/30"
-                    : "bg-ui-surface-raised border border-ui-border text-ui-text-muted"
-                }`}
-              >
-                {isComplete ? "Done" : `${percent}%`}
-              </span>
-            </div>
-
-            {/* Progress bar */}
-            <div>
-              <ProgressBar value={habit.value} target={habit.target_value} />
-              <div className="flex justify-between text-xs text-ui-text-muted font-medium">
-                <span>
-                  {habit.value} {habit.unit_abbreviation}
-                </span>
-                <span>
-                  {habit.target_value} {habit.unit_abbreviation}
-                </span>
-              </div>
-            </div>
+        {/* Row 1: Habit Name & Streak on left, Actions on right */}
+        <div className="flex items-center justify-between gap-3 min-w-0">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <Link
+              to={`/h/${habit.template_id}`}
+              className="font-semibold text-sm sm:text-base leading-snug transition-colors truncate text-ui-text hover:text-ui-accent"
+              title={habit.name}
+            >
+              {habit.name}
+            </Link>
+            {habit.streak !== undefined && habit.streak !== null && habit.streak > 0 && (
+              <StreakBadge streak={habit.streak} size="xs" />
+            )}
           </div>
 
-          <div className="shrink-0 pl-2 flex items-center gap-1.5">
+          <div className="shrink-0 flex items-center gap-1.5">
             <Button
-              size="sm"
+              size="xs"
+              variant="secondary"
               onClick={() => setShowModal(true)}
+              className="font-medium text-xs px-3 py-1.5"
             >
               Log
             </Button>
@@ -283,11 +250,11 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
                 title="Habit options"
                 aria-label="Habit options"
                 aria-expanded={menuOpen}
-                className={`p-2 text-ui-text-muted hover:text-ui-text hover:bg-ui-hover rounded-xl transition-colors cursor-pointer ${
+                className={`p-1.5 text-ui-text-muted hover:text-ui-text hover:bg-ui-hover rounded-lg transition-colors cursor-pointer ${
                   menuOpen ? "bg-ui-hover text-ui-text" : ""
                 }`}
               >
-                <IoEllipsisVertical size={16} />
+                <IoEllipsisVertical size={15} />
               </button>
 
               {menuOpen && (
@@ -324,6 +291,32 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
                 </div>
               )}
             </div>
+          </div>
+        </div>
+
+        {/* Row 2: Smooth Progress Bar + Numbers & Percentage */}
+        <div className="flex items-center gap-3">
+          {/* Progress bar track */}
+          <div className="flex-1 bg-ui-surface-overlay/80 rounded-full h-1.5 overflow-hidden">
+            <div
+              className="h-full rounded-full transition-all duration-500 ease-out bg-ui-accent"
+              style={{ width: `${percent}%` }}
+            />
+          </div>
+
+          {/* Counts */}
+          <div className="flex items-center gap-2 shrink-0 text-xs font-medium tabular-nums leading-none">
+            <span className="text-ui-text-muted">
+              <span className="font-semibold text-ui-text">{habit.value}</span>
+              /{habit.target_value} {habit.unit_abbreviation}
+            </span>
+            {isComplete && (
+              <FaCheck
+                size={10}
+                className="text-ui-accent shrink-0"
+                title="Goal reached today!"
+              />
+            )}
           </div>
         </div>
       </li>

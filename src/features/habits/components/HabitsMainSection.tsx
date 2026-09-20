@@ -105,7 +105,7 @@ function HabitTemplateMainSectionChild() {
             </div>
           )}
           {!loading && !error && filtered.length > 0 && (
-            <ul className="flex flex-col gap-2.5">
+            <ul className="flex flex-col gap-2">
               {filtered.map((habit) => (
                 <HabitItem
                   key={habit.template_id}

@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
+import { CardItem } from "@/shared/components";
 import StreakBadge from "@/shared/components/Badge/StreakBadge";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import { useAnalyticsStore } from "@/features/analytics/store/analyticsStore";
@@ -31,21 +32,18 @@ function StreakOverviewWidgetChild() {
       {sorted.map((habit) => {
         const isSelected = habit.template_id === selectedHabitId;
         return (
-          <button
+          <CardItem
             key={habit.template_id}
-            type="button"
+            as="button"
             onClick={() => selectHabit(habit.template_id)}
-            className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-left transition-all cursor-pointer text-sm ${
-              isSelected
-                ? "border-ui-accent/40 bg-ui-accent/8 text-ui-text"
-                : "border-ui-border bg-ui-surface hover:border-ui-border-bold hover:bg-ui-hover text-ui-text-muted"
-            }`}
+            variant={isSelected ? "highlighted" : "default"}
+            className="w-full flex items-center justify-between gap-2"
           >
-            <span className={`font-medium truncate ${isSelected ? "text-ui-text" : ""}`}>
+            <span className={`text-xs font-semibold truncate ${isSelected ? "text-ui-accent" : "text-ui-text"}`}>
               {habit.name}
             </span>
             <StreakBadge streak={habit.streak} size="sm" showZero />
-          </button>
+          </CardItem>
         );
       })}
     </div>
@@ -53,8 +51,13 @@ function StreakOverviewWidgetChild() {
 }
 
 function StreakOverviewWidget() {
+  const user_habits = useUserHabitDataStore((s) => s.user_habits);
   return (
-    <RightSideWrapper heading="Habit Streaks" maxHeight="max-h-80">
+    <RightSideWrapper
+      heading="Habit Streaks"
+      count={user_habits.length > 0 ? user_habits.length : undefined}
+      maxHeight="max-h-80"
+    >
       <StreakOverviewWidgetChild />
     </RightSideWrapper>
   );

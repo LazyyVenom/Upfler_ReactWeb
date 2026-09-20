@@ -84,7 +84,7 @@ function HabitProgress({
   }
 
   return (
-    <div className="flex flex-col gap-2 w-full">
+    <div className="flex flex-col gap-1.5 w-full">
       {user_habits.map((habit: UserHabitProgress) => (
         <ProgressItem
           key={habit.template_id}
@@ -140,10 +140,25 @@ function UserPageRightSection({
   tasks: UserTask[];
   is_owner: boolean;
 }) {
+  const completedHabitsCount = user_habits.filter(
+    (h) => h.target_value > 0 && h.value >= h.target_value,
+  ).length;
+
   return (
     <div className="w-80 xl:w-88 shrink-0 h-full rounded-2xl border border-ui-border bg-ui-surface p-4 flex flex-col gap-4 shadow-2xs overflow-y-auto">
       <RightSideWrapper
-        heading="Habits Progress"
+        heading={
+          user_habits.length > 0 ? (
+            <>
+              <span>Habits Progress</span>
+              <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-ui-surface-overlay/70 border border-ui-border/80 text-ui-text-muted tabular-nums">
+                {completedHabitsCount}/{user_habits.length}
+              </span>
+            </>
+          ) : (
+            "Habits Progress"
+          )
+        }
         is_owner={is_owner}
         edit_redirect="/habits"
       >

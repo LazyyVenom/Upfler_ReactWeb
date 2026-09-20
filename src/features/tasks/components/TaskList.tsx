@@ -1,5 +1,7 @@
 import type { PublishingType } from "@/shared/types/publishing_types";
-import PublishingTypeBadge from "@/shared/components/Badge/PublishingTypeBadge";
+import { PublishingTypeBadge } from "@/shared/components/Badge";
+import { CardItem } from "@/shared/components/Card";
+import { MicroCheckbox } from "@/shared/components/Checkbox";
 
 export type TaskListItem = {
   id?: string;
@@ -22,34 +24,47 @@ function TaskList({
   emptyText = "No tasks found.",
 }: TaskListProps) {
   if (tasks.length === 0)
-    return <p className="text-sm text-ui-text-muted italic">{emptyText}</p>;
+    return <p className="text-xs text-ui-text-muted italic py-1">{emptyText}</p>;
 
   return (
-    <ul className="pl-2 text-ui-text-secondary">
-      {tasks.map((task, i) => (
-        <li key={task.id ?? i} className="mb-2 text-sm flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={task.completed ?? false}
-            onChange={
-              onToggle && task.id
-                ? () => onToggle(task.id!, task.completed ?? false)
-                : undefined
-            }
-            readOnly={!onToggle || !task.id}
-            className="shrink-0 accent-ui-bold"
-          />
-          <span
-            className={task.completed ? "line-through text-ui-text-faded" : ""}
+    <div className="w-full flex flex-col gap-1.5">
+      {tasks.map((task, i) => {
+        const isCompleted = Boolean(task.completed);
+        return (
+          <CardItem
+            key={task.id ?? i}
+            variant={isCompleted ? "completed" : "default"}
+            className="flex items-center justify-between"
           >
-            {task.title}
-          </span>
-          {showBadge && task.publishing_type && (
-            <PublishingTypeBadge publishing_type={task.publishing_type} />
-          )}
-        </li>
-      ))}
-    </ul>
+            <div className="flex items-center gap-2.5 min-w-0 flex-1">
+              <MicroCheckbox
+                checked={isCompleted}
+                onChange={
+                  onToggle && task.id
+                    ? () => onToggle(task.id!, isCompleted)
+                    : undefined
+                }
+                disabled={!onToggle || !task.id}
+                ariaLabel={isCompleted ? "Mark incomplete" : "Mark complete"}
+              />
+              <span
+                className={`text-xs font-semibold truncate transition-colors ${
+                  isCompleted
+                    ? "line-through text-ui-text-faded"
+                    : "text-ui-text group-hover:text-ui-accent"
+                }`}
+                title={task.title}
+              >
+                {task.title}
+              </span>
+            </div>
+            {showBadge && task.publishing_type && (
+              <PublishingTypeBadge publishing_type={task.publishing_type} />
+            )}
+          </CardItem>
+        );
+      })}
+    </div>
   );
 }
 

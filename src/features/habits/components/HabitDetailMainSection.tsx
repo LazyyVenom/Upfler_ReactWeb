@@ -8,6 +8,7 @@ import { StreakBadge, Badge } from "@/shared/components/Badge";
 import { SegmentedToggle } from "@/shared/components/Tabs";
 import {
   FaLeaf,
+  FaCheck,
   FaCheckCircle,
   FaPlus,
   FaCalendarCheck,
@@ -231,7 +232,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
               <FaCalendarCheck className="text-ui-accent text-base" />
               <span>Your Current Progress</span>
             </h2>
-            <StreakBadge streak={activeUserHabit.streak} />
+            <StreakBadge streak={activeUserHabit.streak} size="xs" />
           </div>
 
           {/* Progress Bar */}
@@ -240,11 +241,15 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
               <span className="text-ui-text-muted">
                 Today: <span className="font-bold text-sm text-ui-text">{activeUserHabit.value ?? 0}</span> / {activeUserHabit.target_value} {template.unit_abbreviation}
               </span>
-              <span className="font-bold text-sm text-ui-text">
-                {Math.min(100, Math.round(((activeUserHabit.value ?? 0) / (activeUserHabit.target_value || 1)) * 100))}%
-              </span>
+              {(activeUserHabit.value ?? 0) >= activeUserHabit.target_value && (
+                <FaCheck
+                  size={12}
+                  className="text-ui-accent shrink-0"
+                  title="Goal reached today!"
+                />
+              )}
             </div>
-            <div className="w-full bg-ui-surface rounded-full h-2.5 overflow-hidden border border-ui-border">
+            <div className="w-full bg-ui-surface-overlay/70 rounded-full h-2 overflow-hidden">
               <div
                 className="bg-ui-accent h-full rounded-full transition-all duration-300"
                 style={{
