@@ -7,7 +7,7 @@ import {
   FaLeaf,
   FaTrophy,
   FaBookmark,
-  FaBookOpen,
+  FaChartLine,
   FaTasks,
   FaUser,
 } from "react-icons/fa";
@@ -71,9 +71,9 @@ function LeftSection() {
         />
         <SideBarElement title="Saved" link="/saved" icon={<FaBookmark />} />
         <SideBarElement
-          title="Learnings"
-          link="/learnings"
-          icon={<FaBookOpen />}
+          title="Progress"
+          link="/progress"
+          icon={<FaChartLine />}
         />
         <SideBarElement title="You" link="/you" icon={<FaUser />} />
       </nav>

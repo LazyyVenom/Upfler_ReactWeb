@@ -184,19 +184,19 @@ function SavedMainSection({
     switch (type) {
       case "post":
         return (
-          <Badge variant="default" pill size="xs" icon={<FaCommentDots size={8} />}>
+          <Badge variant="default" pill size="xs" icon={<FaCommentDots size={9} />}>
             Post
           </Badge>
         );
       case "template":
         return (
-          <Badge variant="accent-subtle" pill size="xs" icon={<FaLeaf size={8} />}>
+          <Badge variant="default" pill size="xs" icon={<FaLeaf size={9} />}>
             Habit Template
           </Badge>
         );
       case "learning":
         return (
-          <Badge variant="default" pill size="xs" icon={<FaLightbulb size={8} />}>
+          <Badge variant="default" pill size="xs" icon={<FaLightbulb size={9} />}>
             Learning
           </Badge>
         );
@@ -235,13 +235,13 @@ function SavedMainSection({
       {selectedTag && (
         <div className="flex items-center gap-2 text-xs text-ui-text-muted">
           <span>Filtered by collection:</span>
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-ui-accent/10 border border-ui-accent/25 text-ui-accent text-xs font-semibold">
-            <FaFolder size={10} />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-ui-surface-overlay/85 border border-ui-border/80 text-ui-text text-xs font-medium">
+            <FaFolder size={10} className="text-ui-text-muted" />
             <span>#{selectedTag}</span>
             <button
               type="button"
               onClick={() => onSelectTag(null)}
-              className="p-0.5 hover:text-ui-accent-hover cursor-pointer"
+              className="p-0.5 text-ui-text-muted hover:text-ui-text cursor-pointer transition-colors"
               title="Clear tag filter"
             >
               <FaTimes size={9} />

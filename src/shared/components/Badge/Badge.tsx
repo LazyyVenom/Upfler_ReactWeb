@@ -22,20 +22,25 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const variantStyles: Record<BadgeVariant, string> = {
-  default: "bg-ui-surface border border-ui-border text-ui-text-muted",
-  accent: "bg-ui-accent text-ui-accent-contrast",
-  "accent-subtle": "bg-ui-accent/10 border border-ui-accent/20 text-ui-accent",
-  success: "bg-ui-success/10 border border-ui-success/20 text-ui-success",
-  warning: "bg-ui-warning/10 border border-ui-warning/20 text-ui-warning",
-  danger: "bg-ui-danger/10 border border-ui-danger/20 text-ui-danger",
-  info: "bg-ui-info/10 border border-ui-info/20 text-ui-info",
-  bold: "bg-ui-bold text-ui-text-inverse",
+  default:
+    "bg-ui-surface-overlay/85 border border-ui-border/80 text-ui-text-secondary shadow-2xs",
+  accent: "bg-ui-accent text-ui-accent-contrast font-semibold shadow-2xs",
+  "accent-subtle":
+    "bg-ui-surface-overlay/85 border border-ui-border/80 text-ui-text font-medium shadow-2xs",
+  success:
+    "bg-ui-surface-overlay/85 border border-ui-border/80 text-ui-text-secondary shadow-2xs",
+  warning:
+    "bg-ui-surface-overlay/85 border border-ui-border/80 text-ui-text-secondary shadow-2xs",
+  danger:
+    "bg-ui-surface-overlay/85 border border-ui-border/80 text-ui-text-secondary shadow-2xs",
+  info: "bg-ui-surface-overlay/85 border border-ui-border/80 text-ui-text-secondary shadow-2xs",
+  bold: "bg-ui-bold text-ui-text-inverse font-semibold shadow-2xs",
 };
 
 const sizeStyles: Record<BadgeSize, string> = {
-  xs: "text-[9px] px-1.5 py-0.2 gap-1",
-  sm: "text-[10px] px-2 py-0.5 gap-1 font-semibold",
-  md: "text-xs px-2.5 py-1 gap-1.5 font-semibold",
+  xs: "h-5 px-2 text-[10px] font-medium gap-1.5 tracking-tight",
+  sm: "h-6 px-2.5 text-[11px] font-medium gap-1.5 tracking-tight",
+  md: "h-7 px-3 text-xs font-semibold gap-2",
 };
 
 export function Badge({
@@ -55,11 +60,15 @@ export function Badge({
 
   return (
     <span
-      className={`inline-flex items-center leading-none select-none shrink-0 ${radiusClass} ${sizeStyles[size]} ${variantStyles[variant]} ${className}`}
+      className={`inline-flex items-center justify-center leading-none select-none shrink-0 whitespace-nowrap transition-all duration-150 ${radiusClass} ${sizeStyles[size]} ${variantStyles[variant]} ${className}`}
       {...props}
     >
-      {icon && <span className="shrink-0">{icon}</span>}
-      {children}
+      {icon && (
+        <span className="shrink-0 inline-flex items-center justify-center opacity-90">
+          {icon}
+        </span>
+      )}
+      <span>{children}</span>
     </span>
   );
 }
