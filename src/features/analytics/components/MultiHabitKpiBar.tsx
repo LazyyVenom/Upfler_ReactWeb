@@ -1,6 +1,7 @@
 import React from "react";
 import type { MultiHabitAnalyticsData } from "@/features/analytics/store/multiHabitAnalyticsStore";
 import { FaFire, FaTrophy, FaCheckCircle, FaExclamationCircle } from "react-icons/fa";
+import StreakBadge from "@/shared/components/Badge/StreakBadge";
 
 interface MultiHabitKpiBarProps {
   data: MultiHabitAnalyticsData;
@@ -97,11 +98,14 @@ export const MultiHabitKpiBar: React.FC<MultiHabitKpiBarProps> = ({ data }) => {
           <span className="text-sm font-bold text-ui-text truncate">
             {topPerformerHabit ? topPerformerHabit.name : "Building Data..."}
           </span>
-          <span className="text-[11px] text-ui-text-muted truncate mt-0.5">
-            {topPerformerHabit
-              ? `${topPerformerHabit.streak ?? 0}d streak`
-              : "Keep logging daily"}
-          </span>
+          <div className="flex items-center gap-1.5 mt-0.5">
+            {topPerformerHabit && topPerformerHabit.streak > 0 && (
+              <StreakBadge streak={topPerformerHabit.streak} size="xs" suffix="d" />
+            )}
+            <span className="text-[11px] text-ui-text-muted truncate">
+              {topPerformerHabit ? "Leading streak" : "Keep logging daily"}
+            </span>
+          </div>
         </div>
       </div>
 

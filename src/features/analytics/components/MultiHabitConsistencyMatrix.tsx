@@ -5,6 +5,7 @@ import {
   type MatrixWindow,
 } from "@/features/analytics/store/multiHabitAnalyticsStore";
 import { FaFire, FaCheck, FaInfoCircle } from "react-icons/fa";
+import StreakBadge from "@/shared/components/Badge/StreakBadge";
 
 interface MultiHabitConsistencyMatrixProps {
   data: MultiHabitAnalyticsData;
@@ -129,12 +130,7 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
                     {row.habit.name}
                   </span>
 
-                  {row.streak > 0 && (
-                    <span className="shrink-0 inline-flex items-center gap-0.5 text-[11px] font-medium text-ui-text-muted tabular-nums">
-                      <span>🔥</span>
-                      <span>{row.streak}d</span>
-                    </span>
-                  )}
+                  <StreakBadge streak={row.streak} size="xs" suffix="d" />
                 </div>
 
                 {/* Day Cells */}
