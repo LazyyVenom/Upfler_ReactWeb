@@ -65,7 +65,7 @@ function HabitsAnalyticsSection() {
         </div>
         <div className="flex flex-col gap-1 max-w-sm">
           <h3 className="font-semibold text-sm text-ui-text-heading">
-            No active habits yet
+            No active habits yet.
           </h3>
           <p className="text-xs text-ui-text-muted">
             Adopt habits from the tracker tab to view your multi-habit consistency matrix and comparative trends.
