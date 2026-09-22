@@ -157,7 +157,7 @@ export const MultiHabitComparativeChart: React.FC<MultiHabitComparativeChartProp
                   x2="0"
                   y2="1"
                 >
-                  <stop offset="5%" stopColor={r.theme.color} stopOpacity={0.3} />
+                  <stop offset="5%" stopColor={r.theme.color} stopOpacity={0.08} />
                   <stop offset="95%" stopColor={r.theme.color} stopOpacity={0.0} />
                 </linearGradient>
               ))}
@@ -166,7 +166,7 @@ export const MultiHabitComparativeChart: React.FC<MultiHabitComparativeChartProp
             <CartesianGrid
               strokeDasharray="3 3"
               vertical={false}
-              className="stroke-ui-border/50"
+              className="stroke-ui-border/40"
             />
 
             <XAxis
@@ -195,10 +195,10 @@ export const MultiHabitComparativeChart: React.FC<MultiHabitComparativeChartProp
                 dataKey={r.habit.template_id}
                 name={r.habit.name}
                 stroke={r.theme.color}
-                strokeWidth={2}
+                strokeWidth={1.75}
                 fill={`url(#color-${r.habit.template_id})`}
-                dot={{ r: 2.5, fill: r.theme.color, strokeWidth: 0 }}
-                activeDot={{ r: 5, stroke: r.theme.color, strokeWidth: 2 }}
+                dot={false}
+                activeDot={{ r: 4, stroke: r.theme.color, strokeWidth: 1.5 }}
               />
             ))}
           </AreaChart>

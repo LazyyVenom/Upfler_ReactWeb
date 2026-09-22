@@ -40,7 +40,7 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
             <h2 className="text-base font-bold text-ui-text-heading">
               Consistency Matrix
             </h2>
-            <span className="text-xs px-2 py-0.5 rounded-full bg-ui-accent/15 text-ui-accent font-bold border border-ui-accent/30">
+            <span className="text-xs px-2 py-0.5 rounded-full bg-ui-surface-overlay text-ui-text-muted font-medium border border-ui-border">
               {rows.length} Routines
             </span>
           </div>
@@ -122,22 +122,16 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
               >
                 {/* Left: Habit Info */}
                 <div className="w-48 sm:w-56 shrink-0 flex items-center justify-between gap-2 pr-2 min-w-0">
-                  <div className="flex items-center gap-2 min-w-0 flex-1">
-                    <span
-                      className="w-2 h-2 rounded-full shrink-0 shadow-xs"
-                      style={{ backgroundColor: row.theme.color }}
-                    />
-                    <span
-                      className="text-xs font-semibold text-ui-text truncate group-hover:text-ui-accent transition-colors"
-                      title={row.habit.name}
-                    >
-                      {row.habit.name}
-                    </span>
-                  </div>
+                  <span
+                    className="text-xs font-semibold text-ui-text truncate group-hover:text-ui-accent transition-colors"
+                    title={row.habit.name}
+                  >
+                    {row.habit.name}
+                  </span>
 
                   {row.streak > 0 && (
-                    <span className="shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-500 border border-amber-500/20 tabular-nums">
-                      <FaFire size={8} />
+                    <span className="shrink-0 inline-flex items-center gap-0.5 text-[11px] font-medium text-ui-text-muted tabular-nums">
+                      <span>🔥</span>
                       <span>{row.streak}d</span>
                     </span>
                   )}
@@ -169,9 +163,9 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
                         onMouseLeave={() => setHoveredCell(null)}
                         className={`flex-1 h-7 sm:h-8 min-w-[24px] rounded-lg transition-all duration-200 flex items-center justify-center cursor-pointer shadow-2xs relative ${
                           isFull
-                            ? `${row.theme.fillClass} text-white hover:scale-110 hover:shadow-md`
+                            ? "bg-ui-accent text-white hover:scale-105"
                             : isPartial
-                            ? `${row.theme.bgLightClass} border ${row.theme.borderClass} hover:scale-105`
+                            ? "bg-ui-accent/15 border border-ui-accent/30 text-ui-accent hover:scale-105"
                             : "bg-ui-surface-overlay/50 hover:bg-ui-surface-overlay border border-transparent"
                         }`}
                       >
@@ -182,10 +176,7 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
                           />
                         )}
                         {isPartial && (
-                          <span
-                            className="text-[9px] font-extrabold tabular-nums opacity-90"
-                            style={{ color: row.theme.color }}
-                          >
+                          <span className="text-[9px] font-bold tabular-nums text-ui-accent">
                             {day.percentage}%
                           </span>
                         )}
@@ -195,18 +186,8 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
                 </div>
 
                 {/* Right: Consistency Rate */}
-                <div className="w-14 shrink-0 text-center text-xs font-bold text-ui-text tabular-nums">
-                  <span
-                    className={
-                      row.consistencyRate >= 75
-                        ? "text-emerald-500"
-                        : row.consistencyRate >= 50
-                        ? "text-ui-accent"
-                        : "text-ui-text-muted"
-                    }
-                  >
-                    {row.consistencyRate}%
-                  </span>
+                <div className="w-14 shrink-0 text-center text-xs font-semibold text-ui-text-secondary tabular-nums">
+                  <span>{row.consistencyRate}%</span>
                 </div>
               </div>
             );
@@ -214,9 +195,9 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
 
           {/* Daily Routine Synergy Bottom Row */}
           <div className="flex items-center gap-1.5 pt-2 mt-1 border-t border-ui-border">
-            <div className="w-48 sm:w-56 shrink-0 flex items-center gap-2 px-2 text-xs font-bold text-ui-text-heading">
-              <FaFire size={12} className="text-amber-500" />
-              <span>Routine Synergy (All)</span>
+            <div className="w-48 sm:w-56 shrink-0 flex items-center gap-2 px-2 text-xs font-semibold text-ui-text">
+              <FaFire size={12} className="text-ui-text-muted" />
+              <span>Routine Synergy</span>
             </div>
 
             <div className="flex-1 flex items-center justify-between gap-1">
@@ -227,16 +208,16 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
                     title={`${col.completedCount} of ${col.totalHabits} completed (${col.percentage}%) on ${col.date}`}
                     className={`flex-1 h-8 sm:h-9 min-w-[24px] rounded-lg flex flex-col items-center justify-center transition-all cursor-pointer font-bold text-[10px] tabular-nums ${
                       col.isPerfectDay
-                        ? "bg-amber-500 text-white shadow-xs ring-2 ring-amber-400/40 hover:scale-110"
+                        ? "bg-ui-accent text-white shadow-xs font-bold hover:scale-105"
                         : col.percentage >= 50
                         ? "bg-ui-accent/15 text-ui-accent border border-ui-accent/30 hover:bg-ui-accent/25"
                         : col.completedCount > 0
                         ? "bg-ui-surface-overlay/80 text-ui-text-secondary border border-ui-border"
-                        : "bg-ui-surface-overlay/30 text-ui-text-muted opacity-60"
+                        : "bg-ui-surface-overlay/30 text-ui-text-muted/60"
                     }`}
                   >
                     {col.isPerfectDay ? (
-                      <FaFire size={11} className="text-white animate-bounce" />
+                      <FaFire size={10} className="text-white" />
                     ) : (
                       <span>
                         {col.completedCount}/{col.totalHabits}
@@ -247,7 +228,7 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
               })}
             </div>
 
-            <div className="w-14 shrink-0 text-center text-xs font-black text-amber-500 tabular-nums">
+            <div className="w-14 shrink-0 text-center text-xs font-medium text-ui-text-muted tabular-nums">
               Synergy
             </div>
           </div>
@@ -263,20 +244,20 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
             <span>Empty</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="w-3.5 h-3.5 rounded bg-emerald-500/20 border border-emerald-500/40" />
+            <div className="w-3.5 h-3.5 rounded bg-ui-accent/15 border border-ui-accent/30" />
             <span>Partial Progress</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="w-3.5 h-3.5 rounded bg-emerald-500 flex items-center justify-center text-white text-[8px]">
+            <div className="w-3.5 h-3.5 rounded bg-ui-accent flex items-center justify-center text-white text-[8px]">
               <FaCheck size={7} />
             </div>
             <span>Goal Completed</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="w-3.5 h-3.5 rounded bg-amber-500 flex items-center justify-center text-white">
+            <div className="w-3.5 h-3.5 rounded bg-ui-accent flex items-center justify-center text-white">
               <FaFire size={8} />
             </div>
-            <span>100% Perfect Routine Day</span>
+            <span>100% Routine Day</span>
           </div>
         </div>
 
@@ -300,8 +281,8 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
           </div>
           <div className="flex items-center gap-1.5 mt-1">
             <span
-              className={`font-extrabold ${
-                hoveredCell.isCompleted ? "text-emerald-500" : "text-ui-accent"
+              className={`font-bold ${
+                hoveredCell.isCompleted ? "text-ui-text" : "text-ui-accent"
               }`}
             >
               {hoveredCell.value} / {hoveredCell.target} {hoveredCell.unit}
