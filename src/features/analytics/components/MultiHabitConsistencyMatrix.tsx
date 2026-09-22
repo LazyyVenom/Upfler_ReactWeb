@@ -1,9 +1,5 @@
 import React, { useState } from "react";
-import {
-  useMultiHabitAnalyticsStore,
-  type MultiHabitAnalyticsData,
-  type MatrixWindow,
-} from "@/features/analytics/store/multiHabitAnalyticsStore";
+import type { MultiHabitAnalyticsData } from "@/features/analytics/store/multiHabitAnalyticsStore";
 import { FaFire, FaCheck, FaInfoCircle } from "react-icons/fa";
 import StreakBadge from "@/shared/components/Badge/StreakBadge";
 
@@ -26,72 +22,45 @@ interface HoveredCellInfo {
 export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixProps> = ({
   data,
 }) => {
-  const activeWindow = useMultiHabitAnalyticsStore((s) => s.activeWindow);
-  const setActiveWindow = useMultiHabitAnalyticsStore((s) => s.setActiveWindow);
-
   const { rows, dailySynergy } = data;
   const [hoveredCell, setHoveredCell] = useState<HoveredCellInfo | null>(null);
 
   return (
     <div className="flex flex-col gap-4 p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
-      {/* Header & Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-col min-w-0">
-          <div className="flex items-center gap-2">
-            <h2 className="text-base font-bold text-ui-text-heading">
-              Consistency Matrix
-            </h2>
-            <span className="text-xs px-2 py-0.5 rounded-full bg-ui-surface-overlay text-ui-text-muted font-medium border border-ui-border">
-              {rows.length} Routines
-            </span>
-          </div>
-          <p className="text-xs text-ui-text-muted mt-0.5">
-            Synchronized daily completions across all habits. Track multi-habit synergy.
-          </p>
+      {/* Header */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 min-w-0">
+          <h2 className="text-base font-bold text-ui-text-heading">
+            Consistency Matrix
+          </h2>
+          <span className="text-xs px-2 py-0.5 rounded-full bg-ui-surface-overlay text-ui-text-muted font-medium border border-ui-border">
+            {rows.length} Routines
+          </span>
         </div>
 
-        {/* Window Selector */}
-        <div className="flex items-center gap-1 bg-ui-surface-overlay/80 p-0.5 rounded-xl border border-ui-border">
-          {(
-            [
-              { key: "14", label: "14 Days" },
-              { key: "30", label: "30 Days" },
-            ] as const
-          ).map((w) => (
-            <button
-              key={w.key}
-              type="button"
-              onClick={() => setActiveWindow(w.key as MatrixWindow)}
-              className={`px-3 py-1 text-xs font-semibold rounded-lg cursor-pointer transition-colors ${
-                activeWindow === w.key
-                  ? "bg-ui-surface text-ui-text shadow-2xs font-bold"
-                  : "text-ui-text-muted hover:text-ui-text"
-              }`}
-            >
-              {w.label}
-            </button>
-          ))}
-        </div>
+        <span className="text-xs px-2.5 py-1 rounded-lg bg-ui-surface-overlay border border-ui-border text-ui-text-muted font-medium">
+          10 Days
+        </span>
       </div>
 
       {/* Matrix Table Container */}
       <div className="w-full overflow-x-auto pb-2 scrollbar-none">
-        <div className="min-w-[640px] flex flex-col gap-1.5">
+        <div className="min-w-[540px] flex flex-col gap-1.5">
           {/* Header Row: Days of the Window */}
-          <div className="flex items-center gap-1.5 pb-1 border-b border-ui-border/70">
+          <div className="flex items-center gap-2 pb-1 border-b border-ui-border/70">
             {/* Left Header Spacer */}
             <div className="w-48 sm:w-56 shrink-0 text-xs font-semibold text-ui-text-muted px-2">
               Habit & Streak
             </div>
 
             {/* Date Columns */}
-            <div className="flex-1 flex items-center justify-between gap-1">
+            <div className="flex-1 grid grid-cols-10 gap-1.5">
               {dailySynergy.map((col, idx) => {
                 const isToday = idx === dailySynergy.length - 1;
                 return (
                   <div
                     key={col.date}
-                    className={`flex-1 flex flex-col items-center justify-center min-w-[24px] py-1 rounded-md text-[10px] tabular-nums font-medium ${
+                    className={`aspect-square w-full rounded-md flex flex-col items-center justify-center text-[10px] tabular-nums font-medium ${
                       isToday
                         ? "bg-ui-accent/15 text-ui-accent font-bold border border-ui-accent/30"
                         : "text-ui-text-muted"
@@ -100,7 +69,7 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
                     <span className="text-[9px] uppercase leading-none opacity-80">
                       {col.dayOfWeek}
                     </span>
-                    <span className="leading-tight mt-0.5">
+                    <span className="leading-tight mt-0.5 font-bold">
                       {col.dayLabel.split(" ")[1]}
                     </span>
                   </div>
@@ -119,7 +88,7 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
             return (
               <div
                 key={row.habit.template_id}
-                className="flex items-center gap-1.5 py-1 px-1 rounded-xl hover:bg-ui-hover/60 transition-colors group"
+                className="flex items-center gap-2 py-1 px-1 rounded-xl hover:bg-ui-hover/60 transition-colors group"
               >
                 {/* Left: Habit Info */}
                 <div className="w-48 sm:w-56 shrink-0 flex items-center justify-between gap-2 pr-2 min-w-0">
@@ -133,8 +102,8 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
                   <StreakBadge streak={row.streak} size="xs" suffix="d" />
                 </div>
 
-                {/* Day Cells */}
-                <div className="flex-1 flex items-center justify-between gap-1">
+                {/* Day Cells (Squarish check marks) */}
+                <div className="flex-1 grid grid-cols-10 gap-1.5">
                   {row.days.map((day) => {
                     const isFull = day.isCompleted;
                     const isPartial = day.hasLog && !day.isCompleted;
@@ -157,9 +126,9 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
                           });
                         }}
                         onMouseLeave={() => setHoveredCell(null)}
-                        className={`flex-1 h-7 sm:h-8 min-w-[24px] rounded-lg transition-all duration-200 flex items-center justify-center cursor-pointer shadow-2xs relative ${
+                        className={`aspect-square w-full rounded-md transition-all duration-200 flex items-center justify-center cursor-pointer shadow-2xs relative ${
                           isFull
-                            ? "bg-ui-accent text-white hover:scale-105"
+                            ? "bg-ui-accent text-ui-accent-contrast hover:scale-105"
                             : isPartial
                             ? "bg-ui-accent/15 border border-ui-accent/30 text-ui-accent hover:scale-105"
                             : "bg-ui-surface-overlay/50 hover:bg-ui-surface-overlay border border-transparent"
@@ -167,8 +136,8 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
                       >
                         {isFull && (
                           <FaCheck
-                            size={9}
-                            className="text-white/95 drop-shadow-xs"
+                            size={10}
+                            className="text-ui-accent-contrast"
                           />
                         )}
                         {isPartial && (
@@ -190,21 +159,21 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
           })}
 
           {/* Daily Routine Synergy Bottom Row */}
-          <div className="flex items-center gap-1.5 pt-2 mt-1 border-t border-ui-border">
+          <div className="flex items-center gap-2 pt-2 mt-1 border-t border-ui-border">
             <div className="w-48 sm:w-56 shrink-0 flex items-center gap-2 px-2 text-xs font-semibold text-ui-text">
               <FaFire size={12} className="text-ui-text-muted" />
               <span>Routine Synergy</span>
             </div>
 
-            <div className="flex-1 flex items-center justify-between gap-1">
+            <div className="flex-1 grid grid-cols-10 gap-1.5">
               {dailySynergy.map((col) => {
                 return (
                   <div
                     key={`synergy-${col.date}`}
                     title={`${col.completedCount} of ${col.totalHabits} completed (${col.percentage}%) on ${col.date}`}
-                    className={`flex-1 h-8 sm:h-9 min-w-[24px] rounded-lg flex flex-col items-center justify-center transition-all cursor-pointer font-bold text-[10px] tabular-nums ${
+                    className={`aspect-square w-full rounded-md flex flex-col items-center justify-center transition-all cursor-pointer font-bold text-[10px] tabular-nums ${
                       col.isPerfectDay
-                        ? "bg-ui-accent text-white shadow-xs font-bold hover:scale-105"
+                        ? "bg-ui-accent text-ui-accent-contrast shadow-xs font-bold hover:scale-105"
                         : col.percentage >= 50
                         ? "bg-ui-accent/15 text-ui-accent border border-ui-accent/30 hover:bg-ui-accent/25"
                         : col.completedCount > 0
@@ -213,7 +182,7 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
                     }`}
                   >
                     {col.isPerfectDay ? (
-                      <FaFire size={10} className="text-white" />
+                      <FaFire size={11} className="text-ui-accent-contrast" />
                     ) : (
                       <span>
                         {col.completedCount}/{col.totalHabits}
@@ -244,14 +213,14 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
             <span>Partial Progress</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="w-3.5 h-3.5 rounded bg-ui-accent flex items-center justify-center text-white text-[8px]">
-              <FaCheck size={7} />
+            <div className="w-3.5 h-3.5 rounded bg-ui-accent flex items-center justify-center text-ui-accent-contrast text-[8px]">
+              <FaCheck size={7} className="text-ui-accent-contrast" />
             </div>
             <span>Goal Completed</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="w-3.5 h-3.5 rounded bg-ui-accent flex items-center justify-center text-white">
-              <FaFire size={8} />
+            <div className="w-3.5 h-3.5 rounded bg-ui-accent flex items-center justify-center text-ui-accent-contrast">
+              <FaFire size={8} className="text-ui-accent-contrast" />
             </div>
             <span>100% Routine Day</span>
           </div>

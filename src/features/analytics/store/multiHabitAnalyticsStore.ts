@@ -111,7 +111,7 @@ export interface MultiHabitAnalyticsData {
   dateRangeLabels: string[];
 }
 
-export type MatrixWindow = "14" | "30" | "month";
+export type MatrixWindow = "10";
 
 interface MultiHabitAnalyticsState {
   habitStatsMap: Record<string, HabitStatsResponse>;
@@ -136,7 +136,7 @@ export const useMultiHabitAnalyticsStore = create<MultiHabitAnalyticsState>((set
   habitStatsMap: {},
   loading: false,
   error: null,
-  activeWindow: "14",
+  activeWindow: "10",
   hiddenHabitIds: new Set<string>(),
 
   setActiveWindow: (activeWindow) => set({ activeWindow }),
@@ -189,7 +189,7 @@ export const useMultiHabitAnalyticsStore = create<MultiHabitAnalyticsState>((set
   },
 
   computeAnalyticsData: (habits) => {
-    const { habitStatsMap, activeWindow } = get();
+    const { habitStatsMap } = get();
     if (!habits || habits.length === 0) {
       return {
         rows: [],
@@ -205,7 +205,7 @@ export const useMultiHabitAnalyticsStore = create<MultiHabitAnalyticsState>((set
     }
 
     const today = new Date();
-    const numDays = activeWindow === "14" ? 14 : activeWindow === "30" ? 30 : 30;
+    const numDays = 10;
 
     // Generate chronological dates ending on today
     const dates: Date[] = [];
