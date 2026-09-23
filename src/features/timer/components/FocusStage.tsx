@@ -1,10 +1,11 @@
-import React, { useEffect, useState, useRef, useMemo, memo } from "react";
+import React, { useEffect, useState, useRef, useMemo } from "react";
 import { useTimerStore } from "../store/timerStore";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import { sortHabitsByTimeDetection } from "../utils/habitTimeDetector";
 import { getHabitIconComponent } from "@/features/habits/utils/habitIconHelper";
 import { ProgressCapsule } from "@/shared/components/Progress";
 import { CardItem } from "@/shared/components/Card";
+import { OdometerDigit } from "./OdometerDigit";
 import {
   FaPlay,
   FaPause,
@@ -14,38 +15,6 @@ import {
   FaTimes,
   FaCheckCircle,
 } from "react-icons/fa";
-
-const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
-
-interface OdometerDigitProps {
-  digit: number;
-}
-
-const OdometerDigit: React.FC<OdometerDigitProps> = memo(({ digit }) => {
-  return (
-    <div className="relative w-14 sm:w-20 md:w-24 h-20 sm:h-28 md:h-36 rounded-2xl bg-ui-surface border border-ui-border flex items-center justify-center overflow-hidden shadow-2xs select-none">
-      {/* Digit Reel */}
-      <div
-        className="absolute top-0 left-0 right-0 flex flex-col items-center transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
-        style={{
-          transform: `translateY(-${digit * 10}%)`,
-          height: "1000%",
-        }}
-      >
-        {DIGITS.map((d) => (
-          <div
-            key={d}
-            className="w-full h-[10%] flex items-center justify-center font-mono font-black text-4xl sm:text-6xl md:text-7xl text-ui-text-heading tabular-nums leading-none"
-          >
-            {d}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-});
-
-OdometerDigit.displayName = "OdometerDigit";
 
 export const FocusStage: React.FC = () => {
   const {
@@ -66,10 +35,11 @@ export const FocusStage: React.FC = () => {
   const userHabits = useUserHabitDataStore((s) => s.user_habits);
   const fetchUserHabit = useUserHabitDataStore((s) => s.fetchUserHabit);
 
-  const [isEditingCustom, setIsEditingCustom] = useState(false);
+  const [isCustomOpen, setIsCustomOpen] = useState(false);
   const [customInputValue, setCustomInputValue] = useState(String(durationMinutes));
   const [isAttachOpen, setIsAttachOpen] = useState(false);
   const attachRef = useRef<HTMLDivElement>(null);
+  const customRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!userHabits || userHabits.length === 0) {
@@ -86,18 +56,21 @@ export const FocusStage: React.FC = () => {
     return () => clearInterval(interval);
   }, [isRunning, tick]);
 
-  // Close attach dropdown on outside click
+  // Close dropdowns on outside click
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (attachRef.current && !attachRef.current.contains(e.target as Node)) {
         setIsAttachOpen(false);
       }
+      if (customRef.current && !customRef.current.contains(e.target as Node)) {
+        setIsCustomOpen(false);
+      }
     }
-    if (isAttachOpen) {
+    if (isAttachOpen || isCustomOpen) {
       document.addEventListener("mousedown", handleClickOutside);
       return () => document.removeEventListener("mousedown", handleClickOutside);
     }
-  }, [isAttachOpen]);
+  }, [isAttachOpen, isCustomOpen]);
 
   // Only time-based habits for the attach dropdown
   const timeBasedHabits = useMemo(() => {
@@ -199,82 +172,157 @@ export const FocusStage: React.FC = () => {
     {/* Options Row Below Focus Stage: Time Presets (15, 25, 60, custom) + Attach Time-Based Habit */}
     <div className="flex flex-wrap items-center justify-center gap-2.5 relative z-10">
         {/* Time Selector Pill Bar */}
-        <div className="inline-flex items-center gap-1 p-1 rounded-2xl bg-ui-surface border border-ui-border text-xs shadow-2xs">
-          {[15, 25, 60].map((mins) => {
-            const isSelected = durationMinutes === mins && !isEditingCustom;
-            return (
-              <button
-                key={mins}
-                type="button"
-                disabled={isRunning}
-                onClick={() => {
-                  setIsEditingCustom(false);
-                  setCustomMinutes(mins);
-                }}
-                className={`px-3 py-1.5 rounded-xl font-semibold transition-all cursor-pointer tabular-nums text-xs ${
-                  isSelected
-                    ? "bg-ui-surface-raised text-ui-accent border border-ui-border shadow-xs font-bold"
-                    : "text-ui-text-muted hover:text-ui-text"
-                } ${isRunning ? "opacity-40 cursor-not-allowed" : ""}`}
-              >
-                {mins}m
-              </button>
-            );
-          })}
+        <div ref={customRef} className="relative">
+          <div className="inline-flex items-center gap-1 p-1 rounded-2xl bg-ui-surface border border-ui-border text-xs shadow-2xs">
+            {[15, 25, 60].map((mins) => {
+              const isSelected = durationMinutes === mins;
+              return (
+                <button
+                  key={mins}
+                  type="button"
+                  disabled={isRunning}
+                  onClick={() => {
+                    setIsCustomOpen(false);
+                    setCustomMinutes(mins);
+                  }}
+                  className={`px-3 py-1.5 rounded-xl font-semibold transition-all cursor-pointer tabular-nums text-xs ${
+                    isSelected
+                      ? "bg-ui-surface-raised text-ui-accent border border-ui-border shadow-xs font-bold"
+                      : "text-ui-text-muted hover:text-ui-text"
+                  } ${isRunning ? "opacity-40 cursor-not-allowed" : ""}`}
+                >
+                  {mins}m
+                </button>
+              );
+            })}
 
-          {/* Custom Time */}
-          {isEditingCustom ? (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                const val = parseInt(customInputValue, 10);
-                if (!isNaN(val) && val > 0) {
-                  setCustomMinutes(val);
-                  setIsEditingCustom(false);
-                }
-              }}
-              className="flex items-center gap-1 pl-1"
-            >
-              <input
-                type="number"
-                min="1"
-                max="180"
-                value={customInputValue}
-                onChange={(e) => setCustomInputValue(e.target.value)}
-                autoFocus
-                placeholder="mins"
-                className="w-14 px-2 py-1 rounded-lg bg-ui-surface-raised border border-ui-accent text-xs font-bold text-center text-ui-text outline-none tabular-nums"
-              />
-              <button
-                type="submit"
-                className="px-2 py-1 rounded-lg bg-ui-accent text-ui-accent-contrast text-[11px] font-bold cursor-pointer"
-              >
-                Set
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsEditingCustom(false)}
-                className="text-ui-text-muted hover:text-ui-text p-1 cursor-pointer"
-              >
-                <FaTimes size={10} />
-              </button>
-            </form>
-          ) : (
+            {/* Custom Button Trigger */}
             <button
               type="button"
               disabled={isRunning}
               onClick={() => {
                 setCustomInputValue(String(durationMinutes));
-                setIsEditingCustom(true);
+                setIsCustomOpen(!isCustomOpen);
+                setIsAttachOpen(false);
               }}
               className={`px-3 py-1.5 rounded-xl font-semibold transition-all cursor-pointer text-xs ${
                 ![15, 25, 60].includes(durationMinutes)
                   ? "bg-ui-surface-raised text-ui-accent border border-ui-border shadow-xs font-bold"
+                  : isCustomOpen
+                  ? "bg-ui-surface-raised text-ui-text border border-ui-border shadow-xs font-bold"
                   : "text-ui-text-muted hover:text-ui-text"
               } ${isRunning ? "opacity-40 cursor-not-allowed" : ""}`}
             >
               {![15, 25, 60].includes(durationMinutes) ? `${durationMinutes}m` : "Custom"}
             </button>
+          </div>
+
+          {/* Custom Duration Popover */}
+          {isCustomOpen && (
+            <div className="absolute left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0 top-full mt-2 z-50 w-72 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-xl p-3 flex flex-col gap-3 backdrop-blur-md animate-fadeIn">
+              <div className="flex items-center justify-between text-xs font-bold text-ui-text border-b border-ui-border/60 pb-2">
+                <span>Set Duration</span>
+                <button
+                  type="button"
+                  onClick={() => setIsCustomOpen(false)}
+                  className="text-ui-text-muted hover:text-ui-text p-0.5 cursor-pointer"
+                >
+                  <FaTimes size={11} />
+                </button>
+              </div>
+
+              {/* Stepper & Number Input */}
+              <div className="flex items-center justify-center gap-2.5 py-1">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCustomInputValue((prev) =>
+                      String(Math.max(1, (parseInt(prev, 10) || 25) - 5))
+                    )
+                  }
+                  className="w-8 h-8 rounded-xl bg-ui-surface hover:bg-ui-hover border border-ui-border text-ui-text flex items-center justify-center font-bold text-base transition-colors cursor-pointer select-none"
+                  title="-5 mins"
+                >
+                  &minus;
+                </button>
+
+                <div className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-ui-surface border border-ui-border focus-within:border-ui-accent transition-colors">
+                  <input
+                    type="number"
+                    min="1"
+                    max="360"
+                    value={customInputValue}
+                    onChange={(e) => setCustomInputValue(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        const val = parseInt(customInputValue, 10);
+                        if (!isNaN(val) && val > 0) {
+                          setCustomMinutes(val);
+                          setIsCustomOpen(false);
+                        }
+                      } else if (e.key === "Escape") {
+                        setIsCustomOpen(false);
+                      }
+                    }}
+                    autoFocus
+                    className="w-12 text-center text-base font-bold text-ui-text bg-transparent outline-none tabular-nums [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                  />
+                  <span className="text-xs font-semibold text-ui-text-muted">mins</span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCustomInputValue((prev) =>
+                      String(Math.min(360, (parseInt(prev, 10) || 25) + 5))
+                    )
+                  }
+                  className="w-8 h-8 rounded-xl bg-ui-surface hover:bg-ui-hover border border-ui-border text-ui-text flex items-center justify-center font-bold text-base transition-colors cursor-pointer select-none"
+                  title="+5 mins"
+                >
+                  +
+                </button>
+              </div>
+
+              {/* Quick Preset Chips */}
+              <div className="flex flex-col gap-1.5">
+                <span className="text-[10px] font-semibold text-ui-text-muted uppercase tracking-wider">
+                  Quick Presets
+                </span>
+                <div className="grid grid-cols-5 gap-1.5">
+                  {[5, 10, 30, 45, 90].map((mins) => (
+                    <button
+                      key={mins}
+                      type="button"
+                      onClick={() => setCustomInputValue(String(mins))}
+                      className={`py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                        customInputValue === String(mins)
+                          ? "bg-ui-accent/15 border-ui-accent/40 text-ui-accent font-bold"
+                          : "bg-ui-surface border-ui-border text-ui-text-muted hover:text-ui-text hover:border-ui-border-bold"
+                      }`}
+                    >
+                      {mins}m
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Apply Button */}
+              <button
+                type="button"
+                onClick={() => {
+                  const val = parseInt(customInputValue, 10);
+                  if (!isNaN(val) && val > 0) {
+                    setCustomMinutes(val);
+                    setIsCustomOpen(false);
+                  }
+                }}
+                className="w-full py-2 rounded-xl bg-ui-accent hover:opacity-90 text-ui-accent-contrast font-bold text-xs transition-opacity cursor-pointer shadow-xs text-center"
+              >
+                Set to {customInputValue || 25} minutes
+              </button>
+            </div>
           )}
         </div>
 
@@ -311,7 +359,7 @@ export const FocusStage: React.FC = () => {
               title="Attach time-based habit"
             >
               <FaPaperclip size={11} className="rotate-45 group-hover:text-ui-accent transition-colors" />
-              <span className="font-semibold">Attach</span>
+              <span className="font-semibold">Attach Habit</span>
             </button>
           )}
 

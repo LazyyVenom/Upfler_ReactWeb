@@ -1,4 +1,6 @@
 export { FocusStage } from "./components/FocusStage";
+export { StopwatchStage } from "./components/StopwatchStage";
+export { OdometerDigit } from "./components/OdometerDigit";
 export { FocusStatCards } from "./components/FocusStatCards";
 export { DetectedHabitsWidget } from "./components/DetectedHabitsWidget";
 export { FocusProtocolWidget } from "./components/FocusProtocolWidget";
@@ -9,5 +11,7 @@ export { HabitLinkDropdown } from "./components/HabitLinkDropdown";
 export { SidebarTimer } from "./components/SidebarTimer";
 export { useTimerStore } from "./store/timerStore";
 export type { TimerMode, SessionCelebration } from "./store/timerStore";
+export { useStopwatchStore } from "./store/stopwatchStore";
+export type { StopwatchLap } from "./store/stopwatchStore";
 export { detectHabitTimeType, sortHabitsByTimeDetection, calculateLogValueForMinutes } from "./utils/habitTimeDetector";
 export type { HabitDetectionResult, DetectedUnitCategory } from "./utils/habitTimeDetector";
