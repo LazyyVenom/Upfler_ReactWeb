@@ -85,12 +85,6 @@ export const StopwatchStage: React.FC = () => {
   const s1 = Math.floor(seconds / 10);
   const s2 = seconds % 10;
 
-  const formatLapTime = (sec: number) => {
-    const m = Math.floor(sec / 60);
-    const s = sec % 60;
-    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-  };
-
   return (
     <div className="w-full flex flex-col items-center gap-4">
       {/* Stopwatch Stage Main Card */}
@@ -130,22 +124,6 @@ export const StopwatchStage: React.FC = () => {
               <OdometerDigit digit={s2} />
             </div>
           </div>
-
-          {/* Running State Pulse Tracker */}
-          <div className="flex items-center gap-2">
-            <span
-              className={`w-2 h-2 rounded-full ${
-                isRunning
-                  ? "bg-ui-accent animate-ping"
-                  : elapsedSeconds > 0
-                  ? "bg-amber-500"
-                  : "bg-ui-text-muted/40"
-              }`}
-            />
-            <span className="text-xs font-semibold text-ui-text-muted tracking-wider uppercase">
-              {isRunning ? "Tracking Active" : elapsedSeconds > 0 ? "Paused" : "Ready"}
-            </span>
-          </div>
         </div>
 
         {/* Action Controls Inside Stage */}
@@ -172,19 +150,6 @@ export const StopwatchStage: React.FC = () => {
               </>
             )}
           </button>
-
-          {/* Lap Button (when running) */}
-          {isRunning && (
-            <button
-              type="button"
-              onClick={lap}
-              className="px-5 py-3.5 rounded-full font-semibold text-xs tracking-wide flex items-center justify-center gap-1.5 bg-ui-surface border border-ui-border text-ui-text hover:bg-ui-surface-raised hover:border-ui-border-bold transition-all cursor-pointer shadow-2xs active:scale-95"
-              title="Record lap"
-            >
-              <FaFlag size={11} className="text-ui-accent" />
-              <span>Lap</span>
-            </button>
-          )}
 
           {/* Reset Button (when paused and elapsed > 0) */}
           {!isRunning && elapsedSeconds > 0 && (
@@ -362,29 +327,7 @@ export const StopwatchStage: React.FC = () => {
         )}
       </div>
 
-      {/* Laps Section (if laps recorded) */}
-      {laps.length > 0 && (
-        <div className="w-full max-w-md mx-auto p-3.5 rounded-2xl border border-ui-border bg-ui-surface flex flex-col gap-2 shadow-2xs animate-fadeIn">
-          <div className="flex items-center justify-between text-[11px] font-bold text-ui-text-muted uppercase tracking-wider px-2 border-b border-ui-border/60 pb-1.5">
-            <span>Lap #</span>
-            <span>Split</span>
-            <span>Overall</span>
-          </div>
 
-          <div className="flex flex-col gap-1 max-h-44 overflow-y-auto">
-            {laps.map((lp, idx) => (
-              <div
-                key={lp.id}
-                className="flex items-center justify-between text-xs px-2 py-1 rounded-lg hover:bg-ui-surface-raised font-mono transition-colors"
-              >
-                <span className="font-semibold text-ui-text">Lap {laps.length - idx}</span>
-                <span className="text-ui-text-muted tabular-nums">+{formatLapTime(lp.lapTime)}</span>
-                <span className="font-bold text-ui-text tabular-nums">{formatLapTime(lp.totalTime)}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
 
       {/* Session Finished Celebration Banner (only shown upon logging) */}
       {lastCelebration && (

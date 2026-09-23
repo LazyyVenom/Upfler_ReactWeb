@@ -5,24 +5,16 @@ import { usePetStore } from "@/features/pets";
 import { calculateLogValueForMinutes } from "../utils/habitTimeDetector";
 import type { SessionCelebration } from "./timerStore";
 
-export interface StopwatchLap {
-  id: number;
-  lapTime: number; // in seconds
-  totalTime: number; // in seconds
-}
-
 interface StopwatchState {
   elapsedSeconds: number;
   isRunning: boolean;
   startTime: number | null;
   selectedHabitId: string | null;
-  laps: StopwatchLap[];
   lastCelebration: SessionCelebration | null;
 
   start: () => void;
   pause: () => void;
   reset: () => void;
-  lap: () => void;
   tick: () => void;
   selectHabit: (habitId: string | null) => void;
   logAndReset: () => Promise<void>;
@@ -34,7 +26,6 @@ export const useStopwatchStore = create<StopwatchState>((set, get) => ({
   isRunning: false,
   startTime: null,
   selectedHabitId: null,
-  laps: [],
   lastCelebration: null,
 
   start: () => {
@@ -56,21 +47,7 @@ export const useStopwatchStore = create<StopwatchState>((set, get) => ({
       elapsedSeconds: 0,
       isRunning: false,
       startTime: null,
-      laps: [],
     });
-  },
-
-  lap: () => {
-    const { elapsedSeconds, laps } = get();
-    if (elapsedSeconds <= 0) return;
-    const prevTotal = laps.length > 0 ? laps[0].totalTime : 0;
-    const lapTime = elapsedSeconds - prevTotal;
-    const newLap: StopwatchLap = {
-      id: laps.length + 1,
-      lapTime,
-      totalTime: elapsedSeconds,
-    };
-    set({ laps: [newLap, ...laps] });
   },
 
   tick: () => {

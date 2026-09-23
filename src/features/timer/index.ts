@@ -12,6 +12,5 @@ export { SidebarTimer } from "./components/SidebarTimer";
 export { useTimerStore } from "./store/timerStore";
 export type { TimerMode, SessionCelebration } from "./store/timerStore";
 export { useStopwatchStore } from "./store/stopwatchStore";
-export type { StopwatchLap } from "./store/stopwatchStore";
 export { detectHabitTimeType, sortHabitsByTimeDetection, calculateLogValueForMinutes } from "./utils/habitTimeDetector";
 export type { HabitDetectionResult, DetectedUnitCategory } from "./utils/habitTimeDetector";
