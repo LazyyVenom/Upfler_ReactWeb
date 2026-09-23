@@ -155,7 +155,7 @@ export const StopwatchStage: React.FC = () => {
           {!isRunning && elapsedSeconds > 0 && (
             <button
               type="button"
-              onClick={reset}
+              onClick={() => reset(true)}
               className="px-5 py-3.5 rounded-full font-semibold text-xs tracking-wide flex items-center justify-center gap-1.5 bg-ui-surface border border-ui-border text-ui-text-muted hover:text-ui-text hover:bg-ui-surface-raised hover:border-ui-border-bold transition-all cursor-pointer shadow-2xs active:scale-95"
               title="Reset stopwatch"
             >
@@ -323,6 +323,19 @@ export const StopwatchStage: React.FC = () => {
           >
             <FaCheck size={11} />
             <span>Finish &amp; Log {Math.floor(elapsedSeconds / 60)}m</span>
+          </button>
+        )}
+
+        {/* Save Run to History without habit (when paused with >= 10s tracked) */}
+        {!isRunning && elapsedSeconds >= 10 && !selectedHabitId && (
+          <button
+            type="button"
+            onClick={() => reset(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl bg-ui-accent hover:opacity-90 text-ui-accent-contrast text-xs font-bold transition-all cursor-pointer shadow-xs active:scale-95 animate-fadeIn"
+            title="Save session to history"
+          >
+            <FaCheck size={11} />
+            <span>Save Session</span>
           </button>
         )}
       </div>
