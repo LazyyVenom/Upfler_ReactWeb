@@ -3,6 +3,7 @@ import type { PublishingType } from "@/shared/types/publishing_types";
 import { StreakBadge, PublishingTypeBadge } from "@/shared/components/Badge";
 import { CardItem } from "@/shared/components/Card";
 import { ProgressCapsule } from "@/shared/components/Progress";
+import { getHabitIconComponent } from "@/features/habits/utils/habitIconHelper";
 import { FaCheck } from "react-icons/fa";
 
 export interface HabitProgressItemProps {
@@ -14,6 +15,7 @@ export interface HabitProgressItemProps {
   streak?: number | null;
   publishing_type?: PublishingType | null;
   className?: string;
+  showIcon?: boolean;
 }
 
 export const HabitProgressItem: FC<HabitProgressItemProps> = ({
@@ -25,12 +27,14 @@ export const HabitProgressItem: FC<HabitProgressItemProps> = ({
   streak,
   publishing_type,
   className = "",
+  showIcon = true,
 }) => {
   const percent =
     target_value > 0
       ? Math.min(Math.round((value / target_value) * 100), 100)
       : 0;
   const isCompleted = percent >= 100;
+  const Icon = getHabitIconComponent(name);
 
   return (
     <CardItem
@@ -40,12 +44,20 @@ export const HabitProgressItem: FC<HabitProgressItemProps> = ({
     >
       {/* Top Row: Habit Name (maximally expanded) & Badges */}
       <div className="flex items-center justify-between gap-2 min-w-0">
-        <span
-          className="text-xs font-semibold truncate transition-colors text-ui-text group-hover:text-ui-accent"
-          title={name}
-        >
-          {name}
-        </span>
+        <div className="flex items-center gap-1.5 min-w-0">
+          {showIcon && (
+            <Icon
+              size={12}
+              className="shrink-0 text-ui-text-muted group-hover:text-ui-accent transition-colors"
+            />
+          )}
+          <span
+            className="text-xs font-semibold truncate transition-colors text-ui-text group-hover:text-ui-accent"
+            title={name}
+          >
+            {name}
+          </span>
+        </div>
         <div className="flex items-center gap-1.5 shrink-0">
           {streak !== undefined && streak !== null && streak > 0 && (
             <StreakBadge streak={streak} size="xs" />

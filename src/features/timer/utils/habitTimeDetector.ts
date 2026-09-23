@@ -66,35 +66,13 @@ export function detectHabitTimeType(habit: UserHabitProgress): HabitDetectionRes
 
   const hasKeyword = matchedKeywordLabel !== null;
 
-  if (hasTimeUnit && hasKeyword) {
-    return {
-      habit,
-      isDetected: true,
-      reason: "both",
-      detectedBadge: `⚡ ${matchedKeywordLabel}`,
-      detectedType: matchedKeywordLabel,
-      unitCategory,
-    };
-  }
-
   if (hasTimeUnit) {
     return {
       habit,
       isDetected: true,
-      reason: "time_unit",
-      detectedBadge: `⏱️ ${unitReason}`,
-      detectedType: unitReason,
-      unitCategory,
-    };
-  }
-
-  if (hasKeyword) {
-    return {
-      habit,
-      isDetected: true,
-      reason: "focus_keyword",
-      detectedBadge: `⚡ ${matchedKeywordLabel}`,
-      detectedType: matchedKeywordLabel,
+      reason: hasKeyword ? "both" : "time_unit",
+      detectedBadge: hasKeyword ? matchedKeywordLabel : unitReason,
+      detectedType: hasKeyword ? matchedKeywordLabel : unitReason,
       unitCategory,
     };
   }
