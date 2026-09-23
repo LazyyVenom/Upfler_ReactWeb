@@ -78,11 +78,6 @@ export const TimerRing: React.FC<TimerRingProps> = ({
           strokeDasharray={circumference}
           strokeDashoffset={strokeDashoffset}
           className={`transition-all duration-700 ease-linear ${strokeColorClass}`}
-          style={{
-            filter: isRunning
-              ? `drop-shadow(0 0 10px var(--ui-accent-glow, rgba(99, 102, 241, 0.4)))`
-              : "none",
-          }}
         />
       </svg>
 

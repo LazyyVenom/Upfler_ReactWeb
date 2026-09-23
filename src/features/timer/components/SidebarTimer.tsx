@@ -8,8 +8,6 @@ import {
   FaPause,
   FaRedo,
   FaForward,
-  FaBell,
-  FaBellSlash,
   FaFire,
   FaTimes,
   FaPaw,
@@ -23,7 +21,6 @@ export const SidebarTimer: React.FC = () => {
     timeLeftSeconds,
     isRunning,
     selectedHabitId,
-    soundEnabled,
     sessionsCompleted,
     isExpanded,
     lastCelebration,
@@ -35,7 +32,6 @@ export const SidebarTimer: React.FC = () => {
     setMode,
     setCustomMinutes,
     selectHabit,
-    toggleSound,
     toggleExpanded,
     dismissCelebration,
   } = useTimerStore();
@@ -158,19 +154,6 @@ export const SidebarTimer: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={toggleSound}
-            title={soundEnabled ? "Mute chimes" : "Enable chimes"}
-            className={`p-1 rounded-md transition-colors cursor-pointer text-xs ${
-              soundEnabled
-                ? "text-ui-accent hover:bg-ui-surface"
-                : "text-ui-text-muted hover:bg-ui-surface"
-            }`}
-          >
-            {soundEnabled ? <FaBell size={11} /> : <FaBellSlash size={11} />}
-          </button>
-
           <button
             type="button"
             onClick={() => toggleExpanded(false)}

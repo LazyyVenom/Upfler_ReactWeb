@@ -147,22 +147,6 @@ export const MultiHabitComparativeChart: React.FC<MultiHabitComparativeChartProp
             data={chartData}
             margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
           >
-            <defs>
-              {rows.map((r) => (
-                <linearGradient
-                  key={`grad-${r.habit.template_id}`}
-                  id={`color-${r.habit.template_id}`}
-                  x1="0"
-                  y1="0"
-                  x2="0"
-                  y2="1"
-                >
-                  <stop offset="5%" stopColor={r.theme.color} stopOpacity={0.08} />
-                  <stop offset="95%" stopColor={r.theme.color} stopOpacity={0.0} />
-                </linearGradient>
-              ))}
-            </defs>
-
             <CartesianGrid
               strokeDasharray="3 3"
               vertical={false}
@@ -196,7 +180,7 @@ export const MultiHabitComparativeChart: React.FC<MultiHabitComparativeChartProp
                 name={r.habit.name}
                 stroke={r.theme.color}
                 strokeWidth={1.75}
-                fill={`url(#color-${r.habit.template_id})`}
+                fill="none"
                 dot={false}
                 activeDot={{ r: 4, stroke: r.theme.color, strokeWidth: 1.5 }}
               />

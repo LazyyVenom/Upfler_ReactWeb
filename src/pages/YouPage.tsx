@@ -536,7 +536,7 @@ function YouRightSection() {
       </RightSideWrapper>
 
       {/* Upgrade to Pro Showcase Card */}
-      <div className="p-4 rounded-2xl border border-ui-accent/30 bg-linear-to-br from-ui-accent/10 via-ui-surface-raised to-ui-accent/5 flex flex-col gap-3.5 shadow-2xs">
+      <div className="p-4 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-3.5 shadow-2xs">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="p-1.5 rounded-lg bg-ui-accent/15 text-ui-accent">

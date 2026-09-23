@@ -98,8 +98,7 @@ function HabitTrendChart({ stats, unitAbbreviation = "" }: Props) {
             dataKey="value"
             stroke="var(--ui-accent)"
             strokeWidth={2}
-            fill="var(--ui-accent)"
-            fillOpacity={0.12}
+            fill="none"
             dot={false}
             activeDot={{
               r: 4,

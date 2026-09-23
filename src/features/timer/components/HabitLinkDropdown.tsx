@@ -44,34 +44,30 @@ export const HabitLinkDropdown: React.FC<HabitLinkDropdownProps> = ({
   }, [isOpen]);
 
   const selectedHabit = habits.find((h) => h.template_id === selectedHabitId);
-  const selectedDetected = detected.find((d) => d.habit.template_id === selectedHabitId);
 
   return (
-    <div ref={dropdownRef} className={`relative w-full ${className}`}>
+    <div ref={dropdownRef} className={`relative w-full max-w-sm mx-auto ${className}`}>
       {/* Trigger Button */}
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border border-ui-border bg-ui-surface hover:bg-ui-hover text-xs transition-colors cursor-pointer text-left shadow-2xs group"
+        className="w-full flex items-center justify-between gap-2 px-3.5 py-1.5 rounded-full border border-ui-border bg-ui-surface hover:bg-ui-surface-raised hover:border-ui-border-bold text-xs transition-all cursor-pointer shadow-2xs group"
       >
         <div className="flex items-center gap-2 min-w-0 flex-1">
           {selectedHabit ? (
             <>
               <span className="w-1.5 h-1.5 rounded-full bg-ui-accent shrink-0" />
-              <div className="flex flex-col min-w-0">
-                <span className="font-semibold text-ui-text truncate leading-tight">
-                  {selectedHabit.name}
-                </span>
-                <span className="text-[10px] text-ui-text-muted truncate leading-tight">
-                  {selectedDetected?.detectedBadge || "Routine Linked"} &middot; {selectedHabit.value}/
-                  {selectedHabit.target_value} {selectedHabit.unit_abbreviation || ""}
-                </span>
-              </div>
+              <span className="font-semibold text-ui-text truncate">
+                {selectedHabit.name}
+              </span>
+              <span className="text-[10px] text-ui-text-muted truncate">
+                {selectedHabit.value}/{selectedHabit.target_value} {selectedHabit.unit_abbreviation || "m"}
+              </span>
             </>
           ) : (
             <div className="flex items-center gap-1.5 text-ui-text-muted truncate">
               <FaBullseye size={11} className="shrink-0 text-ui-accent" />
-              <span className="font-medium truncate">Link to Routine (Optional)</span>
+              <span className="font-medium truncate">Link Routine (Optional)</span>
             </div>
           )}
         </div>

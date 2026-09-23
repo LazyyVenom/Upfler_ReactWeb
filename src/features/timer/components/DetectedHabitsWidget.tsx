@@ -3,40 +3,30 @@ import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgress
 import { useTimerStore } from "../store/timerStore";
 import { sortHabitsByTimeDetection } from "../utils/habitTimeDetector";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
-import { ProgressCapsule } from "@/shared/components/Progress";
 import StreakBadge from "@/shared/components/Badge/StreakBadge";
-import { FaPlay, FaCheck, FaBolt } from "react-icons/fa";
+import { FaCheck, FaBolt } from "react-icons/fa";
 
 export const DetectedHabitsWidget: React.FC = () => {
   const userHabits = useUserHabitDataStore((s) => s.user_habits);
   const selectedHabitId = useTimerStore((s) => s.selectedHabitId);
   const selectHabit = useTimerStore((s) => s.selectHabit);
-  const isRunning = useTimerStore((s) => s.isRunning);
-  const start = useTimerStore((s) => s.start);
 
   const { detected } = useMemo(() => {
     return sortHabitsByTimeDetection(userHabits);
   }, [userHabits]);
 
-  const handleSelectAndFocus = (templateId: string) => {
-    selectHabit(templateId);
-    if (!isRunning) {
-      start();
-    }
-  };
-
   return (
     <RightSideWrapper
-      heading="Detected Focus Routines"
+      heading="Focus Routines"
       count={detected.length > 0 ? `${detected.length}` : undefined}
     >
       <div className="flex flex-col gap-2 w-full">
         {detected.length === 0 ? (
           <div className="p-4 rounded-xl border border-dashed border-ui-border text-center flex flex-col items-center gap-1.5 text-xs text-ui-text-muted">
             <FaBolt size={14} className="text-ui-accent" />
-            <span>No time-based habits detected yet.</span>
+            <span>No time-based habits detected.</span>
             <span className="text-[11px]">
-              Add habits with minutes, hours, or focus keywords (study, coding, reading) to see them here!
+              Add habits with minutes, hours, or focus keywords (study, coding, meditation).
             </span>
           </div>
         ) : (
@@ -48,62 +38,58 @@ export const DetectedHabitsWidget: React.FC = () => {
                 : 0;
 
             return (
-              <div
+              <button
                 key={habit.template_id}
-                className={`p-3 rounded-xl border transition-all flex flex-col gap-2 ${
+                type="button"
+                onClick={() => selectHabit(habit.template_id)}
+                className={`p-3 rounded-2xl border transition-all flex flex-col gap-2 text-left cursor-pointer group ${
                   isSelected
-                    ? "border-ui-accent ring-1 ring-ui-accent/30 bg-ui-surface-raised shadow-xs"
-                    : "border-ui-border bg-ui-surface hover:border-ui-border-bold"
+                    ? "border-ui-accent bg-ui-surface-raised shadow-xs ring-1 ring-ui-accent/20"
+                    : "border-ui-border bg-ui-surface hover:border-ui-border-bold hover:bg-ui-surface-raised/50"
                 }`}
               >
-                {/* Header: Name + Badge */}
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex flex-col min-w-0">
-                    <span className="text-xs font-bold text-ui-text truncate" title={habit.name}>
-                      {habit.name}
-                    </span>
-                    <span className="text-[10px] font-semibold text-ui-accent">
-                      {detectedBadge}
-                    </span>
+                {/* Title & Status */}
+                <div className="flex items-start justify-between gap-2 w-full">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div
+                      className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 text-xs transition-colors ${
+                        isSelected
+                          ? "bg-ui-accent text-ui-accent-contrast"
+                          : "bg-ui-surface-overlay text-ui-text-muted group-hover:text-ui-text"
+                      }`}
+                    >
+                      {isSelected ? <FaCheck size={9} /> : <FaBolt size={10} />}
+                    </div>
+                    <div className="flex flex-col min-w-0">
+                      <span className="text-xs font-bold text-ui-text truncate" title={habit.name}>
+                        {habit.name}
+                      </span>
+                      <span className="text-[10px] text-ui-text-muted truncate">
+                        {detectedBadge} &middot; {habit.value}/{habit.target_value} {habit.unit_abbreviation || "mins"}
+                      </span>
+                    </div>
                   </div>
 
-                  <StreakBadge streak={habit.streak} size="xs" suffix="d" />
-                </div>
-
-                {/* Progress bar + Counts */}
-                <div className="flex flex-col gap-1">
-                  <div className="flex items-center justify-between text-[11px] tabular-nums text-ui-text-muted">
-                    <span>
-                      {habit.value}/{habit.target_value} {habit.unit_abbreviation || ""}
-                    </span>
-                    <span className="font-semibold text-ui-text">{pct}%</span>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {isSelected && (
+                      <span className="text-[10px] font-bold text-ui-accent px-1.5 py-0.5 rounded-md bg-ui-accent/10">
+                        Active
+                      </span>
+                    )}
+                    <StreakBadge streak={habit.streak} size="xs" suffix="d" />
                   </div>
-                  <ProgressCapsule value={habit.value} max={habit.target_value} size="xs" />
                 </div>
 
-                {/* Action button */}
-                <button
-                  type="button"
-                  onClick={() => handleSelectAndFocus(habit.template_id)}
-                  className={`w-full py-1.5 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                    isSelected
-                      ? "bg-ui-accent text-ui-accent-contrast shadow-xs"
-                      : "bg-ui-surface-overlay/80 hover:bg-ui-hover text-ui-text border border-ui-border"
-                  }`}
-                >
-                  {isSelected ? (
-                    <>
-                      <FaCheck size={9} />
-                      <span>Currently Active Routine</span>
-                    </>
-                  ) : (
-                    <>
-                      <FaPlay size={8} />
-                      <span>Start Focus Sprint</span>
-                    </>
-                  )}
-                </button>
-              </div>
+                {/* Slim progress bar */}
+                <div className="w-full bg-ui-surface-overlay/80 h-1.5 rounded-full overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${
+                      isSelected ? "bg-ui-accent" : "bg-ui-text-muted/40"
+                    }`}
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+              </button>
             );
           })
         )}
@@ -113,3 +99,4 @@ export const DetectedHabitsWidget: React.FC = () => {
 };
 
 export default DetectedHabitsWidget;
+

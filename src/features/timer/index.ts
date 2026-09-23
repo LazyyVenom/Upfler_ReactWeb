@@ -11,4 +11,3 @@ export { useTimerStore } from "./store/timerStore";
 export type { TimerMode, SessionCelebration } from "./store/timerStore";
 export { detectHabitTimeType, sortHabitsByTimeDetection, calculateLogValueForMinutes } from "./utils/habitTimeDetector";
 export type { HabitDetectionResult, DetectedUnitCategory } from "./utils/habitTimeDetector";
-export { playTimerSound } from "./utils/soundEffects";

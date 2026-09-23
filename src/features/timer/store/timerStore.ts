@@ -3,7 +3,6 @@ import { postHabitLog } from "@/features/habits/services/habitLogsApi";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import { usePetStore } from "@/features/pets";
 import { calculateLogValueForMinutes } from "../utils/habitTimeDetector";
-import { playTimerSound } from "../utils/soundEffects";
 
 export type TimerMode = "FOCUS" | "SHORT_BREAK" | "LONG_BREAK";
 
@@ -22,7 +21,6 @@ interface TimerState {
   isRunning: boolean;
   targetEndTime: number | null;
   selectedHabitId: string | null;
-  soundEnabled: boolean;
   sessionsCompleted: number;
   isExpanded: boolean;
   autoLogOnComplete: boolean;
@@ -37,7 +35,6 @@ interface TimerState {
   setMode: (mode: TimerMode) => void;
   setCustomMinutes: (minutes: number) => void;
   selectHabit: (habitId: string | null) => void;
-  toggleSound: () => void;
   toggleExpanded: (force?: boolean) => void;
   dismissCelebration: () => void;
 }
@@ -45,7 +42,6 @@ interface TimerState {
 const STORAGE_KEY = "upfler-timer-settings";
 
 interface PersistedSettings {
-  soundEnabled: boolean;
   isExpanded: boolean;
   selectedHabitId: string | null;
   durationMinutes: number;
@@ -53,20 +49,19 @@ interface PersistedSettings {
 
 function loadPersistedSettings(): PersistedSettings {
   if (typeof window === "undefined") {
-    return { soundEnabled: true, isExpanded: false, selectedHabitId: null, durationMinutes: 25 };
+    return { isExpanded: false, selectedHabitId: null, durationMinutes: 25 };
   }
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { soundEnabled: true, isExpanded: false, selectedHabitId: null, durationMinutes: 25 };
+    if (!raw) return { isExpanded: false, selectedHabitId: null, durationMinutes: 25 };
     const parsed = JSON.parse(raw);
     return {
-      soundEnabled: typeof parsed.soundEnabled === "boolean" ? parsed.soundEnabled : true,
       isExpanded: typeof parsed.isExpanded === "boolean" ? parsed.isExpanded : false,
       selectedHabitId: typeof parsed.selectedHabitId === "string" ? parsed.selectedHabitId : null,
       durationMinutes: typeof parsed.durationMinutes === "number" ? parsed.durationMinutes : 25,
     };
   } catch {
-    return { soundEnabled: true, isExpanded: false, selectedHabitId: null, durationMinutes: 25 };
+    return { isExpanded: false, selectedHabitId: null, durationMinutes: 25 };
   }
 }
 
@@ -90,19 +85,14 @@ export const useTimerStore = create<TimerState>((set, get) => ({
   isRunning: false,
   targetEndTime: null,
   selectedHabitId: DEFAULT_SETTINGS.selectedHabitId,
-  soundEnabled: DEFAULT_SETTINGS.soundEnabled,
   sessionsCompleted: 0,
   isExpanded: DEFAULT_SETTINGS.isExpanded,
   autoLogOnComplete: true,
   lastCelebration: null,
 
   start: () => {
-    const { isRunning, timeLeftSeconds, soundEnabled } = get();
+    const { isRunning, timeLeftSeconds } = get();
     if (isRunning) return;
-
-    if (soundEnabled) {
-      playTimerSound("start");
-    }
 
     const targetEndTime = Date.now() + timeLeftSeconds * 1000;
     set({ isRunning: true, targetEndTime });
@@ -130,10 +120,7 @@ export const useTimerStore = create<TimerState>((set, get) => ({
   },
 
   skip: () => {
-    const { mode, sessionsCompleted, soundEnabled } = get();
-    if (soundEnabled) {
-      playTimerSound("tick");
-    }
+    const { mode, sessionsCompleted } = get();
 
     if (mode === "FOCUS") {
       const nextSessions = sessionsCompleted + 1;
@@ -172,18 +159,8 @@ export const useTimerStore = create<TimerState>((set, get) => ({
         durationMinutes,
         selectedHabitId,
         sessionsCompleted,
-        soundEnabled,
         autoLogOnComplete,
       } = get();
-
-      // Audio notification
-      if (soundEnabled) {
-        if (mode === "FOCUS") {
-          playTimerSound("complete");
-        } else {
-          playTimerSound("break");
-        }
-      }
 
       if (mode === "FOCUS") {
         const nextSessions = sessionsCompleted + 1;
@@ -284,12 +261,6 @@ export const useTimerStore = create<TimerState>((set, get) => ({
   selectHabit: (habitId) => {
     savePersistedSettings({ selectedHabitId: habitId });
     set({ selectedHabitId: habitId });
-  },
-
-  toggleSound: () => {
-    const next = !get().soundEnabled;
-    savePersistedSettings({ soundEnabled: next });
-    set({ soundEnabled: next });
   },
 
   toggleExpanded: (force) => {
