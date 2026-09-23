@@ -132,7 +132,9 @@ export const FocusStage: React.FC = () => {
       : 0;
 
   return (
-    <div className="w-full flex flex-col items-center justify-center gap-8 py-14 sm:py-20 px-6 sm:px-8 rounded-3xl border border-ui-border bg-ui-surface-raised shadow-xs relative overflow-hidden select-none">
+    <div className="w-full flex flex-col items-center gap-4">
+      {/* Focus Stage Main Card */}
+      <div className="w-full flex flex-col items-center justify-center gap-8 py-14 sm:py-20 px-6 sm:px-8 rounded-3xl border border-ui-border bg-ui-surface-raised shadow-xs relative overflow-hidden select-none">
       {/* Subscriber Countdown Style Odometer Ticker */}
       <div className="flex flex-col items-center gap-6">
         <div className="flex items-center gap-2 sm:gap-3">
@@ -192,9 +194,10 @@ export const FocusStage: React.FC = () => {
           )}
         </button>
       </div>
+    </div>
 
-      {/* Options Row: Time Presets (15, 25, 60, custom) + Attach Time-Based Habit */}
-      <div className="flex flex-wrap items-center justify-center gap-2.5 relative z-10 pt-1">
+    {/* Options Row Below Focus Stage: Time Presets (15, 25, 60, custom) + Attach Time-Based Habit */}
+    <div className="flex flex-wrap items-center justify-center gap-2.5 relative z-10">
         {/* Time Selector Pill Bar */}
         <div className="inline-flex items-center gap-1 p-1 rounded-2xl bg-ui-surface border border-ui-border text-xs shadow-2xs">
           {[15, 25, 60].map((mins) => {
@@ -314,7 +317,7 @@ export const FocusStage: React.FC = () => {
 
           {/* Time-Based Habits Dropdown Menu */}
           {isAttachOpen && (
-            <div className="absolute left-1/2 -translate-x-1/2 sm:left-auto sm:right-0 sm:translate-x-0 bottom-full mb-2 z-50 w-80 max-h-72 overflow-y-auto rounded-2xl border border-ui-border bg-ui-surface-raised shadow-xl p-2.5 flex flex-col gap-1.5 backdrop-blur-md animate-fadeIn">
+            <div className="absolute left-1/2 -translate-x-1/2 sm:left-auto sm:right-0 sm:translate-x-0 top-full mt-2 z-50 w-80 max-h-72 overflow-y-auto rounded-2xl border border-ui-border bg-ui-surface-raised shadow-xl p-2.5 flex flex-col gap-1.5 backdrop-blur-md animate-fadeIn">
               <div className="px-2 py-1 text-[11px] font-bold text-ui-text-muted flex items-center justify-between border-b border-ui-border/60 pb-1.5 mb-0.5">
                 <span>Attach Time-Based Habit</span>
                 <span className="text-[10px] font-medium text-ui-text-muted">
