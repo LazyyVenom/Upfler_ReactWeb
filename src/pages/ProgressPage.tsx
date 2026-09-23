@@ -1,5 +1,5 @@
 import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
-import HabitsAnalyticsSection from "@/features/habits/components/HabitsAnalyticsSection";
+import MultiHabitAnalyticsSection from "@/features/analytics/components/MultiHabitAnalyticsSection";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
 import ProgressBarsWidget from "@/features/analytics/components/ProgressBarsWidget";
 import XpSummaryWidget from "@/features/analytics/components/XpSummaryWidget";
@@ -10,7 +10,7 @@ function ProgressMainSection() {
       <PageHeader
         title="Progress"
       />
-      <HabitsAnalyticsSection />
+      <MultiHabitAnalyticsSection />
     </div>
   );
 }
