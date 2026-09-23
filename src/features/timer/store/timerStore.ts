@@ -3,6 +3,7 @@ import { postHabitLog } from "@/features/habits/services/habitLogsApi";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import { usePetStore } from "@/features/pets";
 import { calculateLogValueForMinutes } from "../utils/habitTimeDetector";
+import { useTimerHistoryStore } from "./timerHistoryStore";
 
 export type TimerMode = "FOCUS" | "SHORT_BREAK" | "LONG_BREAK";
 
@@ -211,6 +212,19 @@ export const useTimerStore = create<TimerState>((set, get) => ({
             });
           }
         }
+
+        // Record completed session in Timer History
+        const userHabits = useUserHabitDataStore.getState().user_habits;
+        const attachedHabit = selectedHabitId
+          ? userHabits.find((h) => h.template_id === selectedHabitId)
+          : null;
+
+        useTimerHistoryStore.getState().addRecord({
+          type: "timer",
+          durationSeconds: durationMinutes * 60,
+          habitId: attachedHabit ? attachedHabit.template_id : null,
+          habitName: attachedHabit ? attachedHabit.name : null,
+        });
 
         set({
           mode: nextMode,
