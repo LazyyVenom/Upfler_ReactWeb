@@ -2,6 +2,7 @@ import { useEffect, useState, useMemo } from "react";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import { Outlet, useSearchParams, useLocation } from "react-router-dom";
 import HabitItem from "@/features/habits/components/HabitItem";
+import HabitStoriesTray from "@/features/habits/components/HabitStoriesTray";
 import HabitsAnalyticsSection from "@/features/habits/components/HabitsAnalyticsSection";
 import { UnderlineTabs, SegmentedToggle, type TabItem, type SegmentedToggleOption } from "@/shared/components/Tabs";
 import { FaLeaf, FaChartBar } from "react-icons/fa";
@@ -81,6 +82,28 @@ function HabitTemplateMainSectionChild() {
       {/* Tracker View */}
       {viewMode === "TRACKER" && (
         <>
+          {/* Instagram-style Stories Progress Circles Carousel (Top of Page) */}
+          {habits.length > 0 && (
+            <div className="pb-1 border-b border-ui-border/60">
+              <HabitStoriesTray
+                habits={habits}
+                onLogHabit={(h) => {
+                  if (activeTab !== "ALL" && h.target_type?.toUpperCase() !== activeTab) {
+                    setActiveTab("ALL");
+                  }
+                  setTimeout(() => {
+                    const el = document.getElementById(`habit-${h.template_id}`);
+                    if (el) {
+                      el.scrollIntoView({ behavior: "smooth", block: "center" });
+                      const logBtn = el.querySelector<HTMLButtonElement>("button");
+                      if (logBtn) logBtn.click();
+                    }
+                  }, 50);
+                }}
+              />
+            </div>
+          )}
+
           {/* Sub-filter tabs */}
           <UnderlineTabs<TabFilter>
             tabs={tabsWithCounts}
@@ -100,8 +123,18 @@ function HabitTemplateMainSectionChild() {
             </div>
           )}
           {!loading && !error && filtered.length === 0 && (
-            <div className="text-xs text-ui-text-muted py-4 text-center">
-              No habits found for this filter.
+            <div className="flex flex-col items-center justify-center py-10 px-4 text-center gap-2.5 border border-dashed border-ui-border rounded-2xl bg-ui-surface/40 my-2">
+              <div className="w-10 h-10 rounded-xl bg-ui-surface-overlay/80 border border-ui-border flex items-center justify-center text-ui-accent">
+                <FaLeaf size={15} />
+              </div>
+              <div className="flex flex-col gap-0.5 max-w-xs">
+                <p className="text-xs font-semibold text-ui-text">
+                  No {activeTab === "ALL" ? "" : activeTab.toLowerCase()} habits found
+                </p>
+                <p className="text-[11px] text-ui-text-muted">
+                  Choose a template from the right sidebar to start tracking this routine.
+                </p>
+              </div>
             </div>
           )}
           {!loading && !error && filtered.length > 0 && (

@@ -24,7 +24,7 @@ export function HabitTemplateSmall({
       className="flex items-center gap-3 p-2.5 border border-ui-border rounded-xl bg-ui-surface hover:border-ui-border-bold hover:bg-ui-hover transition-all group cursor-pointer"
     >
       <div className="w-8 h-8 rounded-lg bg-ui-surface-raised border border-ui-border flex items-center justify-center shrink-0 overflow-hidden">
-        {icon_url ? (
+        {icon_url && !icon_url.includes("placehold.co") ? (
           <img src={icon_url} alt={name} className="w-5 h-5 object-contain" />
         ) : (
           <FaLeaf className="text-ui-accent text-xs" />

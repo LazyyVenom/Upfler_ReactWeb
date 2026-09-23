@@ -10,6 +10,7 @@ import {
   FaChartLine,
   FaTasks,
   FaUser,
+  FaClock,
 } from "react-icons/fa";
 import SideBarElement from "@/layout/DashboardLayout/SideBarElement";
 import { useThemeStore } from "@/shared/store/themeStore";
@@ -75,11 +76,16 @@ function LeftSection() {
           link="/progress"
           icon={<FaChartLine />}
         />
+        <SideBarElement
+          title="Timer"
+          link="/timer"
+          icon={<FaClock />}
+        />
         <SideBarElement title="You" link="/you" icon={<FaUser />} />
       </nav>
 
       {/* Bottom Profile Dock */}
-      <div className="flex flex-col p-3 border-t border-ui-border bg-ui-surface mt-auto">
+      <div className="flex flex-col p-3 border-t border-ui-border bg-ui-surface mt-auto shrink-0">
         <ProfileElement />
       </div>
     </div>

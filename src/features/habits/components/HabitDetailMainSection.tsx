@@ -5,6 +5,7 @@ import { Button } from "@/shared/components/Button";
 import Modal from "@/shared/components/Modal/Modal";
 import { PublishingType } from "@/shared/types/publishing_types";
 import { StreakBadge, Badge } from "@/shared/components/Badge";
+import { ProgressCapsule } from "@/shared/components/Progress";
 import { SegmentedToggle } from "@/shared/components/Tabs";
 import {
   FaLeaf,
@@ -249,14 +250,11 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
                 />
               )}
             </div>
-            <div className="w-full bg-ui-surface-overlay/70 rounded-full h-2 overflow-hidden">
-              <div
-                className="bg-ui-accent h-full rounded-full transition-all duration-300"
-                style={{
-                  width: `${Math.min(100, Math.round(((activeUserHabit.value ?? 0) / (activeUserHabit.target_value || 1)) * 100))}%`,
-                }}
-              />
-            </div>
+            <ProgressCapsule
+              value={activeUserHabit.value ?? 0}
+              max={activeUserHabit.target_value}
+              size="sm"
+            />
           </div>
 
           {/* Quick Log Input */}

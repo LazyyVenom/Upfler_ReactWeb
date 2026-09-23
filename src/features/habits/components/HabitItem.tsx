@@ -8,6 +8,9 @@ import { postHabitLog } from "@/features/habits/services/habitLogsApi";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import { Button } from "@/shared/components/Button";
 import Modal from "@/shared/components/Modal/Modal";
+import { ProgressCapsule } from "@/shared/components/Progress";
+import { StoryProgressRing } from "./StoryProgressRing";
+import { getHabitIconComponent } from "../utils/habitIconHelper";
 import { getApiError } from "@/core/api/errors";
 import { usePetStore } from "@/features/pets";
 
@@ -17,6 +20,7 @@ interface HabitItemProps {
 }
 
 function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
+  const HabitIcon = getHabitIconComponent(habit.name);
   const percent =
     habit.target_value > 0
       ? Math.min(Math.round((habit.value / habit.target_value) * 100), 100)
@@ -211,111 +215,137 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
       <li
         ref={itemRef}
         id={`habit-${habit.template_id}`}
-        className={`border rounded-xl px-4 py-3 transition-all duration-200 flex flex-col gap-2 shadow-2xs ${
+        className={`w-full rounded-xl border transition-all duration-200 group shadow-2xs px-3.5 py-2.5 flex items-center justify-between gap-4 ${
           isHighlighted
-            ? "border-ui-accent ring-1 ring-ui-accent/40 bg-ui-surface"
-            : "border-ui-border/80 bg-ui-surface hover:border-ui-border-bold"
+            ? "border-ui-accent/50 bg-ui-accent/[0.04] ring-1 ring-ui-accent/30"
+            : isComplete
+            ? "border-ui-border/60 bg-ui-surface/40 hover:border-ui-border-bold"
+            : "border-ui-border/70 bg-ui-surface/60 hover:bg-ui-hover/60 hover:border-ui-border-bold"
         }`}
       >
-        {/* Row 1: Habit Name & Streak on left, Actions on right */}
-        <div className="flex items-center justify-between gap-3 min-w-0">
-          <div className="flex items-center gap-2 min-w-0 flex-1">
-            <Link
-              to={`/h/${habit.template_id}`}
-              className="font-semibold text-sm sm:text-base leading-snug transition-colors truncate text-ui-text hover:text-ui-accent"
-              title={habit.name}
-            >
-              {habit.name}
-            </Link>
-            {habit.streak !== undefined && habit.streak !== null && habit.streak > 0 && (
-              <StreakBadge streak={habit.streak} size="xs" />
-            )}
-          </div>
+        {/* Col 1 (Large Col): Story Circle + Habit Details */}
+        <div className="flex-1 min-w-0 flex items-center gap-3">
+          {/* Instagram Story Progress Circle */}
+          <StoryProgressRing
+            percent={percent}
+            size="md"
+            isComplete={isComplete}
+            onClick={() => setShowModal(true)}
+            title="Click to log habit progress"
+            icon={
+              <HabitIcon
+                size={14}
+                className={
+                  isComplete || percent > 0
+                    ? "text-ui-accent"
+                    : "text-ui-text-muted group-hover:text-ui-accent"
+                }
+              />
+            }
+          />
 
-          <div className="shrink-0 flex items-center gap-1.5">
-            <Button
-              size="xs"
-              variant="secondary"
-              onClick={() => setShowModal(true)}
-              className="font-medium text-xs px-3 py-1.5"
-            >
-              Log
-            </Button>
-
-            {/* 3-dots Menu with Share & Delete */}
-            <div className="relative" ref={menuRef}>
-              <button
-                type="button"
-                onClick={() => setMenuOpen(!menuOpen)}
-                title="Habit options"
-                aria-label="Habit options"
-                aria-expanded={menuOpen}
-                className={`p-1.5 text-ui-text-muted hover:text-ui-text hover:bg-ui-hover rounded-lg transition-colors cursor-pointer ${
-                  menuOpen ? "bg-ui-hover text-ui-text" : ""
-                }`}
+          {/* Details & Progress Capsule */}
+          <div className="flex-1 min-w-0 flex flex-col gap-1.5">
+            {/* Habit Name & Streak */}
+            <div className="flex items-center justify-between gap-2 min-w-0">
+              <Link
+                to={`/h/${habit.template_id}`}
+                className="font-semibold text-xs sm:text-sm leading-snug transition-colors truncate text-ui-text hover:text-ui-accent group-hover:text-ui-accent"
+                title={habit.name}
               >
-                <IoEllipsisVertical size={15} />
-              </button>
-
-              {menuOpen && (
-                <div className="absolute right-0 top-full mt-1.5 z-30 w-44 rounded-xl border border-ui-border bg-ui-surface p-1 shadow-lg flex flex-col gap-0.5 animate-in fade-in zoom-in-95 duration-100">
-                  <button
-                    type="button"
-                    onClick={handleShare}
-                    className="flex items-center gap-2.5 w-full px-3 py-2 text-xs font-medium rounded-lg text-ui-text hover:bg-ui-hover transition-colors cursor-pointer text-left"
-                  >
-                    {copied ? (
-                      <>
-                        <FaCheck size={11} className="text-ui-success shrink-0" />
-                        <span className="text-ui-success font-semibold">Link Copied!</span>
-                      </>
-                    ) : (
-                      <>
-                        <FaShareAlt size={11} className="text-ui-text-muted shrink-0" />
-                        <span>Share Habit</span>
-                      </>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      setShowRemoveModal(true);
-                    }}
-                    className="flex items-center gap-2.5 w-full px-3 py-2 text-xs font-medium rounded-lg text-ui-danger hover:bg-ui-danger/10 transition-colors cursor-pointer text-left"
-                  >
-                    <FaTrash size={11} className="shrink-0" />
-                    <span>Delete Habit</span>
-                  </button>
-                </div>
+                {habit.name}
+              </Link>
+              {habit.streak !== undefined && habit.streak !== null && habit.streak > 0 && (
+                <StreakBadge streak={habit.streak} size="xs" />
               )}
+            </div>
+
+            {/* Progress Bar & Counts */}
+            <div className="flex items-center gap-2.5">
+              <div className="flex-1">
+                <ProgressCapsule
+                  value={habit.value}
+                  max={habit.target_value}
+                  size="xs"
+                />
+              </div>
+
+              {/* Counts */}
+              <div className="flex items-center gap-1.5 shrink-0 text-[11px] font-medium tabular-nums leading-none">
+                <span className="text-ui-text-muted">
+                  <span className="font-semibold text-ui-text text-xs">{habit.value}</span>
+                  /{habit.target_value} {habit.unit_abbreviation}
+                </span>
+                {isComplete && (
+                  <FaCheck
+                    size={9}
+                    className="text-ui-accent shrink-0"
+                    title="Goal reached today!"
+                  />
+                )}
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Row 2: Smooth Progress Bar + Numbers & Percentage */}
-        <div className="flex items-center gap-3">
-          {/* Progress bar track */}
-          <div className="flex-1 bg-ui-surface-overlay/80 rounded-full h-1.5 overflow-hidden">
-            <div
-              className="h-full rounded-full transition-all duration-500 ease-out bg-ui-accent"
-              style={{ width: `${percent}%` }}
-            />
-          </div>
+        {/* Col 2 (Short Col): Log Button & 3-dots Menu */}
+        <div className="shrink-0 flex items-center gap-1.5">
+          <Button
+            size="xs"
+            variant="secondary"
+            onClick={() => setShowModal(true)}
+            className="font-medium text-xs px-3 py-1.5"
+          >
+            Log
+          </Button>
 
-          {/* Counts */}
-          <div className="flex items-center gap-2 shrink-0 text-xs font-medium tabular-nums leading-none">
-            <span className="text-ui-text-muted">
-              <span className="font-semibold text-ui-text">{habit.value}</span>
-              /{habit.target_value} {habit.unit_abbreviation}
-            </span>
-            {isComplete && (
-              <FaCheck
-                size={10}
-                className="text-ui-accent shrink-0"
-                title="Goal reached today!"
-              />
+          {/* 3-dots Menu with Share & Delete */}
+          <div className="relative" ref={menuRef}>
+            <button
+              type="button"
+              onClick={() => setMenuOpen(!menuOpen)}
+              title="Habit options"
+              aria-label="Habit options"
+              aria-expanded={menuOpen}
+              className={`p-1.5 text-ui-text-muted hover:text-ui-text hover:bg-ui-hover rounded-lg transition-colors cursor-pointer ${
+                menuOpen ? "bg-ui-hover text-ui-text" : ""
+              }`}
+            >
+              <IoEllipsisVertical size={15} />
+            </button>
+
+            {menuOpen && (
+              <div className="absolute right-0 top-full mt-1.5 z-30 w-44 rounded-xl border border-ui-border bg-ui-surface p-1 shadow-lg flex flex-col gap-0.5 animate-in fade-in zoom-in-95 duration-100">
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  className="flex items-center gap-2.5 w-full px-3 py-2 text-xs font-medium rounded-lg text-ui-text hover:bg-ui-hover transition-colors cursor-pointer text-left"
+                >
+                  {copied ? (
+                    <>
+                      <FaCheck size={11} className="text-ui-success shrink-0" />
+                      <span className="text-ui-success font-semibold">Link Copied!</span>
+                    </>
+                  ) : (
+                    <>
+                      <FaShareAlt size={11} className="text-ui-text-muted shrink-0" />
+                      <span>Share Habit</span>
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setShowRemoveModal(true);
+                  }}
+                  className="flex items-center gap-2.5 w-full px-3 py-2 text-xs font-medium rounded-lg text-ui-danger hover:bg-ui-danger/10 transition-colors cursor-pointer text-left"
+                >
+                  <FaTrash size={11} className="shrink-0" />
+                  <span>Delete Habit</span>
+                </button>
+              </div>
             )}
           </div>
         </div>

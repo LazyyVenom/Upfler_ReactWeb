@@ -38,7 +38,7 @@ const DEFAULT_UNITS: UnitItem[] = [
   { id: "u-hours", label: "Hours", value: "Hours", position: "suffix", category: "productivity" },
   { id: "u-tasks", label: "Tasks", value: "Tasks", position: "suffix", category: "productivity" },
   { id: "u-words", label: "Words", value: "Words", position: "suffix", category: "productivity" },
-  { id: "u-pomodoros", label: "Pomodoros", value: "Pomodoros", position: "suffix", category: "productivity" },
+  { id: "u-timer-blocks", label: "Timer Blocks", value: "Timer Blocks", position: "suffix", category: "productivity" },
   { id: "u-commits", label: "Commits", value: "Commits", position: "suffix", category: "productivity" },
 ];
 
