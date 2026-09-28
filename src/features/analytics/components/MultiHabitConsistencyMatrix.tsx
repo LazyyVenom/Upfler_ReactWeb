@@ -37,26 +37,26 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
       <div className="w-full overflow-x-auto pb-2 scrollbar-none">
         <div className="min-w-[540px] flex flex-col gap-1.5">
           {/* Header Row: Days of the Window */}
-          <div className="flex items-center gap-2 pb-1 border-b border-ui-border/70">
+          <div className="flex items-center gap-2 pb-1.5 border-b border-ui-border/70 px-1.5">
             {/* Left Header Spacer */}
-            <div className="w-48 sm:w-56 shrink-0 text-xs font-semibold text-ui-text-muted px-2">
+            <div className="w-48 sm:w-56 shrink-0 text-xs font-semibold text-ui-text-muted pr-2 min-w-0">
               Habit
             </div>
 
             {/* Date Columns */}
-            <div className="flex-1 grid grid-cols-10 gap-1.5">
+            <div className="flex-1 grid grid-cols-10 gap-2">
               {dailySynergy.map((col, idx) => {
                 const isToday = idx === dailySynergy.length - 1;
                 return (
                   <div
                     key={col.date}
-                    className={`aspect-square w-full rounded-md flex flex-col items-center justify-center text-[10px] tabular-nums font-medium ${
+                    className={`aspect-square w-full max-w-[27px] mx-auto rounded-md flex flex-col items-center justify-center text-[9px] tabular-nums font-medium ${
                       isToday
                         ? "bg-ui-accent/15 text-ui-accent font-bold border border-ui-accent/30"
-                        : "text-ui-text-muted"
+                        : "text-ui-text-muted border border-transparent"
                     }`}
                   >
-                    <span className="text-[9px] uppercase leading-none opacity-80">
+                    <span className="text-[8px] uppercase leading-none opacity-80">
                       {col.dayOfWeek}
                     </span>
                     <span className="leading-tight mt-0.5 font-bold">
@@ -66,11 +66,6 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
                 );
               })}
             </div>
-
-            {/* Right Summary Column Header */}
-            <div className="w-14 shrink-0 text-center text-[10px] font-bold text-ui-text-muted uppercase tracking-wider">
-              Rate
-            </div>
           </div>
 
           {/* Habit Rows */}
@@ -78,7 +73,7 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
             return (
               <div
                 key={row.habit.template_id}
-                className="flex items-center gap-2 py-1 px-1 rounded-xl hover:bg-ui-hover/60 transition-colors group"
+                className="flex items-center gap-2 py-1 px-1.5 rounded-xl hover:bg-ui-hover/60 transition-colors group"
               >
                 {/* Left: Habit Info */}
                 <div className="w-48 sm:w-56 shrink-0 flex items-center pr-2 min-w-0">
@@ -91,7 +86,7 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
                 </div>
 
                 {/* Day Cells (Squarish check marks) */}
-                <div className="flex-1 grid grid-cols-10 gap-1.5">
+                <div className="flex-1 grid grid-cols-10 gap-2">
                   {row.days.map((day) => {
                     const isFull = day.isCompleted;
                     const isPartial = day.hasLog && !day.isCompleted;
@@ -114,7 +109,7 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
                           });
                         }}
                         onMouseLeave={() => setHoveredCell(null)}
-                        className={`aspect-square w-full rounded-md transition-all duration-200 flex items-center justify-center cursor-pointer shadow-2xs relative ${
+                        className={`aspect-square w-full max-w-[27px] mx-auto rounded-md transition-all duration-200 flex items-center justify-center cursor-pointer shadow-2xs relative ${
                           isFull
                             ? "bg-ui-accent text-ui-accent-contrast hover:scale-105"
                             : isPartial
@@ -129,7 +124,7 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
                           />
                         )}
                         {isPartial && (
-                          <span className="text-[9px] font-bold tabular-nums text-ui-accent">
+                          <span className="text-[8.5px] font-bold tabular-nums text-ui-accent">
                             {day.percentage}%
                           </span>
                         )}
@@ -137,29 +132,24 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
                     );
                   })}
                 </div>
-
-                {/* Right: Consistency Rate */}
-                <div className="w-14 shrink-0 text-center text-xs font-semibold text-ui-text-secondary tabular-nums">
-                  <span>{row.consistencyRate}%</span>
-                </div>
               </div>
             );
           })}
 
           {/* Daily Routine Synergy Bottom Row */}
-          <div className="flex items-center gap-2 pt-2 mt-1 border-t border-ui-border">
-            <div className="w-48 sm:w-56 shrink-0 flex items-center gap-2 px-2 text-xs font-semibold text-ui-text">
-              <FaFire size={12} className="text-ui-text-muted" />
-              <span>Routine Synergy</span>
+          <div className="flex items-center gap-2 pt-2 mt-1 border-t border-ui-border px-1.5">
+            <div className="w-48 sm:w-56 shrink-0 flex items-center gap-2 pr-2 min-w-0 text-xs font-semibold text-ui-text">
+              <FaFire size={12} className="text-ui-text-muted shrink-0" />
+              <span className="truncate">Routine Synergy</span>
             </div>
 
-            <div className="flex-1 grid grid-cols-10 gap-1.5">
+            <div className="flex-1 grid grid-cols-10 gap-2">
               {dailySynergy.map((col) => {
                 return (
                   <div
                     key={`synergy-${col.date}`}
                     title={`${col.completedCount} of ${col.totalHabits} completed (${col.percentage}%) on ${col.date}`}
-                    className={`aspect-square w-full rounded-md flex flex-col items-center justify-center transition-all cursor-pointer font-bold text-[10px] tabular-nums ${
+                    className={`aspect-square w-full max-w-[27px] mx-auto rounded-md flex flex-col items-center justify-center transition-all cursor-pointer font-bold text-[9px] tabular-nums ${
                       col.isPerfectDay
                         ? "bg-ui-accent text-ui-accent-contrast shadow-xs font-bold hover:scale-105"
                         : col.percentage >= 50
@@ -170,7 +160,7 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
                     }`}
                   >
                     {col.isPerfectDay ? (
-                      <FaFire size={11} className="text-ui-accent-contrast" />
+                      <FaFire size={9} className="text-ui-accent-contrast" />
                     ) : (
                       <span>
                         {col.completedCount}/{col.totalHabits}
@@ -180,16 +170,12 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
                 );
               })}
             </div>
-
-            <div className="w-14 shrink-0 text-center text-xs font-medium text-ui-text-muted tabular-nums">
-              Synergy
-            </div>
           </div>
         </div>
       </div>
 
       {/* Legend */}
-      <div className="flex items-center gap-4 pt-2 border-t border-ui-border/60 text-[11px] text-ui-text-muted flex-wrap">
+      <div className="flex items-center gap-4 pt-2 border-t border-ui-border/60 text-[11px] text-ui-text-muted flex-wrap px-1.5">
         <div className="flex items-center gap-1.5">
           <div className="w-3 h-3 rounded-sm bg-ui-surface-overlay/60 border border-ui-border" />
           <span>Empty</span>

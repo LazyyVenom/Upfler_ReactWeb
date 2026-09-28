@@ -15,58 +15,76 @@ export interface HabitColorTheme {
 
 export const HABIT_PALETTE: HabitColorTheme[] = [
   {
-    id: "accent",
-    name: "Theme Accent",
-    color: "hsl(var(--ui-accent))",
-    fillClass: "bg-ui-accent",
-    bgLightClass: "bg-ui-accent/15",
-    textClass: "text-ui-accent",
-    borderClass: "border-ui-accent/30",
-  },
-  {
-    id: "slate",
-    name: "Slate",
-    color: "#64748b",
-    fillClass: "bg-slate-500",
-    bgLightClass: "bg-slate-500/15",
-    textClass: "text-slate-600 dark:text-slate-400",
-    borderClass: "border-slate-500/30",
-  },
-  {
     id: "indigo",
     name: "Indigo",
-    color: "#6366f1",
-    fillClass: "bg-indigo-500",
-    bgLightClass: "bg-indigo-500/15",
-    textClass: "text-indigo-600 dark:text-indigo-400",
-    borderClass: "border-indigo-500/30",
+    color: "#5f6cd6",
+    fillClass: "bg-[#5f6cd6]",
+    bgLightClass: "bg-[#5f6cd6]/12",
+    textClass: "text-[#505dc2] dark:text-[#808ce6]",
+    borderClass: "border-[#5f6cd6]/25",
   },
   {
-    id: "teal",
-    name: "Teal",
-    color: "#0d9488",
-    fillClass: "bg-teal-600",
-    bgLightClass: "bg-teal-600/15",
-    textClass: "text-teal-600 dark:text-teal-400",
-    borderClass: "border-teal-600/30",
-  },
-  {
-    id: "zinc",
-    name: "Zinc",
-    color: "#71717a",
-    fillClass: "bg-zinc-500",
-    bgLightClass: "bg-zinc-500/15",
-    textClass: "text-zinc-600 dark:text-zinc-400",
-    borderClass: "border-zinc-500/30",
+    id: "emerald",
+    name: "Emerald",
+    color: "#2db077",
+    fillClass: "bg-[#2db077]",
+    bgLightClass: "bg-[#2db077]/12",
+    textClass: "text-[#238c5e] dark:text-[#3fc78c]",
+    borderClass: "border-[#2db077]/25",
   },
   {
     id: "amber",
     name: "Amber",
-    color: "#d97706",
-    fillClass: "bg-amber-600",
-    bgLightClass: "bg-amber-600/15",
-    textClass: "text-amber-600 dark:text-amber-400",
-    borderClass: "border-amber-600/30",
+    color: "#d68d29",
+    fillClass: "bg-[#d68d29]",
+    bgLightClass: "bg-[#d68d29]/12",
+    textClass: "text-[#ad6e1a] dark:text-[#e8a548]",
+    borderClass: "border-[#d68d29]/25",
+  },
+  {
+    id: "cyan",
+    name: "Cyan",
+    color: "#27a0bb",
+    fillClass: "bg-[#27a0bb]",
+    bgLightClass: "bg-[#27a0bb]/12",
+    textClass: "text-[#1b7e94] dark:text-[#45b7cf]",
+    borderClass: "border-[#27a0bb]/25",
+  },
+  {
+    id: "rose",
+    name: "Rose",
+    color: "#cf4c6d",
+    fillClass: "bg-[#cf4c6d]",
+    bgLightClass: "bg-[#cf4c6d]/12",
+    textClass: "text-[#a83350] dark:text-[#e06b87]",
+    borderClass: "border-[#cf4c6d]/25",
+  },
+  {
+    id: "violet",
+    name: "Violet",
+    color: "#8a5ec9",
+    fillClass: "bg-[#8a5ec9]",
+    bgLightClass: "bg-[#8a5ec9]/12",
+    textClass: "text-[#6c43a8] dark:text-[#a882e3]",
+    borderClass: "border-[#8a5ec9]/25",
+  },
+  {
+    id: "teal",
+    name: "Teal",
+    color: "#22998a",
+    fillClass: "bg-[#22998a]",
+    bgLightClass: "bg-[#22998a]/12",
+    textClass: "text-[#18786c] dark:text-[#41b7a7]",
+    borderClass: "border-[#22998a]/25",
+  },
+  {
+    id: "coral",
+    name: "Coral",
+    color: "#cf6834",
+    fillClass: "bg-[#cf6834]",
+    bgLightClass: "bg-[#cf6834]/12",
+    textClass: "text-[#a64e22] dark:text-[#e38554]",
+    borderClass: "border-[#cf6834]/25",
   },
 ];
 
@@ -122,7 +140,10 @@ interface MultiHabitAnalyticsState {
   setActiveWindow: (window: MatrixWindow) => void;
   toggleHabitVisibility: (habitId: string) => void;
   fetchAllHabitStats: (habits: UserHabitProgress[], year?: number) => Promise<void>;
-  computeAnalyticsData: (habits: UserHabitProgress[]) => MultiHabitAnalyticsData;
+  computeAnalyticsData: (
+    habits: UserHabitProgress[],
+    statsMap?: Record<string, HabitStatsResponse>
+  ) => MultiHabitAnalyticsData;
 }
 
 function formatDateISO(d: Date): string {
@@ -188,8 +209,8 @@ export const useMultiHabitAnalyticsStore = create<MultiHabitAnalyticsState>((set
     }
   },
 
-  computeAnalyticsData: (habits) => {
-    const { habitStatsMap } = get();
+  computeAnalyticsData: (habits, statsMap) => {
+    const habitStatsMap = statsMap || get().habitStatsMap;
     if (!habits || habits.length === 0) {
       return {
         rows: [],

@@ -1,18 +1,30 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import { useMultiHabitAnalyticsStore } from "@/features/analytics/store/multiHabitAnalyticsStore";
 import MultiHabitKpiBar from "@/features/analytics/components/MultiHabitKpiBar";
 import MultiHabitConsistencyMatrix from "@/features/analytics/components/MultiHabitConsistencyMatrix";
-import MultiHabitComparativeChart from "@/features/analytics/components/MultiHabitComparativeChart";
 import MultiHabitRoutineCards from "@/features/analytics/components/MultiHabitRoutineCards";
 import { FaLeaf } from "react-icons/fa";
 
 export function MultiHabitAnalyticsSection() {
   const user_habits = useUserHabitDataStore((s) => s.user_habits);
+  const habitsLoading = useUserHabitDataStore((s) => s.loading);
+  const habitsError = useUserHabitDataStore((s) => s.error);
+  const fetchUserHabit = useUserHabitDataStore((s) => s.fetchUserHabit);
+
+  const habitStatsMap = useMultiHabitAnalyticsStore((s) => s.habitStatsMap);
   const fetchAllHabitStats = useMultiHabitAnalyticsStore((s) => s.fetchAllHabitStats);
   const computeAnalyticsData = useMultiHabitAnalyticsStore((s) => s.computeAnalyticsData);
   const multiLoading = useMultiHabitAnalyticsStore((s) => s.loading);
   const multiError = useMultiHabitAnalyticsStore((s) => s.error);
+
+  const [hasAttemptedFetch, setHasAttemptedFetch] = useState(user_habits.length > 0);
+
+  useEffect(() => {
+    fetchUserHabit().finally(() => {
+      setHasAttemptedFetch(true);
+    });
+  }, [fetchUserHabit]);
 
   useEffect(() => {
     if (user_habits.length > 0) {
@@ -21,10 +33,30 @@ export function MultiHabitAnalyticsSection() {
   }, [user_habits, fetchAllHabitStats]);
 
   const multiData = useMemo(() => {
-    return computeAnalyticsData(user_habits);
-  }, [computeAnalyticsData, user_habits]);
+    return computeAnalyticsData(user_habits, habitStatsMap);
+  }, [computeAnalyticsData, user_habits, habitStatsMap]);
 
-  if (user_habits.length === 0) {
+  const isHabitsLoading =
+    (!hasAttemptedFetch && user_habits.length === 0) ||
+    (habitsLoading && user_habits.length === 0);
+
+  const isStatsLoading =
+    user_habits.length > 0 &&
+    (multiLoading || Object.keys(habitStatsMap).length === 0);
+
+  if (isHabitsLoading || isStatsLoading) {
+    return (
+      <div className="flex flex-col gap-4 animate-pulse">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="h-20 rounded-2xl bg-ui-surface-raised border border-ui-border" />
+          <div className="h-20 rounded-2xl bg-ui-surface-raised border border-ui-border" />
+        </div>
+        <div className="h-64 rounded-2xl bg-ui-surface-raised border border-ui-border" />
+      </div>
+    );
+  }
+
+  if (hasAttemptedFetch && !habitsLoading && user_habits.length === 0) {
     return (
       <div className="w-full rounded-2xl border border-ui-border bg-ui-surface-raised p-10 flex flex-col items-center justify-center text-center gap-3 shadow-2xs">
         <div className="w-12 h-12 rounded-2xl bg-ui-surface border border-ui-border flex items-center justify-center">
@@ -45,22 +77,9 @@ export function MultiHabitAnalyticsSection() {
   return (
     <div className="flex flex-col gap-5 w-full">
       {/* Errors if any */}
-      {multiError && (
+      {(multiError || habitsError) && (
         <div className="text-xs text-ui-danger px-3 py-2 rounded-xl border border-ui-danger/30 bg-ui-danger/10">
-          {multiError}
-        </div>
-      )}
-
-      {/* Loading Skeleton */}
-      {multiLoading && (
-        <div className="flex flex-col gap-4 animate-pulse">
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <div className="h-20 rounded-2xl bg-ui-surface-raised border border-ui-border" />
-            <div className="h-20 rounded-2xl bg-ui-surface-raised border border-ui-border" />
-            <div className="h-20 rounded-2xl bg-ui-surface-raised border border-ui-border" />
-            <div className="h-20 rounded-2xl bg-ui-surface-raised border border-ui-border" />
-          </div>
-          <div className="h-64 rounded-2xl bg-ui-surface-raised border border-ui-border" />
+          {multiError || habitsError}
         </div>
       )}
 
@@ -75,9 +94,6 @@ export function MultiHabitAnalyticsSection() {
         data={multiData}
         onSelectHabitForDeepDive={() => {}}
       />
-
-      {/* Comparative Velocity Curves */}
-      <MultiHabitComparativeChart data={multiData} />
     </div>
   );
 }
