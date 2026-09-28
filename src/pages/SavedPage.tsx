@@ -160,24 +160,12 @@ function SavedMainSection({
 
   const categoryTabs: TabItem<SavedCategory>[] = useMemo(
     () => [
-      { key: "all", label: "All Items", count: items.length },
-      {
-        key: "posts",
-        label: "Posts",
-        count: items.filter((i) => i.type === "post").length,
-      },
-      {
-        key: "templates",
-        label: "Habit Templates",
-        count: items.filter((i) => i.type === "template").length,
-      },
-      {
-        key: "learnings",
-        label: "Learnings",
-        count: items.filter((i) => i.type === "learning").length,
-      },
+      { key: "all", label: "All Items" },
+      { key: "posts", label: "Posts" },
+      { key: "templates", label: "Habit Templates" },
+      { key: "learnings", label: "Learnings" },
     ],
-    [items]
+    []
   );
 
   const getItemTypeBadge = (type: SavedItem["type"]) => {
@@ -206,14 +194,7 @@ function SavedMainSection({
   return (
     <div className="w-full flex flex-col gap-3.5">
       {/* Page Header */}
-      <PageHeader
-        title="Saved"
-        badge={
-          <Badge variant="default" pill size="sm">
-            {items.length}
-          </Badge>
-        }
-      />
+      <PageHeader title="Saved" />
 
       {/* Shared SearchInput */}
       <SearchInput

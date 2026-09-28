@@ -23,9 +23,9 @@ function RightSideWrapper({
 }: RightSideWrapperProps) {
   return (
     <div
-      className={`w-full flex flex-col items-start p-4 rounded-2xl border border-ui-border bg-ui-surface-raised transition-colors hover:border-ui-border-bold shadow-2xs ${className}`}
+      className={`w-full flex flex-col items-start p-3.5 rounded-2xl border border-ui-border bg-ui-surface-raised transition-colors hover:border-ui-border-bold shadow-2xs ${className}`}
     >
-      <div className="flex items-center justify-between w-full mb-3 shrink-0">
+      <div className="flex items-center justify-between w-full mb-2.5 shrink-0">
         <h3 className="text-sm font-semibold text-ui-text-heading tracking-tight flex items-center gap-2">
           {typeof heading === "string" ? <span>{heading}</span> : heading}
           {count !== undefined && count !== null && (
@@ -48,7 +48,7 @@ function RightSideWrapper({
       <div
         className={`w-full ${
           maxHeight && maxHeight !== "none"
-            ? `${maxHeight} overflow-y-auto pr-1 flex flex-col gap-2`
+            ? `${maxHeight} overflow-y-auto pr-1 flex flex-col gap-1.5`
             : ""
         }`}
       >

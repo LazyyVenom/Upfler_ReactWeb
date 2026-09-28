@@ -21,20 +21,20 @@ export function HabitTemplateSmall({
   return (
     <Link
       to={`/h/${template_id}`}
-      className="flex items-center gap-3 p-2.5 border border-ui-border rounded-xl bg-ui-surface hover:border-ui-border-bold hover:bg-ui-hover transition-all group cursor-pointer"
+      className="flex items-center gap-2.5 px-2.5 py-1.5 border border-ui-border/70 rounded-xl bg-ui-surface/60 hover:border-ui-border-bold hover:bg-ui-hover/60 transition-all group cursor-pointer shadow-2xs"
     >
-      <div className="w-8 h-8 rounded-lg bg-ui-surface-raised border border-ui-border flex items-center justify-center shrink-0 overflow-hidden">
+      <div className="w-6.5 h-6.5 rounded-lg bg-ui-surface-raised border border-ui-border flex items-center justify-center shrink-0 overflow-hidden">
         {icon_url && !icon_url.includes("placehold.co") ? (
-          <img src={icon_url} alt={name} className="w-5 h-5 object-contain" />
+          <img src={icon_url} alt={name} className="w-3.5 h-3.5 object-contain" />
         ) : (
-          <FaLeaf className="text-ui-accent text-xs" />
+          <FaLeaf className="text-ui-accent text-[11px]" />
         )}
       </div>
       <div className="flex flex-col min-w-0 flex-1">
-        <span className="font-semibold text-sm text-ui-text group-hover:text-ui-accent transition-colors truncate leading-tight">
+        <span className="font-semibold text-xs text-ui-text group-hover:text-ui-accent transition-colors truncate leading-tight">
           {name}
         </span>
-        <span className="text-xs text-ui-text-muted truncate leading-tight mt-0.5">
+        <span className="text-[11px] text-ui-text-muted truncate leading-tight mt-0.5">
           {category}
         </span>
       </div>
@@ -55,24 +55,24 @@ function YourHabitTemplates() {
   if (error) return <div className="text-ui-danger text-sm">{error}</div>;
 
   return (
-    <div className="flex flex-col gap-3 w-full">
+    <div className="flex flex-col gap-2 w-full">
       <Link
         to="/habits/create"
-        className="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl border border-ui-accent/30 bg-ui-accent/10 text-ui-accent hover:bg-ui-accent/20 text-sm font-semibold transition-colors cursor-pointer"
+        className="flex items-center justify-center gap-1.5 w-full py-1.5 px-2.5 rounded-lg border border-ui-accent/30 bg-ui-accent/10 text-ui-accent hover:bg-ui-accent/20 text-xs font-semibold transition-colors cursor-pointer"
       >
-        <FaPlus size={11} />
+        <FaPlus size={10} />
         <span>Create New Template</span>
       </Link>
 
       {yourTemplates.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-4 text-center gap-1.5 border border-dashed border-ui-border rounded-xl p-3">
-          <FaLeaf className="text-ui-text-muted text-sm opacity-50" />
-          <p className="text-xs text-ui-text-muted">
+        <div className="flex flex-col items-center justify-center py-3 text-center gap-1 border border-dashed border-ui-border rounded-xl p-2.5">
+          <FaLeaf className="text-ui-text-muted text-xs opacity-50" />
+          <p className="text-[11px] text-ui-text-muted">
             No custom templates created yet.
           </p>
         </div>
       ) : (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-1.5">
           {yourTemplates.map((tpl) => (
             <HabitTemplateSmall
               key={tpl.id}
@@ -98,9 +98,10 @@ function HabitTemplatesYouTaken() {
   }, [search, fetchTemplates]);
 
   return (
-    <div className="flex flex-col w-full gap-2.5">
+    <div className="flex flex-col w-full gap-2">
       <div className="w-full shrink-0">
         <SearchInput
+          size="sm"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search habits..."
@@ -108,14 +109,14 @@ function HabitTemplatesYouTaken() {
       </div>
 
       {templates.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-4 text-center gap-1.5 border border-dashed border-ui-border rounded-xl p-3">
-          <FaCompass className="text-ui-text-muted text-sm opacity-50" />
-          <p className="text-xs text-ui-text-muted">
+        <div className="flex flex-col items-center justify-center py-3 text-center gap-1 border border-dashed border-ui-border rounded-xl p-2.5">
+          <FaCompass className="text-ui-text-muted text-xs opacity-50" />
+          <p className="text-[11px] text-ui-text-muted">
             No habit templates found.
           </p>
         </div>
       ) : (
-        <div className="flex flex-col gap-2 max-h-64 overflow-y-auto pr-1">
+        <div className="flex flex-col gap-1.5 max-h-60 overflow-y-auto pr-1">
           {templates.map((tpl) => (
             <HabitTemplateSmall
               key={tpl.id}
@@ -133,7 +134,7 @@ function HabitTemplatesYouTaken() {
 
 function HabitTemplateRightSection() {
   return (
-    <div className="flex flex-col gap-4 w-full">
+    <div className="flex flex-col gap-3 w-full">
       <RightSideWrapper heading="Start New Habit" maxHeight="none">
         <HabitTemplatesYouTaken />
       </RightSideWrapper>
