@@ -66,7 +66,6 @@ function saveCustomUnits(units: UnitItem[]): void {
 interface CustomUnitsState {
   standardUnits: UnitItem[];
   customUnits: UnitItem[];
-  allUnits: () => UnitItem[];
   addCustomUnit: (unit: {
     label: string;
     value?: string;
@@ -78,10 +77,6 @@ interface CustomUnitsState {
 export const useCustomUnitsStore = create<CustomUnitsState>((set, get) => ({
   standardUnits: DEFAULT_UNITS,
   customUnits: loadCustomUnits(),
-
-  allUnits: () => {
-    return [...get().customUnits, ...get().standardUnits];
-  },
 
   addCustomUnit: (data) => {
     const cleanLabel = data.label.trim();

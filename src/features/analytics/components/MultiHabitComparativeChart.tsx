@@ -100,14 +100,9 @@ export const MultiHabitComparativeChart: React.FC<MultiHabitComparativeChartProp
     <div className="flex flex-col gap-4 p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
       {/* Header & Interactive Legend */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-col min-w-0">
-          <h2 className="text-base font-bold text-ui-text-heading">
-            Comparative Velocity Trends
-          </h2>
-          <p className="text-xs text-ui-text-muted mt-0.5">
-            Normalized completion curves (0–100%) across all routines over time.
-          </p>
-        </div>
+        <h2 className="text-sm sm:text-base font-bold text-ui-text-heading">
+          Comparative Velocity Trends
+        </h2>
 
         {/* Interactive Legend Pills to toggle habits */}
         <div className="flex flex-wrap items-center gap-1.5">

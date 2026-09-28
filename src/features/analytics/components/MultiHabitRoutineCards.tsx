@@ -1,31 +1,28 @@
 import React from "react";
 import type { MultiHabitAnalyticsData } from "@/features/analytics/store/multiHabitAnalyticsStore";
-import { FaCheck, FaChartBar, FaArrowRight } from "react-icons/fa";
+import { FaCheck, FaArrowRight } from "react-icons/fa";
 import StreakBadge from "@/shared/components/Badge/StreakBadge";
+import { Link } from "react-router-dom";
 
 interface MultiHabitRoutineCardsProps {
   data: MultiHabitAnalyticsData;
-  onSelectHabitForDeepDive: (habitId: string) => void;
+  onSelectHabitForDeepDive?: (habitId: string) => void;
 }
 
 export const MultiHabitRoutineCards: React.FC<MultiHabitRoutineCardsProps> = ({
   data,
-  onSelectHabitForDeepDive,
 }) => {
   const { rows } = data;
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-bold text-ui-text-heading">
-          All Active Routines ({rows.length})
+        <h2 className="text-sm sm:text-base font-bold text-ui-text-heading">
+          Active Routines
         </h2>
-        <span className="text-xs text-ui-text-muted">
-          Live daily progress and 7-day sparklines
-        </span>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 w-full">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
         {rows.map((row) => {
           const { habit, theme, streak, days, consistencyRate } = row;
           const todayLog = days[days.length - 1];
@@ -41,17 +38,17 @@ export const MultiHabitRoutineCards: React.FC<MultiHabitRoutineCardsProps> = ({
           return (
             <div
               key={habit.template_id}
-              className="p-4 rounded-2xl border border-ui-border bg-ui-surface hover:border-ui-border-bold shadow-2xs flex flex-col justify-between gap-3 transition-all group relative overflow-hidden"
+              className="p-3.5 rounded-xl border border-ui-border bg-ui-surface hover:border-ui-border-bold shadow-2xs flex flex-col justify-between gap-3 transition-all group relative overflow-hidden"
             >
               {/* Top Row: Habit Name & Streak */}
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0 flex-1">
                   <span
-                    className="w-2.5 h-2.5 rounded-full shrink-0 shadow-xs"
+                    className="w-2 h-2 rounded-full shrink-0 shadow-xs"
                     style={{ backgroundColor: theme.color }}
                   />
                   <h3
-                    className="text-sm font-bold text-ui-text group-hover:text-ui-accent transition-colors truncate"
+                    className="text-xs sm:text-sm font-semibold text-ui-text group-hover:text-ui-accent transition-colors truncate"
                     title={habit.name}
                   >
                     {habit.name}
@@ -74,18 +71,18 @@ export const MultiHabitRoutineCards: React.FC<MultiHabitRoutineCardsProps> = ({
               {/* Middle: Progress Bar & Numerical Metrics */}
               <div className="flex flex-col gap-1.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-ui-text-muted">
+                  <span className="text-[11px] font-medium text-ui-text-muted">
                     Today's Target
                   </span>
                   <div className="flex items-center gap-1.5 tabular-nums">
                     <span className="font-bold text-ui-text text-xs">
                       {todayVal.toLocaleString()}
                     </span>
-                    <span className="text-ui-text-muted">
+                    <span className="text-ui-text-muted text-[11px]">
                       /{targetVal.toLocaleString()} {unit}
                     </span>
                     <span
-                      className="font-extrabold text-xs ml-1"
+                      className="font-extrabold text-xs ml-0.5"
                       style={{ color: theme.color }}
                     >
                       {pct}%
@@ -93,7 +90,7 @@ export const MultiHabitRoutineCards: React.FC<MultiHabitRoutineCardsProps> = ({
                   </div>
                 </div>
 
-                <div className="w-full bg-ui-surface-overlay/80 rounded-full h-2 overflow-hidden">
+                <div className="w-full bg-ui-surface-overlay/80 rounded-full h-1.5 overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all duration-500 ease-out ${theme.fillClass}`}
                     style={{ width: `${pct}%` }}
@@ -101,7 +98,7 @@ export const MultiHabitRoutineCards: React.FC<MultiHabitRoutineCardsProps> = ({
                 </div>
               </div>
 
-              {/* Bottom: 7-Day Sparkline Dots & Deep Dive Link */}
+              {/* Bottom: 7-Day Sparkline Dots & Detail Link */}
               <div className="flex items-center justify-between pt-2 border-t border-ui-border/60">
                 {/* 7 Day Mini Sparkline */}
                 <div className="flex items-center gap-1">
@@ -120,21 +117,19 @@ export const MultiHabitRoutineCards: React.FC<MultiHabitRoutineCardsProps> = ({
                       {d.isCompleted && <FaCheck size={7} />}
                     </div>
                   ))}
-                  <span className="text-[10px] text-ui-text-muted font-medium ml-1">
-                    {consistencyRate}% consistency
+                  <span className="text-[10px] text-ui-text-muted font-medium ml-1 tabular-nums">
+                    {consistencyRate}%
                   </span>
                 </div>
 
-                {/* Deep Dive Action */}
-                <button
-                  type="button"
-                  onClick={() => onSelectHabitForDeepDive(habit.template_id)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-ui-text-muted hover:text-ui-accent transition-colors cursor-pointer"
+                {/* Deep Dive / Detail Link */}
+                <Link
+                  to={`/h/${habit.template_id}`}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-ui-text-muted hover:text-ui-accent transition-colors"
                 >
-                  <FaChartBar size={11} />
-                  <span>Deep Dive</span>
-                  <FaArrowRight size={9} />
-                </button>
+                  <span>Details</span>
+                  <FaArrowRight size={8} />
+                </Link>
               </div>
             </div>
           );

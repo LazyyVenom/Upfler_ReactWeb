@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import {
   useCustomUnitsStore,
 } from "@/features/analytics/store/customUnitsStore";
@@ -17,7 +17,7 @@ export const CustomUnitsPicker: React.FC<CustomUnitsPickerProps> = ({
   selectedPosition,
   onSelectUnit,
 }) => {
-  const allUnits = useCustomUnitsStore((s) => s.allUnits());
+  const standardUnits = useCustomUnitsStore((s) => s.standardUnits);
   const customUnits = useCustomUnitsStore((s) => s.customUnits);
   const addCustomUnit = useCustomUnitsStore((s) => s.addCustomUnit);
   const removeCustomUnit = useCustomUnitsStore((s) => s.removeCustomUnit);
@@ -27,11 +27,18 @@ export const CustomUnitsPicker: React.FC<CustomUnitsPickerProps> = ({
   const [newUnitLabel, setNewUnitLabel] = useState("");
   const [newUnitPosition, setNewUnitPosition] = useState<"prefix" | "suffix">("suffix");
 
-  const filteredUnits = allUnits.filter((u) => {
-    if (activeTab === "all") return true;
-    if (activeTab === "custom") return u.isCustom;
-    return u.category === activeTab;
-  });
+  const allUnits = useMemo(
+    () => [...customUnits, ...standardUnits],
+    [customUnits, standardUnits]
+  );
+
+  const filteredUnits = useMemo(() => {
+    return allUnits.filter((u) => {
+      if (activeTab === "all") return true;
+      if (activeTab === "custom") return u.isCustom;
+      return u.category === activeTab;
+    });
+  }, [allUnits, activeTab]);
 
   const handleSaveCustom = (e: React.FormEvent) => {
     e.preventDefault();

@@ -63,7 +63,7 @@ export const CardItem = forwardRef<HTMLElement, CardItemProps>(
       );
     }
 
-    if (as === "button" || (!as && onClick)) {
+    if (as === "button") {
       return (
         <button
           type="button"
@@ -95,7 +95,7 @@ export const CardItem = forwardRef<HTMLElement, CardItemProps>(
     return (
       <div
         ref={ref as React.Ref<HTMLDivElement>}
-        className={baseClasses}
+        className={`${baseClasses} ${onClick ? "text-left cursor-pointer" : ""}`}
         title={title}
         id={id}
         onClick={onClick}

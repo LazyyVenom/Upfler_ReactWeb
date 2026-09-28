@@ -38,28 +38,22 @@ export function ProgressBarsWidget() {
     <>
       <RightSideWrapper
         heading="Progress"
-        count={items.length}
+        actions={
+          <button
+            type="button"
+            onClick={() => {
+              setEditingItem(null);
+              setIsCreateOpen(true);
+            }}
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-semibold bg-ui-surface hover:bg-ui-hover border border-ui-border text-ui-text hover:text-ui-accent transition-colors shadow-2xs cursor-pointer"
+          >
+            <FaPlus size={8} className="text-ui-accent" />
+            <span>New</span>
+          </button>
+        }
         maxHeight="none"
       >
-        <div className="flex flex-col gap-2.5 w-full">
-          {/* Action Bar Above Items */}
-          <div className="flex items-center justify-between px-0.5">
-            <span className="text-[11px] font-medium text-ui-text-muted">
-              Tap any item to log or view history
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                setEditingItem(null);
-                setIsCreateOpen(true);
-              }}
-              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-xs font-semibold bg-ui-surface-raised hover:bg-ui-hover border border-ui-border text-ui-text hover:text-ui-accent transition-colors shadow-2xs cursor-pointer"
-            >
-              <FaPlus size={8} className="text-ui-accent" />
-              <span>New</span>
-            </button>
-          </div>
-
+        <div className="flex flex-col gap-2 w-full">
           {items.length === 0 ? (
             <div className="w-full flex flex-col items-center justify-center p-5 rounded-xl border border-dashed border-ui-border text-center gap-2 bg-ui-surface">
               <div className="w-7 h-7 rounded-lg bg-ui-accent/10 border border-ui-accent/20 flex items-center justify-center text-ui-accent">
@@ -105,16 +99,6 @@ export function ProgressBarsWidget() {
                     onClick={() => setActiveLogItem(item)}
                     className="relative w-full rounded-xl border border-ui-border bg-ui-surface hover:border-ui-border-bold p-2.5 sm:px-3 sm:py-2.5 flex flex-col gap-1.5 transition-all cursor-pointer group shadow-2xs overflow-hidden"
                   >
-                    {/* Subtle theme-aware progress tint wash */}
-                    {percentage > 0 && (
-                      <div
-                        className={`absolute inset-y-0 left-0 transition-all duration-500 ease-out pointer-events-none ${themeDef.bgTint}`}
-                        style={{
-                          width: `${Math.min(100, Math.max(0, percentage))}%`,
-                        }}
-                      />
-                    )}
-
                     {/* Row 1: Title & Color Dot on left, % & Quick Add on right */}
                     <div className="relative z-10 flex items-center justify-between gap-2 min-w-0">
                       <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -146,10 +130,10 @@ export function ProgressBarsWidget() {
                           onClick={(e) => handleQuickIncrement(e, item)}
                           title={`Quick add +${item.step || 1} ${item.unit || ""}`}
                           aria-label={`Quick add +${item.step || 1} ${item.unit || ""}`}
-                          className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold tracking-tight shadow-2xs transition-all flex items-center gap-0.5 cursor-pointer ${
+                          className={`px-1.5 py-0.5 rounded-md text-[10px] font-semibold tabular-nums tracking-tight shadow-2xs transition-all flex items-center gap-0.5 cursor-pointer ${
                             isRecentlyUpdated
-                              ? "bg-emerald-500 text-white scale-105 ring-1 ring-emerald-400"
-                              : "bg-ui-surface-overlay/80 hover:bg-ui-accent hover:text-ui-accent-contrast border border-ui-border text-ui-text-muted hover:border-ui-accent"
+                              ? "bg-emerald-500 text-white scale-105"
+                              : "bg-ui-surface-overlay/80 hover:bg-ui-hover border border-ui-border text-ui-text-muted hover:text-ui-text"
                           }`}
                         >
                           <FaPlus size={7} />

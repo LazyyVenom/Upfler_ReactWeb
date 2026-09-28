@@ -223,6 +223,7 @@ function NotificationsMainSection() {
           {filteredNotifications.map((item) => (
             <CardItem
               key={item.id}
+              as="div"
               variant={item.isRead ? "completed" : "default"}
               onClick={() => toggleReadStatus(item.id)}
               className="flex items-center justify-between gap-3 cursor-pointer"
@@ -383,6 +384,7 @@ function NotificationsRightSection() {
         {preferences.map((pref) => (
           <CardItem
             key={pref.id}
+            as="div"
             onClick={pref.toggle}
             className="flex items-center justify-between gap-2.5 cursor-pointer"
           >

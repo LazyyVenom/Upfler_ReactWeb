@@ -5,6 +5,7 @@ import { FaEdit } from "react-icons/fa";
 interface RightSideWrapperProps {
   heading: ReactNode;
   count?: ReactNode;
+  actions?: ReactNode;
   is_owner?: boolean;
   edit_redirect?: string;
   children: ReactNode;
@@ -15,6 +16,7 @@ interface RightSideWrapperProps {
 function RightSideWrapper({
   heading,
   count,
+  actions,
   children,
   is_owner,
   edit_redirect,
@@ -34,16 +36,19 @@ function RightSideWrapper({
             </span>
           )}
         </h3>
-        {is_owner && edit_redirect && (
-          <Link
-            to={edit_redirect}
-            title="Edit"
-            aria-label="Edit"
-            className="text-ui-text-muted hover:text-ui-text transition-colors p-1"
-          >
-            <FaEdit size={12} />
-          </Link>
-        )}
+        <div className="flex items-center gap-1.5">
+          {actions}
+          {is_owner && edit_redirect && (
+            <Link
+              to={edit_redirect}
+              title="Edit"
+              aria-label="Edit"
+              className="text-ui-text-muted hover:text-ui-text transition-colors p-1"
+            >
+              <FaEdit size={12} />
+            </Link>
+          )}
+        </div>
       </div>
       <div
         className={`w-full ${
