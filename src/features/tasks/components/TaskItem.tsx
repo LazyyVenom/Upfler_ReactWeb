@@ -1,7 +1,19 @@
-import React from "react";
+import React, { useState, useEffect, useRef } from "react";
 import type { TaskResponse } from "../store/tasksStore";
-import { FaTrash, FaCheck, FaCalendarAlt } from "react-icons/fa";
-import PublishingTypeBadge from "@/shared/components/Badge/PublishingTypeBadge";
+import {
+  FaTrash,
+  FaCalendarAlt,
+  FaGlobeAmericas,
+  FaLock,
+  FaUserFriends,
+  FaEdit,
+} from "react-icons/fa";
+import { IoEllipsisVertical } from "react-icons/io5";
+import { CardItem } from "@/shared/components/Card";
+import { MicroCheckbox } from "@/shared/components/Checkbox";
+import { getDueDateStatus } from "../utils/taskDateHelper";
+import { PublishingType } from "@/shared/types/publishing_types";
+import { CreateTaskModal } from "./CreateTaskModal";
 
 interface TaskItemProps {
   task: TaskResponse;
@@ -15,72 +27,161 @@ export const TaskItem: React.FC<TaskItemProps> = ({
   onDelete,
 }) => {
   const isCompleted = Boolean(task.completed);
+  const dueStatus = getDueDateStatus(task.end_time, isCompleted);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    }
+    if (menuOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+      return () => document.removeEventListener("mousedown", handleClickOutside);
+    }
+  }, [menuOpen]);
+
+  const handleToggle = () => {
+    onToggle(task.id, isCompleted);
+  };
 
   return (
-    <div
-      className={`flex items-center justify-between gap-3 p-3 rounded-xl border transition-all ${
-        isCompleted
-          ? "bg-ui-surface/60 border-ui-border opacity-70"
-          : "bg-ui-surface border-ui-border hover:border-ui-border-bold shadow-2xs"
-      }`}
+    <CardItem
+      as="div"
+      variant={isCompleted ? "completed" : "default"}
+      size="md"
+      onClick={handleToggle}
+      className="flex items-center justify-between gap-3 group transition-all duration-200 cursor-pointer select-none"
     >
+      {/* Left: Checkbox + Title */}
       <div className="flex items-center gap-3 min-w-0 flex-1">
-        {/* Custom Interactive Checkbox */}
-        <button
-          type="button"
-          onClick={() => onToggle(task.id, isCompleted)}
-          aria-label={isCompleted ? "Mark incomplete" : "Mark complete"}
-          className={`w-5 h-5 rounded-lg border flex items-center justify-center transition-all cursor-pointer shrink-0 ${
-            isCompleted
-              ? "bg-ui-bold border-ui-bold text-ui-text-inverse shadow-2xs"
-              : "border-ui-border bg-ui-surface-raised hover:border-ui-accent"
-          }`}
-        >
-          {isCompleted && <FaCheck size={10} />}
-        </button>
+        <div onClick={(e) => e.stopPropagation()}>
+          <MicroCheckbox
+            checked={isCompleted}
+            size="sm"
+            onChange={handleToggle}
+            ariaLabel={isCompleted ? "Mark incomplete" : "Mark complete"}
+          />
+        </div>
 
-        {/* Title and metadata */}
-        <div className="flex flex-col min-w-0 flex-1">
+        <span
+          className={`text-sm font-medium transition-colors truncate ${
+            isCompleted
+              ? "line-through text-ui-text-muted/60"
+              : "text-ui-text group-hover:text-ui-text-heading"
+          }`}
+          title={task.title}
+        >
+          {task.title}
+        </span>
+      </div>
+
+      {/* Right: Due Date + Simple Visibility Icon + Delete Action */}
+      <div className="flex items-center gap-2 shrink-0">
+        {/* Due Date Chip */}
+        {dueStatus && (
+          <div
+            className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg border text-xs tabular-nums select-none ${dueStatus.statusClass}`}
+          >
+            <FaCalendarAlt size={10} className="shrink-0" />
+            <span>{dueStatus.label}</span>
+          </div>
+        )}
+
+        {/* Simple Neutral Visibility Icon */}
+        {task.publishing_type === PublishingType.PUBLIC ? (
           <span
-            className={`text-sm font-medium truncate transition-colors ${
-              isCompleted
-                ? "line-through text-ui-text-muted"
-                : "text-ui-text"
+            className="text-ui-text-muted hover:text-ui-text p-1 transition-colors cursor-default"
+            title="Public"
+          >
+            <FaGlobeAmericas size={11} />
+          </span>
+        ) : task.publishing_type === PublishingType.FRIENDS ? (
+          <span
+            className="text-ui-text-muted hover:text-ui-text p-1 transition-colors cursor-default"
+            title="Friends"
+          >
+            <FaUserFriends size={11} />
+          </span>
+        ) : (
+          <span
+            className="text-ui-text-muted hover:text-ui-text p-1 transition-colors cursor-default"
+            title="Private"
+          >
+            <FaLock size={10} />
+          </span>
+        )}
+
+        {/* 3-dots Menu for Edit & Delete */}
+        <div
+          className="relative"
+          ref={menuRef}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setMenuOpen(!menuOpen);
+            }}
+            title="Task options"
+            aria-label="Task options"
+            aria-expanded={menuOpen}
+            className={`p-1.5 text-ui-text-muted hover:text-ui-text hover:bg-ui-hover rounded-lg transition-colors cursor-pointer ${
+              menuOpen ? "bg-ui-hover text-ui-text" : ""
             }`}
           >
-            {task.title}
-          </span>
-          {task.end_time && (
-            <div className="flex items-center gap-1.5 text-xs text-ui-text-muted mt-0.5 font-normal">
-              <FaCalendarAlt size={10} />
-              <span>
-                Due {new Date(task.end_time).toLocaleDateString(undefined, {
-                  month: "short",
-                  day: "numeric",
-                })}
-              </span>
+            <IoEllipsisVertical size={13} />
+          </button>
+
+          {menuOpen && (
+            <div className="absolute right-0 top-full mt-1 z-30 w-32 rounded-xl border border-ui-border bg-ui-surface p-1 shadow-lg flex flex-col gap-0.5 animate-in fade-in zoom-in-95 duration-100">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setMenuOpen(false);
+                  setIsEditOpen(true);
+                }}
+                className="flex items-center gap-2 w-full px-2.5 py-1.5 text-xs font-medium rounded-lg text-ui-text hover:bg-ui-hover transition-colors cursor-pointer text-left"
+              >
+                <FaEdit size={11} className="text-ui-text-muted shrink-0" />
+                <span>Edit</span>
+              </button>
+
+              {onDelete && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setMenuOpen(false);
+                    onDelete(task.id);
+                  }}
+                  className="flex items-center gap-2 w-full px-2.5 py-1.5 text-xs font-medium rounded-lg text-ui-danger hover:bg-ui-danger/10 transition-colors cursor-pointer text-left"
+                >
+                  <FaTrash size={11} className="shrink-0" />
+                  <span>Delete</span>
+                </button>
+              )}
             </div>
           )}
         </div>
       </div>
 
-      <div className="flex items-center gap-2 shrink-0">
-        {task.publishing_type && (
-          <PublishingTypeBadge publishing_type={task.publishing_type} />
-        )}
-        {onDelete && (
-          <button
-            type="button"
-            onClick={() => onDelete(task.id)}
-            title="Delete task"
-            aria-label="Delete task"
-            className="p-1.5 text-ui-text-muted hover:text-ui-danger hover:bg-ui-hover rounded-lg transition-colors cursor-pointer"
-          >
-            <FaTrash size={12} />
-          </button>
-        )}
-      </div>
-    </div>
+      {/* Edit Task Modal */}
+      {isEditOpen && (
+        <div onClick={(e) => e.stopPropagation()}>
+          <CreateTaskModal
+            isOpen={isEditOpen}
+            onClose={() => setIsEditOpen(false)}
+            initialTask={task}
+          />
+        </div>
+      )}
+    </CardItem>
   );
 };
 

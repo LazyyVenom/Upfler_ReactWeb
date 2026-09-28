@@ -30,23 +30,29 @@ function TaskList({
     <div className="w-full flex flex-col gap-1.5">
       {tasks.map((task, i) => {
         const isCompleted = Boolean(task.completed);
+        const handleToggle = () => {
+          if (onToggle && task.id) {
+            onToggle(task.id, isCompleted);
+          }
+        };
+
         return (
           <CardItem
             key={task.id ?? i}
+            as="div"
             variant={isCompleted ? "completed" : "default"}
-            className="flex items-center justify-between"
+            onClick={handleToggle}
+            className="flex items-center justify-between cursor-pointer select-none"
           >
             <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              <MicroCheckbox
-                checked={isCompleted}
-                onChange={
-                  onToggle && task.id
-                    ? () => onToggle(task.id!, isCompleted)
-                    : undefined
-                }
-                disabled={!onToggle || !task.id}
-                ariaLabel={isCompleted ? "Mark incomplete" : "Mark complete"}
-              />
+              <div onClick={(e) => e.stopPropagation()}>
+                <MicroCheckbox
+                  checked={isCompleted}
+                  onChange={handleToggle}
+                  disabled={!onToggle || !task.id}
+                  ariaLabel={isCompleted ? "Mark incomplete" : "Mark complete"}
+                />
+              </div>
               <span
                 className={`text-xs font-semibold truncate transition-colors ${
                   isCompleted

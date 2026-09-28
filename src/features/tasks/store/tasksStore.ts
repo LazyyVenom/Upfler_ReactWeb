@@ -31,6 +31,7 @@ interface TasksState {
   completeTask: (task_id: string) => Promise<void>;
   uncompleteTask: (task_id: string) => Promise<void>;
   deleteTask: (task_id: string) => Promise<void>;
+  updateTask: (task_id: string, updates: Partial<TaskBase>) => Promise<void>;
   clearTasks: () => void;
 }
 
@@ -42,6 +43,7 @@ const initialState: Omit<
   | "clearTasks"
   | "uncompleteTask"
   | "deleteTask"
+  | "updateTask"
 > = {
   tasks: [],
   loading: false,
@@ -157,6 +159,22 @@ export const useTasksStore = create<TasksState>((set) => ({
     } catch (err) {
       set({
         error: getApiError(err, "Failed to delete task"),
+      });
+    }
+  },
+
+  updateTask: async (task_id, updates) => {
+    set({ loading: true, error: null });
+    try {
+      const res = await api.patch(`${endpoints.tasks}/${task_id}`, updates);
+      set((state) => ({
+        tasks: state.tasks.map((t) => (t.id === res.data.id ? res.data : t)),
+        loading: false,
+      }));
+    } catch (err) {
+      set({
+        error: getApiError(err, "Failed to update task"),
+        loading: false,
       });
     }
   },

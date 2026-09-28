@@ -1,28 +1,53 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Modal from "@/shared/components/Modal/Modal";
 import { Button } from "@/shared/components/Button";
 import { SegmentedToggle } from "@/shared/components/Tabs";
 import { PublishingType } from "@/shared/types/publishing_types";
-import { useTasksStore } from "../store/tasksStore";
+import { useTasksStore, type TaskResponse } from "../store/tasksStore";
 import { FaGlobeAmericas, FaUserFriends, FaLock } from "react-icons/fa";
 
 interface CreateTaskModalProps {
   isOpen: boolean;
   onClose: () => void;
+  initialTask?: TaskResponse | null;
 }
 
 export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
   isOpen,
   onClose,
+  initialTask,
 }) => {
-  const [title, setTitle] = useState("");
-  const [dueDate, setDueDate] = useState("");
+  const [title, setTitle] = useState(initialTask?.title || "");
+  const [dueDate, setDueDate] = useState(
+    initialTask?.end_time
+      ? new Date(initialTask.end_time).toISOString().split("T")[0]
+      : ""
+  );
   const [publishingType, setPublishingType] = useState<PublishingType>(
-    PublishingType.PRIVATE,
+    initialTask?.publishing_type || PublishingType.PRIVATE
   );
   const [loading, setLoading] = useState(false);
 
   const createTask = useTasksStore((s) => s.createTask);
+  const updateTask = useTasksStore((s) => s.updateTask);
+
+  useEffect(() => {
+    if (isOpen) {
+      if (initialTask) {
+        setTitle(initialTask.title);
+        setDueDate(
+          initialTask.end_time
+            ? new Date(initialTask.end_time).toISOString().split("T")[0]
+            : ""
+        );
+        setPublishingType(initialTask.publishing_type || PublishingType.PRIVATE);
+      } else {
+        setTitle("");
+        setDueDate("");
+        setPublishingType(PublishingType.PRIVATE);
+      }
+    }
+  }, [isOpen, initialTask]);
 
   const reset = () => {
     setTitle("");
@@ -41,11 +66,19 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
 
     try {
       setLoading(true);
-      await createTask({
-        title: title.trim(),
-        end_time: dueDate ? new Date(dueDate).toISOString() : undefined,
-        publishing_type: publishingType,
-      });
+      if (initialTask) {
+        await updateTask(initialTask.id, {
+          title: title.trim(),
+          end_time: dueDate ? new Date(dueDate).toISOString() : undefined,
+          publishing_type: publishingType,
+        });
+      } else {
+        await createTask({
+          title: title.trim(),
+          end_time: dueDate ? new Date(dueDate).toISOString() : undefined,
+          publishing_type: publishingType,
+        });
+      }
       handleClose();
     } catch {
       // error handled in store
@@ -59,17 +92,14 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
   return (
     <Modal
       onClose={handleClose}
-      label="Create New Task"
+      label={initialTask ? "Edit Task" : "Create New Task"}
       className="max-w-lg w-full text-left"
     >
       <div className="flex flex-col gap-4 text-left">
-        <div className="flex flex-col gap-1 pr-6">
+        <div className="pr-6">
           <h2 className="text-lg font-bold text-ui-text-heading">
-            Add New Task
+            {initialTask ? "Edit Task" : "Add New Task"}
           </h2>
-          <p className="text-xs text-ui-text-muted">
-            Plan your day and track your action items.
-          </p>
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -80,7 +110,7 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
             <input
               type="text"
               required
-              placeholder="e.g. Complete quarterly report draft..."
+              placeholder="Task title..."
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               className="w-full px-3.5 py-2.5 text-xs bg-ui-surface-raised border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
@@ -89,7 +119,7 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
 
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-semibold text-ui-text-heading">
-              Due Date (Optional)
+              Due Date
             </label>
             <input
               type="date"
@@ -134,7 +164,7 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
               Cancel
             </Button>
             <Button type="submit" size="sm" isLoading={loading}>
-              Add Task
+              {initialTask ? "Save" : "Add Task"}
             </Button>
           </div>
         </form>

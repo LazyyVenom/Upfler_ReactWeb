@@ -55,6 +55,12 @@ Upfler uses a strict semantic design token system mapped via Tailwind v4 `@theme
 > - **No Vibrant / Flashy Colors:** Never use neon, loud, or highly saturated colors. Keep all colors restrained, subdued, and muted.
 > - **No Emojis Anywhere:** Never use emojis in UI, text, labels, or code (no 🚀, 🔥, ✨, etc.). Always use crisp vector icons from `react-icons` or SVGs.
 > - **Minimal & Essential (No Clutter):** Never display extra or redundant information. Maintain a simple, clean, and minimal layout focused purely on what is strictly necessary.
+> - **Zero Redundant Copy:** Never add obvious status labels, explanatory placeholder text, motivational paragraphs, or footnote descriptions. The UI must communicate through structure and state alone.
+> - **Logically Consistent States:** Status indicators must reflect active state. Completed or resolved items must never show warning, overdue, or alert styling.
+> - **Uniform List Layouts:** List items must maintain consistent, single-row heights with strictly aligned checkbox, title, and action baselines. Avoid stacking metadata into uneven multi-line heights.
+> - **Persistent Subtle Actions:** Avoid hiding action buttons completely behind hover if it leaves wide empty gaps. Keep persistent actions subtly visible in a muted tone.
+> - **Neutral Icons Over Colored Badges:** Prefer simple, neutral vector icons for secondary metadata over colorful badge pills with text labels.
+> - **No Outer Focus Rings:** Never apply focus highlights or borders to outer card containers wrapping an input. Keep outer containers static and style only the active input.
 
 ### Semantic Color Tokens
 

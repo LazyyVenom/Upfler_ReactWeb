@@ -160,23 +160,11 @@ function NotificationsMainSection() {
   });
 
   const categoryTabs: TabItem<NotificationCategory>[] = [
-    { key: "all", label: "All", count: notifications.length },
-    { key: "unread", label: "Unread", count: unreadCount },
-    {
-      key: "streaks",
-      label: "Habits",
-      count: notifications.filter((n) => n.category === "streaks").length,
-    },
-    {
-      key: "social",
-      label: "Social",
-      count: notifications.filter((n) => n.category === "social").length,
-    },
-    {
-      key: "system",
-      label: "System",
-      count: notifications.filter((n) => n.category === "system").length,
-    },
+    { key: "all", label: "All" },
+    { key: "unread", label: "Unread" },
+    { key: "streaks", label: "Habits" },
+    { key: "social", label: "Social" },
+    { key: "system", label: "System" },
   ];
 
   const getNotificationIcon = (type: AppNotification["iconType"]) => {
