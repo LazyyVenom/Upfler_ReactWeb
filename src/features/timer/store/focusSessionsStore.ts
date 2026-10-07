@@ -1,5 +1,9 @@
+import { createElement } from "react";
+import axios from "axios";
+import { FaExclamationTriangle } from "react-icons/fa";
 import { create } from "zustand";
 import { getApiError } from "@/core/api/errors";
+import { useToastStore } from "@/shared/store/toastStore";
 import { localDateKey } from "@/shared/utils/date";
 import { announceRewards } from "@/features/gamification/store/rewardStore";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
@@ -35,6 +39,19 @@ interface FocusSessionsState {
   ) => Promise<FocusSessionResponse | null>;
   retryPending: () => Promise<void>;
   deleteSession: (id: string) => Promise<void>;
+}
+
+function notifyFailure(text: string) {
+  useToastStore.getState().push({
+    icon: createElement(FaExclamationTriangle, { size: 12 }),
+    text,
+  });
+}
+
+function isPermanentFailure(err: unknown): boolean {
+  if (!axios.isAxiosError(err) || !err.response) return false;
+  const status = err.response.status;
+  return status >= 400 && status < 500 && status !== 408 && status !== 429;
 }
 
 export const DEFAULT_FOCUS_SETTINGS: FocusSettings = {
@@ -91,12 +108,13 @@ export const useFocusSessionsStore = create<FocusSessionsState>((set, get) => ({
   },
 
   saveSettings: async (partial) => {
+    if (!get().settings) await get().fetchSettings();
     const previous = get().settings;
-    const merged: FocusSettings = {
-      ...DEFAULT_FOCUS_SETTINGS,
-      ...previous,
-      ...partial,
-    };
+    if (!previous) {
+      notifyFailure("Failed to save settings");
+      return;
+    }
+    const merged: FocusSettings = { ...previous, ...partial };
     set({ settings: merged });
     try {
       const saved = await putFocusSettings(merged);
@@ -106,6 +124,7 @@ export const useFocusSessionsStore = create<FocusSessionsState>((set, get) => ({
         settings: previous,
         error: getApiError(err, "Failed to save settings"),
       });
+      notifyFailure("Failed to save settings");
     }
   },
 
@@ -128,14 +147,17 @@ export const useFocusSessionsStore = create<FocusSessionsState>((set, get) => ({
       }
       return res;
     } catch (err) {
-      set((state) => ({
-        pending: state.pending.some(
-          (p) => p.client_session_id === input.client_session_id,
-        )
-          ? state.pending
-          : [...state.pending, input],
-        error: getApiError(err, "Failed to save session"),
-      }));
+      const permanent = isPermanentFailure(err);
+      set((state) => {
+        const rest = state.pending.filter(
+          (p) => p.client_session_id !== input.client_session_id,
+        );
+        return {
+          pending: permanent ? rest : [...rest, input],
+          error: getApiError(err, "Failed to save session"),
+        };
+      });
+      notifyFailure("Failed to save session");
       return null;
     }
   },
@@ -157,6 +179,7 @@ export const useFocusSessionsStore = create<FocusSessionsState>((set, get) => ({
       void useUserHabitDataStore.getState().fetchUserHabit();
     } catch (err) {
       set({ error: getApiError(err, "Failed to delete session") });
+      notifyFailure("Failed to delete session");
     }
   },
 }));

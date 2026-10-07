@@ -41,6 +41,8 @@ const formatTimeAgo = (isoString: string): string => {
 
 export const TimerHistoryWidget: React.FC = () => {
   const sessions = useFocusSessionsStore((s) => s.sessions);
+  const loading = useFocusSessionsStore((s) => s.loading);
+  const error = useFocusSessionsStore((s) => s.error);
   const fetchSessions = useFocusSessionsStore((s) => s.fetchSessions);
   const deleteSession = useFocusSessionsStore((s) => s.deleteSession);
   const userHabits = useUserHabitDataStore((s) => s.user_habits);
@@ -102,7 +104,22 @@ export const TimerHistoryWidget: React.FC = () => {
         )}
 
         {/* List of Sessions */}
-        {filteredRecords.length === 0 ? (
+        {records.length === 0 && loading ? (
+          <div className="p-4 rounded-xl border border-ui-border text-center text-xs text-ui-text-muted animate-pulse">
+            <FaHistory size={13} className="mx-auto" />
+          </div>
+        ) : records.length === 0 && error ? (
+          <div className="p-4 rounded-xl border border-dashed border-ui-border text-center flex flex-col items-center gap-1.5 text-xs text-ui-text-muted">
+            <span>{error}</span>
+            <button
+              type="button"
+              onClick={() => void fetchSessions()}
+              className="text-[11px] font-semibold text-ui-text hover:text-ui-accent cursor-pointer"
+            >
+              Retry
+            </button>
+          </div>
+        ) : filteredRecords.length === 0 ? (
           <div className="p-4 rounded-xl border border-dashed border-ui-border text-center flex flex-col items-center gap-1.5 text-xs text-ui-text-muted">
             <FaHistory size={13} className="text-ui-text-muted/60" />
             <span>

@@ -87,7 +87,7 @@ export const SidebarTimer: React.FC = () => {
             className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border transition-all ${
               isRunning
                 ? isBreak
-                  ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-500 shadow-xs"
+                  ? "bg-ui-success/10 border-ui-success/30 text-ui-success shadow-xs"
                   : "bg-ui-accent/10 border-ui-accent/30 text-ui-accent shadow-xs"
                 : "bg-ui-surface border-ui-border text-ui-text-muted"
             }`}
@@ -189,7 +189,7 @@ export const SidebarTimer: React.FC = () => {
           onClick={() => setMode("SHORT_BREAK")}
           className={`py-1 rounded-lg font-semibold transition-all cursor-pointer text-center ${
             mode === "SHORT_BREAK"
-              ? "bg-ui-surface-raised text-emerald-500 border border-ui-border shadow-2xs"
+              ? "bg-ui-surface-raised text-ui-success border border-ui-border shadow-2xs"
               : "text-ui-text-muted hover:text-ui-text"
           }`}
         >
@@ -200,7 +200,7 @@ export const SidebarTimer: React.FC = () => {
           onClick={() => setMode("LONG_BREAK")}
           className={`py-1 rounded-lg font-semibold transition-all cursor-pointer text-center ${
             mode === "LONG_BREAK"
-              ? "bg-ui-surface-raised text-emerald-500 border border-ui-border shadow-2xs"
+              ? "bg-ui-surface-raised text-ui-success border border-ui-border shadow-2xs"
               : "text-ui-text-muted hover:text-ui-text"
           }`}
         >
@@ -261,7 +261,7 @@ export const SidebarTimer: React.FC = () => {
             isRunning
               ? "bg-ui-surface border border-ui-border text-ui-text hover:bg-ui-hover"
               : isBreak
-              ? "bg-emerald-500 text-white hover:bg-emerald-600"
+              ? "bg-ui-success text-ui-text-inverse hover:opacity-90"
               : "bg-ui-accent text-ui-accent-contrast hover:opacity-90"
           }`}
         >

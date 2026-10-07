@@ -319,7 +319,7 @@ export const StopwatchStage: React.FC = () => {
           <button
             type="button"
             onClick={logAndReset}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition-all cursor-pointer shadow-xs active:scale-95 animate-fadeIn"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl bg-ui-success hover:opacity-90 text-ui-text-inverse text-xs font-bold transition-all cursor-pointer shadow-xs active:scale-95 animate-fadeIn"
           >
             <FaCheck size={11} />
             <span>Finish &amp; Log {Math.floor(elapsedSeconds / 60)}m</span>

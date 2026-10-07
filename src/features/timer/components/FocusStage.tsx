@@ -134,7 +134,7 @@ export const FocusStage: React.FC = () => {
         <div className="w-48 sm:w-64 h-1 rounded-full bg-ui-surface-overlay overflow-hidden">
           <div
             className={`h-full rounded-full transition-all duration-1000 ease-linear ${
-              isBreak ? "bg-emerald-500" : "bg-ui-accent"
+              isBreak ? "bg-ui-success" : "bg-ui-accent"
             }`}
             style={{ width: `${progressPct}%` }}
           />
@@ -150,7 +150,7 @@ export const FocusStage: React.FC = () => {
             isRunning
               ? "bg-ui-surface border border-ui-border text-ui-text hover:bg-ui-surface-raised hover:border-ui-border-bold"
               : isBreak
-              ? "bg-emerald-500 text-white hover:bg-emerald-600"
+              ? "bg-ui-success text-ui-text-inverse hover:opacity-90"
               : "bg-ui-accent text-ui-accent-contrast hover:opacity-90"
           }`}
         >
