@@ -9,6 +9,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import type { HabitStatsResponse } from "@/features/analytics/types/analytics";
+import { formatAmount } from "@/shared/utils/number";
 
 interface Props {
   stats: HabitStatsResponse;
@@ -34,7 +35,7 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
       <div className="font-semibold text-ui-text mb-0.5">{label}</div>
       <div className="text-ui-text-muted">
         Value:{" "}
-        <span className="font-bold text-ui-text">{payload[0]?.value ?? 0}</span>
+        <span className="font-bold text-ui-text">{formatAmount(payload[0]?.value ?? 0)}</span>
       </div>
     </div>
   );

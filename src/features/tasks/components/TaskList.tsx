@@ -3,7 +3,7 @@ import { PublishingTypeBadge } from "@/shared/components/Badge";
 import { CardItem } from "@/shared/components/Card";
 import { MicroCheckbox } from "@/shared/components/Checkbox";
 
-export type TaskListItem = {
+type TaskListItem = {
   id?: string;
   title: string;
   completed?: boolean;

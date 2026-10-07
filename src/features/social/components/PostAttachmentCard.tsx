@@ -10,9 +10,7 @@ import { StreakBadge, Badge } from "@/shared/components/Badge";
 import { CardItem } from "@/shared/components/Card";
 import { ProgressCapsule } from "@/shared/components/Progress";
 import type { PostAttachment } from "../types/feed";
-
-export const ATTACHMENT_BASE_CLASS =
-  "rounded-xl border border-ui-border/70 bg-ui-surface/60 hover:bg-ui-hover/60 hover:border-ui-border-bold px-3 py-2 flex flex-col gap-2 transition-all shadow-2xs";
+import { formatAmount } from "@/shared/utils/number";
 
 interface PostAttachmentCardProps {
   attachment: PostAttachment;
@@ -56,7 +54,7 @@ export const PostAttachmentCard: React.FC<PostAttachmentCardProps> = ({
             <ProgressCapsule value={val} max={tgt} size="sm" />
           </div>
           <div className="text-xs text-ui-text-muted font-medium tabular-nums shrink-0 leading-none">
-            <span className="text-ui-text font-semibold">{val}</span>/{tgt} {snapshot_data?.unit || ""}
+            <span className="text-ui-text font-semibold">{formatAmount(val)}</span>/{formatAmount(tgt)} {snapshot_data?.unit || ""}
           </div>
         </div>
       </CardItem>

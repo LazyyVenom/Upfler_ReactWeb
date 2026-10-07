@@ -1,7 +1,7 @@
 import type { RewardSummary } from "@/core/api/types";
 
-export type FocusKind = "TIMER" | "STOPWATCH";
-export type FocusMode = "FOCUS" | "SHORT_BREAK" | "LONG_BREAK";
+type FocusKind = "TIMER" | "STOPWATCH";
+type FocusMode = "FOCUS" | "SHORT_BREAK" | "LONG_BREAK";
 
 export interface FocusSessionCreate {
   kind: FocusKind;

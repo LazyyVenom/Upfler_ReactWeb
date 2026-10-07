@@ -16,6 +16,7 @@ import {
   FaTimes,
   FaCheckCircle,
 } from "react-icons/fa";
+import { formatAmount } from "@/shared/utils/number";
 
 export const StopwatchStage: React.FC = () => {
   const elapsedSeconds = useStopwatchStore((s) => s.elapsedSeconds);
@@ -253,10 +254,10 @@ export const StopwatchStage: React.FC = () => {
 
                         <div className="flex items-center gap-1 shrink-0 text-[11px] font-medium tabular-nums leading-none text-ui-text-muted">
                           <span className="font-semibold text-ui-text text-xs">
-                            {habit.value}
+                            {formatAmount(habit.value)}
                           </span>
                           <span>
-                            /{habit.target_value} {habit.unit_abbreviation || "m"}
+                            /{formatAmount(habit.target_value)} {habit.unit_abbreviation || "m"}
                           </span>
                           {isCompleted && (
                             <FaCheck size={8} className="text-ui-accent ml-0.5" />
