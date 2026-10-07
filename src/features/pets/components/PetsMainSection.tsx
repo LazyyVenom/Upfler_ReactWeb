@@ -1,9 +1,13 @@
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { usePetStore } from "../store/petStore";
-import { useDailyPetVisit, usePetActions } from "../hooks/usePetActions";
+import { usePetActions } from "../hooks/usePetActions";
 import { useToastStore } from "@/shared/store/toastStore";
-import { useTreasureStore } from "@/features/treasure";
+import {
+  MASTER_CARD_CATALOG,
+  REQUIRED_CARDS_PER_UNLOCK,
+  useTreasureStore,
+} from "@/features/treasure";
 import {
   getStageFromLevel,
   getRequiredXpForLevel,
@@ -41,7 +45,6 @@ export const PetsMainSection: React.FC = () => {
   const cardCounts = useTreasureStore((s) => s.cardCounts);
   const fetchTreasure = useTreasureStore((s) => s.fetchTreasure);
   const { feed, interact } = usePetActions();
-  useDailyPetVisit();
 
   useEffect(() => {
     void fetchSpecies();
@@ -109,7 +112,6 @@ export const PetsMainSection: React.FC = () => {
 
   return (
     <>
-      {/* Page Header */}
       <PageHeader
         title="Companions & Sanctuary"
         actions={
@@ -131,9 +133,7 @@ export const PetsMainSection: React.FC = () => {
         }
       />
 
-      {/* ─── HERO STAGE: Active Primary Companion ─── */}
       <section className="flex flex-col gap-5 p-5 sm:p-6 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-xs relative">
-        {/* Top Header Row */}
         <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-ui-border">
           <div className="flex items-center gap-2.5">
             <div
@@ -157,11 +157,8 @@ export const PetsMainSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Hero Interactive Stage Grid */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-          {/* Left: Pixel Art Canvas (5 cols) */}
           <div className="md:col-span-5 flex flex-col items-center justify-center p-6 rounded-2xl border border-ui-border bg-ui-surface-inset relative group shadow-inner min-h-[220px]">
-            {/* Pet Sprite */}
             <button
               type="button"
               onClick={handlePetInteraction}
@@ -181,9 +178,7 @@ export const PetsMainSection: React.FC = () => {
             </span>
           </div>
 
-          {/* Right: Companion Details & Controls (7 cols) */}
           <div className="md:col-span-7 flex flex-col gap-4 text-left">
-            {/* Title & Lore */}
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-xl font-extrabold text-ui-text-heading">
@@ -198,7 +193,6 @@ export const PetsMainSection: React.FC = () => {
               </p>
             </div>
 
-            {/* Level & XP Progress Bar */}
             <div className="flex flex-col gap-1.5 p-3 rounded-xl bg-ui-surface border border-ui-border">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-bold text-ui-text flex items-center gap-1.5">
@@ -226,7 +220,6 @@ export const PetsMainSection: React.FC = () => {
               </div>
             </div>
 
-            {/* 4 Attributes Grid */}
             <div className="grid grid-cols-4 gap-2">
               <div className="p-2.5 rounded-xl border border-ui-border bg-ui-surface flex flex-col items-center text-center gap-0.5 shadow-2xs">
                 <FaHeart size={13} className="text-ui-danger" />
@@ -261,7 +254,6 @@ export const PetsMainSection: React.FC = () => {
               </div>
             </div>
 
-            {/* Feed Treat CTA */}
             <div className="flex items-center gap-3 pt-1">
               <button
                 type="button"
@@ -285,7 +277,6 @@ export const PetsMainSection: React.FC = () => {
         </div>
       </section>
 
-      {/* ─── SECTION: Companion Roster & Sanctuary ─── */}
       <section className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-ui-text-heading uppercase tracking-wider">
@@ -297,7 +288,6 @@ export const PetsMainSection: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {/* Owned Companions */}
           {userPets.map((pet) => {
             const config =
               PET_SPECIES_CATALOG[pet.speciesId] || PET_SPECIES_CATALOG.fox;
@@ -313,7 +303,6 @@ export const PetsMainSection: React.FC = () => {
                     : "border-ui-border bg-ui-surface hover:border-ui-border-bold"
                 }`}
               >
-                {/* Header */}
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-bold text-ui-text-heading truncate">
                     {pet.nickname}
@@ -323,7 +312,6 @@ export const PetsMainSection: React.FC = () => {
                   </Badge>
                 </div>
 
-                {/* Sprite Display */}
                 <div className="w-full h-28 rounded-xl bg-ui-surface-inset border border-ui-border flex items-center justify-center p-2">
                   <PixelPetSvg
                     speciesId={pet.speciesId}
@@ -333,7 +321,6 @@ export const PetsMainSection: React.FC = () => {
                   />
                 </div>
 
-                {/* Level & Perk */}
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-ui-text">
@@ -348,7 +335,6 @@ export const PetsMainSection: React.FC = () => {
                   </p>
                 </div>
 
-                {/* Card Action Button */}
                 <div className="pt-1 mt-auto">
                   {isPrimary ? (
                     <div className="w-full py-1.5 rounded-xl bg-ui-accent/10 border border-ui-accent/20 text-ui-accent text-xs font-bold text-center flex items-center justify-center gap-1.5 select-none">
@@ -369,7 +355,6 @@ export const PetsMainSection: React.FC = () => {
             );
           })}
 
-          {/* Unlocked / Adoptable Species */}
           {allSpeciesIds
             .filter((sid) => !userPets.some((up) => up.speciesId === sid))
             .map((speciesId) => {
@@ -379,7 +364,11 @@ export const PetsMainSection: React.FC = () => {
                 meta?.starter_available ?? config.starterAvailable;
               const unlocked = !isStarter && (meta?.is_unlocked ?? false);
               const canAdoptWithTreats = treatsCount >= 3 && isStarter;
-              const cardCount = cardCounts[`pet_${speciesId}`] || 0;
+              const cardId = meta?.unlock_card_id ?? `pet_${speciesId}`;
+              const cardCount = cardCounts[cardId] || 0;
+              const cardsRequired =
+                MASTER_CARD_CATALOG[cardId]?.requiredCount ??
+                REQUIRED_CARDS_PER_UNLOCK;
               return (
                 <div
                   key={speciesId}
@@ -426,7 +415,7 @@ export const PetsMainSection: React.FC = () => {
                     ) : (
                       !isStarter && (
                         <span className="text-[10px] text-ui-text-muted text-center">
-                          {cardCount}/4 Cards
+                          {cardCount}/{cardsRequired} Cards
                         </span>
                       )
                     )}

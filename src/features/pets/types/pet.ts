@@ -4,22 +4,14 @@ export type PetStage = "baby" | "companion" | "awakened";
 
 export type PetMood = "sleepy" | "hungry" | "content" | "ecstatic";
 
-export interface PetAttributes {
-  bond: number;     // Affection from visits, petting, and check-ins
-  vitality: number; // Fullness and energy (0 to 100)
-  wisdom: number;   // Focus score from tasks & learnings
-  spirit: number;   // Streak & consistency score
-}
-
 export interface UserPet {
   id: string;
-  userId?: string;
   speciesId: PetSpeciesId;
   nickname: string;
   isPrimary: boolean;
   level: number;
   xp: number;
-  vitality: number;        // 0-100
+  vitality: number;
   bondPoints: number;
   wisdomPoints: number;
   spiritPoints: number;
@@ -44,17 +36,10 @@ export interface PetSpeciesConfig {
     eye: string;
     aura?: string;
   };
-  dialogue: {
-    sleepy: string[];
-    hungry: string[];
-    content: string[];
-    ecstatic: string[];
-  };
 }
 
 export interface PetMoodStatus {
   mood: PetMood;
   label: string;
-  quote: string;
   badgeClass: string;
 }

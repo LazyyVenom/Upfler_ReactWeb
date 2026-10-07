@@ -9,7 +9,6 @@ import {
   PET_SPECIES_CATALOG,
 } from "../data/petSpecies";
 import PixelPetSvg from "./PixelPetSvg";
-import PetSanctuaryModal from "./PetSanctuaryModal";
 import { Badge } from "@/shared/components/Badge";
 import {
   FaHeart,
@@ -28,13 +27,11 @@ export const FloatingPetCompanion: React.FC = () => {
   useDailyPetVisit();
 
   const [isExpanded, setIsExpanded] = useState(false);
-  const [isSanctuaryOpen, setIsSanctuaryOpen] = useState(false);
 
   const cardRef = useRef<HTMLDivElement>(null);
 
   const primaryPet = userPets.find((p) => p.isPrimary) || userPets[0];
 
-  // Click outside to collapse
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (
@@ -78,7 +75,6 @@ export const FloatingPetCompanion: React.FC = () => {
   return (
     <>
       <div ref={cardRef} className="fixed bottom-5 right-5 z-40 select-none">
-        {/* COLLAPSED MINIMALIST FLOATING PET ICON (LOGO ONLY) */}
         {!isExpanded && (
           <button
             type="button"
@@ -97,10 +93,8 @@ export const FloatingPetCompanion: React.FC = () => {
           </button>
         )}
 
-        {/* EXPANDED POPUP COMPANION CARD */}
         {isExpanded && (
           <div className="w-80 sm:w-88 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xl p-4 flex flex-col gap-3 text-center">
-            {/* Header: Name, Stage, Sanctuary & Collapse button */}
             <div className="flex items-center justify-between w-full pb-2 border-b border-ui-border">
               <div className="flex items-center gap-1.5">
                 <span className="text-sm font-bold text-ui-text-heading">
@@ -132,7 +126,6 @@ export const FloatingPetCompanion: React.FC = () => {
               </div>
             </div>
 
-            {/* Companion Header Status */}
             <div className="flex items-center justify-between gap-1 px-1">
               <span
                 className={`text-[9px] font-bold px-1.5 py-0.2 rounded-md border uppercase tracking-wider ${moodStatus.badgeClass}`}
@@ -144,9 +137,7 @@ export const FloatingPetCompanion: React.FC = () => {
               </span>
             </div>
 
-            {/* Clickable Pixel Pet Canvas */}
             <div className="relative flex flex-col items-center justify-center my-1">
-              {/* Pet Avatar Button */}
               <button
                 type="button"
                 onClick={handlePetInteraction}
@@ -165,7 +156,6 @@ export const FloatingPetCompanion: React.FC = () => {
               </span>
             </div>
 
-            {/* Level & XP Progress Bar */}
             <div className="w-full flex flex-col gap-1 p-2 rounded-xl bg-ui-surface border border-ui-border">
               <div className="flex items-center justify-between text-[11px]">
                 <span className="font-bold text-ui-text">
@@ -183,7 +173,6 @@ export const FloatingPetCompanion: React.FC = () => {
               </div>
             </div>
 
-            {/* 4 Attributes Grid */}
             <div className="grid grid-cols-4 gap-1 w-full">
               <div
                 className="p-1.5 rounded-lg border border-ui-border bg-ui-surface flex flex-col items-center gap-0.5"
@@ -209,7 +198,7 @@ export const FloatingPetCompanion: React.FC = () => {
 
               <div
                 className="p-1.5 rounded-lg border border-ui-border bg-ui-surface flex flex-col items-center gap-0.5"
-                title="Wisdom: Increases with tasks and daily learnings"
+                title="Wisdom: Increases with completed tasks"
               >
                 <FaBrain size={11} className="text-ui-info" />
                 <span className="text-[10px] font-bold text-ui-text">
@@ -220,7 +209,7 @@ export const FloatingPetCompanion: React.FC = () => {
 
               <div
                 className="p-1.5 rounded-lg border border-ui-border bg-ui-surface flex flex-col items-center gap-0.5"
-                title="Spirit: Maintained through habit streaks"
+                title="Spirit: Increases with habits and focus sessions"
               >
                 <IoSparkles size={11} className="text-ui-accent" />
                 <span className="text-[10px] font-bold text-ui-text">
@@ -230,7 +219,6 @@ export const FloatingPetCompanion: React.FC = () => {
               </div>
             </div>
 
-            {/* Daily Feed Action Button */}
             <div className="w-full pt-1">
               <button
                 type="button"
@@ -251,7 +239,6 @@ export const FloatingPetCompanion: React.FC = () => {
               </button>
             </div>
 
-            {/* View Full Habitat Page Link */}
             <div className="w-full pt-0.5">
               <Link
                 to="/pets"
@@ -265,11 +252,6 @@ export const FloatingPetCompanion: React.FC = () => {
           </div>
         )}
       </div>
-
-      <PetSanctuaryModal
-        isOpen={isSanctuaryOpen}
-        onClose={() => setIsSanctuaryOpen(false)}
-      />
     </>
   );
 };
