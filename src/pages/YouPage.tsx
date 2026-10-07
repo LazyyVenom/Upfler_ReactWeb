@@ -263,11 +263,20 @@ function YouMainSection() {
       setSocialProfiles(saved);
       const added = selectedInterests.filter((id) => !initialInterests.includes(id));
       const removed = initialInterests.filter((id) => !selectedInterests.includes(id));
-      await Promise.all([
-        ...added.map(addInterest),
-        ...removed.map(removeInterest),
+      const [addResults, removeResults] = await Promise.all([
+        Promise.allSettled(added.map(addInterest)),
+        Promise.allSettled(removed.map(removeInterest)),
       ]);
-      setInitialInterests(selectedInterests);
+      const addedOk = added.filter((_, i) => addResults[i].status === "fulfilled");
+      const removedOk = removed.filter((_, i) => removeResults[i].status === "fulfilled");
+      setInitialInterests([
+        ...initialInterests.filter((id) => !removedOk.includes(id)),
+        ...addedOk,
+      ]);
+      const failed = [...addResults, ...removeResults].find(
+        (r): r is PromiseRejectedResult => r.status === "rejected",
+      );
+      if (failed) throw failed.reason;
       setSavedSuccess(true);
       setTimeout(() => setSavedSuccess(false), 3000);
     } catch (err) {
@@ -435,6 +444,7 @@ function YouMainSection() {
             rows={3}
             value={formBio}
             onChange={(e) => setFormBio(e.target.value)}
+            maxLength={500}
             placeholder="Tell the community about your core habits, interests, or what you are currently building..."
             className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors resize-none leading-relaxed"
           />
@@ -711,6 +721,7 @@ function YouRightSection() {
       useAuthStore
         .getState()
         .applyTokens(tokens.access_token, tokens.refresh_token);
+      useUserDataStore.setState({ has_password: true });
       setCurrent("");
       setNext("");
       setConfirm("");
