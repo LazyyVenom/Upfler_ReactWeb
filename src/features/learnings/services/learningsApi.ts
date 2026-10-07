@@ -1,4 +1,5 @@
 import api, { endpoints } from "@/core/api/client";
+import type { RewardSummary } from "@/core/api/types";
 
 export interface LearningItem {
   id: string;
@@ -8,6 +9,7 @@ export interface LearningItem {
   category?: string | null;
   created_at: string;
   updated_at: string;
+  rewards?: RewardSummary | null;
 }
 
 export interface CreateLearningData {

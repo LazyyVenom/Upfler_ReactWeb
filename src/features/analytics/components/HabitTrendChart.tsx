@@ -8,12 +8,12 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import type { HabitStatsResponse } from "@/features/analytics/types/analytics";
 import { formatAmount } from "@/shared/utils/number";
 
 interface Props {
-  stats: HabitStatsResponse;
+  data: Record<string, number>;
   unitAbbreviation?: string;
+  heightClass?: string;
 }
 
 interface ChartDataPoint {
@@ -41,9 +41,13 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
   );
 }
 
-function HabitTrendChart({ stats, unitAbbreviation = "" }: Props) {
+function HabitTrendChart({
+  data,
+  unitAbbreviation = "",
+  heightClass = "h-52",
+}: Props) {
   const chartData = useMemo<ChartDataPoint[]>(() => {
-    const sorted = Object.entries(stats.data)
+    const sorted = Object.entries(data)
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([date, value]) => {
         const d = new Date(date + "T00:00:00");
@@ -54,7 +58,7 @@ function HabitTrendChart({ stats, unitAbbreviation = "" }: Props) {
         return { date, value, label };
       });
     return sorted;
-  }, [stats.data]);
+  }, [data]);
 
   if (chartData.length === 0) {
     return (
@@ -71,7 +75,7 @@ function HabitTrendChart({ stats, unitAbbreviation = "" }: Props) {
       : chartData;
 
   return (
-    <div className="w-full h-52">
+    <div className={`w-full ${heightClass}`}>
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={displayData} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
           <CartesianGrid
