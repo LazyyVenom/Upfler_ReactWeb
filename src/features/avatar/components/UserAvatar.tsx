@@ -94,8 +94,8 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
         minWidth: pixelSize,
         minHeight: pixelSize,
       }}
-      className={`relative inline-flex items-center justify-center font-bold text-xs select-none shrink-0 ${shapeClass} overflow-hidden border border-ui-border-bold/40 shadow-xs bg-ui-card transition-transform ${
-        onClick ? "cursor-pointer hover:scale-105 hover:border-brand-primary/50" : ""
+      className={`relative inline-flex items-center justify-center font-bold text-xs select-none shrink-0 ${shapeClass} overflow-hidden border border-ui-border-bold/40 shadow-xs bg-ui-surface-inset transition-transform ${
+        onClick ? "cursor-pointer hover:scale-105 hover:border-ui-border-bold" : ""
       } ${className}`}
     >
       {avatarSrc && !hasError ? (
@@ -108,7 +108,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
           loading="lazy"
         />
       ) : (
-        <span className="flex items-center justify-center w-full h-full text-ui-text-muted bg-ui-card leading-none font-semibold">
+        <span className="flex items-center justify-center w-full h-full text-ui-text-muted bg-ui-surface-inset leading-none font-semibold">
           {getInitials()}
         </span>
       )}

@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
+import { useAuthStore } from "@/features/auth/store/authStore";
 
 function NotFoundPage() {
+  const isLoggedIn = useAuthStore((s) => Boolean(s.accessToken));
   return (
     <div className="min-h-screen w-full flex flex-col items-center justify-center p-6 bg-ui-base text-ui-text text-center">
       <title>404 - Page Not Found · UpFler</title>
@@ -15,7 +17,7 @@ function NotFoundPage() {
           The page you're looking for doesn't exist or has been moved.
         </p>
         <Link
-          to="/home"
+          to={isLoggedIn ? "/home" : "/"}
           className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-ui-bold text-ui-text-inverse text-sm font-semibold hover:opacity-90 transition-all cursor-pointer"
         >
           Return to Home

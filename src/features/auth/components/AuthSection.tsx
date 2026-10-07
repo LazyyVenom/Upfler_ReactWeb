@@ -9,6 +9,7 @@ import ThemeToggle from "@/shared/components/ThemeToggle/ThemeToggle";
 import { Button } from "@/shared/components/Button";
 import upflerIconDark from "@/assets/icons/upfler-icon.svg";
 import upflerIconLight from "@/assets/icons/upfler-icon-light.svg";
+import { GOOGLE_RETURN_KEY } from "@/features/auth/utils/googleReturn";
 
 type InputFieldsSetType = {
   Inputs: ReactElement;
@@ -20,8 +21,14 @@ function AuthPageGen({ Inputs, isLogin }: InputFieldsSetType) {
   const location = useLocation();
 
   const handleGoogleAuth = useCallback(() => {
+    const from = (location.state as { from?: { pathname: string; search?: string } } | null)?.from;
+    if (from?.pathname) {
+      sessionStorage.setItem(GOOGLE_RETURN_KEY, from.pathname + (from.search ?? ""));
+    } else {
+      sessionStorage.removeItem(GOOGLE_RETURN_KEY);
+    }
     window.open(getApiUrl(endpoints.google_auth), "_self");
-  }, []);
+  }, [location.state]);
 
   return (
     <div className="min-h-screen w-full flex flex-col justify-between items-center px-4 py-8 bg-ui-base text-ui-text transition-colors duration-200">

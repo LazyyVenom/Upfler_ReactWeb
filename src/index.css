@@ -140,6 +140,7 @@ body,
   --color-ui-active: var(--ui-active);
 
   --color-ui-text: var(--ui-text);
+  --color-ui-text-heading: var(--ui-text);
   --color-ui-text-secondary: var(--ui-text-secondary);
   --color-ui-text-muted: var(--ui-text-muted);
   --color-ui-text-faded: var(--ui-text-faded);
