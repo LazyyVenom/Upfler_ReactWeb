@@ -36,6 +36,11 @@ function PeriodSelector() {
 
   const isYearView = period.month === null;
   const currentMode: PeriodMode = isYearView ? "YEAR" : "MONTH";
+  const now = new Date();
+  const monthOptions =
+    period.year === now.getFullYear()
+      ? MONTHS.filter((m) => m.value <= now.getMonth() + 1)
+      : MONTHS;
 
   const handleModeChange = (mode: PeriodMode) => {
     if (mode === "YEAR") {
@@ -62,7 +67,7 @@ function PeriodSelector() {
 
       {!isYearView && (
         <Dropdown<number>
-          options={MONTHS}
+          options={monthOptions}
           value={period.month ?? 1}
           onChange={(val) => setPeriod({ year: period.year, month: val })}
           className="w-24"

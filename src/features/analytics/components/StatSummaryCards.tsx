@@ -9,13 +9,19 @@ interface Props {
 
 function StatSummaryCards({ stats }: Props) {
   const completionPct = Math.round(stats.completion_rate * 100);
+  const periodLabel =
+    stats.target_type === "WEEKLY"
+      ? "weeks"
+      : stats.target_type === "MONTHLY"
+        ? "months"
+        : "days";
 
   const cards = [
     {
       icon: <IoFlame className="text-ui-warning" />,
       label: "Longest Streak",
       value: formatAmount(stats.longest_streak),
-      suffix: "days",
+      suffix: periodLabel,
       accent: "text-ui-warning",
       bg: "bg-ui-warning/10 border-ui-warning/20",
     },
@@ -23,7 +29,7 @@ function StatSummaryCards({ stats }: Props) {
       icon: <FaCheckCircle className="text-ui-success" />,
       label: "Total Completions",
       value: formatAmount(stats.total_count),
-      suffix: "days logged",
+      suffix: `${periodLabel} logged`,
       accent: "text-ui-success",
       bg: "bg-ui-success/10 border-ui-success/20",
     },
@@ -31,7 +37,7 @@ function StatSummaryCards({ stats }: Props) {
       icon: <FaChartPie className="text-ui-accent" />,
       label: "Consistency",
       value: `${completionPct}%`,
-      suffix: "of days completed",
+      suffix: `of ${periodLabel} completed`,
       accent: "text-ui-accent",
       bg: "bg-ui-accent/10 border-ui-accent/20",
     },

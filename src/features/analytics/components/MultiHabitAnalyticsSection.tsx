@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { useMultiHabitAnalyticsStore } from "@/features/analytics/store/multiHabitAnalyticsStore";
+import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import MultiHabitKpiBar from "@/features/analytics/components/MultiHabitKpiBar";
 import MultiHabitConsistencyMatrix from "@/features/analytics/components/MultiHabitConsistencyMatrix";
 import MultiHabitRoutineCards from "@/features/analytics/components/MultiHabitRoutineCards";
@@ -11,14 +12,21 @@ export function MultiHabitAnalyticsSection() {
   const computeAnalyticsData = useMultiHabitAnalyticsStore((s) => s.computeAnalyticsData);
   const loading = useMultiHabitAnalyticsStore((s) => s.loading);
   const error = useMultiHabitAnalyticsStore((s) => s.error);
+  const userHabits = useUserHabitDataStore((s) => s.user_habits);
+  const habitsLoaded = useUserHabitDataStore((s) => s.loaded);
+  const fetchUserHabit = useUserHabitDataStore((s) => s.fetchUserHabit);
 
   useEffect(() => {
     void fetchOverview();
   }, [fetchOverview]);
 
+  useEffect(() => {
+    if (!habitsLoaded) void fetchUserHabit();
+  }, [habitsLoaded, fetchUserHabit]);
+
   const multiData = useMemo(
-    () => computeAnalyticsData(overview),
-    [computeAnalyticsData, overview],
+    () => computeAnalyticsData(overview, userHabits),
+    [computeAnalyticsData, overview, userHabits],
   );
 
   const isLoading = overview === null && (loading || error === null);

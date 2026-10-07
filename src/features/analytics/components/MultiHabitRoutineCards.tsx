@@ -33,10 +33,9 @@ export const MultiHabitRoutineCards: React.FC<MultiHabitRoutineCardsProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
         {rows.map((row) => {
           const { habit, theme, streak, days } = row;
-          const todayLog = days[days.length - 1];
-          const todayVal = todayLog ? todayLog.value : habit.value || 0;
+          const periodValue = habit.value;
           const targetVal = habit.target_value || 1;
-          const pct = Math.min(100, Math.round((todayVal / targetVal) * 100));
+          const pct = Math.min(100, Math.round((periodValue / targetVal) * 100));
           const unit = habit.unit_abbreviation || habit.unit_name || "";
           const HabitIcon = getHabitIconComponent(habit.name);
 
@@ -88,7 +87,7 @@ export const MultiHabitRoutineCards: React.FC<MultiHabitRoutineCardsProps> = ({
 
                 <div className="flex items-center gap-1 tabular-nums text-xs shrink-0 leading-none">
                   <span className="font-bold text-ui-text">
-                    {formatAmount(todayVal)}
+                    {formatAmount(periodValue)}
                   </span>
                   <span className="text-ui-text-muted text-[11px]">
                     /{formatAmount(targetVal)} {unit}

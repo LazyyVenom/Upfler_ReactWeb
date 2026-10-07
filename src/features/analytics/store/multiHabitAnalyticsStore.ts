@@ -3,90 +3,22 @@ import { fetchHabitsOverview } from "@/features/analytics/services/analyticsApi"
 import { getApiError } from "@/core/api/errors";
 import type { HabitOverviewResponse } from "@/features/analytics/types/analytics";
 import type { UserHabitProgress } from "@/features/habits/types/habits";
+import type { TargetTypeApi } from "@/core/api/types";
+import { localDateKey } from "@/shared/utils/date";
 
 interface HabitColorTheme {
-  id: string;
-  name: string;
   color: string;
-  fillClass: string;
-  bgLightClass: string;
-  textClass: string;
-  borderClass: string;
 }
 
 const HABIT_PALETTE: HabitColorTheme[] = [
-  {
-    id: "indigo",
-    name: "Indigo",
-    color: "var(--ui-series-indigo)",
-    fillClass: "bg-ui-series-indigo",
-    bgLightClass: "bg-ui-series-indigo/12",
-    textClass: "text-ui-series-indigo-text",
-    borderClass: "border-ui-series-indigo/25",
-  },
-  {
-    id: "emerald",
-    name: "Emerald",
-    color: "var(--ui-series-emerald)",
-    fillClass: "bg-ui-series-emerald",
-    bgLightClass: "bg-ui-series-emerald/12",
-    textClass: "text-ui-series-emerald-text",
-    borderClass: "border-ui-series-emerald/25",
-  },
-  {
-    id: "amber",
-    name: "Amber",
-    color: "var(--ui-series-amber)",
-    fillClass: "bg-ui-series-amber",
-    bgLightClass: "bg-ui-series-amber/12",
-    textClass: "text-ui-series-amber-text",
-    borderClass: "border-ui-series-amber/25",
-  },
-  {
-    id: "cyan",
-    name: "Cyan",
-    color: "var(--ui-series-cyan)",
-    fillClass: "bg-ui-series-cyan",
-    bgLightClass: "bg-ui-series-cyan/12",
-    textClass: "text-ui-series-cyan-text",
-    borderClass: "border-ui-series-cyan/25",
-  },
-  {
-    id: "rose",
-    name: "Rose",
-    color: "var(--ui-series-rose)",
-    fillClass: "bg-ui-series-rose",
-    bgLightClass: "bg-ui-series-rose/12",
-    textClass: "text-ui-series-rose-text",
-    borderClass: "border-ui-series-rose/25",
-  },
-  {
-    id: "violet",
-    name: "Violet",
-    color: "var(--ui-series-violet)",
-    fillClass: "bg-ui-series-violet",
-    bgLightClass: "bg-ui-series-violet/12",
-    textClass: "text-ui-series-violet-text",
-    borderClass: "border-ui-series-violet/25",
-  },
-  {
-    id: "teal",
-    name: "Teal",
-    color: "var(--ui-series-teal)",
-    fillClass: "bg-ui-series-teal",
-    bgLightClass: "bg-ui-series-teal/12",
-    textClass: "text-ui-series-teal-text",
-    borderClass: "border-ui-series-teal/25",
-  },
-  {
-    id: "coral",
-    name: "Coral",
-    color: "var(--ui-series-coral)",
-    fillClass: "bg-ui-series-coral",
-    bgLightClass: "bg-ui-series-coral/12",
-    textClass: "text-ui-series-coral-text",
-    borderClass: "border-ui-series-coral/25",
-  },
+  { color: "var(--ui-series-indigo)" },
+  { color: "var(--ui-series-emerald)" },
+  { color: "var(--ui-series-amber)" },
+  { color: "var(--ui-series-cyan)" },
+  { color: "var(--ui-series-rose)" },
+  { color: "var(--ui-series-violet)" },
+  { color: "var(--ui-series-teal)" },
+  { color: "var(--ui-series-coral)" },
 ];
 
 interface HabitDayLog {
@@ -103,8 +35,6 @@ interface MultiHabitRow {
   habit: UserHabitProgress;
   theme: HabitColorTheme;
   streak: number;
-  consistencyRate: number;
-  totalLogs: number;
   days: HabitDayLog[];
 }
 
@@ -124,10 +54,7 @@ export interface MultiHabitAnalyticsData {
   overallTodayRate: number;
   todayCompletedCount: number;
   totalHabitsCount: number;
-  totalStreakDays: number;
-  topPerformerHabit: UserHabitProgress | null;
-  atRiskHabits: UserHabitProgress[];
-  dateRangeLabels: string[];
+  pendingCount: number;
 }
 
 const OVERVIEW_DAYS = 10;
@@ -140,6 +67,7 @@ interface MultiHabitAnalyticsState {
   clearOverview: () => void;
   computeAnalyticsData: (
     overview: HabitOverviewResponse | null,
+    userHabits: UserHabitProgress[],
   ) => MultiHabitAnalyticsData;
 }
 
@@ -149,14 +77,18 @@ const EMPTY_DATA: MultiHabitAnalyticsData = {
   overallTodayRate: 0,
   todayCompletedCount: 0,
   totalHabitsCount: 0,
-  totalStreakDays: 0,
-  topPerformerHabit: null,
-  atRiskHabits: [],
-  dateRangeLabels: [],
+  pendingCount: 0,
 };
 
 function parseKey(key: string): Date {
   return new Date(`${key}T00:00:00`);
+}
+
+function periodStartKey(today: string, targetType: TargetTypeApi): string {
+  const d = parseKey(today);
+  if (targetType === "WEEKLY") d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  if (targetType === "MONTHLY") d.setDate(1);
+  return localDateKey(d);
 }
 
 let requestSeq = 0;
@@ -182,23 +114,26 @@ export const useMultiHabitAnalyticsStore = create<MultiHabitAnalyticsState>((set
     }
   },
 
-  computeAnalyticsData: (overview) => {
+  computeAnalyticsData: (overview, userHabits) => {
     if (!overview || overview.habits.length === 0) return EMPTY_DATA;
 
     const rows: MultiHabitRow[] = overview.habits.map((oh, index) => {
       const theme = HABIT_PALETTE[index % HABIT_PALETTE.length];
       const target = oh.target_value || 1;
       const unit = oh.unit_abbreviation ?? "";
-      const todayDay = oh.days[oh.days.length - 1];
-
-      let completedDaysCount = 0;
-      let loggedDaysCount = 0;
+      const periodStart = periodStartKey(overview.end_date, oh.target_type);
+      const windowValue = oh.days
+        .filter((d) => d.date >= periodStart)
+        .reduce((sum, d) => sum + d.value, 0);
+      const progress = userHabits.find((h) => h.template_id === oh.template_id);
+      const periodValue =
+        progress && progress.target_type === oh.target_type
+          ? Math.max(progress.value, windowValue)
+          : windowValue;
 
       const days: HabitDayLog[] = oh.days.map((d) => {
         const isCompleted = d.status === "COMPLETE";
         const hasLog = d.value > 0 || d.status !== "INCOMPLETE";
-        if (isCompleted) completedDaysCount++;
-        if (hasLog) loggedDaysCount++;
 
         return {
           date: d.date,
@@ -219,7 +154,7 @@ export const useMultiHabitAnalyticsStore = create<MultiHabitAnalyticsState>((set
       const habit: UserHabitProgress = {
         template_id: oh.template_id,
         name: oh.name,
-        value: todayDay?.value ?? 0,
+        value: periodValue,
         streak: oh.streak,
         target_value: oh.target_value,
         unit_name: unit,
@@ -233,11 +168,6 @@ export const useMultiHabitAnalyticsStore = create<MultiHabitAnalyticsState>((set
         habit,
         theme,
         streak: oh.streak,
-        consistencyRate:
-          oh.days.length > 0
-            ? Math.round((completedDaysCount / oh.days.length) * 100)
-            : 0,
-        totalLogs: loggedDaysCount,
         days,
       };
     });
@@ -255,29 +185,13 @@ export const useMultiHabitAnalyticsStore = create<MultiHabitAnalyticsState>((set
       };
     });
 
-    const sortedByConsistency = [...rows].sort(
-      (a, b) => b.consistencyRate - a.consistencyRate,
-    );
-
-    const atRiskHabits = rows
-      .filter((r) => {
-        const todayLog = r.days[r.days.length - 1];
-        return r.streak > 0 && (!todayLog || !todayLog.isCompleted);
-      })
-      .map((r) => r.habit);
-
     return {
       rows,
       dailySynergy,
       overallTodayRate: Math.round(overview.today.rate * 100),
       todayCompletedCount: overview.today.completed,
       totalHabitsCount: overview.today.total,
-      totalStreakDays: rows.reduce((sum, r) => sum + r.streak, 0),
-      topPerformerHabit: sortedByConsistency[0]?.habit ?? null,
-      atRiskHabits,
-      dateRangeLabels: overview.daily_summary.map((s) =>
-        parseKey(s.date).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
-      ),
+      pendingCount: Math.max(0, overview.today.total - overview.today.completed),
     };
   },
 
