@@ -96,6 +96,7 @@ api.interceptors.response.use(
       if (localStorage.getItem("access_token")) {
         localStorage.removeItem("access_token");
         authHandlers?.onFailure();
+        return Promise.reject(new axios.CanceledError("Signed out"));
       }
       return Promise.reject(error);
     }
@@ -131,13 +132,16 @@ api.interceptors.response.use(
         return Promise.reject(new axios.CanceledError("Signed out"));
       }
       isRefreshing = false;
-      processQueue(err, null);
       const status = axios.isAxiosError(err) ? err.response?.status : undefined;
       if (status !== undefined && status >= 400 && status < 500) {
+        const cancelled = new axios.CanceledError("Signed out");
+        processQueue(cancelled, null);
         localStorage.removeItem("access_token");
         localStorage.removeItem("refresh_token");
         authHandlers?.onFailure();
+        return Promise.reject(cancelled);
       }
+      processQueue(err, null);
       return Promise.reject(err);
     }
   },
