@@ -17,13 +17,13 @@ export interface HabitStatsResponse {
   unit_abbreviation: string | null;
 }
 
-export interface OverviewDay {
+interface OverviewDay {
   date: string;
   value: number;
   status: DayStatus;
 }
 
-export interface OverviewHabit {
+interface OverviewHabit {
   template_id: string;
   name: string;
   unit_abbreviation: string | null;

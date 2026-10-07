@@ -1,4 +1,4 @@
-export type UnitPosition = "prefix" | "suffix";
+type UnitPosition = "prefix" | "suffix";
 
 export interface TrackerCreate {
   title: string;

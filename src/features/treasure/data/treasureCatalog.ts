@@ -42,7 +42,7 @@ export const CHEST_CONFIGS: Record<ChestTierApi, ChestTierConfig> = {
   },
 };
 
-export const PET_CARDS: CollectibleCard[] = [
+const PET_CARDS: CollectibleCard[] = [
   {
     id: "pet_dragon",
     name: "Shenron Dragon Card",
@@ -67,7 +67,7 @@ export const PET_CARDS: CollectibleCard[] = [
   },
 ];
 
-export const USER_SKIN_CARDS: CollectibleCard[] = [
+const USER_SKIN_CARDS: CollectibleCard[] = [
   {
     id: "aura:sparkles",
     name: "Astral Sparkles Aura",

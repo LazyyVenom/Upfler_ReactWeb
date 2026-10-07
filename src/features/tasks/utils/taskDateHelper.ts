@@ -1,4 +1,4 @@
-export interface DueDateStatus {
+interface DueDateStatus {
   label: string;
   isOverdue: boolean;
   isToday: boolean;

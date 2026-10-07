@@ -1,7 +1,7 @@
 import React from "react";
 import { FaCheck } from "react-icons/fa";
 
-export type StoryRingSize = "sm" | "md" | "lg";
+type StoryRingSize = "sm" | "md" | "lg";
 
 interface StoryProgressRingProps {
   percent: number;

@@ -33,6 +33,7 @@ const signupFieldSchemas = {
     v.string(),
     v.minLength(1, "Password is required"),
     v.minLength(8, "Password must be at least 8 characters"),
+    v.maxLength(72, "Password must be 72 characters or fewer"),
     v.regex(/[A-Z]/, "Password must contain at least one uppercase letter"),
     v.regex(/[a-z]/, "Password must contain at least one lowercase letter"),
     v.regex(/[0-9]/, "Password must contain at least one number"),

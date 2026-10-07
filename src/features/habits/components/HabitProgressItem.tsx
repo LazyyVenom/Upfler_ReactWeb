@@ -6,7 +6,7 @@ import { ProgressCapsule } from "@/shared/components/Progress";
 import HabitIcon from "@/features/habits/components/HabitIcon";
 import { FaCheck } from "react-icons/fa";
 
-export interface HabitProgressItemProps {
+interface HabitProgressItemProps {
   template_id?: string;
   name: string;
   value: number;

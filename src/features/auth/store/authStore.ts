@@ -154,7 +154,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (!sameUser) {
       resetAuthState();
       clearUserScopedStores();
-      if (stored === null) useAccentStore.getState().resetAccent();
+      clearDeviceUserState();
     }
     set({ accessToken: stored, error: null });
   },

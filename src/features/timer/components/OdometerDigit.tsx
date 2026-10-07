@@ -2,7 +2,7 @@ import React, { memo } from "react";
 
 const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-export interface OdometerDigitProps {
+interface OdometerDigitProps {
   digit: number;
 }
 

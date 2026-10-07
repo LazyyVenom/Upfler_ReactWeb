@@ -4,7 +4,7 @@ import { useAuthStore } from "@/features/auth/store/authStore";
 
 const GoogleCallbackPage = () => {
   const navigate = useNavigate();
-  const setAccessToken = useAuthStore((state) => state.setAccessToken);
+  const syncFromStorage = useAuthStore((state) => state.syncFromStorage);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.hash.slice(1));
@@ -20,12 +20,12 @@ const GoogleCallbackPage = () => {
     if (access_token && refresh_token) {
       localStorage.setItem("access_token", access_token);
       localStorage.setItem("refresh_token", refresh_token);
-      setAccessToken(access_token);
+      syncFromStorage();
       navigate("/home", { replace: true });
     } else {
       navigate("/login", { replace: true });
     }
-  }, [navigate, setAccessToken]);
+  }, [navigate, syncFromStorage]);
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-ui-base">

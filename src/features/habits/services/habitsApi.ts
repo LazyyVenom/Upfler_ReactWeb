@@ -12,7 +12,7 @@ export interface HabitTemplateDetails {
   unit_abbreviation: string | null;
 }
 
-export interface TakeHabitPayload {
+interface TakeHabitPayload {
   template_id: string;
   publishing_type: PublishingType;
   target_value: number;
