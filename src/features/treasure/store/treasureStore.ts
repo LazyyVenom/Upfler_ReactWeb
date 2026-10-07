@@ -2,10 +2,14 @@ import { create } from "zustand";
 import type {
   ChestTierApi,
   ChestOpeningResult,
+  CollectibleCard,
   DrawnCard,
   TreasureStats,
 } from "../types/treasure";
-import { MASTER_CARD_CATALOG } from "../data/treasureCatalog";
+import {
+  MASTER_CARD_CATALOG,
+  REQUIRED_CARDS_PER_UNLOCK,
+} from "../data/treasureCatalog";
 import {
   getTreasureMe,
   postDailyClaim,
@@ -13,6 +17,22 @@ import {
 } from "../services/treasureApi";
 import { getApiError } from "@/core/api/errors";
 import { subscribeRewards } from "@/features/gamification/store/rewardStore";
+
+function fallbackCard(id: string): CollectibleCard {
+  const [slot, value] = id.includes(":")
+    ? id.split(":", 2)
+    : [undefined, id.replace(/^pet_/, "")];
+  return {
+    id,
+    name: id,
+    category: slot ? "skin" : "pet",
+    slot: slot as CollectibleCard["slot"],
+    targetValue: value,
+    requiredCount: REQUIRED_CARDS_PER_UNLOCK,
+    description: "",
+    colorAccent: "#71717a",
+  };
+}
 
 interface TreasureState {
   chestCounts: Record<string, number>;
@@ -95,8 +115,8 @@ export const useTreasureStore = create<TreasureState>((set, get) => ({
 
     const allDrawn: DrawnCard[] = [];
     for (const drop of opening.drops) {
-      const card = MASTER_CARD_CATALOG[drop.card_id];
-      if (!card) continue;
+      const card =
+        MASTER_CARD_CATALOG[drop.card_id] ?? fallbackCard(drop.card_id);
       allDrawn.push({
         card,
         isNewUnlock: drop.is_new_unlock,
