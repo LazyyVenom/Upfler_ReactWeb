@@ -49,11 +49,22 @@ import {
   FaLock,
   FaExclamationCircle,
   FaGem,
+  FaTimes,
 } from "react-icons/fa";
 import { Button } from "@/shared/components/Button";
 import UnderlineTabs from "@/shared/components/Tabs/UnderlineTabs";
-import { useTreasureStore } from "@/features/treasure";
+import {
+  MASTER_CARD_CATALOG,
+  REQUIRED_CARDS_PER_UNLOCK,
+  useTreasureStore,
+} from "@/features/treasure";
 import { getApiError } from "@/core/api/errors";
+
+function hasLockedCardItems(manifest: AvatarManifestResponse): boolean {
+  return Object.values(manifest.items_by_slot).some((items) =>
+    items.some((i) => i.tier === "CARD" && !i.is_unlocked),
+  );
+}
 
 interface AvatarStudioModalProps {
   initialConfig: PixelAvatarConfig;
@@ -114,7 +125,7 @@ const OptionTile: React.FC<OptionTileProps> = ({
       </div>
     )}
     {!isUnlocked && (
-      <div className="absolute inset-0 bg-black/75 rounded-lg flex flex-col items-center justify-center text-ui-accent gap-0.5 z-10 p-0.5">
+      <div className="absolute inset-0 bg-ui-surface-overlay/90 rounded-lg flex flex-col items-center justify-center text-ui-accent gap-0.5 z-10 p-0.5">
         <FaLock size={10} />
         <span className="text-[7.5px] font-bold uppercase tracking-wider text-center leading-none">
           {unlockBadge || "Locked"}
@@ -141,7 +152,6 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
   const cardCounts = useTreasureStore((s) => s.cardCounts);
   const fetchTreasure = useTreasureStore((s) => s.fetchTreasure);
 
-  // Synchronize config with currently selected avatar whenever modal opens
   const [prevOpen, setPrevOpen] = useState(isOpen);
   if (isOpen !== prevOpen) {
     setPrevOpen(isOpen);
@@ -150,14 +160,19 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
     }
   }
 
-  // Fetch live asset manifest with unlock criteria
   useEffect(() => {
-    if (isOpen) {
-      void fetchTreasure();
-      fetchAvatarManifest()
-        .then((data) => setManifest(data))
-        .catch(() => undefined);
-    }
+    if (!isOpen) return;
+    let active = true;
+    fetchAvatarManifest()
+      .then((data) => {
+        if (!active) return;
+        setManifest(data);
+        if (hasLockedCardItems(data)) void fetchTreasure();
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
   }, [isOpen, fetchTreasure]);
 
   if (!isOpen) return null;
@@ -172,9 +187,12 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
     let badge = "Locked";
     let desc = "This item is currently locked.";
     if (item.tier === "CARD") {
-      const cardCount = cardCounts[`${slot}:${slug}`] ?? 0;
-      badge = `${cardCount}/4`;
-      desc = `Collect 4 cards from Treasure Chests to unlock (${cardCount}/4 collected).`;
+      const cardId = `${slot}:${slug}`;
+      const cardCount = cardCounts[cardId] ?? 0;
+      const required =
+        MASTER_CARD_CATALOG[cardId]?.requiredCount ?? REQUIRED_CARDS_PER_UNLOCK;
+      badge = `${cardCount}/${required}`;
+      desc = `Collect ${required} cards from Treasure Chests to unlock (${cardCount}/${required} collected).`;
     } else if (item.tier === "PREMIUM") {
       badge = "PRO";
       desc = "Requires active Upfler PRO Membership.";
@@ -228,6 +246,11 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
   };
 
   const handleRandomize = () => {
+    if (!manifest) {
+      setLockNotice("Could not load avatar items");
+      setTimeout(() => setLockNotice(null), 3000);
+      return;
+    }
     setIsRolling(true);
     setTimeout(() => setIsRolling(false), 300);
     const random = getRandomPixelAvatar(createUnlockedPredicate(manifest));
@@ -252,9 +275,11 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
       onClose();
     } catch (err) {
       setSaveError(getApiError(err, "Could not save avatar"));
-      void fetchTreasure();
       fetchAvatarManifest()
-        .then((data) => setManifest(data))
+        .then((data) => {
+          setManifest(data);
+          if (hasLockedCardItems(data)) void fetchTreasure();
+        })
         .catch(() => undefined);
     } finally {
       setSaving(false);
@@ -267,7 +292,6 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
     setTimeout(() => setCopiedNotification(false), 2000);
   };
 
-  // Curated Mascot Options & Color Palettes (with graceful backwards-compatibility)
   const curatedSkinTones: SkinTone[] = ["peach", "tan", "warmBrown", "deepBronze"];
   const skinTonesToShow: SkinTone[] = [
     ...curatedSkinTones,
@@ -286,13 +310,13 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
     ...(!curatedHairColors.includes(config.hairColor) ? [config.hairColor] : []),
   ];
 
-  const curatedHeadwearColors: HeadwearColor[] = ["red", "blue", "charcoal", "gold"];
+  const curatedHeadwearColors: HeadwearColor[] = ["red", "blue", "black", "white", "gold"];
   const headwearColorsToShow: HeadwearColor[] = [
     ...curatedHeadwearColors,
     ...(!curatedHeadwearColors.includes(config.headwearColor) ? [config.headwearColor] : []),
   ];
 
-  const curatedGlassesColors: GlassesColor[] = ["black", "neonCyan", "gold"];
+  const curatedGlassesColors: GlassesColor[] = ["black", "neon", "gold"];
   const glassesColorsToShow: GlassesColor[] = [
     ...curatedGlassesColors,
     ...(!curatedGlassesColors.includes(config.glassesColor) ? [config.glassesColor] : []),
@@ -430,7 +454,6 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
       className="max-w-[740px] w-full p-0 overflow-hidden bg-ui-surface border border-ui-border rounded-2xl shadow-2xl"
     >
       <div className="flex flex-col h-[500px] max-h-[85vh]">
-        {/* Studio Top Header */}
         <div className="flex items-center justify-between px-5 py-3 border-b border-ui-border bg-ui-surface shrink-0">
           <div>
             <h2 className="text-sm font-bold text-ui-text-heading">
@@ -474,7 +497,6 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
           </div>
         </div>
 
-        {/* Lock Notification Toast */}
         {lockNotice && (
           <div className="px-5 py-2 bg-ui-warning/10 border-b border-ui-warning/20 text-ui-warning text-xs flex items-center justify-between gap-2 animate-fadeIn shrink-0">
             <div className="flex items-center gap-2 min-w-0">
@@ -491,9 +513,7 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
           </div>
         )}
 
-        {/* Studio Body: Left Stage & Right Customizer Tabs */}
         <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden">
-          {/* Left Stage: Clean Avatar Showcase Card */}
           <div className="w-full md:w-[210px] bg-ui-surface-raised border-b md:border-b-0 md:border-r border-ui-border p-4 flex flex-col items-center justify-between gap-3 shrink-0">
             <div className="flex flex-col items-center gap-2.5 w-full my-auto">
               <div className="w-[148px] h-[148px] rounded-full overflow-hidden border-2 border-ui-border-bold/50 bg-ui-surface-inset shadow-md flex items-center justify-center p-0">
@@ -501,7 +521,6 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
               </div>
             </div>
 
-            {/* Quick Export Tool */}
             <div className="w-full flex items-center justify-center">
               <button
                 type="button"
@@ -523,9 +542,7 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
             </div>
           </div>
 
-          {/* Right Stage: Clean Tabs & Controls */}
           <div className="flex-1 flex flex-col min-h-0 bg-ui-surface">
-            {/* Underline Tabs */}
             <div className="px-4 pt-1 shrink-0 bg-ui-surface">
               <UnderlineTabs<StudioTab>
                 tabs={studioTabs}
@@ -535,12 +552,9 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
               />
             </div>
 
-            {/* Tab Content Panels */}
             <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-3.5">
-              {/* TAB 1: FACE & SKIN */}
               {activeTab === "face" && (
                 <div className="flex flex-col gap-3.5">
-                  {/* Skin Tone */}
                   <div className="flex flex-col gap-1.5">
                     <div className="flex items-center gap-2">
                       <label className="text-xs font-semibold text-ui-text-heading">
@@ -572,11 +586,11 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                               className={`relative w-5 h-5 rounded-full transition-all cursor-pointer hover:scale-110 shrink-0 ${
                                 isSelected
                                   ? "ring-2 ring-offset-1.5 ring-ui-bold ring-offset-ui-surface scale-105"
-                                  : "opacity-85 hover:opacity-100 border border-black/20"
+                                  : "opacity-85 hover:opacity-100 border border-ui-border"
                               }`}
                             >
                               {!unlockInfo.isUnlocked && (
-                                <div className="absolute inset-0 bg-black/60 rounded-full flex items-center justify-center text-ui-accent text-[8px]">
+                                <div className="absolute inset-0 bg-ui-surface-overlay/70 rounded-full flex items-center justify-center text-ui-accent text-[8px]">
                                   <FaLock />
                                 </div>
                               )}
@@ -587,7 +601,6 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                     </div>
                   </div>
 
-                  {/* Head Shape */}
                   <div className="flex flex-col gap-1.5 pt-3 border-t border-ui-border">
                     <label className="text-xs font-semibold text-ui-text-heading">
                       Head Shape
@@ -627,7 +640,6 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                     </div>
                   </div>
 
-                  {/* Facial Hair / Beard */}
                   <div className="flex flex-col gap-1.5 pt-3 border-t border-ui-border">
                     <label className="text-xs font-semibold text-ui-text-heading">
                       Facial Hair
@@ -667,7 +679,6 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                     </div>
                   </div>
 
-                  {/* Face Accessories */}
                   <div className="flex flex-col gap-1.5 pt-3 border-t border-ui-border">
                     <label className="text-xs font-semibold text-ui-text-heading">
                       Accessories
@@ -709,10 +720,8 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                 </div>
               )}
 
-              {/* TAB 2: UNIFIED EXPRESSIONS & EYE COLOR */}
               {activeTab === "expression" && (
                 <div className="flex flex-col gap-3.5">
-                  {/* Unified Mascot Expressions */}
                   <div className="flex flex-col gap-1.5">
                     <label className="text-xs font-semibold text-ui-text-heading">
                       Expression
@@ -749,7 +758,6 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                     </div>
                   </div>
 
-                  {/* Eye Color */}
                   <div className="flex flex-col gap-1.5 pt-3 border-t border-ui-border">
                     <div className="flex items-center gap-2">
                       <label className="text-xs font-semibold text-ui-text-heading">
@@ -781,11 +789,11 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                             className={`relative w-5 h-5 rounded-full transition-all cursor-pointer hover:scale-110 shrink-0 ${
                               isSelected
                                 ? "ring-2 ring-offset-1.5 ring-ui-bold ring-offset-ui-surface scale-105"
-                                : "opacity-85 hover:opacity-100 border border-black/20"
+                                : "opacity-85 hover:opacity-100 border border-ui-border"
                             }`}
                           >
                             {!unlockInfo.isUnlocked && (
-                              <div className="absolute inset-0 bg-black/60 rounded-full flex items-center justify-center text-ui-accent text-[8px]">
+                              <div className="absolute inset-0 bg-ui-surface-overlay/70 rounded-full flex items-center justify-center text-ui-accent text-[8px]">
                                 <FaLock />
                               </div>
                             )}
@@ -797,10 +805,8 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                 </div>
               )}
 
-              {/* TAB 3: HAIR & COLORS */}
               {activeTab === "hair" && (
                 <div className="flex flex-col gap-3.5">
-                  {/* Hairstyle */}
                   <div className="flex flex-col gap-1.5">
                     <label className="text-xs font-semibold text-ui-text-heading">
                       Hairstyle
@@ -840,7 +846,6 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                     </div>
                   </div>
 
-                  {/* Hair Color */}
                   <div className="flex flex-col gap-1.5 pt-3 border-t border-ui-border">
                     <div className="flex items-center gap-2">
                       <label className="text-xs font-semibold text-ui-text-heading">
@@ -872,11 +877,11 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                               className={`relative w-5 h-5 rounded-full transition-all cursor-pointer hover:scale-110 shrink-0 ${
                                 isSelected
                                   ? "ring-2 ring-offset-1.5 ring-ui-bold ring-offset-ui-surface scale-105"
-                                  : "opacity-85 hover:opacity-100 border border-black/20"
+                                  : "opacity-85 hover:opacity-100 border border-ui-border"
                               }`}
                             >
                               {!unlockInfo.isUnlocked && (
-                                <div className="absolute inset-0 bg-black/60 rounded-full flex items-center justify-center text-ui-accent text-[8px]">
+                                <div className="absolute inset-0 bg-ui-surface-overlay/70 rounded-full flex items-center justify-center text-ui-accent text-[8px]">
                                   <FaLock />
                                 </div>
                               )}
@@ -889,10 +894,8 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                 </div>
               )}
 
-              {/* TAB 4: HATS & GLASSES */}
               {activeTab === "headwear" && (
                 <div className="flex flex-col gap-3.5">
-                  {/* Headwear */}
                   <div className="flex flex-col gap-1.5">
                     <label className="text-xs font-semibold text-ui-text-heading">
                       Hats & Headwear
@@ -931,7 +934,6 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                     </div>
                   </div>
 
-                  {/* Headwear Color */}
                   {config.headwear !== "none" && (
                     <div className="flex flex-col gap-1.5 pt-3 border-t border-ui-border">
                       <div className="flex items-center gap-2">
@@ -964,11 +966,11 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                               className={`relative w-5 h-5 rounded-full transition-all cursor-pointer hover:scale-110 shrink-0 ${
                                 isSelected
                                   ? "ring-2 ring-offset-1.5 ring-ui-bold ring-offset-ui-surface scale-105"
-                                  : "opacity-85 hover:opacity-100 border border-black/20"
+                                  : "opacity-85 hover:opacity-100 border border-ui-border"
                               }`}
                             >
                               {!unlockInfo.isUnlocked && (
-                                <div className="absolute inset-0 bg-black/60 rounded-full flex items-center justify-center text-ui-accent text-[8px]">
+                                <div className="absolute inset-0 bg-ui-surface-overlay/70 rounded-full flex items-center justify-center text-ui-accent text-[8px]">
                                   <FaLock />
                                 </div>
                               )}
@@ -979,7 +981,6 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                     </div>
                   )}
 
-                  {/* Glasses */}
                   <div className="flex flex-col gap-1.5 pt-3 border-t border-ui-border">
                     <label className="text-xs font-semibold text-ui-text-heading">
                       Glasses & Shades
@@ -1019,7 +1020,6 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                     </div>
                   </div>
 
-                  {/* Glasses Color */}
                   {config.glasses !== "none" && (
                     <div className="flex flex-col gap-1.5 pt-3 border-t border-ui-border">
                       <div className="flex items-center gap-2">
@@ -1052,11 +1052,11 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                                 className={`relative w-5 h-5 rounded-full transition-all cursor-pointer hover:scale-110 shrink-0 ${
                                   isSelected
                                     ? "ring-2 ring-offset-1.5 ring-ui-bold ring-offset-ui-surface scale-105"
-                                    : "opacity-85 hover:opacity-100 border border-black/20"
+                                    : "opacity-85 hover:opacity-100 border border-ui-border"
                                 }`}
                               >
                                 {!unlockInfo.isUnlocked && (
-                                  <div className="absolute inset-0 bg-black/60 rounded-full flex items-center justify-center text-ui-accent text-[8px]">
+                                  <div className="absolute inset-0 bg-ui-surface-overlay/70 rounded-full flex items-center justify-center text-ui-accent text-[8px]">
                                     <FaLock />
                                   </div>
                                 )}
@@ -1070,10 +1070,8 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                 </div>
               )}
 
-              {/* TAB 5: OUTFIT & T-SHIRT */}
               {activeTab === "outfit" && (
                 <div className="flex flex-col gap-3.5">
-                  {/* T-Shirt Color */}
                   <div className="flex flex-col gap-1.5">
                     <div className="flex items-center gap-2">
                       <label className="text-xs font-semibold text-ui-text-heading">
@@ -1106,7 +1104,7 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                             }
                           >
                             <div
-                              className="w-5 h-5 rounded-full border border-white/20 shadow-xs flex items-center justify-center overflow-hidden"
+                              className="w-5 h-5 rounded-full border border-ui-border shadow-xs flex items-center justify-center overflow-hidden"
                               style={{ backgroundColor: pal.base }}
                             >
                               <div
@@ -1122,10 +1120,8 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                 </div>
               )}
 
-              {/* TAB 6: BACKDROP & AURA */}
               {activeTab === "backdrop" && (
                 <div className="flex flex-col gap-3.5">
-                  {/* Background Theme */}
                   <div className="flex flex-col gap-1.5">
                     <div className="flex items-center gap-2">
                       <label className="text-xs font-semibold text-ui-text-heading">
@@ -1161,12 +1157,12 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                             }
                           >
                             {opt.id === "none" ? (
-                              <div className="w-5 h-5 rounded-full border border-white/20 shadow-xs flex items-center justify-center bg-zinc-800 text-zinc-400 text-[10px] font-bold">
-                                ✕
+                              <div className="w-5 h-5 rounded-full border border-ui-border shadow-xs flex items-center justify-center bg-ui-surface-inset text-ui-text-muted">
+                                <FaTimes size={9} />
                               </div>
                             ) : (
                               <div
-                                className="w-5 h-5 rounded-full border border-white/20 shadow-xs"
+                                className="w-5 h-5 rounded-full border border-ui-border shadow-xs"
                                 style={{
                                   backgroundColor:
                                     BACKGROUND_PALETTES[opt.id]?.base || "#27272a",
@@ -1179,7 +1175,6 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                     </div>
                   </div>
 
-                  {/* Aura Effect */}
                   <div className="flex flex-col gap-1.5 pt-3 border-t border-ui-border">
                     <label className="text-xs font-semibold text-ui-text-heading">
                       Aura Effects
@@ -1214,7 +1209,6 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
           </div>
         </div>
 
-        {/* Modal Footer Bar */}
         <div className="flex items-center justify-between px-5 py-3 border-t border-ui-border bg-ui-surface shrink-0">
           {saveError ? (
             <span className="text-[11px] text-ui-danger truncate">{saveError}</span>

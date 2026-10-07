@@ -16,6 +16,7 @@ import {
 interface CardInspectModalProps {
   card: CollectibleCard | null;
   currentCount: number;
+  isUnlocked?: boolean;
   isOpen: boolean;
   onClose: () => void;
   onOpenAvatarStudio?: () => void;
@@ -25,6 +26,7 @@ interface CardInspectModalProps {
 export const CardInspectModal: React.FC<CardInspectModalProps> = ({
   card,
   currentCount,
+  isUnlocked: isUnlockedProp,
   isOpen,
   onClose,
   onOpenAvatarStudio,
@@ -33,7 +35,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
   const navigate = useNavigate();
   if (!isOpen || !card) return null;
 
-  const isUnlocked = currentCount >= card.requiredCount;
+  const isUnlocked = isUnlockedProp ?? currentCount >= card.requiredCount;
   const cardsNeeded = Math.max(0, card.requiredCount - currentCount);
 
   const handleAction = () => {
@@ -60,21 +62,19 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
       className="max-w-xl w-full text-left"
     >
       <div className="flex flex-col md:flex-row items-center md:items-start gap-6 pt-2">
-        {/* Left: Big 3D Card Display */}
         <div className="shrink-0 flex flex-col items-center">
           <CollectibleCardView
             card={card}
             currentCount={currentCount}
+            isUnlocked={isUnlocked}
             isFlipped={true}
             size="lg"
             showProgress={true}
           />
         </div>
 
-        {/* Right: Detailed Card Lore & Unlock Status */}
         <div className="flex-1 flex flex-col justify-between self-stretch gap-4">
           <div className="flex flex-col gap-3">
-            {/* Category Banner */}
             <div className="flex items-center gap-2 flex-wrap">
               <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold border border-ui-border bg-ui-surface-inset text-ui-text-secondary capitalize flex items-center gap-1.5">
                 {card.category === "pet" ? (
@@ -91,7 +91,6 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
               </span>
             </div>
 
-            {/* Title & Lore */}
             <div>
               <h3 className="text-xl font-black text-ui-text-heading">
                 {card.name}
@@ -101,7 +100,6 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
               </p>
             </div>
 
-            {/* Perk / Bonus info */}
             {card.perkSummary && (
               <div className="p-3 rounded-xl border border-ui-border bg-ui-surface-raised flex items-start gap-2.5">
                 <FaWandMagicSparkles className="shrink-0 mt-0.5 text-ui-text-muted" />
@@ -116,7 +114,6 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
               </div>
             )}
 
-            {/* Card Collection Gauge */}
             <div className="p-3.5 rounded-xl border border-ui-border bg-ui-surface-raised flex flex-col gap-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-ui-text">
@@ -127,7 +124,6 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
                 </span>
               </div>
 
-              {/* Progress visual bar */}
               <div className="w-full bg-ui-surface-inset h-2 rounded-full overflow-hidden border border-ui-border">
                 <div
                   className={`h-full rounded-full transition-all duration-500 ${
@@ -143,7 +139,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
                 {isUnlocked ? (
                   <>
                     <FaCheck size={11} className="text-ui-success shrink-0" />
-                    <span>4 cards collected! This item is fully unlocked and ready to equip.</span>
+                    <span>{card.requiredCount} cards collected! This item is fully unlocked and ready to equip.</span>
                   </>
                 ) : (
                   <>
@@ -155,7 +151,6 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
             </div>
           </div>
 
-          {/* Action Buttons */}
           <div className="flex items-center justify-end gap-2 pt-2 border-t border-ui-border">
             <Button variant="ghost" size="sm" onClick={onClose}>
               Close

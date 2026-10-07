@@ -15,13 +15,17 @@ import { getApiError } from "@/core/api/errors";
 
 export type FeedFilterType = "all" | "interests" | "following" | "my_logs";
 
+const PAGE_SIZE = 20;
+
 interface SocialFeedState {
   posts: FeedPost[];
   filter: FeedFilterType;
+  total: number;
   loading: boolean;
   error: string | null;
   setFilter: (filter: FeedFilterType) => void;
   fetchFeed: (filterOverride?: FeedFilterType) => Promise<void>;
+  loadMore: () => Promise<void>;
   addPost: (data: CreatePostData) => Promise<void>;
   toggleReaction: (postId: string, reaction: ReactionType) => Promise<void>;
   deletePost: (postId: string) => Promise<void>;
@@ -29,27 +33,78 @@ interface SocialFeedState {
   clearFeed: () => void;
 }
 
+let requestId = 0;
+const reactingPosts = new Set<string>();
+
+function applyReaction(post: FeedPost, reaction: ReactionType): FeedPost {
+  const reactions = { ...post.reactions };
+  const userReactions = { ...post.userReactions };
+
+  if (userReactions[reaction]) {
+    reactions[reaction] = Math.max(0, (reactions[reaction] || 1) - 1);
+    userReactions[reaction] = false;
+  } else {
+    (Object.keys(userReactions) as ReactionType[]).forEach((r) => {
+      if (userReactions[r]) {
+        reactions[r] = Math.max(0, (reactions[r] || 1) - 1);
+        userReactions[r] = false;
+      }
+    });
+    reactions[reaction] = (reactions[reaction] || 0) + 1;
+    userReactions[reaction] = true;
+  }
+
+  return { ...post, reactions, userReactions };
+}
+
 export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
   posts: [],
   filter: "all",
+  total: 0,
   loading: false,
   error: null,
 
-  clearFeed: () =>
-    set({ posts: [], filter: "all", loading: false, error: null }),
-
   setFilter: (filter) => {
-    set({ filter });
-    get().fetchFeed(filter);
+    set({ filter, posts: [], total: 0 });
+    void get().fetchFeed(filter);
   },
 
   fetchFeed: async (filterOverride) => {
+    const id = ++requestId;
     const currentFilter = filterOverride || get().filter;
     set({ loading: true, error: null });
     try {
-      const { items } = await fetchFeedApi(currentFilter);
-      set({ posts: items, loading: false });
+      const { items, total } = await fetchFeedApi(currentFilter, 1, PAGE_SIZE);
+      if (id !== requestId || get().filter !== currentFilter) return;
+      set({ posts: items, total, loading: false });
     } catch (err: unknown) {
+      if (id !== requestId) return;
+      set({
+        loading: false,
+        error: getApiError(err, "Failed to load feed"),
+      });
+    }
+  },
+
+  loadMore: async () => {
+    const { filter, posts, total, loading } = get();
+    if (loading || posts.length >= total) return;
+    const id = ++requestId;
+    set({ loading: true, error: null });
+    try {
+      const page = Math.floor(posts.length / PAGE_SIZE) + 1;
+      const res = await fetchFeedApi(filter, page, PAGE_SIZE);
+      if (id !== requestId || get().filter !== filter) return;
+      set((state) => {
+        const seen = new Set(state.posts.map((p) => p.id));
+        return {
+          posts: [...state.posts, ...res.items.filter((p) => !seen.has(p.id))],
+          total: res.total,
+          loading: false,
+        };
+      });
+    } catch (err: unknown) {
+      if (id !== requestId) return;
       set({
         loading: false,
         error: getApiError(err, "Failed to load feed"),
@@ -58,80 +113,74 @@ export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
   },
 
   addPost: async (data) => {
-    try {
-      const newPost = await createPostApi(data);
-      set((state) => ({ posts: [newPost, ...state.posts] }));
-    } catch (err: unknown) {
-      console.error("Failed to create post:", err);
-      throw err;
-    }
+    const newPost = await createPostApi(data);
+    set((state) => ({
+      posts: [newPost, ...state.posts],
+      total: state.total + 1,
+    }));
+    if (get().loading) void get().fetchFeed();
   },
 
   toggleReaction: async (postId, reaction) => {
-    // 1. Optimistic UI update (single reaction per user)
-    set((state) => {
-      const updated = state.posts.map((post) => {
-        if (post.id !== postId) return post;
+    if (reactingPosts.has(postId)) return;
+    const original = get().posts.find((p) => p.id === postId);
+    if (!original) return;
+    reactingPosts.add(postId);
 
-        const isCurrentlyActive = !!post.userReactions[reaction];
-        const newReactions = { ...post.reactions };
-        const newUserReactions = { ...post.userReactions };
-
-        if (isCurrentlyActive) {
-          // Deselect current active reaction
-          newReactions[reaction] = Math.max(0, (newReactions[reaction] || 1) - 1);
-          newUserReactions[reaction] = false;
-        } else {
-          // If another reaction was previously active, deactivate and decrement it
-          (Object.keys(newUserReactions) as ReactionType[]).forEach((r) => {
-            if (newUserReactions[r]) {
-              newReactions[r] = Math.max(0, (newReactions[r] || 1) - 1);
-              newUserReactions[r] = false;
-            }
-          });
-
-          // Activate new reaction
-          newReactions[reaction] = (newReactions[reaction] || 0) + 1;
-          newUserReactions[reaction] = true;
-        }
-
-        return {
-          ...post,
-          reactions: newReactions,
-          userReactions: newUserReactions,
-        };
-      });
-      return { posts: updated };
-    });
+    set((state) => ({
+      posts: state.posts.map((p) =>
+        p.id === postId ? applyReaction(p, reaction) : p,
+      ),
+    }));
 
     try {
       const result = await toggleReactionApi(postId, reaction);
       set((state) => ({
-        posts: state.posts.map((p) => {
-          if (p.id !== postId) return p;
-          return {
-            ...p,
-            reactions: result.reactions,
-            userReactions: result.user_reactions,
-          };
-        }),
+        posts: state.posts.map((p) =>
+          p.id === postId
+            ? {
+                ...p,
+                reactions: result.reactions,
+                userReactions: result.user_reactions,
+              }
+            : p,
+        ),
       }));
-    } catch (err) {
-      console.error("Failed to toggle reaction:", err);
-      // Re-fetch to sync
-      get().fetchFeed();
+    } catch {
+      set((state) => ({
+        posts: state.posts.map((p) =>
+          p.id === postId
+            ? {
+                ...p,
+                reactions: original.reactions,
+                userReactions: original.userReactions,
+              }
+            : p,
+        ),
+      }));
+    } finally {
+      reactingPosts.delete(postId);
     }
   },
 
   deletePost: async (postId) => {
+    const index = get().posts.findIndex((p) => p.id === postId);
+    if (index === -1) return;
+    const target = get().posts[index];
     set((state) => ({
       posts: state.posts.filter((p) => p.id !== postId),
+      total: Math.max(0, state.total - 1),
     }));
     try {
       await deletePostApi(postId);
-    } catch (err) {
-      console.error("Failed to delete post:", err);
-      get().fetchFeed();
+      if (get().loading) void get().fetchFeed();
+    } catch {
+      set((state) => {
+        if (state.posts.some((p) => p.id === postId)) return state;
+        const posts = [...state.posts];
+        posts.splice(Math.min(index, posts.length), 0, target);
+        return { posts, total: state.total + 1 };
+      });
     }
   },
 
@@ -149,9 +198,14 @@ export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
     try {
       if (next) await addBookmark("POST", postId);
       else await removeBookmark("POST", postId);
-    } catch (err) {
-      console.error("Failed to toggle bookmark:", err);
+    } catch {
       apply(!next);
     }
+  },
+
+  clearFeed: () => {
+    requestId++;
+    reactingPosts.clear();
+    set({ posts: [], filter: "all", total: 0, loading: false, error: null });
   },
 }));

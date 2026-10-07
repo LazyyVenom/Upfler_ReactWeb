@@ -1,6 +1,5 @@
 import SocialProfiles from "@/features/social/components/SocialProfiles";
-import { BsThreeDots } from "react-icons/bs";
-import { Button, FollowButton } from "@/shared/components/Button";
+import { FollowButton } from "@/shared/components/Button";
 import XpBar from "@/features/gamification/components/XpBar";
 import InterestChips from "@/features/profile/components/InterestsChips";
 import { UserAvatar } from "@/features/avatar";
@@ -59,12 +58,11 @@ function UserPageMainSection({
   goals: UserGoal[];
   youFollow: boolean;
   followsYou: boolean;
-  onFollow: () => void;
-  onUnfollow: () => void;
+  onFollow: () => Promise<void>;
+  onUnfollow: () => Promise<void>;
 }) {
   return (
     <div className="flex-1 min-w-0 h-full rounded-2xl border border-ui-border bg-ui-surface p-6 sm:p-7 overflow-y-auto shadow-2xs flex flex-col gap-5">
-      {/* Profile Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-5 border-b border-ui-border">
         <div className="flex items-center gap-4 min-w-0 flex-1">
           <UserAvatar
@@ -106,7 +104,6 @@ function UserPageMainSection({
               </Link>
             </div>
 
-            {/* Compact XP Progress under header */}
             {userInfo.xp_status && (
               <div className="w-full max-w-md mt-1">
                 <XpBar
@@ -122,26 +119,13 @@ function UserPageMainSection({
           </div>
         </div>
 
-        {/* Action Buttons & Socials */}
         <div className="flex flex-col items-start sm:items-end gap-2.5 shrink-0">
           {!is_owner ? (
-            <div className="flex items-center gap-2">
-              <FollowButton
-                isFollowing={youFollow}
-                followsYou={followsYou}
-                onToggle={youFollow ? onUnfollow : onFollow}
-              />
-              <Button variant="outline" size="sm">
-                Compare
-              </Button>
-              <button
-                className="h-9 w-9 flex items-center justify-center rounded-xl border border-ui-border hover:bg-ui-hover text-ui-text-muted transition-colors cursor-pointer"
-                title="More options"
-                aria-label="More options"
-              >
-                <BsThreeDots />
-              </button>
-            </div>
+            <FollowButton
+              isFollowing={youFollow}
+              followsYou={followsYou}
+              onToggle={youFollow ? onUnfollow : onFollow}
+            />
           ) : (
             <div className="flex items-center gap-2">
               <Link
@@ -166,9 +150,7 @@ function UserPageMainSection({
         </div>
       </div>
 
-      {/* Profile Details Sections */}
       <div className="flex flex-col gap-4">
-        {/* Bio */}
         {userInfo.bio && (
           <div className="p-5 border border-ui-border rounded-2xl bg-ui-surface-raised flex flex-col gap-2 shadow-2xs">
             <div className="flex items-center gap-2 text-sm font-semibold text-ui-text-heading">
@@ -181,7 +163,6 @@ function UserPageMainSection({
           </div>
         )}
 
-        {/* Interests */}
         {userInfo.interests && userInfo.interests.length > 0 && (
           <div className="flex flex-col p-5 gap-3 border border-ui-border rounded-2xl bg-ui-surface-raised shadow-2xs">
             <span className="text-sm font-semibold text-ui-text-heading">
@@ -191,7 +172,6 @@ function UserPageMainSection({
           </div>
         )}
 
-        {/* Goals */}
         {goals && goals.length > 0 && (
           <div className="flex flex-col p-5 gap-3.5 border border-ui-border rounded-2xl bg-ui-surface-raised shadow-2xs">
             <div className="flex items-center gap-2">

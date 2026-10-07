@@ -20,7 +20,6 @@ export const BlogTableOfContents: React.FC<BlogTableOfContentsProps> = ({ items 
   const [tocList, setTocList] = useState<{ id: string; title: string; level: number }[]>([]);
 
   useEffect(() => {
-    // Collect headings from DOM or from items after DOM paint
     const frameId = requestAnimationFrame(() => {
       const headingElements = Array.from(
         document.querySelectorAll<HTMLElement>(".blog-content h2, .blog-content h3")
@@ -68,7 +67,6 @@ export const BlogTableOfContents: React.FC<BlogTableOfContentsProps> = ({ items 
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    // Run once on mount
     handleScroll();
 
     return () => {

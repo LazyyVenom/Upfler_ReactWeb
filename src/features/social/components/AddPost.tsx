@@ -18,7 +18,6 @@ function AddPost() {
   return (
     <>
       <div className="w-full rounded-2xl border border-ui-border bg-ui-surface-raised p-3 flex items-center gap-3 transition-all hover:border-ui-border-bold shadow-2xs">
-        {/* User Avatar */}
         <UserAvatar
           src={avatarUrl}
           name={[firstName, lastName].filter(Boolean).join(" ")}
@@ -26,7 +25,6 @@ function AddPost() {
           size={36}
         />
 
-        {/* Clean Input Button */}
         <button
           type="button"
           onClick={handleOpen}

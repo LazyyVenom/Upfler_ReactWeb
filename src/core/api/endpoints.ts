@@ -38,7 +38,6 @@ export const endpoints = {
   treasure_me: "/treasure/me",
   treasure_chests: "/treasure/chests",
   treasure_daily_claim: "/treasure/daily-claim",
-  treasure_history: "/treasure/history",
   notifications: "/notifications",
   notifications_unread_count: "/notifications/unread-count",
   notifications_read_all: "/notifications/read-all",

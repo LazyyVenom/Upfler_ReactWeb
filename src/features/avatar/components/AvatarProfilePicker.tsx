@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import UserAvatar from "./UserAvatar";
 import AvatarStudioModal from "./AvatarStudioModal";
 import type { PixelAvatarConfig } from "../types/avatar";
@@ -26,23 +26,35 @@ interface AvatarProfilePickerProps {
   onAvatarChange: (dataUri: string, config: PixelAvatarConfig) => void;
 }
 
+function fallbackConfig(username: string | null | undefined): PixelAvatarConfig {
+  return (
+    loadStoredAvatarConfig() ??
+    (username ? getDeterministicAvatarConfig(username) : DEFAULT_AVATAR_CONFIG)
+  );
+}
+
 export const AvatarProfilePicker: React.FC<AvatarProfilePickerProps> = ({
   currentAvatarUrl,
   onAvatarChange,
 }) => {
   const username = useUserDataStore((s) => s.username);
-  const [config, setConfig] = useState<PixelAvatarConfig>(() => {
-    const stored = loadStoredAvatarConfig();
-    if (stored) return stored;
-    return DEFAULT_AVATAR_CONFIG;
-  });
+  const [config, setConfig] = useState<PixelAvatarConfig>(() =>
+    fallbackConfig(username),
+  );
   const [isStudioOpen, setIsStudioOpen] = useState(false);
   const [isRandomizing, setIsRandomizing] = useState(false);
+  const onAvatarChangeRef = useRef(onAvatarChange);
+  const changedLocallyRef = useRef(false);
 
-  // Hydrate from backend API (or fallback to localStorage / deterministic)
   useEffect(() => {
+    onAvatarChangeRef.current = onAvatarChange;
+  });
+
+  useEffect(() => {
+    let active = true;
     fetchMyAvatar()
       .then((res) => {
+        if (!active || changedLocallyRef.current) return;
         if (res.loadout && Object.keys(res.loadout).length > 0) {
           const merged = {
             ...DEFAULT_AVATAR_CONFIG,
@@ -51,34 +63,27 @@ export const AvatarProfilePicker: React.FC<AvatarProfilePickerProps> = ({
           setConfig(merged);
           saveStoredAvatarConfig(merged);
           if (res.svg_data) {
-            onAvatarChange(res.svg_data, merged);
+            onAvatarChangeRef.current(res.svg_data, merged);
           }
         } else {
-          const stored = loadStoredAvatarConfig();
-          if (stored) {
-            setConfig(stored);
-          } else if (username) {
-            const deterministic = getDeterministicAvatarConfig(username);
-            setConfig(deterministic);
-          }
+          setConfig(fallbackConfig(username));
         }
       })
       .catch(() => {
-        const stored = loadStoredAvatarConfig();
-        if (stored) {
-          setConfig(stored);
-        } else if (username) {
-          const deterministic = getDeterministicAvatarConfig(username);
-          setConfig(deterministic);
-        }
+        if (!active || changedLocallyRef.current) return;
+        setConfig(fallbackConfig(username));
       });
-  }, [username, onAvatarChange]);
+    return () => {
+      active = false;
+    };
+  }, [username]);
 
   const handleSaveFromStudio = async (
     newConfig: PixelAvatarConfig,
     dataUri: string,
   ) => {
     await saveMyAvatar(newConfig, dataUri);
+    changedLocallyRef.current = true;
     setConfig(newConfig);
     saveStoredAvatarConfig(newConfig);
     onAvatarChange(dataUri, newConfig);
@@ -88,6 +93,10 @@ export const AvatarProfilePicker: React.FC<AvatarProfilePickerProps> = ({
     setIsRandomizing(true);
     setTimeout(() => setIsRandomizing(false), 300);
     const manifest = await fetchAvatarManifest().catch(() => null);
+    if (!manifest) {
+      useToastStore.getState().push({ text: "Could not load avatar items" });
+      return;
+    }
     const random = getRandomPixelAvatar(createUnlockedPredicate(manifest));
     const dataUri = pixelAvatarToDataUri(random);
     try {
@@ -98,6 +107,7 @@ export const AvatarProfilePicker: React.FC<AvatarProfilePickerProps> = ({
         .push({ text: getApiError(err, "Could not save avatar") });
       return;
     }
+    changedLocallyRef.current = true;
     setConfig(random);
     saveStoredAvatarConfig(random);
     onAvatarChange(dataUri, random);
@@ -105,10 +115,8 @@ export const AvatarProfilePicker: React.FC<AvatarProfilePickerProps> = ({
 
   return (
     <div className="flex flex-col gap-4 p-5 rounded-2xl border border-ui-border bg-ui-surface shadow-2xs transition-all">
-      {/* Top Main Row: Avatar Preview + Info + Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4 min-w-0">
-          {/* Avatar Thumbnail Stage */}
           <div
             className="relative group cursor-pointer shrink-0"
             onClick={() => setIsStudioOpen(true)}
@@ -119,13 +127,11 @@ export const AvatarProfilePicker: React.FC<AvatarProfilePickerProps> = ({
               size={72}
             />
 
-            {/* Hover Edit Badge */}
             <div className="absolute -bottom-1 -right-1 p-1.5 rounded-full bg-ui-surface border border-ui-border text-ui-text shadow-xs group-hover:scale-110 transition-transform flex items-center justify-center">
               <FaPencilAlt size={10} />
             </div>
           </div>
 
-          {/* Description & Status */}
           <div className="flex flex-col min-w-0">
             <h3 className="text-sm font-semibold text-ui-text-heading">
               Custom Pixel Avatar
@@ -136,7 +142,6 @@ export const AvatarProfilePicker: React.FC<AvatarProfilePickerProps> = ({
           </div>
         </div>
 
-        {/* Action Controls */}
         <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
           <Button
             type="button"
@@ -160,7 +165,6 @@ export const AvatarProfilePicker: React.FC<AvatarProfilePickerProps> = ({
         </div>
       </div>
 
-      {/* Full Studio Modal */}
       <AvatarStudioModal
         initialConfig={config}
         isOpen={isStudioOpen}

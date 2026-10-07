@@ -15,6 +15,8 @@ function UserFeed() {
   const setFilter = useSocialFeedStore((s) => s.setFilter);
   const fetchFeed = useSocialFeedStore((s) => s.fetchFeed);
   const loading = useSocialFeedStore((s) => s.loading);
+  const total = useSocialFeedStore((s) => s.total);
+  const loadMore = useSocialFeedStore((s) => s.loadMore);
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
 
@@ -31,14 +33,12 @@ function UserFeed() {
 
   return (
     <div className="w-full flex flex-col gap-4 pb-6">
-      {/* Reusable UnderlineTabs header */}
       <UnderlineTabs<FeedFilterType>
         tabs={filterTabs}
         activeKey={filter}
         onChange={setFilter}
       />
 
-      {/* Post List */}
       {loading && posts.length === 0 ? (
         <div className="w-full py-12 flex flex-col items-center justify-center text-xs text-ui-text-muted">
           Loading social feed...
@@ -48,9 +48,19 @@ function UserFeed() {
           {posts.map((post) => (
             <FeedPostCard key={post.id} post={post} />
           ))}
+          {posts.length < total && (
+            <Button
+              size="xs"
+              variant="outline"
+              disabled={loading}
+              onClick={() => void loadMore()}
+              className="self-center"
+            >
+              Load more
+            </Button>
+          )}
         </div>
       ) : (
-        /* Empty State */
         <div className="w-full rounded-2xl border border-ui-border bg-ui-surface-raised p-10 flex flex-col items-center justify-center text-center gap-3 shadow-xs">
           <div className="w-14 h-14 rounded-2xl bg-ui-surface border border-ui-border flex items-center justify-center text-2xl text-ui-text-muted">
             <FaCompass />

@@ -36,18 +36,6 @@ export const useLeaderboardStore = create<LeaderboardState>((set, get) => ({
   data: null,
   loading: false,
   error: null,
-  clearLeaderboard: () => {
-    requestId += 1;
-    set({
-      category: "XP",
-      period: "WEEK",
-      scope: "GLOBAL",
-      page: 1,
-      data: null,
-      loading: false,
-      error: null,
-    });
-  },
   setCategory: (category) => {
     if (get().category === category) return;
     set({ category, page: 1 });
@@ -111,5 +99,17 @@ export const useLeaderboardStore = create<LeaderboardState>((set, get) => ({
         error: getApiError(err, "Failed to load leaderboard"),
       });
     }
+  },
+  clearLeaderboard: () => {
+    requestId++;
+    set({
+      category: "XP",
+      period: "WEEK",
+      scope: "GLOBAL",
+      page: 1,
+      data: null,
+      loading: false,
+      error: null,
+    });
   },
 }));

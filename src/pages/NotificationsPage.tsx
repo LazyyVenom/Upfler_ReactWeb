@@ -162,8 +162,7 @@ function NotificationsMainSection() {
   const filter = useNotificationsStore((s) => s.filter);
   const loading = useNotificationsStore((s) => s.loading);
   const error = useNotificationsStore((s) => s.error);
-  const page = useNotificationsStore((s) => s.page);
-  const pages = useNotificationsStore((s) => s.pages);
+  const hasMore = useNotificationsStore((s) => s.hasMore);
   const setFilter = useNotificationsStore((s) => s.setFilter);
   const fetchPage = useNotificationsStore((s) => s.fetchPage);
   const markAllRead = useNotificationsStore((s) => s.markAllRead);
@@ -216,7 +215,7 @@ function NotificationsMainSection() {
           {notifications.map((item) => (
             <NotificationRow key={item.id} item={item} />
           ))}
-          {page < pages && (
+          {hasMore && (
             <Button
               size="xs"
               variant="outline"

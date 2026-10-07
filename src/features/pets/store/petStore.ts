@@ -54,14 +54,28 @@ function upsertPet(pets: UserPet[], pet: PetResponse): UserPet[] {
 }
 
 let visitInFlight = false;
+let epoch = 0;
+let fetchSeq = 0;
+let pendingFetches = 0;
 
 export const usePetStore = create<PetState>((set, get) => {
-  const applyAction = (res: PetActionResponse) =>
+  const applyAction = (res: PetActionResponse) => {
+    fetchSeq += 1;
     set((s) => ({
       userPets: upsertPet(s.userPets, res.pet),
       treatsCount: res.treats,
       error: null,
     }));
+  };
+
+  const upsert = (pet: PetResponse) => {
+    fetchSeq += 1;
+    set((s) => ({ userPets: upsertPet(s.userPets, pet), error: null }));
+  };
+
+  const fail = (startEpoch: number, err: unknown, fallback: string) => {
+    if (startEpoch === epoch) set({ error: getApiError(err, fallback) });
+  };
 
   return {
     userPets: [],
@@ -71,7 +85,11 @@ export const usePetStore = create<PetState>((set, get) => {
     loading: false,
     error: null,
 
-    clearPets: () =>
+    clearPets: () => {
+      epoch += 1;
+      fetchSeq += 1;
+      visitInFlight = false;
+      pendingFetches = 0;
       set({
         userPets: [],
         species: [],
@@ -79,92 +97,117 @@ export const usePetStore = create<PetState>((set, get) => {
         visitedToday: false,
         loading: false,
         error: null,
-      }),
+      });
+    },
 
     fetchPets: async () => {
+      const seq = ++fetchSeq;
+      const startEpoch = epoch;
+      pendingFetches += 1;
       set({ loading: true });
       try {
         const data = await getPetsMe();
+        if (startEpoch !== epoch) return;
+        pendingFetches -= 1;
+        if (seq !== fetchSeq) {
+          set({ loading: pendingFetches > 0 });
+          return;
+        }
         set({
           userPets: data.pets.map(mapPet),
           treatsCount: data.treats,
           visitedToday: data.visited_today,
-          loading: false,
+          loading: pendingFetches > 0,
           error: null,
         });
       } catch (err) {
+        if (startEpoch !== epoch) return;
+        pendingFetches -= 1;
         set({
-          loading: false,
-          error: getApiError(err, "Failed to load companions"),
+          loading: pendingFetches > 0,
+          ...(seq === fetchSeq
+            ? { error: getApiError(err, "Failed to load companions") }
+            : {}),
         });
       }
     },
 
     fetchSpecies: async () => {
+      const startEpoch = epoch;
       try {
         const species = await getPetSpecies();
-        set({ species });
+        if (startEpoch === epoch) set({ species });
       } catch (err) {
-        set({ error: getApiError(err, "Failed to load species") });
+        fail(startEpoch, err, "Failed to load species");
       }
     },
 
     setPrimaryPet: async (petId) => {
+      const startEpoch = epoch;
       try {
         const pet = await postPetPrimary(petId);
-        set((s) => ({ userPets: upsertPet(s.userPets, pet), error: null }));
+        if (startEpoch !== epoch) return false;
+        upsert(pet);
         return true;
       } catch (err) {
-        set({ error: getApiError(err, "Failed to switch companion") });
+        fail(startEpoch, err, "Failed to switch companion");
         return false;
       }
     },
 
     renamePet: async (petId, nickname) => {
+      const startEpoch = epoch;
       try {
         const pet = await patchPetNickname(petId, nickname);
-        set((s) => ({ userPets: upsertPet(s.userPets, pet), error: null }));
+        if (startEpoch !== epoch) return false;
+        upsert(pet);
         return true;
       } catch (err) {
-        set({ error: getApiError(err, "Failed to rename companion") });
+        fail(startEpoch, err, "Failed to rename companion");
         return false;
       }
     },
 
     adoptPet: async (speciesId, method, nickname) => {
+      const startEpoch = epoch;
       try {
         const pet = await postAdoptPet({
           species_id: speciesId,
           nickname,
           method,
         });
-        set((s) => ({ userPets: upsertPet(s.userPets, pet), error: null }));
+        if (startEpoch !== epoch) return null;
+        upsert(pet);
         await Promise.all([get().fetchPets(), get().fetchSpecies()]);
         return mapPet(pet);
       } catch (err) {
-        set({ error: getApiError(err, "Failed to adopt companion") });
+        fail(startEpoch, err, "Failed to adopt companion");
         return null;
       }
     },
 
     feedPet: async (petId) => {
+      const startEpoch = epoch;
       try {
         const res = await postFeedPet(petId);
+        if (startEpoch !== epoch) return null;
         applyAction(res);
         return res;
       } catch (err) {
-        set({ error: getApiError(err, "Failed to feed companion") });
+        fail(startEpoch, err, "Failed to feed companion");
         return null;
       }
     },
 
     interactWithPet: async (petId) => {
+      const startEpoch = epoch;
       try {
         const res = await postInteractPet(petId);
+        if (startEpoch !== epoch) return null;
         applyAction(res);
         return res;
       } catch (err) {
-        set({ error: getApiError(err, "Failed to bond with companion") });
+        fail(startEpoch, err, "Failed to bond with companion");
         return null;
       }
     },
@@ -172,16 +215,18 @@ export const usePetStore = create<PetState>((set, get) => {
     recordDailyVisit: async () => {
       if (get().visitedToday || visitInFlight) return null;
       visitInFlight = true;
+      const startEpoch = epoch;
       try {
         const res = await postDailyVisit();
+        if (startEpoch !== epoch) return null;
         applyAction(res);
         set({ visitedToday: true });
         return res;
       } catch (err) {
-        set({ error: getApiError(err, "Failed to record visit") });
+        fail(startEpoch, err, "Failed to record visit");
         return null;
       } finally {
-        visitInFlight = false;
+        if (startEpoch === epoch) visitInFlight = false;
       }
     },
   };

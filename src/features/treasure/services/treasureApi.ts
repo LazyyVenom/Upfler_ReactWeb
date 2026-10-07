@@ -24,13 +24,3 @@ export async function postDailyClaim(): Promise<DailyClaimResponse> {
   const res = await api.post<DailyClaimResponse>(endpoints.treasure_daily_claim);
   return res.data;
 }
-
-export async function getTreasureHistory(
-  limit = 20,
-): Promise<ChestOpeningResponse[]> {
-  const res = await api.get<ChestOpeningResponse[]>(
-    endpoints.treasure_history,
-    { params: { limit } },
-  );
-  return res.data;
-}

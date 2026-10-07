@@ -11,12 +11,12 @@ import {
   FaDrumstickBite,
   FaCircleCheck,
   FaArrowTrendUp,
-  FaJar,
   FaHeart,
   FaBrain,
   FaCrown,
   FaShieldHalved,
   FaEgg,
+  FaStopwatch,
 } from "react-icons/fa6";
 import { IoSparkles } from "react-icons/io5";
 
@@ -32,7 +32,6 @@ export const PetsRightSection: React.FC = () => {
 
   return (
     <>
-      {/* Active Companion Perk Widget */}
       <RightSideWrapper heading="Active Companion Perk">
         <div className="flex flex-col gap-3 p-1">
           {primaryPet && speciesConfig ? (
@@ -57,7 +56,6 @@ export const PetsRightSection: React.FC = () => {
         </div>
       </RightSideWrapper>
 
-      {/* Treats Stash & Earning Guide */}
       <RightSideWrapper heading="Treats & Food Stash">
         <div className="flex flex-col gap-3 p-1 text-left">
           <div className="flex items-center justify-between p-3 rounded-xl border border-ui-border bg-ui-surface">
@@ -100,13 +98,13 @@ export const PetsRightSection: React.FC = () => {
             </div>
 
             <div className="flex items-start gap-2 p-2 rounded-lg bg-ui-surface border border-ui-border">
-              <FaJar className="text-ui-accent shrink-0 mt-0.5" size={12} />
+              <FaStopwatch className="text-ui-accent shrink-0 mt-0.5" size={12} />
               <div className="flex flex-col">
                 <span className="font-semibold text-ui-text text-[11px]">
-                  Seal 50-Task Jar
+                  Finish Focus Sessions
                 </span>
                 <span className="text-[10px] text-ui-text-muted">
-                  +10 Treats &amp; +100 Pet XP milestone
+                  +2 Treats &amp; +25 Pet XP per session
                 </span>
               </div>
             </div>
@@ -114,10 +112,8 @@ export const PetsRightSection: React.FC = () => {
         </div>
       </RightSideWrapper>
 
-      {/* Evolution Milestones */}
       <RightSideWrapper heading="Evolution Stages">
         <div className="flex flex-col gap-2.5 p-1 text-left">
-          {/* Baby */}
           <div className="flex items-start gap-2.5 p-2.5 rounded-xl border border-ui-border bg-ui-surface">
             <div className="w-7 h-7 rounded-lg bg-ui-surface-raised border border-ui-border flex items-center justify-center shrink-0">
               <FaEgg size={12} className="text-ui-accent" />
@@ -135,10 +131,9 @@ export const PetsRightSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Companion */}
           <div className="flex items-start gap-2.5 p-2.5 rounded-xl border border-ui-border bg-ui-surface">
             <div className="w-7 h-7 rounded-lg bg-ui-surface-raised border border-ui-border flex items-center justify-center shrink-0">
-              <FaShieldHalved size={12} className="text-sky-500" />
+              <FaShieldHalved size={12} className="text-ui-info" />
             </div>
             <div className="flex flex-col">
               <div className="flex items-center gap-1.5">
@@ -153,7 +148,6 @@ export const PetsRightSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Awakened */}
           <div className="flex items-start gap-2.5 p-2.5 rounded-xl border border-ui-border bg-ui-surface">
             <div className="w-7 h-7 rounded-lg bg-ui-surface-raised border border-ui-border flex items-center justify-center shrink-0">
               <FaCrown size={12} className="text-ui-accent" />
@@ -173,7 +167,6 @@ export const PetsRightSection: React.FC = () => {
         </div>
       </RightSideWrapper>
 
-      {/* Attribute Care System */}
       <RightSideWrapper heading="Attribute Care System">
         <div className="flex flex-col gap-2 p-1 text-left text-xs">
           <div className="flex items-center justify-between p-2 rounded-lg bg-ui-surface border border-ui-border">
@@ -205,7 +198,7 @@ export const PetsRightSection: React.FC = () => {
               <IoSparkles size={12} className="text-ui-accent" />
               <span className="font-semibold text-ui-text text-[11px]">Spirit</span>
             </div>
-            <span className="text-[10px] text-ui-text-muted">Active Habit Streaks</span>
+            <span className="text-[10px] text-ui-text-muted">Habits &amp; Focus Sessions</span>
           </div>
         </div>
       </RightSideWrapper>

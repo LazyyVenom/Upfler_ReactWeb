@@ -37,7 +37,6 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
   const [flippedCardIds, setFlippedCardIds] = useState<Set<number>>(new Set());
   const [chestSvgState, setChestSvgState] = useState<"closed" | "opening" | "open">("closed");
 
-  // Reset state whenever modal opens or tier changes
   const [prevOpenState, setPrevOpenState] = useState({ isOpen, tier });
   if (prevOpenState.isOpen !== isOpen || prevOpenState.tier !== tier) {
     setPrevOpenState({ isOpen, tier });
@@ -58,11 +57,9 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
   const handleStartOpening = () => {
     if (availableChests <= 0 || stage === "opening") return;
 
-    // 1. Trigger lid ajar & unlock feedback
     setStage("opening");
     setChestSvgState("opening");
 
-    // 2. Open lid smoothly after 280ms
     setTimeout(() => {
       setChestSvgState("open");
     }, 280);
@@ -118,7 +115,6 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
       className="max-w-md w-full text-center"
     >
       <div className="flex flex-col items-center justify-between p-2 min-h-[440px] w-full">
-        {/* Top Header Bar (Consistent across all stages) */}
         <div className="flex items-center justify-between w-full pb-2.5 border-b border-ui-border">
           <span className="text-sm font-bold text-ui-text-heading">
             {config.name}
@@ -128,10 +124,8 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
           </span>
         </div>
 
-        {/* ================= STATE 1: PRE-OPEN & OPENING ================= */}
         {!isRevealing && (
           <div className="flex flex-col items-center justify-center flex-1 w-full gap-4 py-4 animate-in fade-in duration-300">
-            {/* Centered Interactive Chest */}
             <div
               className={`relative cursor-pointer transition-transform duration-300 ${
                 stage === "opening"
@@ -149,7 +143,6 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
 
             {error && <p className="text-xs text-ui-danger">{error}</p>}
 
-            {/* Open Button */}
             <div className="w-full max-w-xs pt-2">
               <Button
                 variant="primary"
@@ -168,10 +161,8 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
           </div>
         )}
 
-        {/* ================= STATE 2: REVEALED CARD DECK ================= */}
         {isRevealing && openingResult && (
           <div className="flex flex-col items-center justify-between flex-1 w-full gap-2 py-2 animate-in fade-in duration-300">
-            {/* New Unlock Celebration Alert */}
             {openingResult.newUnlocks.length > 0 && isAllFlipped && (
               <div className="w-full p-2 rounded-xl bg-ui-success/10 border border-ui-success/25 flex items-center justify-center gap-2 text-xs font-semibold text-ui-success">
                 <IoSparkles size={12} />
@@ -181,7 +172,6 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
               </div>
             )}
 
-            {/* Center Stacked Deck Arena */}
             <div className="relative w-[230px] h-[330px] flex items-center justify-center my-auto select-none mx-auto">
               {openingResult.allDrawn.map((drawn, idx) => {
                 const isCurrent = idx === activeCardIndex;
@@ -193,26 +183,22 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
                 let opacity = 1;
 
                 if (offset === 0) {
-                  // Active Card (Front of stack)
                   transformStyle = "translateY(0px) scale(1)";
                   zIndex = 30;
                   opacity = 1;
                 } else if (offset > 0 && offset <= 2) {
-                  // Cards stacked behind (waiting to be viewed)
                   const yOffset = offset * 7;
                   const scale = 1 - offset * 0.04;
                   transformStyle = `translateY(${yOffset}px) scale(${scale})`;
                   zIndex = 30 - offset;
                   opacity = 0.85 - offset * 0.2;
                 } else if (offset < 0) {
-                  // Previous / passed cards (float above and glide smoothly down when returning)
                   const yOffset = offset * 14;
                   const scale = 1 + offset * 0.03;
                   transformStyle = `translateY(${yOffset}px) scale(${Math.max(0.92, scale)})`;
                   zIndex = 35 + offset;
                   opacity = 0;
                 } else {
-                  // Far background cards
                   transformStyle = "translateY(16px) scale(0.88)";
                   zIndex = 1;
                   opacity = 0;
@@ -248,7 +234,6 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
               })}
             </div>
 
-            {/* Deck Navigation & Indicators */}
             <div className="flex items-center justify-between w-full max-w-[260px] gap-2 pt-1">
               <Button
                 variant="outline"
@@ -259,7 +244,6 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
                 title="Previous card"
               />
 
-              {/* Dots for each card in the deck */}
               <div className="flex items-center gap-1.5">
                 {openingResult.allDrawn.map((_, idx) => {
                   const isFlipped = flippedCardIds.has(idx);
