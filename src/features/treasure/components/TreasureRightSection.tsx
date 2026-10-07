@@ -7,13 +7,13 @@ import { useNavigate } from "react-router-dom";
 
 export const TreasureRightSection: React.FC = () => {
   const navigate = useNavigate();
-  const cardCounts = useTreasureStore((s) => s.cardCounts);
+  const unlockedCardIds = useTreasureStore((s) => s.unlockedCardIds);
   const stats = useTreasureStore((s) => s.stats);
   const loaded = useTreasureStore((s) => s.loaded);
 
   const totalCards = ALL_COLLECTIBLE_CARDS.length;
-  const unlockedCards = ALL_COLLECTIBLE_CARDS.filter(
-    (c) => (cardCounts[c.id] || 0) >= c.requiredCount
+  const unlockedCards = ALL_COLLECTIBLE_CARDS.filter((c) =>
+    unlockedCardIds.includes(c.id),
   );
   const completionPercentage = Math.round((unlockedCards.length / totalCards) * 100);
 
@@ -23,7 +23,6 @@ export const TreasureRightSection: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-4 w-full text-left">
-      {/* 1. Collection Progress */}
       <RightSideWrapper heading="Collection Progress">
         <div className="p-3.5 rounded-2xl border border-ui-border bg-ui-surface flex flex-col gap-3">
           <div className="flex items-center justify-between text-xs font-bold">
@@ -57,7 +56,6 @@ export const TreasureRightSection: React.FC = () => {
         </div>
       </RightSideWrapper>
 
-      {/* 2. Quick Shortcuts */}
       <RightSideWrapper heading="Equip & Welcome">
         <div className="flex flex-col gap-2">
           <button

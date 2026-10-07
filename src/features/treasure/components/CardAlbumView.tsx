@@ -1,6 +1,9 @@
 import React, { useState, useMemo } from "react";
 import type { CollectibleCard } from "../types/treasure";
-import { ALL_COLLECTIBLE_CARDS } from "../data/treasureCatalog";
+import {
+  ALL_COLLECTIBLE_CARDS,
+  REQUIRED_CARDS_PER_UNLOCK,
+} from "../data/treasureCatalog";
 import { useTreasureStore } from "../store/treasureStore";
 import CollectibleCardView from "./CollectibleCardView";
 import CardInspectModal from "./CardInspectModal";
@@ -11,31 +14,28 @@ type MainFilter = "all" | "skin" | "pet" | "unlocked" | "in_progress" | "locked"
 export const CardAlbumView: React.FC = () => {
   const cardCounts = useTreasureStore((s) => s.cardCounts);
   const loaded = useTreasureStore((s) => s.loaded);
+  const unlockedCardIds = useTreasureStore((s) => s.unlockedCardIds);
 
   const [mainFilter, setMainFilter] = useState<MainFilter>("all");
   const [selectedSlot, setSelectedSlot] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [inspectCard, setInspectCard] = useState<CollectibleCard | null>(null);
 
-  // Filtered Cards
   const filteredCards = useMemo(() => {
     return ALL_COLLECTIBLE_CARDS.filter((card) => {
       const count = cardCounts[card.id] || 0;
-      const isUnlocked = count >= card.requiredCount;
+      const isUnlocked = unlockedCardIds.includes(card.id);
 
-      // 1. Main category / status filter
       if (mainFilter === "skin" && card.category !== "skin") return false;
       if (mainFilter === "pet" && card.category !== "pet") return false;
       if (mainFilter === "unlocked" && !isUnlocked) return false;
       if (mainFilter === "in_progress" && (count === 0 || isUnlocked)) return false;
       if (mainFilter === "locked" && count > 0) return false;
 
-      // 2. Slot filter for skins
       if (selectedSlot !== "all" && card.category === "skin" && card.slot !== selectedSlot) {
         return false;
       }
 
-      // 3. Search query
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const matchesName = card.name.toLowerCase().includes(q);
@@ -46,12 +46,11 @@ export const CardAlbumView: React.FC = () => {
 
       return true;
     });
-  }, [cardCounts, mainFilter, selectedSlot, searchQuery]);
+  }, [cardCounts, unlockedCardIds, mainFilter, selectedSlot, searchQuery]);
 
-  // Total unlock stats
   const totalCards = ALL_COLLECTIBLE_CARDS.length;
-  const unlockedCount = ALL_COLLECTIBLE_CARDS.filter(
-    (c) => (cardCounts[c.id] || 0) >= c.requiredCount
+  const unlockedCount = ALL_COLLECTIBLE_CARDS.filter((c) =>
+    unlockedCardIds.includes(c.id),
   ).length;
   const completionPercentage = Math.round((unlockedCount / totalCards) * 100);
 
@@ -61,7 +60,6 @@ export const CardAlbumView: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-5 w-full">
-      {/* Header & Overall Completion Bar */}
       <div className="p-4 rounded-2xl border border-ui-border bg-ui-surface flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-2xs">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
@@ -73,11 +71,10 @@ export const CardAlbumView: React.FC = () => {
             </span>
           </div>
           <p className="text-xs text-ui-text-muted">
-            Collect 4 cards of any skin or pet to unlock them permanently for your avatar and sanctuary.
+            Collect {REQUIRED_CARDS_PER_UNLOCK} cards of any skin or pet to unlock them permanently for your avatar and sanctuary.
           </p>
         </div>
 
-        {/* Mini progress gauge */}
         <div className="w-full md:w-56 flex flex-col gap-1.5 shrink-0">
           <div className="flex items-center justify-between text-[11px] font-bold text-ui-text">
             <span>Album Completion</span>
@@ -92,11 +89,8 @@ export const CardAlbumView: React.FC = () => {
         </div>
       </div>
 
-      {/* Filter Controls Bar */}
       <div className="flex flex-col gap-3 p-3.5 rounded-2xl border border-ui-border bg-ui-surface shadow-2xs">
-        {/* Top Row: Main Status Tabs & Search */}
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
-          {/* Main Category Tabs */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 scrollbar-none">
             {[
               { id: "all", label: "All Cards", count: totalCards, icon: null },
@@ -118,7 +112,7 @@ export const CardAlbumView: React.FC = () => {
                 label: "In Progress",
                 count: ALL_COLLECTIBLE_CARDS.filter((c) => {
                   const cnt = cardCounts[c.id] || 0;
-                  return cnt > 0 && cnt < c.requiredCount;
+                  return cnt > 0 && !unlockedCardIds.includes(c.id);
                 }).length,
                 icon: null,
               },
@@ -140,7 +134,6 @@ export const CardAlbumView: React.FC = () => {
             ))}
           </div>
 
-          {/* Search Bar */}
           <div className="relative w-full lg:w-64">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-ui-text-muted">
               <FaMagnifyingGlass size={12} />
@@ -155,7 +148,6 @@ export const CardAlbumView: React.FC = () => {
           </div>
         </div>
 
-        {/* Bottom Row: Slot Sub-Filter for Skins */}
         {mainFilter !== "pet" && (
           <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-ui-border text-xs">
             <span className="text-[11px] font-bold text-ui-text-muted uppercase tracking-wider flex items-center gap-1">
@@ -183,7 +175,6 @@ export const CardAlbumView: React.FC = () => {
         )}
       </div>
 
-      {/* Cards Grid */}
       {filteredCards.length > 0 ? (
         <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4 gap-3 sm:gap-4 w-full">
           {filteredCards.map((card) => {
@@ -193,6 +184,7 @@ export const CardAlbumView: React.FC = () => {
                 <CollectibleCardView
                   card={card}
                   currentCount={count}
+                  isUnlocked={unlockedCardIds.includes(card.id)}
                   isFlipped={true}
                   isInteractive={true}
                   onClick={() => setInspectCard(card)}
@@ -219,10 +211,10 @@ export const CardAlbumView: React.FC = () => {
         </div>
       )}
 
-      {/* Deep Card Inspect Modal */}
       <CardInspectModal
         card={inspectCard}
         currentCount={inspectCard ? cardCounts[inspectCard.id] || 0 : 0}
+        isUnlocked={inspectCard ? unlockedCardIds.includes(inspectCard.id) : false}
         isOpen={!!inspectCard}
         onClose={() => setInspectCard(null)}
       />
