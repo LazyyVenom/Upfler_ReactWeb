@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -10,8 +10,6 @@ import {
   FaBolt,
   FaBookmark,
   FaRegBookmark,
-  FaCheck,
-  FaShare,
 } from "react-icons/fa";
 import { FaHandsClapping } from "react-icons/fa6";
 import type { FeedPost, ReactionType, PostAttachment } from "../types/feed";
@@ -20,6 +18,7 @@ import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import { UserAvatar } from "@/features/avatar";
 import PublishingTypeBadge from "@/shared/components/Badge/PublishingTypeBadge";
 import { PostAttachmentCard } from "./PostAttachmentCard";
+import { withoutNode } from "@/shared/utils/markdown";
 
 function formatRelativeTime(isoString: string): string {
   try {
@@ -53,21 +52,13 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
 
   const toggleBookmark = useSocialFeedStore((s) => s.toggleBookmark);
   const saved = post.isBookmarked;
-  const [copied, setCopied] = useState(false);
 
   const isAuthor =
     Boolean(myUsername) &&
     post.user.username.toLowerCase() === myUsername?.toLowerCase();
 
-  const handleCopyLink = () => {
-    navigator.clipboard?.writeText(window.location.href);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
   return (
     <article className="w-full p-4.5 sm:p-5 rounded-2xl border border-ui-border bg-ui-surface-raised hover:border-ui-border-bold transition-all shadow-2xs flex flex-col gap-3.5">
-      {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <Link to={`/u/${post.user.username}`} className="shrink-0">
@@ -117,27 +108,25 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
         </div>
       </div>
 
-      {/* Optional Title */}
       {post.title && (
         <h3 className="font-semibold text-ui-text text-base leading-snug">
           {post.title}
         </h3>
       )}
 
-      {/* Markdown Content */}
       <div className="text-sm text-ui-text leading-relaxed prose max-w-none text-left break-words space-y-2.5">
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
           components={{
-            input: ({ node, ...props }) => (
+            input: (props) => (
               <input
-                {...props}
+                {...withoutNode(props)}
                 className="accent-ui-accent rounded-xs cursor-default inline-block align-middle mr-1.5"
               />
             ),
-            a: ({ node, children, ...props }) => (
+            a: ({ children, ...props }) => (
               <a
-                {...props}
+                {...withoutNode(props)}
                 className="text-ui-accent hover:underline font-medium transition-colors"
                 target="_blank"
                 rel="noreferrer"
@@ -151,7 +140,6 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
         </ReactMarkdown>
       </div>
 
-      {/* Attachments Section */}
       {post.attachments && post.attachments.length > 0 && (
         <div className="flex flex-col gap-2.5 pt-1">
           {post.attachments.map((att: PostAttachment, idx: number) => (
@@ -160,9 +148,7 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
         </div>
       )}
 
-      {/* Action Bar: Reactions & Share/Bookmark */}
       <div className="flex items-center justify-between pt-1">
-        {/* Reactions */}
         <div className="flex items-center gap-1.5">
           {(
             [
@@ -212,16 +198,7 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
           })}
         </div>
 
-        {/* Right side utility icons */}
         <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={handleCopyLink}
-            title={copied ? "Link Copied!" : "Copy Link"}
-            className="p-1.5 rounded-lg text-ui-text-muted hover:text-ui-text hover:bg-ui-hover transition-colors cursor-pointer"
-          >
-            {copied ? <FaCheck size={11} className="text-ui-success" /> : <FaShare size={11} />}
-          </button>
           <button
             type="button"
             onClick={() => toggleBookmark(post.id)}
