@@ -28,6 +28,11 @@ interface TaskUpdateRequest {
   completed?: boolean | null;
 }
 
+interface TaskStatsResponse {
+  completed_total: number;
+  open_total: number;
+}
+
 type TaskCreationRequest = TaskBase;
 
 interface TasksState {
@@ -52,7 +57,6 @@ interface TasksState {
 let epoch = 0;
 let fetchSeq = 0;
 let totalSeq = 0;
-const ALL_TIME_START = "1970-01-01T00:00:00Z";
 
 function adjustTotal(total: number | null, delta: number): number | null {
   return total === null ? null : Math.max(0, total + delta);
@@ -86,6 +90,7 @@ export const useTasksStore = create<TasksState>((set, get) => {
         tasks: state.tasks.map((t) => (t.id === res.data.id ? res.data : t)),
       }));
       announceRewardsAndSyncXp(res.data.rewards);
+      void get().fetchCompletedTotal();
     } catch (err) {
       if (!isLatest()) return;
       set((state) => ({
@@ -128,11 +133,9 @@ export const useTasksStore = create<TasksState>((set, get) => {
       const startEpoch = epoch;
       const seq = ++totalSeq;
       try {
-        const all = await fetchAllPages<TaskResponse>(endpoints.tasks_me, {
-          start_time: ALL_TIME_START,
-        });
+        const res = await api.get<TaskStatsResponse>(endpoints.tasks_me_stats);
         if (startEpoch !== epoch || seq !== totalSeq) return;
-        set({ completedTotal: all.filter((t) => t.completed).length });
+        set({ completedTotal: res.data.completed_total });
       } catch (err) {
         if (startEpoch !== epoch || seq !== totalSeq) return;
         set({ error: getApiError(err, "Failed to load tasks") });
