@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { LazyMotion, domAnimation, m } from "motion/react";
 import { FiArrowRight } from "react-icons/fi";
+import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
 import { useThemeStore } from "@/shared/store/themeStore";
 import upflerIconDark from "@/assets/icons/upfler-icon.svg";
 import upflerIconLight from "@/assets/icons/upfler-icon-light.svg";
@@ -11,6 +12,7 @@ import HeroAvatarOrbit from "./components/HeroAvatarOrbit";
 export default function LandingSection() {
   const theme = useThemeStore((s) => s.theme);
   const navigate = useNavigate();
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
   const [claimUsername, setClaimUsername] = useState("");
 
   const handleClaim = (e: React.FormEvent) => {
@@ -32,7 +34,7 @@ export default function LandingSection() {
           transition={{ duration: 0.6, delay: 0.15 }}
           className="hidden lg:block absolute left-0 top-1/2 -translate-y-1/2 z-10 lg:scale-95 xl:scale-105 2xl:scale-115 origin-left"
         >
-          <HeroOverlappingGraphs />
+          {isDesktop && <HeroOverlappingGraphs />}
         </m.div>
 
         <div className="flex-1 flex flex-col items-center justify-center text-center px-4 max-w-xl mx-auto relative z-20">
@@ -115,7 +117,7 @@ export default function LandingSection() {
 
         <div className="flex lg:hidden flex-col items-center justify-center gap-10 mt-12 w-full max-w-2xl mx-auto px-4 overflow-hidden">
           <div className="w-full max-w-[480px]">
-            <HeroOverlappingGraphs />
+            {!isDesktop && <HeroOverlappingGraphs />}
           </div>
           <div className="w-full flex justify-center overflow-hidden scale-80 sm:scale-90 origin-center -my-8">
             <HeroAvatarOrbit />

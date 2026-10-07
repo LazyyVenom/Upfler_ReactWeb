@@ -8,6 +8,7 @@ import {
   type CustomProgressItem,
 } from "@/features/analytics/store/customProgressStore";
 import { FaPlus, FaTrash, FaEdit, FaCheck, FaHistory } from "react-icons/fa";
+import { formatAmount } from "@/shared/utils/number";
 
 function formatTimeAgo(iso: string, now: number) {
   const d = new Date(iso);
@@ -76,7 +77,7 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
   const handleQuickAdd = async (amount: number) => {
     if (!(await addProgress(item.id, amount, note))) return;
     setNote("");
-    showToast(`Added +${amount} ${item.unit || ""}`);
+    showToast(`Added +${formatAmount(amount)} ${item.unit || ""}`);
   };
 
   const handleFormSubmit = async (e: React.FormEvent) => {
@@ -87,14 +88,14 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
         if (!(await addProgress(item.id, num, note))) return;
         setAddAmount("");
         setNote("");
-        showToast(`Added +${num} ${item.unit || ""}`);
+        showToast(`Added +${formatAmount(num)} ${item.unit || ""}`);
       }
     } else {
       const num = parseFloat(exactValue);
       if (!isNaN(num)) {
         if (!(await setCurrentValue(item.id, Math.max(0, num), note))) return;
         setNote("");
-        showToast(`Updated to ${num} ${item.unit || ""}`);
+        showToast(`Updated to ${formatAmount(num)} ${item.unit || ""}`);
       }
     }
   };
@@ -248,7 +249,7 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
               >
                 <FaPlus size={9} className="text-ui-accent" />
                 <span>
-                  {val.toLocaleString()} {item.unit}
+                  {formatAmount(val)} {item.unit}
                 </span>
               </button>
             ))}
@@ -370,7 +371,7 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
                   <div className="flex flex-col min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-ui-accent">
-                        +{log.amount.toLocaleString()} {item.unit}
+                        +{formatAmount(log.amount)} {item.unit}
                       </span>
                       <span className="text-[10px] text-ui-text-muted">
                         &middot; {formatTimeAgo(log.timestamp, now)}

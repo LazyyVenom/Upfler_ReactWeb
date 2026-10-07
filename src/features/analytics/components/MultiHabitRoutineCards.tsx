@@ -4,6 +4,7 @@ import { FaArrowRight } from "react-icons/fa";
 import StreakBadge from "@/shared/components/Badge/StreakBadge";
 import { getHabitIconComponent } from "@/features/habits/utils/habitIconHelper";
 import { Link } from "react-router-dom";
+import { formatAmount } from "@/shared/utils/number";
 
 interface MultiHabitRoutineCardsProps {
   data: MultiHabitAnalyticsData;
@@ -87,10 +88,10 @@ export const MultiHabitRoutineCards: React.FC<MultiHabitRoutineCardsProps> = ({
 
                 <div className="flex items-center gap-1 tabular-nums text-xs shrink-0 leading-none">
                   <span className="font-bold text-ui-text">
-                    {todayVal.toLocaleString()}
+                    {formatAmount(todayVal)}
                   </span>
                   <span className="text-ui-text-muted text-[11px]">
-                    /{targetVal.toLocaleString()} {unit}
+                    /{formatAmount(targetVal)} {unit}
                   </span>
                 </div>
               </div>
@@ -100,7 +101,7 @@ export const MultiHabitRoutineCards: React.FC<MultiHabitRoutineCardsProps> = ({
                   {last7Days.map((d, i) => (
                     <div
                       key={i}
-                      title={`${d.dayLabel}: ${d.value}/${d.target} ${unit} (${d.percentage}%)`}
+                      title={`${d.dayLabel}: ${formatAmount(d.value)}/${formatAmount(d.target)} ${unit} (${d.percentage}%)`}
                       className="w-1.5 h-3 rounded-full transition-all"
                       style={{
                         backgroundColor: d.isCompleted

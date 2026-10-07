@@ -25,6 +25,7 @@ import {
 import { fetchHabitStats } from "@/features/analytics/services/analyticsApi";
 import type { HabitStatsResponse } from "@/features/analytics/types/analytics";
 import HabitHeatmapCalendar from "@/features/analytics/components/HabitHeatmapCalendar";
+import { formatAmount } from "@/shared/utils/number";
 
 interface HabitDetailMainSectionProps {
   template: HabitTemplateDetails;
@@ -222,7 +223,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
           <div className="flex flex-col gap-1.5">
             <div className="flex items-baseline justify-between text-xs font-medium">
               <span className="text-ui-text-muted">
-                Today: <span className="font-bold text-sm text-ui-text">{activeUserHabit.value ?? 0}</span> / {activeUserHabit.target_value} {template.unit_abbreviation ?? ""}
+                Today: <span className="font-bold text-sm text-ui-text">{formatAmount(activeUserHabit.value ?? 0)}</span> / {formatAmount(activeUserHabit.target_value)} {template.unit_abbreviation ?? ""}
               </span>
               {(activeUserHabit.value ?? 0) >= activeUserHabit.target_value && (
                 <FaCheck

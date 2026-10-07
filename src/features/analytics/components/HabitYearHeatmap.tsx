@@ -3,6 +3,7 @@ import type { HabitStatsResponse } from "@/features/analytics/types/analytics";
 import { resolveDayCell, type DayCell } from "@/features/analytics/utils/heatmap";
 import { localDateKey } from "@/shared/utils/date";
 import { FaChartLine, FaTrophy } from "react-icons/fa";
+import { formatAmount } from "@/shared/utils/number";
 
 interface Props {
   stats: HabitStatsResponse;
@@ -206,7 +207,7 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
               <FaChartLine className="text-ui-accent" />
               <span>Total:</span>
               <strong className="text-ui-text font-bold">
-                {totalSum.toLocaleString()} {unit}
+                {formatAmount(totalSum)} {unit}
               </strong>
             </span>
           )}
@@ -215,7 +216,7 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
               <FaTrophy className="text-ui-accent" />
               <span>Peak day:</span>
               <strong className="text-ui-text font-bold">
-                {maxValue.toLocaleString()} {unit}
+                {formatAmount(maxValue)} {unit}
               </strong>
             </span>
           )}
@@ -353,7 +354,7 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
             <span>
               Avg on active days:{" "}
               <strong className="text-ui-text font-bold">
-                {activeAverage.toLocaleString()} {unit}
+                {formatAmount(activeAverage)} {unit}
               </strong>
             </span>
           )}
@@ -361,7 +362,7 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
             <span>
               (Daily avg:{" "}
               <strong className="text-ui-text font-semibold">
-                {overallAverage.toLocaleString()} {unit}
+                {formatAmount(overallAverage)} {unit}
               </strong>
               )
             </span>
@@ -385,7 +386,7 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
             {tooltip.value > 0 ? (
               <>
                 <span className="font-bold text-ui-accent">
-                  {tooltip.value.toLocaleString()}
+                  {formatAmount(tooltip.value)}
                 </span>
                 <span>{unit}</span>
               </>

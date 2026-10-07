@@ -31,6 +31,7 @@ import {
   FaQuoteRight,
   FaPlus,
 } from "react-icons/fa";
+import { formatAmount } from "@/shared/utils/number";
 
 interface CreatePostModalProps {
   isOpen: boolean;
@@ -149,7 +150,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
       {
         log,
         habit,
-        label: `${habit.name} · ${log.value} ${habit.unit_abbreviation ?? ""} · ${log.date}`,
+        label: `${habit.name} · ${formatAmount(log.value)} ${habit.unit_abbreviation ?? ""} · ${log.date}`,
       },
     ];
   });

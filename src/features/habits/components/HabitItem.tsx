@@ -14,6 +14,7 @@ import { getHabitIconComponent } from "../utils/habitIconHelper";
 import { getApiError } from "@/core/api/errors";
 import { localDateKey } from "@/shared/utils/date";
 import { announceRewardsAndSyncXp } from "@/features/gamification/store/rewardStore";
+import { formatAmount } from "@/shared/utils/number";
 
 interface HabitItemProps {
   habit: UserHabitProgress;
@@ -270,8 +271,8 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
 
               <div className="flex items-center gap-1.5 shrink-0 text-[11px] font-medium tabular-nums leading-none">
                 <span className="text-ui-text-muted">
-                  <span className="font-semibold text-ui-text text-xs">{habit.value}</span>
-                  /{habit.target_value} {habit.unit_abbreviation}
+                  <span className="font-semibold text-ui-text text-xs">{formatAmount(habit.value)}</span>
+                  /{formatAmount(habit.target_value)} {habit.unit_abbreviation}
                 </span>
                 {isComplete && (
                   <FaCheck

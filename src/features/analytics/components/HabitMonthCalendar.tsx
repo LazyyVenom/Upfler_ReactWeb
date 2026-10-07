@@ -3,6 +3,7 @@ import type { HabitStatsResponse } from "@/features/analytics/types/analytics";
 import { resolveDayCell } from "@/features/analytics/utils/heatmap";
 import { localDateKey } from "@/shared/utils/date";
 import { FaCheck, FaChartLine } from "react-icons/fa";
+import { formatAmount } from "@/shared/utils/number";
 
 interface Props {
   stats: HabitStatsResponse;
@@ -183,7 +184,7 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
               <FaChartLine className="text-ui-accent" />
               <span>Total:</span>
               <strong className="text-ui-text font-bold">
-                {monthData.totalSum.toLocaleString()} {unit}
+                {formatAmount(monthData.totalSum)} {unit}
               </strong>
             </span>
           )}
@@ -304,7 +305,7 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
           <span className="text-ui-text-faded text-[11px]">
             Avg on active days:{" "}
             <strong className="text-ui-text font-bold">
-              {monthData.activeAverage.toLocaleString()} {unit}
+              {formatAmount(monthData.activeAverage)} {unit}
             </strong>
           </span>
         )}
@@ -326,7 +327,7 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
             {tooltip.value > 0 ? (
               <>
                 <span className="font-bold text-ui-accent">
-                  {tooltip.value.toLocaleString()}
+                  {formatAmount(tooltip.value)}
                 </span>
                 <span>{unit}</span>
               </>
