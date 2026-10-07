@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import { IoFlame } from "react-icons/io5";
 import { FaCheckCircle, FaChartPie } from "react-icons/fa";
 import type { HabitStatsResponse } from "@/features/analytics/types/analytics";
@@ -8,20 +7,13 @@ interface Props {
 }
 
 function StatSummaryCards({ stats }: Props) {
-  const consistencyPct = useMemo(() => {
-    const start = new Date(stats.start_date + "T00:00:00");
-    const end = new Date(stats.end_date + "T00:00:00");
-    const totalDays =
-      Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
-    if (totalDays <= 0) return 0;
-    return Math.min(100, Math.round((stats.total_count / totalDays) * 100));
-  }, [stats]);
+  const completionPct = Math.round(stats.completion_rate * 100);
 
   const cards = [
     {
       icon: <IoFlame className="text-ui-warning" />,
-      label: "Current Streak",
-      value: `${stats.streak}`,
+      label: "Longest Streak",
+      value: `${stats.longest_streak}`,
       suffix: "days",
       accent: "text-ui-warning",
       bg: "bg-ui-warning/10 border-ui-warning/20",
@@ -37,7 +29,7 @@ function StatSummaryCards({ stats }: Props) {
     {
       icon: <FaChartPie className="text-ui-accent" />,
       label: "Consistency",
-      value: `${consistencyPct}%`,
+      value: `${completionPct}%`,
       suffix: "of days completed",
       accent: "text-ui-accent",
       bg: "bg-ui-accent/10 border-ui-accent/20",
