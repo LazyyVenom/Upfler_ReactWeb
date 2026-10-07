@@ -1,13 +1,15 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
+import { Badge } from "@/shared/components/Badge";
 
 interface SideBarElementProp {
   title: string;
   link: string;
   icon?: React.ReactNode;
+  count?: number;
 }
 
-function SideBarElement({ title, link, icon }: SideBarElementProp) {
+function SideBarElement({ title, link, icon, count }: SideBarElementProp) {
   return (
     <NavLink
       to={link}
@@ -21,6 +23,11 @@ function SideBarElement({ title, link, icon }: SideBarElementProp) {
     >
       {icon && <span className="text-base shrink-0">{icon}</span>}
       <span className="truncate">{title}</span>
+      {count !== undefined && count > 0 && (
+        <Badge size="xs" pill className="ml-auto">
+          {count > 99 ? "99+" : count}
+        </Badge>
+      )}
     </NavLink>
   );
 }
