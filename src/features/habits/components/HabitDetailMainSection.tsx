@@ -4,6 +4,8 @@ import { useUserHabitDataStore } from "../store/userHabitProgressStore";
 import { Button } from "@/shared/components/Button";
 import Modal from "@/shared/components/Modal/Modal";
 import { PublishingType } from "@/shared/types/publishing_types";
+import type { TargetTypeApi } from "@/core/api/types";
+import { getApiError } from "@/core/api/errors";
 import { StreakBadge, Badge } from "@/shared/components/Badge";
 import { ProgressCapsule } from "@/shared/components/Progress";
 import { SegmentedToggle } from "@/shared/components/Tabs";
@@ -26,38 +28,35 @@ import HabitHeatmapCalendar from "@/features/analytics/components/HabitHeatmapCa
 
 interface HabitDetailMainSectionProps {
   template: HabitTemplateDetails;
-  onAdopt: (targetValue: number, targetType: string, publishingType: PublishingType) => Promise<void>;
-  onLogProgress?: (value: number) => Promise<void>;
-  onRemove?: () => Promise<void>;
+  canAdopt: boolean;
+  onAdopt: (
+    targetValue: number,
+    targetType: TargetTypeApi,
+    publishingType: PublishingType,
+  ) => Promise<void>;
 }
 
 export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
   template,
+  canAdopt,
   onAdopt,
-  onLogProgress,
-  onRemove,
 }) => {
   const userHabits = useUserHabitDataStore((s) => s.user_habits);
   const removeHabitFromStore = useUserHabitDataStore((s) => s.removeHabit);
   const activeUserHabit = userHabits.find((h) => h.template_id === template.id);
+  const unitSuffix = template.unit_abbreviation ? ` (${template.unit_abbreviation})` : "";
 
-  // Form states for adopting
   const [targetValue, setTargetValue] = useState<string>("30");
-  const [targetType, setTargetType] = useState<string>("DAILY");
+  const [targetType, setTargetType] = useState<TargetTypeApi>("DAILY");
   const [publishingType, setPublishingType] = useState<PublishingType>(PublishingType.PUBLIC);
   const [isAdopting, setIsAdopting] = useState(false);
   const [adoptSuccess, setAdoptSuccess] = useState(false);
+  const [adoptError, setAdoptError] = useState<string | null>(null);
 
-  // Quick log state
-  const [logValue, setLogValue] = useState<string>("");
-  const [isLogging, setIsLogging] = useState(false);
-
-  // Remove habit modal state
   const [showRemoveModal, setShowRemoveModal] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
   const [removeError, setRemoveError] = useState<string | null>(null);
 
-  // Habit analytics stats for active habit
   const [habitStats, setHabitStats] = useState<HabitStatsResponse | null>(null);
 
   React.useEffect(() => {
@@ -69,25 +68,17 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
 
   const handleAdoptSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!targetValue || isAdopting) return;
+    const value = Number(targetValue);
+    if (!(value > 0) || isAdopting) return;
     try {
       setIsAdopting(true);
-      await onAdopt(Number(targetValue), targetType, publishingType);
+      setAdoptError(null);
+      await onAdopt(value, targetType, publishingType);
       setAdoptSuccess(true);
+    } catch (err) {
+      setAdoptError(getApiError(err, "Failed to add habit"));
     } finally {
       setIsAdopting(false);
-    }
-  };
-
-  const handleQuickLog = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!logValue || isLogging || !onLogProgress) return;
-    try {
-      setIsLogging(true);
-      await onLogProgress(Number(logValue));
-      setLogValue("");
-    } finally {
-      setIsLogging(false);
     }
   };
 
@@ -95,11 +86,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
     try {
       setIsRemoving(true);
       setRemoveError(null);
-      if (onRemove) {
-        await onRemove();
-      } else {
-        await removeHabitFromStore(template.id);
-      }
+      await removeHabitFromStore(template.id);
       setShowRemoveModal(false);
       setAdoptSuccess(false);
     } catch (err: unknown) {
@@ -111,7 +98,6 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
 
   return (
     <div className="flex-1 min-w-0 h-full rounded-2xl border border-ui-border bg-ui-surface p-6 sm:p-8 overflow-y-auto shadow-2xs flex flex-col gap-6">
-      {/* Remove Confirmation Modal */}
       {showRemoveModal && (
         <Modal
           onClose={() => setShowRemoveModal(false)}
@@ -164,7 +150,6 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
         </Modal>
       )}
 
-      {/* Habit Hero Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 pb-6 border-b border-ui-border">
         <div className="flex items-center gap-4 min-w-0 flex-1">
           <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl border-2 border-ui-border bg-ui-surface-raised flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
@@ -194,12 +179,11 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
             </h1>
 
             <p className="text-sm text-ui-text-muted">
-              Measured in <span className="text-ui-text font-semibold">{template.unit_name}</span> ({template.unit_abbreviation})
+              Measured in <span className="text-ui-text font-semibold">{template.unit_name}</span>{unitSuffix}
             </p>
           </div>
         </div>
 
-        {/* Status indicator & Remove button */}
         <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
           {activeUserHabit ? (
             <>
@@ -225,7 +209,6 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
         </div>
       </div>
 
-      {/* Active Habit Stats & Logging (if user already has this habit) */}
       {activeUserHabit && (
         <div className="flex flex-col gap-4 p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
           <div className="flex items-center justify-between">
@@ -236,11 +219,10 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
             <StreakBadge streak={activeUserHabit.streak} size="xs" />
           </div>
 
-          {/* Progress Bar */}
           <div className="flex flex-col gap-1.5">
             <div className="flex items-baseline justify-between text-xs font-medium">
               <span className="text-ui-text-muted">
-                Today: <span className="font-bold text-sm text-ui-text">{activeUserHabit.value ?? 0}</span> / {activeUserHabit.target_value} {template.unit_abbreviation}
+                Today: <span className="font-bold text-sm text-ui-text">{activeUserHabit.value ?? 0}</span> / {activeUserHabit.target_value} {template.unit_abbreviation ?? ""}
               </span>
               {(activeUserHabit.value ?? 0) >= activeUserHabit.target_value && (
                 <FaCheck
@@ -257,32 +239,9 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
             />
           </div>
 
-          {/* Quick Log Input */}
-          {onLogProgress && (
-            <form onSubmit={handleQuickLog} className="flex items-center gap-2 pt-2 border-t border-ui-border">
-              <input
-                type="number"
-                step="any"
-                min="0"
-                placeholder={`Log ${template.unit_abbreviation} completed today...`}
-                value={logValue}
-                onChange={(e) => setLogValue(e.target.value)}
-                className="flex-1 px-3.5 py-2.5 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text placeholder:text-ui-text-muted focus:outline-hidden focus:border-ui-accent transition-colors"
-              />
-              <Button
-                type="submit"
-                size="sm"
-                isLoading={isLogging}
-                disabled={!logValue}
-              >
-                Log Progress
-              </Button>
-            </form>
-          )}
         </div>
       )}
 
-      {/* Habit Activity & Heatmap History (if active habit) */}
       {activeUserHabit && habitStats && (
         <div className="flex flex-col gap-3 p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
           <div className="flex items-center justify-between">
@@ -293,13 +252,12 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
           </div>
           <HabitHeatmapCalendar
             stats={habitStats}
-            unitAbbreviation={template.unit_abbreviation}
+            unitAbbreviation={template.unit_abbreviation ?? undefined}
           />
         </div>
       )}
 
-      {/* Habit Setup / Adoption Form (if user does not have this habit yet) */}
-      {!activeUserHabit && (
+      {canAdopt && !activeUserHabit && (
         <div className="flex flex-col gap-5 p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
           <div className="flex flex-col gap-1">
             <h2 className="text-base font-semibold text-ui-text-heading flex items-center gap-2">
@@ -319,29 +277,28 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
           ) : (
             <form onSubmit={handleAdoptSubmit} className="flex flex-col gap-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* Target Value */}
                 <div className="flex flex-col gap-1.5">
                   <label className="text-sm font-semibold text-ui-text-heading">
-                    Target Goal ({template.unit_abbreviation})
+                    Target Goal{unitSuffix}
                   </label>
                   <input
                     type="number"
                     required
-                    min="1"
+                    min="0"
+                    step="any"
                     value={targetValue}
                     onChange={(e) => setTargetValue(e.target.value)}
                     className="w-full px-3.5 py-2.5 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
                   />
                 </div>
 
-                {/* Target Frequency */}
                 <div className="flex flex-col gap-1.5">
                   <label className="text-sm font-semibold text-ui-text-heading">
                     Cadence / Frequency
                   </label>
                   <select
                     value={targetType}
-                    onChange={(e) => setTargetType(e.target.value)}
+                    onChange={(e) => setTargetType(e.target.value as TargetTypeApi)}
                     className="w-full px-3.5 py-2.5 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
                   >
                     <option value="DAILY">Daily Routine</option>
@@ -351,7 +308,6 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
                 </div>
               </div>
 
-              {/* Visibility Selector */}
               <div className="flex flex-col gap-1.5">
                 <label className="text-sm font-semibold text-ui-text-heading">
                   Privacy & Visibility
@@ -368,9 +324,14 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
                 />
               </div>
 
+              {adoptError && (
+                <p className="text-xs text-ui-danger">{adoptError}</p>
+              )}
+
               <div className="pt-2">
                 <Button
                   type="submit"
+                  disabled={!(Number(targetValue) > 0)}
                   fullWidth
                   isLoading={isAdopting}
                   rightIcon={<FaArrowRight size={12} />}
@@ -383,7 +344,6 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
         </div>
       )}
 
-      {/* Habit Details Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="p-4 rounded-xl border border-ui-border bg-ui-surface-raised flex flex-col gap-1">
           <div className="flex items-center gap-2 text-ui-text-muted text-xs">
@@ -401,7 +361,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
             <span>Unit of Measure</span>
           </div>
           <span className="text-sm font-semibold text-ui-text truncate">
-            {template.unit_name} ({template.unit_abbreviation})
+            {template.unit_name}{unitSuffix}
           </span>
         </div>
 

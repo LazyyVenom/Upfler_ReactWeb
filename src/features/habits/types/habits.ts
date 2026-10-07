@@ -21,5 +21,5 @@ export type TemplateData = {
   icon_url: string | null;
   habit_type: string;
   unit_name: string;
-  unit_abbreviation: string;
+  unit_abbreviation: string | null;
 };

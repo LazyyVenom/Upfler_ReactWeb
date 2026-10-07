@@ -3,7 +3,7 @@ import type { PublishingType } from "@/shared/types/publishing_types";
 import { StreakBadge, PublishingTypeBadge } from "@/shared/components/Badge";
 import { CardItem } from "@/shared/components/Card";
 import { ProgressCapsule } from "@/shared/components/Progress";
-import { getHabitIconComponent } from "@/features/habits/utils/habitIconHelper";
+import HabitIcon from "@/features/habits/components/HabitIcon";
 import { FaCheck } from "react-icons/fa";
 
 export interface HabitProgressItemProps {
@@ -34,7 +34,6 @@ export const HabitProgressItem: FC<HabitProgressItemProps> = ({
       ? Math.min(Math.round((value / target_value) * 100), 100)
       : 0;
   const isCompleted = percent >= 100;
-  const Icon = getHabitIconComponent(name);
 
   return (
     <CardItem
@@ -42,11 +41,11 @@ export const HabitProgressItem: FC<HabitProgressItemProps> = ({
       variant={isCompleted ? "completed" : "default"}
       className={`flex flex-col gap-1.5 ${className}`}
     >
-      {/* Top Row: Habit Name (maximally expanded) & Badges */}
       <div className="flex items-center justify-between gap-2 min-w-0">
         <div className="flex items-center gap-1.5 min-w-0">
           {showIcon && (
-            <Icon
+            <HabitIcon
+              name={name}
               size={12}
               className="shrink-0 text-ui-text-muted group-hover:text-ui-accent transition-colors"
             />
@@ -68,13 +67,11 @@ export const HabitProgressItem: FC<HabitProgressItemProps> = ({
         </div>
       </div>
 
-      {/* Bottom Row: Slim Progress Track + Numerical Stats */}
       <div className="flex items-center gap-2.5">
         <div className="flex-1">
           <ProgressCapsule value={value} max={target_value} size="xs" />
         </div>
 
-        {/* Compact stats */}
         <div className="flex items-center gap-1.5 shrink-0 text-[11px] font-medium tabular-nums leading-none">
           <span className="text-ui-text-muted">
             <span className="font-semibold text-ui-text text-xs">{value}</span>
@@ -93,6 +90,5 @@ export const HabitProgressItem: FC<HabitProgressItemProps> = ({
   );
 };
 
-// Re-export as ProgressItem for full backward compatibility
 export const ProgressItem = HabitProgressItem;
 export default HabitProgressItem;

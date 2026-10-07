@@ -5,6 +5,8 @@ import SearchInput from "@/shared/components/Input/SearchInput";
 import { Link } from "react-router-dom";
 import { FaLeaf, FaPlus, FaCompass } from "react-icons/fa";
 
+const SEARCH_DEBOUNCE_MS = 250;
+
 interface HabitTemplateSmallProps {
   template_id: string;
   name: string;
@@ -44,15 +46,12 @@ export function HabitTemplateSmall({
 
 function YourHabitTemplates() {
   const yourTemplates = useTemplateDataStore((s) => s.yourTemplates);
-  const error = useTemplateDataStore((s) => s.error);
+  const error = useTemplateDataStore((s) => s.yourError);
   const fetchYourTemplates = useTemplateDataStore((s) => s.fetchYourTemplates);
-  const templates = useTemplateDataStore((s) => s.templates);
 
   React.useEffect(() => {
-    fetchYourTemplates();
-  }, [fetchYourTemplates, templates]);
-
-  if (error) return <div className="text-ui-danger text-sm">{error}</div>;
+    void fetchYourTemplates();
+  }, [fetchYourTemplates]);
 
   return (
     <div className="flex flex-col gap-2 w-full">
@@ -64,7 +63,9 @@ function YourHabitTemplates() {
         <span>Create New Template</span>
       </Link>
 
-      {yourTemplates.length === 0 ? (
+      {error && <div className="text-ui-danger text-xs">{error}</div>}
+
+      {error ? null : yourTemplates.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-3 text-center gap-1 border border-dashed border-ui-border rounded-xl p-2.5">
           <FaLeaf className="text-ui-text-muted text-xs opacity-50" />
           <p className="text-[11px] text-ui-text-muted">
@@ -91,10 +92,14 @@ function YourHabitTemplates() {
 function HabitTemplatesYouTaken() {
   const [search, setSearch] = React.useState("");
   const templates = useTemplateDataStore((s) => s.templates);
+  const error = useTemplateDataStore((s) => s.error);
   const fetchTemplates = useTemplateDataStore((s) => s.fetchTemplates);
 
   React.useEffect(() => {
-    fetchTemplates(undefined, search);
+    const handle = setTimeout(() => {
+      void fetchTemplates(undefined, search);
+    }, SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(handle);
   }, [search, fetchTemplates]);
 
   return (
@@ -107,6 +112,8 @@ function HabitTemplatesYouTaken() {
           placeholder="Search habits..."
         />
       </div>
+
+      {error && <div className="text-ui-danger text-xs">{error}</div>}
 
       {templates.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-3 text-center gap-1 border border-dashed border-ui-border rounded-xl p-2.5">

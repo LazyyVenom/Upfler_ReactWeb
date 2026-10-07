@@ -2,6 +2,7 @@ import React from "react";
 import type { UserHabitProgress } from "@/features/habits/types/habits";
 import { StoryProgressRing } from "./StoryProgressRing";
 import { getHabitIconComponent } from "../utils/habitIconHelper";
+import { FaCheck } from "react-icons/fa";
 
 interface HabitStoriesTrayProps {
   habits: UserHabitProgress[];
@@ -16,7 +17,6 @@ export const HabitStoriesTray: React.FC<HabitStoriesTrayProps> = ({
 
   return (
     <div className="w-full flex flex-col gap-2 py-1">
-      {/* Scrollable Story Bubbles Tray */}
       <div className="flex items-center gap-4 overflow-x-auto pb-2 pt-1 px-1 no-scrollbar scroll-smooth">
         {habits.map((habit) => {
           const percent =
@@ -31,10 +31,9 @@ export const HabitStoriesTray: React.FC<HabitStoriesTrayProps> = ({
               key={habit.template_id}
               type="button"
               onClick={() => onLogHabit?.(habit)}
-              title={`${habit.name} - ${habit.value}/${habit.target_value} ${habit.unit_abbreviation} (${percent}%). Click to log.`}
+              title={`${habit.name} - ${habit.value}/${habit.target_value} ${habit.unit_abbreviation ?? ""} (${percent}%). Click to log.`}
               className="flex flex-col items-center gap-1.5 shrink-0 group cursor-pointer focus:outline-hidden"
             >
-              {/* Story Ring Circle */}
               <StoryProgressRing
                 percent={percent}
                 size="lg"
@@ -51,12 +50,11 @@ export const HabitStoriesTray: React.FC<HabitStoriesTrayProps> = ({
                 }
               />
 
-              {/* Progress info */}
               <span className="text-[10px] text-ui-text-muted tabular-nums truncate max-w-[64px] text-center font-medium">
                 {isComplete ? (
-                  <span className="text-ui-accent font-semibold">Done ✓</span>
+                  <FaCheck size={9} className="inline text-ui-accent" />
                 ) : (
-                  `${habit.value}/${habit.target_value} ${habit.unit_abbreviation}`
+                  `${habit.value}/${habit.target_value} ${habit.unit_abbreviation ?? ""}`
                 )}
               </span>
             </button>

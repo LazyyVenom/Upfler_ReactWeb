@@ -36,6 +36,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
 
   const [showRemoveModal, setShowRemoveModal] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
+  const [removeError, setRemoveError] = useState<string | null>(null);
   const removeHabit = useUserHabitDataStore((s) => s.removeHabit);
   const fetchUserHabit = useUserHabitDataStore((s) => s.fetchUserHabit);
 
@@ -99,8 +100,11 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
   async function handleRemove() {
     try {
       setIsRemoving(true);
+      setRemoveError(null);
       await removeHabit(habit.template_id);
       setShowRemoveModal(false);
+    } catch (err) {
+      setRemoveError(err instanceof Error ? err.message : "Failed to remove habit");
     } finally {
       setIsRemoving(false);
     }
@@ -143,6 +147,9 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
             <p className="text-sm text-ui-text leading-relaxed">
               Are you sure you want to remove <span className="font-semibold text-ui-text-heading">{habit.name}</span> from your daily habits? Your streak and tracking for this habit will be removed.
             </p>
+            {removeError && (
+              <p className="text-xs text-ui-danger">{removeError}</p>
+            )}
             <div className="flex items-center justify-end gap-2 pt-3 border-t border-ui-border">
               <Button
                 type="button"
@@ -219,9 +226,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
             : "border-ui-border/70 bg-ui-surface/60 hover:bg-ui-hover/60 hover:border-ui-border-bold"
         }`}
       >
-        {/* Col 1 (Large Col): Story Circle + Habit Details */}
         <div className="flex-1 min-w-0 flex items-center gap-3">
-          {/* Instagram Story Progress Circle */}
           <StoryProgressRing
             percent={percent}
             size="md"
@@ -240,9 +245,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
             }
           />
 
-          {/* Details & Progress Capsule */}
           <div className="flex-1 min-w-0 flex flex-col gap-1.5">
-            {/* Habit Name & Streak */}
             <div className="flex items-center justify-between gap-2 min-w-0">
               <Link
                 to={`/h/${habit.template_id}`}
@@ -256,7 +259,6 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
               )}
             </div>
 
-            {/* Progress Bar & Counts */}
             <div className="flex items-center gap-2.5">
               <div className="flex-1">
                 <ProgressCapsule
@@ -266,7 +268,6 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
                 />
               </div>
 
-              {/* Counts */}
               <div className="flex items-center gap-1.5 shrink-0 text-[11px] font-medium tabular-nums leading-none">
                 <span className="text-ui-text-muted">
                   <span className="font-semibold text-ui-text text-xs">{habit.value}</span>
@@ -284,7 +285,6 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
           </div>
         </div>
 
-        {/* Col 2 (Short Col): Log Button & 3-dots Menu */}
         <div className="shrink-0 flex items-center gap-1.5">
           <Button
             size="xs"
@@ -295,7 +295,6 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
             Log
           </Button>
 
-          {/* 3-dots Menu with Share & Delete */}
           <div className="relative" ref={menuRef}>
             <button
               type="button"

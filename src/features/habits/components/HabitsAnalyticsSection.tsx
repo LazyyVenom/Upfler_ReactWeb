@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useAnalyticsStore } from "@/features/analytics/store/analyticsStore";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import HabitSelector from "@/features/analytics/components/HabitSelector";
@@ -14,14 +14,14 @@ function HabitsAnalyticsSection() {
   const loading = useAnalyticsStore((s) => s.loading);
   const error = useAnalyticsStore((s) => s.error);
   const selectedHabitId = useAnalyticsStore((s) => s.selectedHabitId);
-  const selectHabit = useAnalyticsStore((s) => s.selectHabit);
+  const fetchStats = useAnalyticsStore((s) => s.fetchStats);
+  const [refreshOnMount] = useState(
+    () => useAnalyticsStore.getState().selectedHabitId !== null,
+  );
 
-  // Auto-select first habit if none selected
   useEffect(() => {
-    if (user_habits.length > 0 && !selectedHabitId) {
-      selectHabit(user_habits[0].template_id);
-    }
-  }, [user_habits, selectedHabitId, selectHabit]);
+    if (refreshOnMount) void fetchStats();
+  }, [refreshOnMount, fetchStats]);
 
   const selectedHabit = user_habits.find(
     (h) => h.template_id === selectedHabitId
@@ -49,20 +49,17 @@ function HabitsAnalyticsSection() {
 
   return (
     <div className="flex flex-col gap-5 w-full">
-      {/* Top Filter Controls */}
       <div className="flex flex-wrap items-center gap-2.5">
         <HabitSelector />
         <PeriodSelector />
       </div>
 
-      {/* Error state */}
       {error && (
         <div className="text-xs text-ui-danger px-3 py-2 rounded-xl border border-ui-danger/30 bg-ui-danger/10">
           {error}
         </div>
       )}
 
-      {/* Loading skeleton */}
       {loading && (
         <div className="flex flex-col gap-4 animate-pulse">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -74,13 +71,10 @@ function HabitsAnalyticsSection() {
         </div>
       )}
 
-      {/* Single Habit Stats Content */}
       {!loading && stats && (
         <div className="flex flex-col gap-5">
-          {/* Stat Summary Cards */}
           <StatSummaryCards stats={stats} />
 
-          {/* Activity Calendar / Heatmap Card */}
           <div className="flex flex-col gap-3 p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
             <div className="flex items-center gap-2">
               <h2 className="text-sm font-semibold text-ui-text-heading">
@@ -98,7 +92,6 @@ function HabitsAnalyticsSection() {
             />
           </div>
 
-          {/* Value Trend Chart */}
           {hasData && (
             <div className="flex flex-col gap-3 p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
               <h2 className="text-sm font-semibold text-ui-text-heading">

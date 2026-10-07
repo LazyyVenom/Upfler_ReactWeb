@@ -7,6 +7,10 @@ import {
   takeHabitTemplate,
   type HabitTemplateDetails,
 } from "@/features/habits/services/habitsApi";
+import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
+import { PublishingType } from "@/shared/types/publishing_types";
+import type { TargetTypeApi } from "@/core/api/types";
+import { getApiError } from "@/core/api/errors";
 
 function HabitTemplateModal() {
   const { habit_id } = useParams();
@@ -14,10 +18,16 @@ function HabitTemplateModal() {
   const [habitDetails, setHabitDetails] = useState<HabitTemplateDetails | null>(
     null,
   );
-  const [publishingType, setPublishingType] = useState("");
+  const [publishingType, setPublishingType] = useState<PublishingType>(
+    PublishingType.PUBLIC,
+  );
   const [targetValue, setTargetValue] = useState("");
-  const [targetType, setTargetType] = useState("");
+  const [targetType, setTargetType] = useState<TargetTypeApi>("DAILY");
   const [feedback, setFeedback] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const fetchUserHabit = useUserHabitDataStore((s) => s.fetchUserHabit);
+  const numericTarget = Number(targetValue);
+  const canSubmit = !!habit_id && numericTarget > 0 && !submitting;
 
   const handleClose = () => navigate("/habits");
 
@@ -29,17 +39,22 @@ function HabitTemplateModal() {
   }, [habit_id]);
 
   const handleTakeHabit = async () => {
+    if (!habit_id || !canSubmit) return;
     setFeedback("");
+    setSubmitting(true);
     try {
       await takeHabitTemplate({
-        template_id: habit_id!,
+        template_id: habit_id,
         publishing_type: publishingType,
-        target_value: targetValue,
+        target_value: numericTarget,
         target_type: targetType,
       });
-      setFeedback("Habit template taken successfully!");
-    } catch {
-      setFeedback("Failed to take habit template.");
+      setFeedback("Habit added");
+      void fetchUserHabit();
+    } catch (err) {
+      setFeedback(getApiError(err, "Failed to add habit"));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -65,8 +80,10 @@ function HabitTemplateModal() {
             <span className="font-medium">Type:</span> {habitDetails.habit_type}
           </div>
           <div className="mb-2">
-            <span className="font-medium">Unit:</span> {habitDetails.unit_name}{" "}
-            ({habitDetails.unit_abbreviation})
+            <span className="font-medium">Unit:</span> {habitDetails.unit_name}
+            {habitDetails.unit_abbreviation
+              ? ` (${habitDetails.unit_abbreviation})`
+              : ""}
           </div>
           <div className="flex flex-col items-center mt-4">
             <span className="mb-2 font-semibold">
@@ -77,9 +94,9 @@ function HabitTemplateModal() {
               <span className="block font-medium mb-1">Publishing Type:</span>
               <div className="flex gap-2">
                 {[
-                  { label: "Private", value: "PRIVATE" },
-                  { label: "Public", value: "PUBLIC" },
-                  { label: "Friends", value: "FRIENDS" },
+                  { label: "Private", value: PublishingType.PRIVATE },
+                  { label: "Public", value: PublishingType.PUBLIC },
+                  { label: "Friends", value: PublishingType.FRIENDS },
                 ].map((opt) => (
                   <label
                     key={opt.value}
@@ -116,11 +133,13 @@ function HabitTemplateModal() {
             <div className="mb-2 w-64 text-left">
               <span className="block font-medium mb-1">Target Type:</span>
               <div className="flex gap-2">
-                {[
-                  { label: "Daily", value: "DAILY" },
-                  { label: "Weekly", value: "WEEKLY" },
-                  { label: "Monthly", value: "MONTHLY" },
-                ].map((opt) => (
+                {(
+                  [
+                    { label: "Daily", value: "DAILY" },
+                    { label: "Weekly", value: "WEEKLY" },
+                    { label: "Monthly", value: "MONTHLY" },
+                  ] as const
+                ).map((opt) => (
                   <label
                     key={opt.value}
                     className={`px-3 py-1 rounded-full border cursor-pointer transition-all ${
@@ -143,7 +162,13 @@ function HabitTemplateModal() {
               </div>
             </div>
 
-            <Button size="sm" className="mt-2" onClick={handleTakeHabit}>
+            <Button
+              size="sm"
+              className="mt-2"
+              onClick={handleTakeHabit}
+              disabled={!canSubmit}
+              isLoading={submitting}
+            >
               Take this Habit Template
             </Button>
             {feedback && (

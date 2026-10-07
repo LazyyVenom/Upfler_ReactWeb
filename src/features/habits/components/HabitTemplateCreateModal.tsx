@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { useTemplateDataStore } from "@/features/habits/store/habitTemplateStore";
+import {
+  useTemplateDataStore,
+  type HabitType,
+} from "@/features/habits/store/habitTemplateStore";
 import Modal from "@/shared/components/Modal/Modal";
 import { Button } from "@/shared/components/Button";
 import Dropdown from "@/shared/components/Dropdown/Dropdown";
@@ -10,10 +13,16 @@ import {
 import { useNavigate } from "react-router-dom";
 import { validateHabitTemplate } from "@/features/habits/validation/habitTemplateSchema";
 
+const HABIT_TYPE_OPTIONS: { value: HabitType; label: string }[] = [
+  { value: "POSITIVE", label: "Positive" },
+  { value: "NEGATIVE", label: "Negative" },
+  { value: "NEUTRAL", label: "Neutral" },
+];
+
 function HabitTemplateCreateModal({ onClose }: { onClose?: () => void }) {
   const [name, setName] = useState("");
   const [categoryId, setCategoryId] = useState("");
-  const [habitType, setHabitType] = useState("");
+  const [habitType, setHabitType] = useState<HabitType>("POSITIVE");
   const [unitId, setUnitId] = useState("");
   const [iconId, setIconId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -32,8 +41,8 @@ function HabitTemplateCreateModal({ onClose }: { onClose?: () => void }) {
     };
   }, []);
   const createTemplate = useTemplateDataStore((s) => s.createTemplate);
-  const loading = useTemplateDataStore((s) => s.loading);
-  const error = useTemplateDataStore((s) => s.error);
+  const loading = useTemplateDataStore((s) => s.creating);
+  const close = onClose ?? (() => navigate("/habits"));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,23 +62,18 @@ function HabitTemplateCreateModal({ onClose }: { onClose?: () => void }) {
         name,
         category_id: categoryId,
         habit_type: habitType,
-        unit_id: unitId,
+        unit_id: unitId.trim(),
         icon_id: iconId,
       });
-      if (onClose) onClose();
-    } catch {
-      // error surfaced through the store
+      close();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Failed to create template");
     }
   };
 
   return (
     <Modal
-      onClose={
-        onClose ||
-        (() => {
-          navigate("/habits");
-        })
-      }
+      onClose={close}
       className="max-w-lg w-full"
       label="Create habit template"
     >
@@ -96,11 +100,11 @@ function HabitTemplateCreateModal({ onClose }: { onClose?: () => void }) {
         </div>
         <div>
           <label className="block mb-1">Habit Type:</label>
-          <input
-            className="w-full border rounded px-2 py-1"
+          <Dropdown
+            className="w-full"
+            options={HABIT_TYPE_OPTIONS}
             value={habitType}
-            onChange={(e) => setHabitType(e.target.value)}
-            required
+            onChange={setHabitType}
           />
         </div>
         <div>
@@ -120,9 +124,7 @@ function HabitTemplateCreateModal({ onClose }: { onClose?: () => void }) {
             onChange={(e) => setIconId(e.target.value || null)}
           />
         </div>
-        {(errorMsg || error) && (
-          <div className="text-ui-danger text-sm">{errorMsg || error}</div>
-        )}
+        {errorMsg && <div className="text-ui-danger text-sm">{errorMsg}</div>}
         <div className="flex justify-center gap-4 mt-4">
           <Button type="submit" isLoading={loading}>
             Create

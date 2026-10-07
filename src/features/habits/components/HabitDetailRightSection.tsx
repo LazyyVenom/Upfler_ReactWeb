@@ -22,14 +22,12 @@ export const HabitDetailRightSection: React.FC<HabitDetailRightSectionProps> = (
     fetchTemplates();
   }, [fetchTemplates]);
 
-  // Filter other templates in the same category or popular ones
   const relatedTemplates = templates
     .filter((t) => t.id !== currentTemplateId)
     .slice(0, 5);
 
   return (
     <div className="w-80 xl:w-88 shrink-0 h-full rounded-2xl border border-ui-border bg-ui-surface p-4 flex flex-col gap-4 shadow-2xs overflow-y-auto">
-      {/* Category Discovery */}
       <RightSideWrapper heading={categoryName ? `${categoryName}` : "More Habits"}>
         <div className="flex flex-col gap-2 w-full">
           {relatedTemplates.length === 0 ? (
@@ -58,7 +56,6 @@ export const HabitDetailRightSection: React.FC<HabitDetailRightSectionProps> = (
         </div>
       </RightSideWrapper>
 
-      {/* Habit Mastery Tips */}
       <RightSideWrapper heading="Habit Building Tips">
         <div className="flex flex-col gap-2.5 w-full text-xs text-ui-text-secondary">
           <div className="flex items-start gap-2.5 p-3 rounded-xl bg-ui-surface border border-ui-border">

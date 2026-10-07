@@ -66,7 +66,6 @@ function HabitTemplateMainSectionChild() {
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Top View Mode Switcher: Tracker vs Analytics */}
       <div className="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-ui-border">
         <SegmentedToggle<ViewMode>
           options={VIEW_OPTIONS}
@@ -79,10 +78,8 @@ function HabitTemplateMainSectionChild() {
         </span>
       </div>
 
-      {/* Tracker View */}
       {viewMode === "TRACKER" && (
         <>
-          {/* Instagram-style Stories Progress Circles Carousel (Top of Page) */}
           {habits.length > 0 && (
             <div className="pb-1 border-b border-ui-border/60">
               <HabitStoriesTray
@@ -104,7 +101,6 @@ function HabitTemplateMainSectionChild() {
             </div>
           )}
 
-          {/* Sub-filter tabs */}
           <UnderlineTabs<TabFilter>
             tabs={tabsWithCounts}
             activeKey={activeTab}
@@ -112,15 +108,13 @@ function HabitTemplateMainSectionChild() {
             className="mb-1"
           />
 
-          {loading && (
+          {loading && habits.length === 0 && (
             <div className="text-xs text-ui-text-muted py-2">
               Loading progress...
             </div>
           )}
           {error && (
-            <div className="text-xs text-ui-danger py-2">
-              {typeof error === "string" ? error : JSON.stringify(error)}
-            </div>
+            <div className="text-xs text-ui-danger py-2">{error}</div>
           )}
           {!loading && !error && filtered.length === 0 && (
             <div className="flex flex-col items-center justify-center py-10 px-4 text-center gap-2.5 border border-dashed border-ui-border rounded-2xl bg-ui-surface/40 my-2">
@@ -137,7 +131,7 @@ function HabitTemplateMainSectionChild() {
               </div>
             </div>
           )}
-          {!loading && !error && filtered.length > 0 && (
+          {filtered.length > 0 && (
             <ul className="flex flex-col gap-2">
               {filtered.map((habit) => (
                 <HabitItem
@@ -151,7 +145,6 @@ function HabitTemplateMainSectionChild() {
         </>
       )}
 
-      {/* Analytics View */}
       {viewMode === "ANALYTICS" && <HabitsAnalyticsSection />}
 
       <Outlet />

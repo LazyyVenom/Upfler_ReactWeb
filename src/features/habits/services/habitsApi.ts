@@ -1,4 +1,6 @@
 import api, { endpoints } from "@/core/api/client";
+import type { TargetTypeApi } from "@/core/api/types";
+import type { PublishingType } from "@/shared/types/publishing_types";
 
 export interface HabitTemplateDetails {
   id: string;
@@ -7,14 +9,14 @@ export interface HabitTemplateDetails {
   icon_url: string | null;
   habit_type: string;
   unit_name: string;
-  unit_abbreviation: string;
+  unit_abbreviation: string | null;
 }
 
 export interface TakeHabitPayload {
   template_id: string;
-  publishing_type: string;
-  target_value: string;
-  target_type: string;
+  publishing_type: PublishingType;
+  target_value: number;
+  target_type: TargetTypeApi;
 }
 
 export async function fetchHabitTemplate(
@@ -30,8 +32,4 @@ export async function takeHabitTemplate(
   payload: TakeHabitPayload,
 ): Promise<void> {
   await api.post(endpoints.habits, payload);
-}
-
-export async function removeUserHabit(templateId: string): Promise<void> {
-  await api.delete(`${endpoints.habits}/${templateId}`);
 }

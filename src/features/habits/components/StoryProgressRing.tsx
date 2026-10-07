@@ -68,12 +68,10 @@ export const StoryProgressRing: React.FC<StoryProgressRingProps> = ({
         onClick ? "cursor-pointer group" : ""
       } ${className}`}
     >
-      {/* SVG Progress Ring */}
       <svg
         className="w-full h-full -rotate-90 transform pointer-events-none"
         viewBox={`0 0 ${config.viewBox} ${config.viewBox}`}
       >
-        {/* Background track circle */}
         <circle
           cx={config.viewBox / 2}
           cy={config.viewBox / 2}
@@ -84,7 +82,6 @@ export const StoryProgressRing: React.FC<StoryProgressRingProps> = ({
           className="text-ui-border/70"
         />
 
-        {/* Active Progress Story Arc */}
         {clampedPercent > 0 && (
           <circle
             cx={config.viewBox / 2}
@@ -101,7 +98,6 @@ export const StoryProgressRing: React.FC<StoryProgressRingProps> = ({
         )}
       </svg>
 
-      {/* Inner Avatar Disc */}
       <div
         className={`absolute inset-0 m-auto flex items-center justify-center rounded-full bg-ui-surface-raised border border-ui-border shadow-2xs transition-transform duration-200 ${
           config.innerBox
@@ -110,7 +106,6 @@ export const StoryProgressRing: React.FC<StoryProgressRingProps> = ({
         {icon}
       </div>
 
-      {/* Checkmark Badge for Complete Story */}
       {isComplete && (
         <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-ui-accent text-ui-accent-contrast flex items-center justify-center shadow-xs text-[8px] sm:text-[9px]">
           <FaCheck size={7} />

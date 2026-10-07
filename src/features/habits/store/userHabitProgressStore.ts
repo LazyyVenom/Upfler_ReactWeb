@@ -5,32 +5,41 @@ import { getApiError } from "@/core/api/errors";
 
 interface UserHabitProgressState {
   user_habits: UserHabitProgress[];
+  loaded: boolean;
   loading: boolean;
   error: string | null;
-  fetchUserHabit: (categoryId?: string) => Promise<void>;
+  fetchUserHabit: () => Promise<void>;
   removeHabit: (templateId: string) => Promise<void>;
   clearUserHabit: () => void;
 }
 
 const emptyUserHabit: UserHabitProgress[] = [];
 
+let requestSeq = 0;
+
 export const useUserHabitDataStore = create<UserHabitProgressState>((set) => ({
   user_habits: emptyUserHabit,
+  loaded: false,
   loading: false,
   error: null,
 
   fetchUserHabit: async () => {
+    const seq = ++requestSeq;
     set({ loading: true, error: null });
     try {
       const res = await api.get(endpoints.habits_me);
+      if (seq !== requestSeq) return;
       set({
-        user_habits: Array.isArray(res.data) ? res.data : [],
+        user_habits: Array.isArray(res.data) ? res.data : emptyUserHabit,
+        loaded: true,
         loading: false,
         error: null,
       });
     } catch (err) {
+      if (seq !== requestSeq) return;
       set({
-        error: getApiError(err, "Failed to load user_habits"),
+        error: getApiError(err, "Failed to load habits"),
+        loaded: true,
         loading: false,
       });
     }
@@ -45,6 +54,13 @@ export const useUserHabitDataStore = create<UserHabitProgressState>((set) => ({
       throw new Error(getApiError(err, "Failed to remove habit"));
     }
   },
-  clearUserHabit: () =>
-    set({ user_habits: emptyUserHabit, loading: false, error: null }),
+  clearUserHabit: () => {
+    requestSeq++;
+    set({
+      user_habits: emptyUserHabit,
+      loaded: false,
+      loading: false,
+      error: null,
+    });
+  },
 }));
