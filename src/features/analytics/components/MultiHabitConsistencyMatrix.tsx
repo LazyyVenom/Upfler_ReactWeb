@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import type { MultiHabitAnalyticsData } from "@/features/analytics/store/multiHabitAnalyticsStore";
 import { FaFire, FaCheck } from "react-icons/fa";
+import { formatAmount } from "@/shared/utils/number";
 
 interface MultiHabitConsistencyMatrixProps {
   data: MultiHabitAnalyticsData;
@@ -205,7 +206,7 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
                 hoveredCell.isCompleted ? "text-ui-text" : "text-ui-accent"
               }`}
             >
-              {hoveredCell.value} / {hoveredCell.target} {hoveredCell.unit}
+              {formatAmount(hoveredCell.value)} / {formatAmount(hoveredCell.target)} {hoveredCell.unit}
             </span>
             <span className="text-[10px] px-1 rounded bg-ui-surface-overlay font-bold">
               {hoveredCell.percentage}%
