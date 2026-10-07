@@ -28,12 +28,14 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
     initialTask?.publishing_type || PublishingType.PRIVATE
   );
   const [loading, setLoading] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const createTask = useTasksStore((s) => s.createTask);
   const updateTask = useTasksStore((s) => s.updateTask);
 
   useEffect(() => {
     if (isOpen) {
+      setSubmitError(null);
       if (initialTask) {
         setTitle(initialTask.title);
         setDueDate(
@@ -54,6 +56,7 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
     setTitle("");
     setDueDate("");
     setPublishingType(PublishingType.PRIVATE);
+    setSubmitError(null);
   };
 
   const handleClose = () => {
@@ -65,24 +68,26 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
     e.preventDefault();
     if (!title.trim() || loading) return;
 
+    const endTime = dueDate ? new Date(`${dueDate}T23:59:59`).toISOString() : null;
     try {
       setLoading(true);
+      setSubmitError(null);
       if (initialTask) {
         await updateTask(initialTask.id, {
           title: title.trim(),
-          end_time: dueDate ? new Date(`${dueDate}T23:59:59`).toISOString() : undefined,
+          end_time: endTime,
           publishing_type: publishingType,
         });
       } else {
         await createTask({
           title: title.trim(),
-          end_time: dueDate ? new Date(`${dueDate}T23:59:59`).toISOString() : undefined,
+          end_time: endTime ?? undefined,
           publishing_type: publishingType,
         });
       }
       handleClose();
-    } catch {
-      // error handled in store
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : "Failed to save task");
     } finally {
       setLoading(false);
     }
@@ -130,7 +135,6 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
             />
           </div>
 
-          {/* Visibility Selector */}
           <div className="flex items-center justify-between gap-2 pt-3 border-t border-ui-border">
             <span className="text-xs font-semibold text-ui-text-heading">
               Visibility
@@ -159,7 +163,10 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
             />
           </div>
 
-          {/* Action Buttons */}
+          {submitError && (
+            <p className="text-xs text-ui-danger">{submitError}</p>
+          )}
+
           <div className="flex items-center gap-2 justify-end pt-2 border-t border-ui-border">
             <Button type="button" variant="outline" size="sm" onClick={handleClose}>
               Cancel

@@ -63,7 +63,7 @@ const YourTodaysTaskChild: React.FC = () => {
       });
       setNewTaskTitle("");
     } catch {
-      // Handled in store
+      return;
     } finally {
       setIsSubmitting(false);
     }
@@ -91,7 +91,6 @@ const YourTodaysTaskChild: React.FC = () => {
         )
       )}
 
-      {/* Inline Quick Add Task */}
       <form onSubmit={handleQuickAdd} className="flex items-center gap-1.5 pt-0.5">
         <input
           type="text"

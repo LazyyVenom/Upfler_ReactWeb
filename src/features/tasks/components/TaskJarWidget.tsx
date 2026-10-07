@@ -12,17 +12,14 @@ const TaskJarWidget: React.FC = () => {
   const tasks = useTasksStore((s) => s.tasks);
   const [showCollectionModal, setShowCollectionModal] = useState(false);
 
-  // Drop animation states
   const [isDropping, setIsDropping] = useState(false);
   const [isJiggling, setIsJiggling] = useState(false);
 
-  // Subtle Collection color change (no movement)
   const [isCollectionHighlighted, setIsCollectionHighlighted] = useState(false);
 
   const completedTasks = tasks.filter((t) => t.completed);
   const totalCompleted = completedTasks.length;
 
-  // Visual state to display 50/50 full jar before the reset
   const [displayTotal, setDisplayTotal] = useState<number>(totalCompleted);
   const [isSealingPause, setIsSealingPause] = useState(false);
 
@@ -49,7 +46,6 @@ const TaskJarWidget: React.FC = () => {
       const tJiggle = setTimeout(() => setIsJiggling(false), 450);
 
       if (newJars > oldJars) {
-        // Step 2: Once drop finishes and user sees full jar, reset to new jar & smoothly highlight collection color
         const tReset = setTimeout(() => {
           setDisplayTotal(totalCompleted);
           setIsSealingPause(false);
@@ -77,7 +73,6 @@ const TaskJarWidget: React.FC = () => {
         clearTimeout(tJiggle);
       };
     } else if (totalCompleted < prev) {
-      // Reset or decreased
       const tResetDec = setTimeout(() => {
         setDisplayTotal(totalCompleted);
       }, 0);
@@ -86,7 +81,6 @@ const TaskJarWidget: React.FC = () => {
     }
   }, [totalCompleted]);
 
-  // Compute completed 50-task jars and active jar state from displayTotal
   const completedJarsCount = Math.floor(displayTotal / JAR_CAPACITY);
   const currentJarNumber = isSealingPause ? completedJarsCount : completedJarsCount + 1;
   const tasksInCurrentJar = isSealingPause ? JAR_CAPACITY : displayTotal % JAR_CAPACITY;
@@ -94,7 +88,6 @@ const TaskJarWidget: React.FC = () => {
 
   return (
     <>
-      {/* Jar Collection Showcase Modal */}
       {showCollectionModal && (
         <Modal
           onClose={() => setShowCollectionModal(false)}
@@ -102,7 +95,6 @@ const TaskJarWidget: React.FC = () => {
           className="max-w-lg w-full text-left"
         >
           <div className="flex flex-col gap-5 text-left">
-            {/* Modal Header */}
             <div className="flex items-center gap-3">
               <div className="p-2.5 rounded-xl bg-ui-accent/10 border border-ui-accent/20 text-ui-accent shrink-0">
                 <FaLayerGroup size={18} />
@@ -117,7 +109,6 @@ const TaskJarWidget: React.FC = () => {
               </div>
             </div>
 
-            {/* Total Stats Banner */}
             <div className="grid grid-cols-2 gap-3">
               <div className="p-3 rounded-xl border border-ui-border bg-ui-surface flex flex-col gap-0.5">
                 <span className="text-[11px] font-medium text-ui-text-muted">Sealed Jars</span>
@@ -133,7 +124,6 @@ const TaskJarWidget: React.FC = () => {
               </div>
             </div>
 
-            {/* Collection Grid */}
             <div className="flex flex-col gap-2.5">
               <h4 className="text-xs font-semibold uppercase tracking-wider text-ui-text-muted">
                 Collected Jars
@@ -156,20 +146,14 @@ const TaskJarWidget: React.FC = () => {
                         key={jarNum}
                         className="p-3.5 rounded-2xl border border-ui-border bg-ui-surface hover:border-ui-accent/40 transition-colors flex flex-col items-center gap-2 text-center shadow-2xs"
                       >
-                        {/* Miniature Wide-Neck Glass Jar (100% Sealed) */}
                         <div className="relative w-16 h-18 flex flex-col items-center justify-end">
-                          {/* Wide Open Top Glass Rim */}
                           <div className="w-14 h-1 border border-ui-border rounded-full bg-ui-surface z-20" />
 
-                          {/* Wide Glass Jar Neck */}
                           <div className="w-11 h-1.5 border-x border-ui-border bg-ui-surface z-20 -mt-0.5" />
 
-                          {/* Minimal Wide Glass Jar Body with Full Liquid Fill */}
                           <div className="relative w-full h-15 rounded-b-xl rounded-t-sm border border-ui-border bg-ui-surface overflow-hidden flex flex-col justify-end p-1 z-10 -mt-0.5 shadow-2xs">
-                            {/* Full Solid Liquid Fill */}
                             <div className="absolute inset-0 bg-ui-accent/20 border-t border-ui-accent/40 pointer-events-none" />
 
-                            {/* Centered Score */}
                             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-10">
                               <span className="text-xs font-bold text-ui-text">
                                 50
@@ -180,11 +164,9 @@ const TaskJarWidget: React.FC = () => {
                             </div>
                           </div>
 
-                          {/* Mini Base Border */}
                           <div className="w-12 h-0.5 bg-ui-border rounded-full -mt-0.5" />
                         </div>
 
-                        {/* Jar Title */}
                         <span className="text-xs font-bold text-ui-text-heading">
                           Jar #{jarNum}
                         </span>
@@ -208,10 +190,8 @@ const TaskJarWidget: React.FC = () => {
         </Modal>
       )}
 
-      {/* Main Task Jar Widget */}
       <RightSideWrapper heading="Task Jar">
         <div className="flex flex-col items-center gap-3 w-full text-center">
-          {/* Active Jar Badge & Shelf Link */}
           <div className="flex items-center justify-between w-full px-1">
             <Badge variant="accent-subtle" size="md">
               Jar #{currentJarNumber} Active
@@ -232,34 +212,27 @@ const TaskJarWidget: React.FC = () => {
             </button>
           </div>
 
-          {/* Minimal Wide-Neck Glass Jar Container */}
           <div
             className={`relative w-28 h-30 flex flex-col items-center justify-end transition-transform my-0.5 ${
               isJiggling ? "animate-jar-jiggle" : ""
             }`}
           >
-            {/* Animated dropping token when a task is completed */}
             {isDropping && (
               <div className="absolute -top-3 z-30 animate-jar-drop pointer-events-none">
                 <div className="w-3.5 h-3.5 rounded-full bg-ui-accent shadow-xs border border-ui-surface" />
               </div>
             )}
 
-            {/* Wide Open Top Glass Rim */}
             <div className="w-24 h-1.5 border-2 border-ui-border rounded-full bg-ui-surface z-20" />
 
-            {/* Wide Glass Jar Neck */}
             <div className="w-20 h-2 border-x-2 border-ui-border bg-ui-surface z-20 -mt-0.5" />
 
-            {/* Flat Minimal Wide Glass Jar Body */}
             <div className="relative w-full h-26 rounded-b-2xl rounded-t-md border-2 border-ui-border bg-ui-surface overflow-hidden flex flex-col justify-end p-2 z-10 -mt-0.5">
-              {/* Flat Solid Fill Level */}
               <div
                 className="absolute bottom-0 inset-x-0 bg-ui-accent/20 border-t border-ui-accent/40 transition-all duration-500 rounded-b-xl pointer-events-none"
                 style={{ height: `${Math.max(jarFillPercent, 6)}%` }}
               />
 
-              {/* Centered Score Display */}
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-10 select-none">
                 <div className="flex items-baseline gap-0.5">
                   <span className="text-base font-bold text-ui-text-heading">
@@ -275,7 +248,6 @@ const TaskJarWidget: React.FC = () => {
               </div>
             </div>
 
-            {/* Jar Base Border */}
             <div className="w-22 h-0.5 bg-ui-border rounded-full -mt-0.5" />
           </div>
         </div>
