@@ -4,6 +4,7 @@ import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import UnderlineTabs, { type TabItem } from "@/shared/components/Tabs/UnderlineTabs";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
 import { useLearningsStore } from "@/features/learnings/store/learningsStore";
+import { getApiError } from "@/core/api/errors";
 import { Button } from "@/shared/components/Button";
 import { Badge } from "@/shared/components/Badge";
 import { FaLightbulb, FaPlus, FaTrash, FaTimes } from "react-icons/fa";
@@ -20,6 +21,7 @@ function LearningsMainSection() {
   const [category, setCategory] = useState("");
   const [isCreating, setIsCreating] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchLearnings();
@@ -28,11 +30,17 @@ function LearningsMainSection() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !takeaway.trim()) return;
-    await addLearning({
-      title: title.trim(),
-      takeaway: takeaway.trim(),
-      category: category.trim() || undefined,
-    });
+    setSubmitError(null);
+    try {
+      await addLearning({
+        title: title.trim(),
+        takeaway: takeaway.trim(),
+        category: category.trim() || undefined,
+      });
+    } catch (err) {
+      setSubmitError(getApiError(err, "Failed to save learning"));
+      return;
+    }
     setTitle("");
     setTakeaway("");
     setCategory("");
@@ -59,7 +67,6 @@ function LearningsMainSection() {
 
   return (
     <div className="w-full flex flex-col gap-4">
-      {/* Page Header */}
       <PageHeader
         title="Learnings"
         actions={
@@ -74,7 +81,6 @@ function LearningsMainSection() {
         }
       />
 
-      {/* Inline Create Form */}
       {isCreating && (
         <form
           onSubmit={handleSubmit}
@@ -108,6 +114,9 @@ function LearningsMainSection() {
             onChange={(e) => setTakeaway(e.target.value)}
             className="px-3.5 py-2 text-xs sm:text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent resize-none leading-relaxed"
           />
+          {submitError && (
+            <span className="text-xs text-ui-danger">{submitError}</span>
+          )}
           <div className="flex justify-end gap-2 pt-1">
             <Button
               type="button"
@@ -124,7 +133,6 @@ function LearningsMainSection() {
         </form>
       )}
 
-      {/* Shared UnderlineTabs for Categories */}
       {categories.length > 0 && (
         <UnderlineTabs<string>
           tabs={categoryTabs}
@@ -134,7 +142,6 @@ function LearningsMainSection() {
         />
       )}
 
-      {/* List of Learnings */}
       {loading && learnings.length === 0 ? (
         <div className="py-12 text-center text-xs text-ui-text-muted">
           Loading learnings...
