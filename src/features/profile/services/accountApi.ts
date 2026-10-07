@@ -79,7 +79,7 @@ export async function putSocialProfiles(
   return res.data;
 }
 
-export interface PasswordChangeTokens {
+interface PasswordChangeTokens {
   access_token?: string;
   refresh_token?: string;
   token_type?: string;

@@ -1,10 +1,6 @@
 import type { Interest } from "@/features/profile/types/userInfo";
 
 function InterestChips({ interests }: { interests: Interest[] }) {
-  if (interests.length === 0)
-    return (
-      <p className="text-sm text-ui-text-muted italic">No interests added.</p>
-    );
   return (
     <div className="flex flex-wrap gap-2">
       {interests.map((interest: Interest) => (

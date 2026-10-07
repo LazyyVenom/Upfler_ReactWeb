@@ -184,7 +184,7 @@ function hashString(str: string): number {
   return Math.abs(hash);
 }
 
-export function createFreePredicate(
+function createFreePredicate(
   manifest: AvatarManifestResponse | null,
 ): (slot: string, slug: string) => boolean {
   return (slot, slug) => {

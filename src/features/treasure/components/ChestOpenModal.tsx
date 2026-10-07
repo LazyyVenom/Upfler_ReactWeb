@@ -125,7 +125,7 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
         </div>
 
         {!isRevealing && (
-          <div className="flex flex-col items-center justify-center flex-1 w-full gap-4 py-4 animate-in fade-in duration-300">
+          <div className="flex flex-col items-center justify-center flex-1 w-full gap-4 py-4">
             <div
               className={`relative cursor-pointer transition-transform duration-300 ${
                 stage === "opening"
@@ -162,7 +162,7 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
         )}
 
         {isRevealing && openingResult && (
-          <div className="flex flex-col items-center justify-between flex-1 w-full gap-2 py-2 animate-in fade-in duration-300">
+          <div className="flex flex-col items-center justify-between flex-1 w-full gap-2 py-2">
             {openingResult.newUnlocks.length > 0 && isAllFlipped && (
               <div className="w-full p-2 rounded-xl bg-ui-success/10 border border-ui-success/25 flex items-center justify-center gap-2 text-xs font-semibold text-ui-success">
                 <IoSparkles size={12} />

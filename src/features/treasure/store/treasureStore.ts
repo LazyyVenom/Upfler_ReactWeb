@@ -50,7 +50,7 @@ function fromCatalog(card: CatalogCardResponse): CollectibleCard {
   };
 }
 
-export function findCard(cards: CollectibleCard[], id: string): CollectibleCard {
+function findCard(cards: CollectibleCard[], id: string): CollectibleCard {
   return (
     cards.find((c) => c.id === id) ?? MASTER_CARD_CATALOG[id] ?? fallbackCard(id)
   );

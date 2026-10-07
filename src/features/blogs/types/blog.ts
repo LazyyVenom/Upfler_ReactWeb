@@ -18,12 +18,6 @@ interface BlogSeo {
   keywords: string[];
 }
 
-export interface TableOfContentItem {
-  id: string;
-  title: string;
-  level: number;
-}
-
 export interface BlogPost {
   id: string;
   slug: string;
@@ -38,5 +32,4 @@ export interface BlogPost {
   readingTimeMinutes: number;
   featured?: boolean;
   seo: BlogSeo;
-  tableOfContents: TableOfContentItem[];
 }
