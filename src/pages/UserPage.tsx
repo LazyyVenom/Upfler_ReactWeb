@@ -8,6 +8,8 @@ import UserPageMainSection from "@/features/profile/components/ProfileMainSectio
 import UserPageRightSection from "@/features/profile/components/ProfileRightSection";
 import { Button } from "@/shared/components/Button";
 import { followUser, unfollowUser } from "@/features/social/services/socialApi";
+import { useToastStore } from "@/shared/store/toastStore";
+import { getApiError } from "@/core/api/errors";
 
 function UserProfile({ username }: { username: string }) {
   const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
@@ -49,7 +51,8 @@ function UserProfile({ username }: { username: string }) {
     );
     try {
       await followUser(username);
-    } catch {
+    } catch (err) {
+      useToastStore.getState().push({ text: getApiError(err, "Could not follow user") });
       setYouFollow(false);
       setUserInfo((prev) =>
         prev ? { ...prev, followers: prev.followers - 1 } : prev,
@@ -64,7 +67,8 @@ function UserProfile({ username }: { username: string }) {
     );
     try {
       await unfollowUser(username);
-    } catch {
+    } catch (err) {
+      useToastStore.getState().push({ text: getApiError(err, "Could not unfollow user") });
       setYouFollow(true);
       setUserInfo((prev) =>
         prev ? { ...prev, followers: prev.followers + 1 } : prev,

@@ -9,6 +9,8 @@ import { useSocialFeedStore } from "../store/socialFeedStore";
 import { UserAvatar } from "@/features/avatar";
 import { FollowButton } from "@/shared/components/Button";
 import { FaSearch, FaUserCheck } from "react-icons/fa";
+import { useToastStore } from "@/shared/store/toastStore";
+import { getApiError } from "@/core/api/errors";
 
 interface SuggestedUser {
   username: string;
@@ -204,7 +206,8 @@ const PeopleWithYourInterestsChild: React.FC = () => {
       }
       const feed = useSocialFeedStore.getState();
       if (feed.filter === "following") void feed.fetchFeed();
-    } catch {
+    } catch (err) {
+      useToastStore.getState().push({ text: getApiError(err, "Could not update follow") });
       setUsers((prev) =>
         prev.map((u) =>
           u.username === username

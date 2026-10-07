@@ -15,6 +15,7 @@ function UserFeed() {
   const setFilter = useSocialFeedStore((s) => s.setFilter);
   const fetchFeed = useSocialFeedStore((s) => s.fetchFeed);
   const loading = useSocialFeedStore((s) => s.loading);
+  const error = useSocialFeedStore((s) => s.error);
   const total = useSocialFeedStore((s) => s.total);
   const loadMore = useSocialFeedStore((s) => s.loadMore);
 
@@ -42,6 +43,13 @@ function UserFeed() {
       {loading && posts.length === 0 ? (
         <div className="w-full py-12 flex flex-col items-center justify-center text-xs text-ui-text-muted">
           Loading social feed...
+        </div>
+      ) : error && posts.length === 0 ? (
+        <div className="w-full rounded-xl border border-dashed border-ui-border/70 bg-ui-surface/40 p-8 flex flex-col items-center gap-2 text-center">
+          <span className="text-xs text-ui-text-muted">{error}</span>
+          <Button size="xs" variant="outline" onClick={() => void fetchFeed()}>
+            Retry
+          </Button>
         </div>
       ) : posts.length > 0 ? (
         <div className="w-full flex flex-col gap-4">

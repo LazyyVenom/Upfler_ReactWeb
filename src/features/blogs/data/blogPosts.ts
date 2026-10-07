@@ -44,15 +44,6 @@ export const BLOG_POSTS: BlogPost[] = [
         "gamified progress platform",
       ],
     },
-    tableOfContents: [
-      { id: "the-problem-with-modern-feeds", title: "The Problem with Modern Feeds", level: 2 },
-      { id: "what-does-upfler-mean", title: "What Does 'UpFler' Actually Mean?", level: 2 },
-      { id: "the-3-core-pillars-of-upfler", title: "The 3 Core Pillars of UpFler", level: 2 },
-      { id: "zero-brainrot-only-progress", title: "1. Zero Brainrot, Only Progress", level: 3 },
-      { id: "gamified-feedback-loops", title: "2. Tight Gamified Feedback Loops", level: 3 },
-      { id: "authentic-social-accountability", title: "3. Authentic Social Accountability", level: 3 },
-      { id: "building-in-the-open", title: "Our Promise to You", level: 2 },
-    ],
     content: `
 Every day, millions of ambitious people wake up wanting to study, code, work out, read, and build a meaningful life. Yet within 10 minutes of picking up their phones, they get sucked into an endless algorithmic scroll of outrage, clickbait, and short-form brainrot.
 
@@ -160,14 +151,6 @@ Welcome to the community. Let's make today count.
         "best habit tracking app",
       ],
     },
-    tableOfContents: [
-      { id: "the-motivation-trap", title: "The Motivation Trap vs. System Design", level: 2 },
-      { id: "the-4-stage-habit-loop", title: "The 4-Stage Habit Loop", level: 2 },
-      { id: "habit-stacking-magic", title: "Habit Stacking: Piggybacking on Existing Routines", level: 2 },
-      { id: "the-friction-principle", title: "The 20-Second Friction Rule", level: 2 },
-      { id: "tracking-and-momentum", title: "The Power of Visual Habit Tracking", level: 2 },
-      { id: "actionable-checklist", title: "Your 5-Step Action Plan", level: 2 },
-    ],
     content: `
 Building long-term habits is rarely about willpower. If your strategy depends on waking up tomorrow feeling 100% inspired and motivated, you're setting yourself up for failure. Motivation is a fickle biological state, but **systems are repeatable machines**.
 
@@ -301,15 +284,6 @@ Start small, build unbreakable momentum, and let compounding do the heavy liftin
         "best gamified habit app",
       ],
     },
-    tableOfContents: [
-      { id: "why-games-are-addictive", title: "Why Video Games Hook Us (And Life Doesn't)", level: 2 },
-      { id: "the-mechanics-of-life-gamification", title: "The 4 Core RPG Mechanics for Productivity", level: 2 },
-      { id: "experience-points-and-levels", title: "1. XP & Leveling: Concrete Proof of Growth", level: 3 },
-      { id: "daily-quests-and-side-missions", title: "2. Daily Quests: Clear Scope of Victory", level: 3 },
-      { id: "streaks-and-combo-multipliers", title: "3. Streaks: The Power of Combo Multipliers", level: 3 },
-      { id: "boss-battles-and-milestones", title: "4. Boss Fights: Tackling Overwhelming Projects", level: 3 },
-      { id: "building-your-character-sheet", title: "UpFler's Approach: Living the Game", level: 2 },
-    ],
     content: `
 Have you ever wondered why you can effortlessly spend 4 hours grinding in an RPG to level up a virtual character, but struggle to spend 30 minutes reading or exercising in real life?
 
@@ -399,13 +373,6 @@ We built UpFler because traditional productivity apps felt like sterile spreadsh
         "best streak app 2026",
       ],
     },
-    tableOfContents: [
-      { id: "the-seinfeld-strategy", title: "The Seinfeld Strategy: Don't Break the Chain", level: 2 },
-      { id: "loss-aversion-and-endowment", title: "Loss Aversion: The Brain's Hidden Multiplier", level: 2 },
-      { id: "identity-transformation", title: "From Behavior to Identity", level: 2 },
-      { id: "the-streak-breaker-trap", title: "The 'What-the-Hell' Effect & Recovery", level: 2 },
-      { id: "the-never-miss-twice-rule", title: "The 'Never Miss Twice' Golden Rule", level: 2 },
-    ],
     content: `
 Legendary comedian Jerry Seinfeld was once asked how he managed to write top-tier material year after year. His secret wasn't waiting for inspiration—it was a simple wall calendar and a marker.
 
@@ -504,14 +471,6 @@ If you are exhausted, scale the habit down to a micro-version (do 1 pushup, read
         "UpFler focus tracker",
       ],
     },
-    tableOfContents: [
-      { id: "the-modern-attention-crisis", title: "The Modern Attention Crisis", level: 2 },
-      { id: "what-dopamine-actually-does", title: "Dopamine 101: The Molecule of Anticipation", level: 2 },
-      { id: "the-dopamine-baseline-crash", title: "The Dopamine Baseline & The Tolerance Trap", level: 2 },
-      { id: "the-3-tier-detox-protocol", title: "The 3-Tier Sustainable Detox Protocol", level: 2 },
-      { id: "low-dopamine-morning-routine", title: "The Golden Rule: Protect the First 60 Minutes", level: 2 },
-      { id: "replacing-cheap-dopamine", title: "Replacing Cheap Dopamine with Real Highs", level: 2 },
-    ],
     content: `
 We live in a hyper-stimulating environment. With short-form feeds and endless notifications firing constantly, our attention spans have been fragmented.
 

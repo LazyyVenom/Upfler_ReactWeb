@@ -11,13 +11,6 @@ const PLATFORM_MAP: Record<string, { icon: IconType; label: string }> = {
 };
 
 function SocialProfiles({ profiles }: { profiles: SocialProfile[] }) {
-  if (profiles.length === 0)
-    return (
-      <p className="text-sm text-ui-text-muted italic">
-        No social profiles linked.
-      </p>
-    );
-
   return (
     <div className="flex flex-wrap gap-2.5">
       {profiles.map((profile: SocialProfile) => {

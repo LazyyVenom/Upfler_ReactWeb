@@ -1,21 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { FaListUl } from "react-icons/fa";
-import type { TableOfContentItem } from "../../types/blog";
 
-interface BlogTableOfContentsProps {
-  items?: TableOfContentItem[];
-}
-
-function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .trim();
-}
-
-export const BlogTableOfContents: React.FC<BlogTableOfContentsProps> = ({ items = [] }) => {
+export const BlogTableOfContents: React.FC = () => {
   const [activeId, setActiveId] = useState<string>("");
   const [tocList, setTocList] = useState<{ id: string; title: string; level: number }[]>([]);
 
@@ -35,14 +21,6 @@ export const BlogTableOfContents: React.FC<BlogTableOfContentsProps> = ({ items 
         if (generated.length > 0) {
           setActiveId(generated[0].id);
         }
-      } else if (items.length > 0) {
-        setTocList(
-          items.map((it) => ({
-            id: slugify(it.title),
-            title: it.title,
-            level: it.level,
-          }))
-        );
       }
     });
 
@@ -73,7 +51,7 @@ export const BlogTableOfContents: React.FC<BlogTableOfContentsProps> = ({ items 
       cancelAnimationFrame(frameId);
       window.removeEventListener("scroll", handleScroll);
     };
-  }, [items]);
+  }, []);
 
   if (tocList.length === 0) return null;
 

@@ -318,6 +318,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
               type="text"
               placeholder="Headline / Title (optional)"
               value={title}
+              maxLength={200}
               onChange={(e) => setTitle(e.target.value)}
               className="w-full px-3.5 py-2 text-sm bg-ui-surface-raised border border-ui-border rounded-xl text-ui-text font-semibold placeholder:font-normal focus:outline-hidden focus:border-ui-accent transition-colors"
             />
@@ -548,6 +549,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                         type="text"
                         placeholder="Learning Title / Topic"
                         value={newLearningTitle}
+                        maxLength={200}
                         onChange={(e) => setNewLearningTitle(e.target.value)}
                         className="px-3.5 py-2 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent"
                       />
@@ -555,6 +557,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                         type="text"
                         placeholder="Category (e.g. System Design, Fitness)"
                         value={newLearningCategory}
+                        maxLength={100}
                         onChange={(e) => setNewLearningCategory(e.target.value)}
                         className="px-3.5 py-2 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent"
                       />
@@ -563,6 +566,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                       rows={2}
                       placeholder="Key Takeaway or Principle..."
                       value={newLearningTakeaway}
+                      maxLength={5000}
                       onChange={(e) => setNewLearningTakeaway(e.target.value)}
                       className="px-3.5 py-2 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent resize-none leading-relaxed"
                     />

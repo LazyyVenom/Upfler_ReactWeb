@@ -66,6 +66,100 @@ function hasLockedCardItems(manifest: AvatarManifestResponse): boolean {
   );
 }
 
+const SKIN_TONES: readonly SkinTone[] = ["peach", "light", "tan", "warmBrown", "deepBronze"];
+const EYE_COLORS: readonly EyeColor[] = ["dark", "darkBrown", "oceanBlue", "amber", "emerald", "crimson"];
+const HAIR_COLORS: readonly HairColor[] = ["black", "brown", "golden", "fireRed", "silver", "emerald"];
+const HEADWEAR_COLORS: readonly HeadwearColor[] = ["red", "blue", "black", "white", "gold"];
+const GLASSES_COLORS: readonly GlassesColor[] = ["black", "silver", "gold", "neon"];
+
+type LabeledOption<T extends string> = { id: T; label: string };
+
+const HEAD_SHAPE_OPTIONS: readonly LabeledOption<HeadShape>[] = [
+  { id: "classic", label: "Classic" },
+  { id: "round", label: "Round" },
+  { id: "square", label: "Square" },
+];
+
+const ACCESSORY_OPTIONS: readonly LabeledOption<FaceAccessory>[] = [
+  { id: "none", label: "None" },
+  { id: "blush", label: "Blush" },
+  { id: "earring", label: "Earring" },
+];
+
+const HAIR_STYLE_OPTIONS: readonly LabeledOption<HairStyle>[] = [
+  { id: "trainer", label: "Classic" },
+  { id: "spiky", label: "Spiky" },
+  { id: "curly", label: "Curls" },
+  { id: "sidePart", label: "Side Part" },
+  { id: "messy", label: "Tousled" },
+  { id: "buzz", label: "Buzz" },
+];
+
+const FACIAL_HAIR_OPTIONS: readonly LabeledOption<FacialHair>[] = [
+  { id: "none", label: "Clean" },
+  { id: "shaved", label: "Shaved" },
+  { id: "stubble", label: "Stubble" },
+  { id: "mustache", label: "Mustache" },
+  { id: "lightBeard", label: "Light Beard" },
+  { id: "beard", label: "Full Beard" },
+];
+
+const HEADWEAR_OPTIONS: readonly LabeledOption<Headwear>[] = [
+  { id: "none", label: "None" },
+  { id: "trainerCap", label: "Cap" },
+  { id: "headphones", label: "Headset" },
+  { id: "beanie", label: "Beanie" },
+  { id: "bandana", label: "Bandana" },
+];
+
+const GLASSES_OPTIONS: readonly LabeledOption<Glasses>[] = [
+  { id: "none", label: "None" },
+  { id: "pixelShades", label: "Shades" },
+  { id: "retroRound", label: "Round" },
+  { id: "vrVisor", label: "Visor" },
+];
+
+const BACKGROUND_OPTIONS: readonly LabeledOption<BackgroundPattern>[] = [
+  { id: "ocean", label: "Ocean" },
+  { id: "emerald", label: "Emerald" },
+  { id: "sunset", label: "Sunset" },
+  { id: "purple", label: "Purple" },
+  { id: "dark", label: "Midnight" },
+  { id: "slate", label: "Slate" },
+  { id: "none", label: "None" },
+];
+
+const AURA_OPTIONS: readonly LabeledOption<AuraEffect>[] = [
+  { id: "none", label: "None" },
+  { id: "sparkles", label: "Sparkles" },
+];
+
+function slotOptions<T extends string>(
+  manifest: AvatarManifestResponse | null,
+  slot: string,
+  all: readonly T[],
+  current: T,
+): T[] {
+  const items = manifest?.items_by_slot[slot];
+  if (!items) return [...all];
+  return all.filter((id) => id === current || items.some((i) => i.slug === id));
+}
+
+function labeledSlotOptions<T extends string>(
+  manifest: AvatarManifestResponse | null,
+  slot: string,
+  all: readonly LabeledOption<T>[],
+  current: T,
+): LabeledOption<T>[] {
+  const ids = slotOptions(
+    manifest,
+    slot,
+    all.map((o) => o.id),
+    current,
+  );
+  return all.filter((o) => ids.includes(o.id));
+}
+
 interface AvatarStudioModalProps {
   initialConfig: PixelAvatarConfig;
   isOpen: boolean;
@@ -196,8 +290,8 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
       badge = `${cardCount}/${required}`;
       desc = `Collect ${required} cards from Treasure Chests to unlock (${cardCount}/${required} collected).`;
     } else if (item.tier === "PREMIUM") {
-      badge = "PRO";
-      desc = "Requires active Upfler PRO Membership.";
+      badge = "Staff";
+      desc = "Reserved for staff accounts.";
     } else if (item.tier === "LEVEL") {
       badge = `Lvl ${item.required_value}`;
       desc = `Unlocks when you reach Level ${item.required_value}.`;
@@ -308,47 +402,24 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
     setTimeout(() => setCopiedNotification(false), 2000);
   };
 
-  const curatedSkinTones: SkinTone[] = ["peach", "tan", "warmBrown", "deepBronze"];
-  const skinTonesToShow: SkinTone[] = [
-    ...curatedSkinTones,
-    ...(!curatedSkinTones.includes(config.skinTone) ? [config.skinTone] : []),
-  ];
+  const skinTonesToShow = slotOptions(manifest, "skinTone", SKIN_TONES, config.skinTone);
+  const eyeColorsToShow = slotOptions(manifest, "eyeColor", EYE_COLORS, config.eyeColor);
+  const hairColorsToShow = slotOptions(manifest, "hairColor", HAIR_COLORS, config.hairColor);
+  const headwearColorsToShow = slotOptions(
+    manifest,
+    "headwearColor",
+    HEADWEAR_COLORS,
+    config.headwearColor,
+  );
+  const glassesColorsToShow = slotOptions(
+    manifest,
+    "glassesColor",
+    GLASSES_COLORS,
+    config.glassesColor,
+  );
+  const headShapeOptions = labeledSlotOptions(manifest, "headShape", HEAD_SHAPE_OPTIONS, config.headShape);
 
-  const curatedEyeColors: EyeColor[] = ["dark", "oceanBlue", "emerald", "amber", "crimson"];
-  const eyeColorsToShow: EyeColor[] = [
-    ...curatedEyeColors,
-    ...(!curatedEyeColors.includes(config.eyeColor) ? [config.eyeColor] : []),
-  ];
-
-  const curatedHairColors: HairColor[] = ["black", "brown", "golden", "fireRed", "silver", "emerald"];
-  const hairColorsToShow: HairColor[] = [
-    ...curatedHairColors,
-    ...(!curatedHairColors.includes(config.hairColor) ? [config.hairColor] : []),
-  ];
-
-  const curatedHeadwearColors: HeadwearColor[] = ["red", "blue", "black", "white", "gold"];
-  const headwearColorsToShow: HeadwearColor[] = [
-    ...curatedHeadwearColors,
-    ...(!curatedHeadwearColors.includes(config.headwearColor) ? [config.headwearColor] : []),
-  ];
-
-  const curatedGlassesColors: GlassesColor[] = ["black", "neon", "gold"];
-  const glassesColorsToShow: GlassesColor[] = [
-    ...curatedGlassesColors,
-    ...(!curatedGlassesColors.includes(config.glassesColor) ? [config.glassesColor] : []),
-  ];
-
-  const headShapeOptions: { id: HeadShape; label: string }[] = [
-    { id: "classic", label: "Classic" },
-    { id: "round", label: "Round" },
-    ...(config.headShape === "square" ? [{ id: "square" as HeadShape, label: "Square" }] : []),
-  ];
-
-  const accessoryOptions: { id: FaceAccessory; label: string }[] = [
-    { id: "none", label: "None" },
-    { id: "blush", label: "Blush" },
-    { id: "earring", label: "Earring" },
-  ];
+  const accessoryOptions = labeledSlotOptions(manifest, "accessory", ACCESSORY_OPTIONS, config.accessory);
 
   const expressionOptions = [
     {
@@ -395,53 +466,22 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
     expressionOptions.find((opt) => opt.eyes === config.eyes)?.id ||
     "confident";
 
-  const hairOptions: { id: HairStyle; label: string }[] = [
-    { id: "trainer", label: "Classic" },
-    { id: "spiky", label: "Spiky" },
-    { id: "curly", label: "Curls" },
-    { id: "sidePart", label: "Side Part" },
-    ...(config.hairStyle === "messy" ? [{ id: "messy" as HairStyle, label: "Tousled" }] : []),
-    ...(config.hairStyle === "buzz" ? [{ id: "buzz" as HairStyle, label: "Buzz" }] : []),
-  ];
-
-  const facialHairOptions: { id: FacialHair; label: string }[] = [
-    { id: "none", label: "Clean" },
-    { id: "shaved", label: "Shaved" },
-    { id: "mustache", label: "Mustache" },
-    { id: "lightBeard", label: "Light Beard" },
-    { id: "beard", label: "Full Beard" },
-    ...(config.facialHair === "stubble" ? [{ id: "stubble" as FacialHair, label: "Stubble" }] : []),
-  ];
-
-  const headwearOptions: { id: Headwear; label: string }[] = [
-    { id: "none", label: "None" },
-    { id: "trainerCap", label: "Cap" },
-    { id: "headphones", label: "Headset" },
-    { id: "beanie", label: "Beanie" },
-    ...(config.headwear === "bandana" ? [{ id: "bandana" as Headwear, label: "Bandana" }] : []),
-  ];
-
-  const glassesOptions: { id: Glasses; label: string }[] = [
-    { id: "none", label: "None" },
-    { id: "pixelShades", label: "Shades" },
-    { id: "vrVisor", label: "Visor" },
-    ...(config.glasses === "retroRound" ? [{ id: "retroRound" as Glasses, label: "Round" }] : []),
-  ];
-
-  const backgroundOptions: { id: BackgroundPattern; label: string }[] = [
-    { id: "ocean", label: "Ocean" },
-    { id: "emerald", label: "Emerald" },
-    { id: "sunset", label: "Sunset" },
-    { id: "dark", label: "Midnight" },
-    { id: "none", label: "None" },
-    ...(config.background === "purple" ? [{ id: "purple" as BackgroundPattern, label: "Purple" }] : []),
-    ...(config.background === "slate" ? [{ id: "slate" as BackgroundPattern, label: "Slate" }] : []),
-  ];
-
-  const auraOptions: { id: AuraEffect; label: string }[] = [
-    { id: "none", label: "None" },
-    { id: "sparkles", label: "Sparkles" },
-  ];
+  const hairOptions = labeledSlotOptions(manifest, "hairStyle", HAIR_STYLE_OPTIONS, config.hairStyle);
+  const facialHairOptions = labeledSlotOptions(
+    manifest,
+    "facialHair",
+    FACIAL_HAIR_OPTIONS,
+    config.facialHair,
+  );
+  const headwearOptions = labeledSlotOptions(manifest, "headwear", HEADWEAR_OPTIONS, config.headwear);
+  const glassesOptions = labeledSlotOptions(manifest, "glasses", GLASSES_OPTIONS, config.glasses);
+  const backgroundOptions = labeledSlotOptions(
+    manifest,
+    "background",
+    BACKGROUND_OPTIONS,
+    config.background,
+  );
+  const auraOptions = labeledSlotOptions(manifest, "aura", AURA_OPTIONS, config.aura);
 
   const curatedShirtColors: ShirtColor[] = ["navy", "crimson", "charcoal", "emerald", "amber", "white"];
   const shirtColorsToShow: ShirtColor[] = [
@@ -514,7 +554,7 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
         </div>
 
         {lockNotice && (
-          <div className="px-5 py-2 bg-ui-warning/10 border-b border-ui-warning/20 text-ui-warning text-xs flex items-center justify-between gap-2 animate-fadeIn shrink-0">
+          <div className="px-5 py-2 bg-ui-warning/10 border-b border-ui-warning/20 text-ui-warning text-xs flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2 min-w-0">
               <FaExclamationCircle className="shrink-0 text-ui-warning" />
               <span className="font-medium truncate">{lockNotice}</span>

@@ -25,13 +25,6 @@ function UserGoals({
   goals: UserGoal[];
   is_owner: boolean;
 }) {
-  if (goals.length === 0)
-    return (
-      <p className="text-sm text-ui-text-muted italic py-2">
-        No active goals declared yet.
-      </p>
-    );
-
   return (
     <div className="flex flex-col gap-2">
       {goals.map((goal) => (
