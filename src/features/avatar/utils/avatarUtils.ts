@@ -230,6 +230,7 @@ export function getDeterministicAvatarConfig(
     "none",
     "none",
     "shaved",
+    "stubble",
     "mustache",
     "lightBeard",
     "beard",
@@ -243,7 +244,7 @@ export function getDeterministicAvatarConfig(
   ];
   const headwearColors: HeadwearColor[] = ["red", "blue", "black", "white", "gold"];
   const glassesList: Glasses[] = ["none", "none", "pixelShades", "vrVisor"];
-  const glassesColors: GlassesColor[] = ["black", "neon", "gold"];
+  const glassesColors: GlassesColor[] = ["black", "neon", "gold", "silver"];
   const accessories: FaceAccessory[] = [
     "none",
     "none",
