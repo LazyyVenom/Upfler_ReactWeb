@@ -33,6 +33,7 @@ export const PetsMainSection: React.FC = () => {
   const treatsCount = usePetStore((s) => s.treatsCount);
   const setPrimaryPet = usePetStore((s) => s.setPrimaryPet);
   const error = usePetStore((s) => s.error);
+  const loading = usePetStore((s) => s.loading);
   const fetchPets = usePetStore((s) => s.fetchPets);
   const species = usePetStore((s) => s.species);
   const fetchSpecies = usePetStore((s) => s.fetchSpecies);
@@ -53,9 +54,9 @@ export const PetsMainSection: React.FC = () => {
     return (
       <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
         <span className="text-xs text-ui-text-muted">
-          {error ?? "Loading companions"}
+          {loading ? "Loading companions" : (error ?? "No companions yet")}
         </span>
-        {error && (
+        {!loading && (
           <button
             type="button"
             onClick={() => void fetchPets()}
