@@ -11,7 +11,6 @@ import CustomUnitsPicker from "@/features/analytics/components/CustomUnitsPicker
 import { FaCheck } from "react-icons/fa";
 
 interface CustomProgressModalProps {
-  isOpen: boolean;
   onClose: () => void;
   editItem?: CustomProgressItem | null;
 }
@@ -25,7 +24,6 @@ const THEME_KEYS: ColorThemeKey[] = [
 ];
 
 export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
-  isOpen,
   onClose,
   editItem,
 }) => {
@@ -54,8 +52,6 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
   useEffect(() => {
     clearError();
   }, [clearError]);
-
-  if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -131,7 +127,7 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4 text-left">
         <div>
-          <h2 className="text-base font-bold text-ui-text-heading">
+          <h2 className="text-base font-bold text-ui-text">
             {editItem ? "Edit Progress Tracker" : "Create Custom Progress"}
           </h2>
           <p className="text-xs text-ui-text-muted mt-0.5">

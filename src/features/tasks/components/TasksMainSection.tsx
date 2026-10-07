@@ -203,7 +203,7 @@ export const TasksMainSection: React.FC = () => {
               </button>
 
               {isDueDropdownOpen && (
-                <div className="absolute right-0 top-full mt-2 z-50 w-44 rounded-xl border border-ui-border bg-ui-surface-raised shadow-xl p-1.5 flex flex-col gap-1 backdrop-blur-md animate-fadeIn">
+                <div className="absolute right-0 top-full mt-2 z-50 w-44 rounded-xl border border-ui-border bg-ui-surface-raised shadow-xl p-1.5 flex flex-col gap-1 backdrop-blur-md">
                   <span className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-ui-text-muted border-b border-ui-border/60">
                     Quick Due Date
                   </span>
@@ -286,7 +286,7 @@ export const TasksMainSection: React.FC = () => {
               <button
                 type="submit"
                 disabled={isQuickAdding}
-                className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-ui-accent hover:opacity-90 text-ui-accent-contrast text-xs font-bold transition-all shadow-xs active:scale-95 disabled:opacity-50 cursor-pointer animate-fadeIn shrink-0"
+                className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-ui-accent hover:opacity-90 text-ui-accent-contrast text-xs font-bold transition-all shadow-xs active:scale-95 disabled:opacity-50 cursor-pointer shrink-0"
               >
                 <FaPlus size={10} />
                 <span>Add</span>
@@ -323,7 +323,7 @@ export const TasksMainSection: React.FC = () => {
         </div>
       )}
 
-      {!loading && filteredTasks.length > 0 ? (
+      {filteredTasks.length > 0 ? (
         <div className="flex flex-col gap-2">
           {filteredTasks.map((task) => (
             <TaskItem
@@ -335,8 +335,8 @@ export const TasksMainSection: React.FC = () => {
           ))}
         </div>
       ) : (
-        !loading && (
-          <div className="w-full rounded-2xl border border-ui-border bg-ui-surface-raised p-10 flex flex-col items-center justify-center text-center gap-3 shadow-2xs animate-fadeIn">
+        !error && !(loading && tasks.length === 0) && (
+          <div className="w-full rounded-2xl border border-ui-border bg-ui-surface-raised p-10 flex flex-col items-center justify-center text-center gap-3 shadow-2xs">
             <div className="w-12 h-12 rounded-2xl bg-ui-surface border border-ui-border flex items-center justify-center text-xl text-ui-text-muted">
               {activeTab === "COMPLETED" ? (
                 <FaCheckCircle className="text-ui-success" />
@@ -347,7 +347,7 @@ export const TasksMainSection: React.FC = () => {
               )}
             </div>
             <div className="flex flex-col gap-1 max-w-sm">
-              <h3 className="text-sm font-semibold text-ui-text-heading">
+              <h3 className="text-sm font-semibold text-ui-text">
                 {activeTab === "COMPLETED"
                   ? "No completed tasks"
                   : activeTab === "TODAY"

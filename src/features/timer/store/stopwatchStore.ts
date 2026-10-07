@@ -9,6 +9,7 @@ interface PersistedStopwatch {
   elapsedMs: number;
   isRunning: boolean;
   startTime: number | null;
+  pausedAt: number | null;
   selectedHabitId: string | null;
   clientSessionId: string | null;
 }
@@ -36,6 +37,7 @@ const cleared = {
   elapsedSeconds: 0,
   isRunning: false,
   startTime: null,
+  pausedAt: null,
   clientSessionId: null,
 };
 
@@ -80,6 +82,7 @@ function takeSession(get: () => StopwatchState) {
   const elapsedSeconds = Math.floor(currentElapsedMs(state) / 1000);
   return {
     elapsedSeconds,
+    endedAt: state.isRunning ? Date.now() : (state.pausedAt ?? Date.now()),
     selectedHabitId: state.selectedHabitId,
     clientSessionId: state.clientSessionId,
   };
@@ -87,11 +90,11 @@ function takeSession(get: () => StopwatchState) {
 
 function recordStopwatch(
   elapsedSeconds: number,
+  endedAt: number,
   templateId: string | null,
   clientSessionId: string,
   logToHabit: boolean,
 ) {
-  const endedAt = Date.now();
   return useFocusSessionsStore.getState().recordSession({
     kind: "STOPWATCH",
     mode: "FOCUS",
@@ -115,6 +118,7 @@ export const useStopwatchStore = create<StopwatchState>((set, get) => ({
     set({
       isRunning: true,
       startTime: Date.now() - elapsedMs,
+      pausedAt: null,
       clientSessionId: clientSessionId ?? crypto.randomUUID(),
     });
   },
@@ -126,16 +130,17 @@ export const useStopwatchStore = create<StopwatchState>((set, get) => ({
     set({
       isRunning: false,
       startTime: null,
+      pausedAt: Date.now(),
       elapsedMs,
       elapsedSeconds: Math.floor(elapsedMs / 1000),
     });
   },
 
   reset: () => {
-    const { elapsedSeconds, selectedHabitId, clientSessionId } = takeSession(get);
+    const { elapsedSeconds, endedAt, selectedHabitId, clientSessionId } = takeSession(get);
     set({ ...cleared });
     if (elapsedSeconds >= MIN_RECORD_SECONDS && clientSessionId) {
-      void recordStopwatch(elapsedSeconds, selectedHabitId, clientSessionId, false);
+      void recordStopwatch(elapsedSeconds, endedAt, selectedHabitId, clientSessionId, false);
     }
   },
 
@@ -151,11 +156,12 @@ export const useStopwatchStore = create<StopwatchState>((set, get) => ({
   },
 
   logAndReset: async () => {
-    const { elapsedSeconds, selectedHabitId, clientSessionId } = takeSession(get);
+    const { elapsedSeconds, endedAt, selectedHabitId, clientSessionId } = takeSession(get);
     set({ ...cleared });
     if (elapsedSeconds < MIN_RECORD_SECONDS || !clientSessionId) return;
     const res = await recordStopwatch(
       elapsedSeconds,
+      endedAt,
       selectedHabitId,
       clientSessionId,
       !!selectedHabitId,
@@ -188,6 +194,7 @@ useStopwatchStore.subscribe((state, prev) => {
   if (
     state.isRunning === prev.isRunning &&
     state.elapsedMs === prev.elapsedMs &&
+    state.pausedAt === prev.pausedAt &&
     state.clientSessionId === prev.clientSessionId &&
     state.selectedHabitId === prev.selectedHabitId
   ) {
@@ -202,6 +209,7 @@ useStopwatchStore.subscribe((state, prev) => {
       elapsedMs: state.elapsedMs,
       isRunning: state.isRunning,
       startTime: state.startTime,
+      pausedAt: state.pausedAt,
       selectedHabitId: state.selectedHabitId,
       clientSessionId: state.clientSessionId,
     };

@@ -47,6 +47,7 @@ const TaskJarWidget: React.FC = () => {
           setDisplayTotal(oldJars * JAR_CAPACITY + JAR_CAPACITY);
           setIsSealingPause(true);
         } else {
+          setIsSealingPause(false);
           setDisplayTotal(totalCompleted);
         }
       }, 0);
@@ -83,6 +84,7 @@ const TaskJarWidget: React.FC = () => {
       };
     } else if (totalCompleted < prev) {
       const tResetDec = setTimeout(() => {
+        setIsSealingPause(false);
         setDisplayTotal(totalCompleted);
       }, 0);
       prevTotalRef.current = totalCompleted;
@@ -109,11 +111,11 @@ const TaskJarWidget: React.FC = () => {
                 <FaLayerGroup size={18} />
               </div>
               <div>
-                <h3 className="text-base font-bold text-ui-text-heading">
+                <h3 className="text-base font-bold text-ui-text">
                   Jar Collection
                 </h3>
                 <p className="text-xs text-ui-text-muted">
-                  Every 50 completed tasks seals a new jar into your collection.
+                  Every {JAR_CAPACITY} completed tasks seals a new jar into your collection.
                 </p>
               </div>
             </div>
@@ -142,7 +144,7 @@ const TaskJarWidget: React.FC = () => {
                 <div className="p-8 rounded-2xl border border-dashed border-ui-border bg-ui-surface-inset text-center flex flex-col items-center gap-2">
                   <FaArchive className="text-ui-text-muted text-2xl" />
                   <p className="text-xs text-ui-text-muted max-w-xs">
-                    Your collection is waiting for its first sealed jar! Complete 50 tasks to seal Jar #1.
+                    Your collection is waiting for its first sealed jar! Complete {JAR_CAPACITY} tasks to seal Jar #1.
                   </p>
                 </div>
               ) : (
@@ -165,10 +167,10 @@ const TaskJarWidget: React.FC = () => {
 
                             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-10">
                               <span className="text-xs font-bold text-ui-text">
-                                50
+                                {JAR_CAPACITY}
                               </span>
                               <span className="text-[8px] font-semibold text-ui-text-muted">
-                                /50
+                                /{JAR_CAPACITY}
                               </span>
                             </div>
                           </div>
@@ -176,7 +178,7 @@ const TaskJarWidget: React.FC = () => {
                           <div className="w-12 h-0.5 bg-ui-border rounded-full -mt-0.5" />
                         </div>
 
-                        <span className="text-xs font-bold text-ui-text-heading">
+                        <span className="text-xs font-bold text-ui-text">
                           Jar #{jarNum}
                         </span>
                       </div>
@@ -244,7 +246,7 @@ const TaskJarWidget: React.FC = () => {
 
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-10 select-none">
                 <div className="flex items-baseline gap-0.5">
-                  <span className="text-base font-bold text-ui-text-heading">
+                  <span className="text-base font-bold text-ui-text">
                     {tasksInCurrentJar}
                   </span>
                   <span className="text-[11px] font-semibold text-ui-text-muted">

@@ -72,7 +72,7 @@ function XpSummaryWidgetChild() {
           <FaStar className="text-ui-accent text-sm" />
         </div>
         <div className="flex flex-col min-w-0">
-          <span className="text-xs font-bold text-ui-text-heading truncate">
+          <span className="text-xs font-bold text-ui-text truncate">
             {level_name || tier}
           </span>
           <span className="text-[11px] text-ui-text-muted">

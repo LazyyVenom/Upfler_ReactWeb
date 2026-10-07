@@ -157,13 +157,13 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
       }
     });
 
-    const maxValue = Math.max(1, ...allDays.map((d) => d.value));
+    const maxValue = Math.max(0, ...allDays.map((d) => d.value));
     const completionRate =
       totalDaysInRange > 0 ? Math.round((completedDays / totalDaysInRange) * 100) : 0;
     const activeAverage =
-      completedDays > 0 ? Math.round(totalSum / completedDays) : 0;
+      completedDays > 0 ? totalSum / completedDays : 0;
     const overallAverage =
-      totalDaysInRange > 0 ? Math.round(totalSum / totalDaysInRange) : 0;
+      totalDaysInRange > 0 ? totalSum / totalDaysInRange : 0;
 
     const startYear = startDate.getFullYear();
     const endYear = endDate.getFullYear();
@@ -193,7 +193,7 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
     <div className="w-full flex flex-col gap-2.5">
       <div className="flex items-center justify-between flex-wrap gap-2 pb-1 border-b border-ui-border">
         <div className="flex items-center gap-2">
-          <span className="text-sm sm:text-base font-bold text-ui-text-heading">
+          <span className="text-sm sm:text-base font-bold text-ui-text">
             {yearLabel}
           </span>
           <span className="text-[11px] px-2 py-0.5 rounded-md bg-ui-accent/10 text-ui-accent font-semibold border border-ui-accent/20">
@@ -211,7 +211,7 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
               </strong>
             </span>
           )}
-          {maxValue > 1 && (
+          {maxValue > 0 && (
             <span className="flex items-center gap-1 text-[11px]">
               <FaTrophy className="text-ui-accent" />
               <span>Peak day:</span>
@@ -379,7 +379,7 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
             transform: "translate(-50%, -100%)",
           }}
         >
-          <div className="font-semibold text-ui-text-heading text-[11px]">
+          <div className="font-semibold text-ui-text text-[11px]">
             {tooltip.formattedDate}
           </div>
           <div className="text-ui-text-muted text-[11px] flex items-center gap-1">

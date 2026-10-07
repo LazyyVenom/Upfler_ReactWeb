@@ -59,7 +59,7 @@ function getIntensityStyle(level: 0 | 1 | 2 | 3 | 4, skipped = false) {
         stroke: "color-mix(in srgb, var(--ui-accent) 85%, transparent)",
         strokeWidth: 1,
         bgClass: "bg-ui-accent/40 border-ui-accent/65 hover:bg-ui-accent/50 hover:border-ui-accent",
-        textClass: "text-ui-text-heading font-bold",
+        textClass: "text-ui-text font-bold",
       };
     case 4:
       return {
@@ -67,7 +67,7 @@ function getIntensityStyle(level: 0 | 1 | 2 | 3 | 4, skipped = false) {
         stroke: "var(--ui-accent)",
         strokeWidth: 1,
         bgClass: "bg-ui-accent/60 border-ui-accent hover:bg-ui-accent/70",
-        textClass: "text-ui-text-heading font-bold",
+        textClass: "text-ui-text font-bold",
       };
   }
 }
@@ -106,7 +106,9 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
     }> = [];
 
     let totalSum = 0;
+    let activeCount = 0;
     let completedCount = 0;
+    let elapsedCount = 0;
 
     for (let day = 1; day <= daysInMonth; day++) {
       const monthPadded = String(month + 1).padStart(2, "0");
@@ -114,13 +116,15 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
       const dateKey = `${year}-${monthPadded}-${dayPadded}`;
       const dayStat = stats.days[dateKey];
       const value = dayStat?.value ?? stats.data[dateKey] ?? 0;
-      const isCompleted = value > 0;
+      const isCompleted = dayStat?.status === "COMPLETE";
       const { level, skipped } = resolveDayCell(dayStat, stats.target_value);
 
-      if (isCompleted) {
-        completedCount++;
+      if (isCompleted) completedCount++;
+      if (value > 0) {
+        activeCount++;
         totalSum += value;
       }
+      if (dateKey <= todayStr) elapsedCount++;
 
       const d = new Date(dateKey + "T00:00:00");
       const formattedDate = d.toLocaleDateString("en-US", {
@@ -146,9 +150,9 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
     const totalSlotsUsed = firstDayIndex + daysInMonth;
     const trailingCount = (7 - (totalSlotsUsed % 7)) % 7;
 
-    const completionRate = Math.round((completedCount / daysInMonth) * 100);
-    const activeAverage =
-      completedCount > 0 ? Math.round(totalSum / completedCount) : 0;
+    const completionRate =
+      elapsedCount > 0 ? Math.round((completedCount / elapsedCount) * 100) : 0;
+    const activeAverage = activeCount > 0 ? totalSum / activeCount : 0;
 
     return {
       year,
@@ -161,6 +165,7 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
       days,
       totalSum,
       completedCount,
+      elapsedCount,
       completionRate,
       activeAverage,
     };
@@ -170,11 +175,11 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
     <div className="flex flex-col gap-2.5 w-full">
       <div className="flex items-center justify-between flex-wrap gap-2 pb-1">
         <div className="flex items-center gap-2">
-          <span className="text-sm sm:text-base font-bold text-ui-text-heading">
+          <span className="text-sm sm:text-base font-bold text-ui-text">
             {monthData.monthName} {monthData.year}
           </span>
           <span className="text-[11px] px-2 py-0.5 rounded-md bg-ui-accent/10 text-ui-accent font-semibold border border-ui-accent/20">
-            {monthData.completedCount} / {monthData.daysInMonth} Days ({monthData.completionRate}%)
+            {monthData.completedCount} / {monthData.elapsedCount} Days ({monthData.completionRate}%)
           </span>
         </div>
 
@@ -320,7 +325,7 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
             transform: "translate(-50%, -100%)",
           }}
         >
-          <div className="font-semibold text-ui-text-heading text-[11px]">
+          <div className="font-semibold text-ui-text text-[11px]">
             {tooltip.formattedDate}
           </div>
           <div className="text-ui-text-muted text-[11px] flex items-center gap-1">

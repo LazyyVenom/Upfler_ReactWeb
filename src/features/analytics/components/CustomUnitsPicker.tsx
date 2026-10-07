@@ -52,8 +52,7 @@ export const CustomUnitsPicker: React.FC<CustomUnitsPickerProps> = ({
     });
   }, [allUnits, activeTab]);
 
-  const handleSaveCustom = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSaveCustom = async () => {
     const clean = newUnitLabel.trim();
     if (!clean) return;
 
@@ -77,7 +76,7 @@ export const CustomUnitsPicker: React.FC<CustomUnitsPickerProps> = ({
   return (
     <div className="flex flex-col gap-2 p-3 rounded-xl border border-ui-border bg-ui-surface-raised">
       <div className="flex items-center justify-between">
-        <label className="text-xs font-semibold text-ui-text-heading">
+        <label className="text-xs font-semibold text-ui-text">
           Unit of Measure
         </label>
         <div className="flex items-center gap-1 text-[11px] text-ui-text-muted">
@@ -126,10 +125,7 @@ export const CustomUnitsPicker: React.FC<CustomUnitsPickerProps> = ({
       </div>
 
       {isAddingNew && (
-        <form
-          onSubmit={handleSaveCustom}
-          className="flex flex-col gap-2 p-2.5 rounded-xl border border-ui-accent/30 bg-ui-accent/5 animate-in fade-in"
-        >
+        <div className="flex flex-col gap-2 p-2.5 rounded-xl border border-ui-accent/30 bg-ui-accent/5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-ui-accent">
               Create New Custom Unit
@@ -148,6 +144,12 @@ export const CustomUnitsPicker: React.FC<CustomUnitsPickerProps> = ({
               type="text"
               value={newUnitLabel}
               onChange={(e) => setNewUnitLabel(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  void handleSaveCustom();
+                }
+              }}
               maxLength={16}
               placeholder="e.g. Chapters, Cups, PRs, Coins"
               className="w-full px-3 py-1.5 text-xs rounded-lg border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent"
@@ -188,21 +190,22 @@ export const CustomUnitsPicker: React.FC<CustomUnitsPickerProps> = ({
               Cancel
             </button>
             <button
-              type="submit"
+              type="button"
+              onClick={() => void handleSaveCustom()}
               disabled={!newUnitLabel.trim()}
               className="px-3 py-1 text-xs font-bold rounded-lg bg-ui-accent text-ui-accent-contrast shadow-2xs hover:brightness-110 disabled:opacity-50 cursor-pointer"
             >
               Save & Pick Unit
             </button>
           </div>
-        </form>
+        </div>
       )}
 
       {unitsError && (
         <p className="text-xs text-ui-danger">{unitsError}</p>
       )}
 
-      <div className="flex items-center gap-1 overflow-x-auto pb-1 scrollbar-none">
+      <div className="flex items-center gap-1 overflow-x-auto pb-1">
         {tabs.map((tab) => (
           <button
             key={tab.key}

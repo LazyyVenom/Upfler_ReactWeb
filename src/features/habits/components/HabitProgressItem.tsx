@@ -1,5 +1,6 @@
 import type { FC } from "react";
 import type { PublishingType } from "@/shared/types/publishing_types";
+import type { TargetTypeApi } from "@/core/api/types";
 import { StreakBadge, PublishingTypeBadge } from "@/shared/components/Badge";
 import { CardItem } from "@/shared/components/Card";
 import { ProgressCapsule } from "@/shared/components/Progress";
@@ -15,8 +16,7 @@ interface HabitProgressItemProps {
   unit_abbreviation: string;
   streak?: number | null;
   publishing_type?: PublishingType | null;
-  className?: string;
-  showIcon?: boolean;
+  target_type?: TargetTypeApi;
 }
 
 export const HabitProgressItem: FC<HabitProgressItemProps> = ({
@@ -27,8 +27,7 @@ export const HabitProgressItem: FC<HabitProgressItemProps> = ({
   unit_abbreviation,
   streak,
   publishing_type,
-  className = "",
-  showIcon = true,
+  target_type,
 }) => {
   const percent =
     target_value > 0
@@ -40,17 +39,15 @@ export const HabitProgressItem: FC<HabitProgressItemProps> = ({
     <CardItem
       to={template_id ? `/habits?highlight=${template_id}#habit-${template_id}` : undefined}
       variant={isCompleted ? "completed" : "default"}
-      className={`flex flex-col gap-1.5 ${className}`}
+      className="flex flex-col gap-1.5"
     >
       <div className="flex items-center justify-between gap-2 min-w-0">
         <div className="flex items-center gap-1.5 min-w-0">
-          {showIcon && (
-            <HabitIcon
-              name={name}
-              size={12}
-              className="shrink-0 text-ui-text-muted group-hover:text-ui-accent transition-colors"
-            />
-          )}
+          <HabitIcon
+            name={name}
+            size={12}
+            className="shrink-0 text-ui-text-muted group-hover:text-ui-accent transition-colors"
+          />
           <span
             className="text-xs font-semibold truncate transition-colors text-ui-text group-hover:text-ui-accent"
             title={name}
@@ -60,7 +57,7 @@ export const HabitProgressItem: FC<HabitProgressItemProps> = ({
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
           {streak !== undefined && streak !== null && streak > 0 && (
-            <StreakBadge streak={streak} size="xs" />
+            <StreakBadge streak={streak} size="xs" period={target_type} />
           )}
           {publishing_type && (
             <PublishingTypeBadge publishing_type={publishing_type} />

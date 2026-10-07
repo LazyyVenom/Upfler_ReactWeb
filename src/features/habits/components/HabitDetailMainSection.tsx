@@ -28,6 +28,15 @@ import type { HabitStatsResponse } from "@/features/analytics/types/analytics";
 import HabitHeatmapCalendar from "@/features/analytics/components/HabitHeatmapCalendar";
 import { formatAmount } from "@/shared/utils/number";
 import TemplateBookmarkButton from "@/features/social/components/TemplateBookmarkButton";
+import { templateIconSrc } from "@/features/habits/utils/habitIconHelper";
+import { getApiError } from "@/core/api/errors";
+import type { TargetTypeApi } from "@/core/api/types";
+
+const PERIOD_LABELS: Record<TargetTypeApi, string> = {
+  DAILY: "Today",
+  WEEKLY: "This week",
+  MONTHLY: "This month",
+};
 
 interface HabitDetailMainSectionProps {
   template: HabitTemplateDetails;
@@ -43,8 +52,8 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
   const saveHabit = useUserHabitDataStore((s) => s.saveHabit);
   const activeUserHabit = userHabits.find((h) => h.template_id === template.id);
   const unitSuffix = template.unit_abbreviation ? ` (${template.unit_abbreviation})` : "";
+  const iconSrc = templateIconSrc(template.icon_url);
 
-  const [adoptSuccess, setAdoptSuccess] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
 
   const [showRemoveModal, setShowRemoveModal] = useState(false);
@@ -52,16 +61,21 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
   const [removeError, setRemoveError] = useState<string | null>(null);
 
   const [habitStats, setHabitStats] = useState<HabitStatsResponse | null>(null);
+  const [statsError, setStatsError] = useState<string | null>(null);
 
   React.useEffect(() => {
     if (!activeUserHabit || !template.id) return;
     let isCancelled = false;
     fetchHabitStats(template.id)
       .then((data) => {
-        if (!isCancelled) setHabitStats(data);
+        if (isCancelled) return;
+        setHabitStats(data);
+        setStatsError(null);
       })
-      .catch(() => {
-        if (!isCancelled) setHabitStats(null);
+      .catch((err: unknown) => {
+        if (isCancelled) return;
+        setHabitStats(null);
+        setStatsError(getApiError(err, "Failed to load activity history"));
       });
     return () => {
       isCancelled = true;
@@ -76,11 +90,6 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
       publishing_type: values.publishingType,
     });
 
-  const handleAdopt = async (values: HabitTargetValues) => {
-    await submitTarget(values);
-    setAdoptSuccess(true);
-  };
-
   const handleEdit = async (values: HabitTargetValues) => {
     await submitTarget(values);
     setIsEditing(false);
@@ -92,7 +101,6 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
       setRemoveError(null);
       await removeHabitFromStore(template.id);
       setShowRemoveModal(false);
-      setAdoptSuccess(false);
     } catch (err: unknown) {
       setRemoveError(err instanceof Error ? err.message : "Failed to remove habit");
     } finally {
@@ -114,7 +122,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
                 <FaTrash size={18} />
               </div>
               <div>
-                <h3 className="text-base font-bold text-ui-text-heading">
+                <h3 className="text-base font-bold text-ui-text">
                   Remove {template.name}?
                 </h3>
                 <p className="text-xs text-ui-text-muted">
@@ -124,7 +132,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
             </div>
 
             <p className="text-sm text-ui-text leading-relaxed">
-              Are you sure you want to remove <span className="font-semibold text-ui-text-heading">{template.name}</span> from your tracked routine? This will stop tracking progress and reset your streak.
+              Are you sure you want to remove <span className="font-semibold text-ui-text">{template.name}</span> from your tracked routine? This will stop tracking progress and reset your streak.
             </p>
 
             {removeError && (
@@ -157,9 +165,9 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 pb-6 border-b border-ui-border">
         <div className="flex items-center gap-4 min-w-0 flex-1">
           <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl border-2 border-ui-border bg-ui-surface-raised flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
-            {template.icon_url ? (
+            {iconSrc ? (
               <img
-                src={template.icon_url}
+                src={iconSrc}
                 alt={template.name}
                 className="w-10 h-10 object-contain"
               />
@@ -178,7 +186,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
               </Badge>
             </div>
 
-            <h1 className="text-xl sm:text-2xl font-bold text-ui-text-heading truncate">
+            <h1 className="text-xl sm:text-2xl font-bold text-ui-text truncate">
               {template.name}
             </h1>
 
@@ -227,23 +235,23 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
       {activeUserHabit && (
         <div className="flex flex-col gap-4 p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-ui-text-heading flex items-center gap-2">
+            <h2 className="text-base font-semibold text-ui-text flex items-center gap-2">
               <FaCalendarCheck className="text-ui-accent text-base" />
               <span>Your Current Progress</span>
             </h2>
-            <StreakBadge streak={activeUserHabit.streak} size="xs" />
+            <StreakBadge streak={activeUserHabit.streak} size="xs" period={activeUserHabit.target_type} />
           </div>
 
           <div className="flex flex-col gap-1.5">
             <div className="flex items-baseline justify-between text-xs font-medium">
               <span className="text-ui-text-muted">
-                Today: <span className="font-bold text-sm text-ui-text">{formatAmount(activeUserHabit.value ?? 0)}</span> / {formatAmount(activeUserHabit.target_value)} {template.unit_abbreviation ?? ""}
+                {PERIOD_LABELS[activeUserHabit.target_type]}: <span className="font-bold text-sm text-ui-text">{formatAmount(activeUserHabit.value ?? 0)}</span> / {formatAmount(activeUserHabit.target_value)} {template.unit_abbreviation ?? ""}
               </span>
               {(activeUserHabit.value ?? 0) >= activeUserHabit.target_value && (
                 <FaCheck
                   size={12}
                   className="text-ui-accent shrink-0"
-                  title="Goal reached today!"
+                  title="Goal reached"
                 />
               )}
             </div>
@@ -259,7 +267,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
 
       {activeUserHabit && isEditing && (
         <div className="flex flex-col gap-4 p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
-          <h2 className="text-base font-semibold text-ui-text-heading flex items-center gap-2">
+          <h2 className="text-base font-semibold text-ui-text flex items-center gap-2">
             <FaEdit className="text-ui-accent text-sm" />
             <span>Edit Habit</span>
           </h2>
@@ -279,7 +287,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
 
       {activeUserHabit && (
         <div className="flex flex-col gap-3 p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
-          <h2 className="text-base font-semibold text-ui-text-heading flex items-center gap-2">
+          <h2 className="text-base font-semibold text-ui-text flex items-center gap-2">
             <FaHistory className="text-ui-accent text-base" />
             <span>Recent Logs</span>
           </h2>
@@ -294,7 +302,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
       {activeUserHabit && habitStats && (
         <div className="flex flex-col gap-3 p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-ui-text-heading flex items-center gap-2">
+            <h2 className="text-base font-semibold text-ui-text flex items-center gap-2">
               <FaChartBar className="text-ui-accent text-base" />
               <span>Activity & Consistency History</span>
             </h2>
@@ -306,10 +314,14 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
         </div>
       )}
 
+      {activeUserHabit && statsError && (
+        <p className="text-xs text-ui-danger">{statsError}</p>
+      )}
+
       {canAdopt && !activeUserHabit && (
         <div className="flex flex-col gap-5 p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
           <div className="flex flex-col gap-1">
-            <h2 className="text-base font-semibold text-ui-text-heading flex items-center gap-2">
+            <h2 className="text-base font-semibold text-ui-text flex items-center gap-2">
               <FaPlus className="text-ui-accent text-sm" />
               <span>Adopt this Habit</span>
             </h2>
@@ -318,19 +330,12 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
             </p>
           </div>
 
-          {adoptSuccess ? (
-            <div className="p-4 rounded-xl border border-ui-success/30 bg-ui-success/10 text-ui-success text-sm font-semibold flex items-center gap-2">
-              <FaCheckCircle size={15} />
-              <span>Habit successfully added to your active routine!</span>
-            </div>
-          ) : (
-            <HabitTargetForm
-              unitSuffix={unitSuffix}
-              submitLabel="Add to My Habits"
-              submitIcon={<FaArrowRight size={12} />}
-              onSubmit={handleAdopt}
-            />
-          )}
+          <HabitTargetForm
+            unitSuffix={unitSuffix}
+            submitLabel="Add to My Habits"
+            submitIcon={<FaArrowRight size={12} />}
+            onSubmit={submitTarget}
+          />
         </div>
       )}
 

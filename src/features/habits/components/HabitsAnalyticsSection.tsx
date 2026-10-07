@@ -36,7 +36,7 @@ function HabitsAnalyticsSection() {
           <FaLeaf className="text-ui-accent text-xl" />
         </div>
         <div className="flex flex-col gap-1 max-w-sm">
-          <h3 className="font-semibold text-sm text-ui-text-heading">
+          <h3 className="font-semibold text-sm text-ui-text">
             No active habits yet
           </h3>
           <p className="text-xs text-ui-text-muted">
@@ -77,7 +77,7 @@ function HabitsAnalyticsSection() {
 
           <div className="flex flex-col gap-3 p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-semibold text-ui-text-heading">
+              <h2 className="text-sm font-semibold text-ui-text">
                 Activity Calendar
               </h2>
               {selectedHabit && (
@@ -94,7 +94,7 @@ function HabitsAnalyticsSection() {
 
           {hasData && (
             <div className="flex flex-col gap-3 p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
-              <h2 className="text-sm font-semibold text-ui-text-heading">
+              <h2 className="text-sm font-semibold text-ui-text">
                 Value Over Time
                 {selectedHabit?.unit_abbreviation
                   ? ` (${selectedHabit.unit_abbreviation})`

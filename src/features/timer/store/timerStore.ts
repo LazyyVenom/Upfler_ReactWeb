@@ -10,7 +10,6 @@ import {
 import { registerUserScopedReset } from "@/core/session/userScope";
 
 type TimerMode = "FOCUS" | "SHORT_BREAK" | "LONG_BREAK";
-export type { SessionCelebration };
 
 interface PersistedTimer {
   mode: TimerMode;
@@ -318,12 +317,10 @@ useFocusSessionsStore.subscribe((state, prev) => {
     autoLogOnComplete: settings.auto_log,
     selectedHabitId: ownedHabitId(settings.default_template_id),
   };
-  if (!timer.isRunning && (timer.mode === "FOCUS" || timer.sessionStartedAt === null)) {
+  if (!timer.isRunning && timer.sessionStartedAt === null) {
     const minutes = minutesFor(timer.mode);
     patch.durationMinutes = minutes;
-    if (timer.sessionStartedAt === null) {
-      patch.timeLeftSeconds = minutes * 60;
-    }
+    patch.timeLeftSeconds = minutes * 60;
   }
   useTimerStore.setState(patch);
 });

@@ -2,6 +2,7 @@ import { create } from "zustand";
 import api, { endpoints } from "@/core/api/client";
 import { fetchAllPages } from "@/core/api/pagination";
 import type { TemplateData } from "@/features/habits/types/habits";
+import type { Page } from "@/core/api/types";
 import { getApiError } from "@/core/api/errors";
 import { registerUserScopedReset } from "@/core/session/userScope";
 
@@ -18,6 +19,7 @@ interface TemplateDataState {
   templates: TemplateData[];
   yourTemplates: TemplateData[];
   loading: boolean;
+  yourLoading: boolean;
   error: string | null;
   yourError: string | null;
   creating: boolean;
@@ -28,6 +30,7 @@ interface TemplateDataState {
 }
 
 const emptyTemplates: TemplateData[] = [];
+const SIDEBAR_PAGE_SIZE = 50;
 
 let epoch = 0;
 let templatesSeq = 0;
@@ -37,6 +40,7 @@ export const useTemplateDataStore = create<TemplateDataState>((set, get) => ({
   templates: emptyTemplates,
   yourTemplates: emptyTemplates,
   loading: false,
+  yourLoading: false,
   error: null,
   yourError: null,
   creating: false,
@@ -44,18 +48,17 @@ export const useTemplateDataStore = create<TemplateDataState>((set, get) => ({
   fetchTemplates: async (categoryId, search_query) => {
     const seq = ++templatesSeq;
     set({ loading: true, error: null });
-    const params: Record<string, string> = {};
+    const params: Record<string, string | number> = { page: 1, size: SIDEBAR_PAGE_SIZE };
     if (categoryId) params.category_id = categoryId;
     if (search_query && search_query.trim() !== "") {
       params.search_query = search_query.trim();
     }
     try {
-      const templates = await fetchAllPages<TemplateData>(
-        endpoints.habits_templates,
+      const res = await api.get<Page<TemplateData>>(endpoints.habits_templates, {
         params,
-      );
+      });
       if (seq !== templatesSeq) return;
-      set({ templates, loading: false });
+      set({ templates: res.data.items, loading: false });
     } catch (err) {
       if (seq !== templatesSeq) return;
       set({
@@ -67,16 +70,19 @@ export const useTemplateDataStore = create<TemplateDataState>((set, get) => ({
 
   fetchYourTemplates: async () => {
     const seq = ++yourSeq;
-    set({ yourError: null });
+    set({ yourLoading: true, yourError: null });
     try {
       const yourTemplates = await fetchAllPages<TemplateData>(
         endpoints.habits_templates_me,
       );
       if (seq !== yourSeq) return;
-      set({ yourTemplates });
+      set({ yourTemplates, yourLoading: false });
     } catch (err) {
       if (seq !== yourSeq) return;
-      set({ yourError: getApiError(err, "Failed to load your templates") });
+      set({
+        yourError: getApiError(err, "Failed to load your templates"),
+        yourLoading: false,
+      });
     }
   },
 
@@ -103,6 +109,7 @@ export const useTemplateDataStore = create<TemplateDataState>((set, get) => ({
       templates: emptyTemplates,
       yourTemplates: emptyTemplates,
       loading: false,
+      yourLoading: false,
       error: null,
       yourError: null,
       creating: false,
