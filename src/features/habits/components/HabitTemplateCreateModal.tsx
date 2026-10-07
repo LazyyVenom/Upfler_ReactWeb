@@ -10,6 +10,10 @@ import {
   fetchCategories,
   type CategoryResponse,
 } from "@/features/profile/services/categoriesApi";
+import {
+  fetchHabitUnits,
+  type HabitUnit,
+} from "@/features/habits/services/habitsApi";
 import { useNavigate } from "react-router-dom";
 import { validateHabitTemplate } from "@/features/habits/validation/habitTemplateSchema";
 
@@ -24,18 +28,27 @@ function HabitTemplateCreateModal({ onClose }: { onClose?: () => void }) {
   const [categoryId, setCategoryId] = useState("");
   const [habitType, setHabitType] = useState<HabitType>("POSITIVE");
   const [unitId, setUnitId] = useState("");
-  const [iconId, setIconId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [categories, setCategories] = useState<CategoryResponse[]>([]);
+  const [units, setUnits] = useState<HabitUnit[]>([]);
+  const [optionsLoading, setOptionsLoading] = useState(true);
+  const [optionsError, setOptionsError] = useState<string | null>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
     let active = true;
-    fetchCategories()
-      .then((items) => {
-        if (active) setCategories(items);
+    Promise.all([fetchCategories(), fetchHabitUnits()])
+      .then(([cats, unitItems]) => {
+        if (!active) return;
+        setCategories(cats);
+        setUnits(unitItems);
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (active) setOptionsError("Failed to load categories and units");
+      })
+      .finally(() => {
+        if (active) setOptionsLoading(false);
+      });
     return () => {
       active = false;
     };
@@ -62,8 +75,8 @@ function HabitTemplateCreateModal({ onClose }: { onClose?: () => void }) {
         name,
         category_id: categoryId,
         habit_type: habitType,
-        unit_id: unitId.trim(),
-        icon_id: iconId,
+        unit_id: unitId,
+        icon_id: null,
       });
       close();
     } catch (err) {
@@ -95,7 +108,8 @@ function HabitTemplateCreateModal({ onClose }: { onClose?: () => void }) {
             options={categories.map((c) => ({ value: c.id, label: c.name }))}
             value={categoryId}
             onChange={setCategoryId}
-            placeholder="Select a category"
+            placeholder={optionsLoading ? "Loading..." : "Select a category"}
+            disabled={optionsLoading || optionsError !== null}
           />
         </div>
         <div>
@@ -108,25 +122,29 @@ function HabitTemplateCreateModal({ onClose }: { onClose?: () => void }) {
           />
         </div>
         <div>
-          <label className="block mb-1">Unit ID:</label>
-          <input
-            className="w-full border rounded px-2 py-1"
+          <label className="block mb-1">Unit:</label>
+          <Dropdown
+            className="w-full"
+            options={units.map((u) => ({
+              value: u.id,
+              label: u.abbreviation ? `${u.name} (${u.abbreviation})` : u.name,
+            }))}
             value={unitId}
-            onChange={(e) => setUnitId(e.target.value)}
-            required
+            onChange={setUnitId}
+            placeholder={optionsLoading ? "Loading..." : "Select a unit"}
+            disabled={optionsLoading || optionsError !== null}
           />
         </div>
-        <div>
-          <label className="block mb-1">Icon ID (optional):</label>
-          <input
-            className="w-full border rounded px-2 py-1"
-            value={iconId ?? ""}
-            onChange={(e) => setIconId(e.target.value || null)}
-          />
-        </div>
+        {optionsError && (
+          <div className="text-ui-danger text-sm">{optionsError}</div>
+        )}
         {errorMsg && <div className="text-ui-danger text-sm">{errorMsg}</div>}
         <div className="flex justify-center gap-4 mt-4">
-          <Button type="submit" isLoading={loading}>
+          <Button
+            type="submit"
+            isLoading={loading}
+            disabled={optionsLoading || optionsError !== null}
+          >
             Create
           </Button>
         </div>

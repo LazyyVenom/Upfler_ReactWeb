@@ -33,3 +33,17 @@ export async function takeHabitTemplate(
 ): Promise<void> {
   await api.post(endpoints.habits, payload);
 }
+
+export interface HabitUnit {
+  id: string;
+  name: string;
+  abbreviation: string | null;
+  min_value: number;
+  max_value: number;
+  step_size: number | null;
+}
+
+export async function fetchHabitUnits(): Promise<HabitUnit[]> {
+  const res = await api.get<HabitUnit[]>(endpoints.habits_units);
+  return res.data;
+}
