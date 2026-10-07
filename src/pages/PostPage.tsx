@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import upflerIconDark from "@/assets/icons/upfler-icon.svg";
 import upflerIconLight from "@/assets/icons/upfler-icon-light.svg";
 import { useThemeStore } from "@/shared/store/themeStore";
@@ -84,6 +84,7 @@ function PostView({ postId }: { postId: string }) {
 
 function PostPage() {
   const { post_id } = useParams<{ post_id: string }>();
+  const location = useLocation();
   const theme = useThemeStore((s) => s.theme);
   const isLoggedIn = useAuthStore((s) => Boolean(s.accessToken));
   const selfUsername = useUserDataStore((s) => s.username);
@@ -116,12 +117,14 @@ function PostPage() {
             <div className="flex items-center gap-2">
               <Link
                 to="/login"
+                state={{ from: location }}
                 className="text-xs font-medium px-3 py-1.5 text-ui-text-secondary hover:text-ui-text transition-colors"
               >
                 Log In
               </Link>
               <Link
                 to="/signup"
+                state={{ from: location }}
                 className="text-xs font-medium px-3.5 py-1.5 rounded-xl bg-ui-bold text-ui-text-inverse hover:opacity-90 transition-all active:scale-95"
               >
                 Join

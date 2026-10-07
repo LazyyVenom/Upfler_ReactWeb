@@ -21,6 +21,7 @@ import {
 } from "../services/treasureApi";
 import { getApiError } from "@/core/api/errors";
 import { subscribeRewards } from "@/features/gamification/store/rewardStore";
+import { registerUserScopedReset } from "@/core/session/userScope";
 
 function fallbackCard(id: string): CollectibleCard {
   const [slot, value] = id.includes(":")
@@ -185,35 +186,46 @@ export const useTreasureStore = create<TreasureState>((set, get) => ({
   },
 
   openChest: async (tier) => {
+    const startEpoch = epoch;
     set({ error: null });
     let opening;
     try {
       opening = await postOpenChest(tier);
     } catch (err) {
-      set({ error: getApiError(err, "Could not open chest") });
+      if (startEpoch === epoch) {
+        set({ error: getApiError(err, "Could not open chest") });
+      }
       return null;
     }
+    if (startEpoch !== epoch) return null;
     void get().fetchTreasure().then(() => get().fetchHistory());
     return toOpeningResult(opening, get().cards);
   },
 
   claimDailyChest: async () => {
     if (get().claiming) return null;
+    const startEpoch = epoch;
     set({ claiming: true });
     try {
       const res = await postDailyClaim();
+      if (startEpoch !== epoch) return null;
       set({ error: null, canClaimDaily: false });
       return res.tier;
     } catch (err) {
+      if (startEpoch !== epoch) return null;
       set({ error: getApiError(err, "Could not claim daily chest") });
       return null;
     } finally {
-      set({ claiming: false });
-      void get().fetchTreasure();
+      if (startEpoch === epoch) {
+        set({ claiming: false });
+        void get().fetchTreasure();
+      }
     }
   },
 }));
 
 subscribeRewards((r) => {
-  if (r.chest_tier) void useTreasureStore.getState().fetchTreasure();
+  if (r.chest_tier || r.leveled_up) void useTreasureStore.getState().fetchTreasure();
 });
+
+registerUserScopedReset(() => useTreasureStore.getState().clearTreasure());

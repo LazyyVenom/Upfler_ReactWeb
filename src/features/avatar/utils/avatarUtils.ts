@@ -50,14 +50,6 @@ export function saveStoredAvatarConfig(config: PixelAvatarConfig): void {
   }
 }
 
-export function clearStoredAvatarConfig(): void {
-  try {
-    localStorage.removeItem(AVATAR_CONFIG_STORAGE_KEY);
-  } catch {
-    return;
-  }
-}
-
 function basePick<T>(items: T[]): T {
   return items[Math.floor(Math.random() * items.length)];
 }

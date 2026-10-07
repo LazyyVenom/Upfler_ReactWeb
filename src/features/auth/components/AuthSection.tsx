@@ -22,7 +22,7 @@ function AuthPageGen({ Inputs, isLogin }: InputFieldsSetType) {
 
   const handleGoogleAuth = useCallback(() => {
     const from = (location.state as { from?: { pathname: string; search?: string } } | null)?.from;
-    if (from?.pathname) {
+    if (from) {
       sessionStorage.setItem(GOOGLE_RETURN_KEY, from.pathname + (from.search ?? ""));
     } else {
       sessionStorage.removeItem(GOOGLE_RETURN_KEY);

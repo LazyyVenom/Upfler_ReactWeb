@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import api, { endpoints } from "@/core/api/client";
 import { useAccentStore } from "./accentStore";
+import { useToastStore } from "./toastStore";
 
 type Theme = "light" | "dark";
 
@@ -53,33 +54,41 @@ export function initTheme() {
   applyTheme(initialTheme);
 }
 
-function syncTheme(theme: Theme) {
-  if (!localStorage.getItem("access_token")) return;
-  api.patch(endpoints.me, { theme }).catch(() => undefined);
-}
+export const useThemeStore = create<ThemeState>((set, get) => {
+  const syncTheme = (theme: Theme, previous: Theme) => {
+    if (!localStorage.getItem("access_token")) return;
+    api.patch(endpoints.me, { theme }).catch(() => {
+      if (get().theme !== theme) return;
+      get().applyThemeLocal(previous);
+      useToastStore.getState().push({ text: "Could not save theme" });
+    });
+  };
 
-export const useThemeStore = create<ThemeState>((set, get) => ({
-  theme: initialTheme,
+  return {
+    theme: initialTheme,
 
-  applyThemeLocal: (theme) => {
-    try {
-      localStorage.setItem("theme", theme);
-    } catch {
-      void 0;
-    }
-    applyTheme(theme);
-    useAccentStore.getState().reapplyAccent(theme);
-    set({ theme });
-  },
+    applyThemeLocal: (theme) => {
+      try {
+        localStorage.setItem("theme", theme);
+      } catch {
+        void 0;
+      }
+      applyTheme(theme);
+      useAccentStore.getState().reapplyAccent(theme);
+      set({ theme });
+    },
 
-  toggleTheme: () => {
-    const next: Theme = get().theme === "light" ? "dark" : "light";
-    get().applyThemeLocal(next);
-    syncTheme(next);
-  },
+    toggleTheme: () => {
+      const previous = get().theme;
+      const next: Theme = previous === "light" ? "dark" : "light";
+      get().applyThemeLocal(next);
+      syncTheme(next, previous);
+    },
 
-  setTheme: (theme) => {
-    get().applyThemeLocal(theme);
-    syncTheme(theme);
-  },
-}));
+    setTheme: (theme) => {
+      const previous = get().theme;
+      get().applyThemeLocal(theme);
+      syncTheme(theme, previous);
+    },
+  };
+});

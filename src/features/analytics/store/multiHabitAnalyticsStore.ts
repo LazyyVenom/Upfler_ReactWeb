@@ -5,6 +5,7 @@ import type { HabitOverviewResponse } from "@/features/analytics/types/analytics
 import type { UserHabitProgress } from "@/features/habits/types/habits";
 import type { TargetTypeApi } from "@/core/api/types";
 import { localDateKey } from "@/shared/utils/date";
+import { registerUserScopedReset } from "@/core/session/userScope";
 
 interface HabitColorTheme {
   color: string;
@@ -200,3 +201,5 @@ export const useMultiHabitAnalyticsStore = create<MultiHabitAnalyticsState>((set
     set({ overview: null, loading: false, error: null });
   },
 }));
+
+registerUserScopedReset(() => useMultiHabitAnalyticsStore.getState().clearOverview());

@@ -3,8 +3,9 @@ import api, { endpoints } from "@/core/api/client";
 import { getApiError } from "@/core/api/errors";
 import { fetchAllPages } from "@/core/api/pagination";
 import type { PublishingType } from "@/shared/types/publishing_types";
+import { registerUserScopedReset } from "@/core/session/userScope";
 
-export interface GoalInput {
+interface GoalInput {
   title: string;
   description: string | null;
   quote: string | null;
@@ -28,21 +29,29 @@ interface GoalsState {
 }
 
 let epoch = 0;
+let fetchSeq = 0;
+let mutationSeq = 0;
 
-export const useGoalsStore = create<GoalsState>((set) => ({
+export const useGoalsStore = create<GoalsState>((set, get) => ({
   goals: [],
   loading: false,
   error: null,
 
   fetchGoals: async () => {
-    const startEpoch = ++epoch;
+    const startEpoch = epoch;
+    const seq = ++fetchSeq;
+    const startMutation = mutationSeq;
     set({ loading: true, error: null });
     try {
       const goals = await fetchAllPages<GoalResponse>(endpoints.goals_me);
-      if (startEpoch !== epoch) return;
+      if (startEpoch !== epoch || seq !== fetchSeq) return;
+      if (startMutation !== mutationSeq) {
+        void get().fetchGoals();
+        return;
+      }
       set({ goals, loading: false });
     } catch (err) {
-      if (startEpoch !== epoch) return;
+      if (startEpoch !== epoch || seq !== fetchSeq) return;
       set({
         error: getApiError(err, "Failed to load goals"),
         loading: false,
@@ -55,6 +64,7 @@ export const useGoalsStore = create<GoalsState>((set) => ({
     try {
       const res = await api.post<GoalResponse>(endpoints.goals, input);
       if (startEpoch !== epoch) return;
+      mutationSeq++;
       set((state) => ({ goals: [...state.goals, res.data] }));
     } catch (err) {
       throw new Error(getApiError(err, "Failed to create goal"));
@@ -66,6 +76,7 @@ export const useGoalsStore = create<GoalsState>((set) => ({
     try {
       const res = await api.patch<GoalResponse>(`${endpoints.goals}/${id}`, input);
       if (startEpoch !== epoch) return;
+      mutationSeq++;
       set((state) => ({
         goals: state.goals.map((g) => (g.id === id ? res.data : g)),
       }));
@@ -79,6 +90,7 @@ export const useGoalsStore = create<GoalsState>((set) => ({
     try {
       await api.delete(`${endpoints.goals}/${id}`);
       if (startEpoch !== epoch) return;
+      mutationSeq++;
       set((state) => ({ goals: state.goals.filter((g) => g.id !== id) }));
     } catch (err) {
       throw new Error(getApiError(err, "Failed to delete goal"));
@@ -87,6 +99,9 @@ export const useGoalsStore = create<GoalsState>((set) => ({
 
   clearGoals: () => {
     epoch++;
+    fetchSeq++;
     set({ goals: [], loading: false, error: null });
   },
 }));
+
+registerUserScopedReset(() => useGoalsStore.getState().clearGoals());

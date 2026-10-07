@@ -3,6 +3,7 @@ import api, { endpoints } from "@/core/api/client";
 import { fetchAllPages } from "@/core/api/pagination";
 import type { TemplateData } from "@/features/habits/types/habits";
 import { getApiError } from "@/core/api/errors";
+import { registerUserScopedReset } from "@/core/session/userScope";
 
 export type HabitType = "POSITIVE" | "NEGATIVE" | "NEUTRAL";
 
@@ -108,3 +109,5 @@ export const useTemplateDataStore = create<TemplateDataState>((set, get) => ({
     });
   },
 }));
+
+registerUserScopedReset(() => useTemplateDataStore.getState().clearTemplates());
