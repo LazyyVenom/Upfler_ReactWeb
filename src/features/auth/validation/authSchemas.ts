@@ -1,28 +1,42 @@
 import * as v from "valibot";
 
-const personName = (label: string) =>
-  v.pipe(
-    v.string(),
-    v.trim(),
-    v.minLength(1, `${label} is required`),
-    v.regex(/^[A-Za-z]+$/, `${label} can only contain letters`),
-    v.minLength(2, `${label} must be at least 2 characters`),
-  );
+const RESERVED_USERNAMES = new Set(["me", "suggested", "profile", "interests"]);
+
+const usernameSchema = v.pipe(
+  v.string(),
+  v.trim(),
+  v.toLowerCase(),
+  v.minLength(1, "Username is required"),
+  v.minLength(3, "Username must be at least 3 characters"),
+  v.maxLength(25, "Username must be 25 characters or fewer"),
+  v.regex(
+    /^[a-z0-9_]+$/,
+    "Username can only contain letters, numbers, and underscores",
+  ),
+  v.check(
+    (value) => !RESERVED_USERNAMES.has(value) && !value.startsWith("deleted_"),
+    "Username is reserved",
+  ),
+);
+
+export function validateUsername(value: string): string | null {
+  const result = v.safeParse(usernameSchema, value, { abortPipeEarly: true });
+  return result.success ? null : result.issues[0].message;
+}
 
 const signupFieldSchemas = {
-  firstName: personName("First name"),
-  lastName: personName("Last name"),
-  username: v.pipe(
+  firstName: v.pipe(
     v.string(),
     v.trim(),
-    v.minLength(1, "Username is required"),
-    v.minLength(3, "Username must be at least 3 characters"),
-    v.maxLength(20, "Username must be 20 characters or fewer"),
-    v.regex(
-      /^[A-Za-z0-9_]+$/,
-      "Username can only contain letters, numbers, and underscores",
-    ),
+    v.minLength(1, "First name is required"),
+    v.maxLength(50, "First name must be 50 characters or fewer"),
   ),
+  lastName: v.pipe(
+    v.string(),
+    v.trim(),
+    v.maxLength(50, "Last name must be 50 characters or fewer"),
+  ),
+  username: usernameSchema,
   email: v.pipe(
     v.string(),
     v.trim(),

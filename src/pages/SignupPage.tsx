@@ -10,6 +10,7 @@ import {
   validateSignupField as validate,
   type SignupField as Fields,
 } from "@/features/auth/validation/authSchemas";
+import { useUsernameAvailability } from "@/features/auth/hooks/useUsernameAvailability";
 
 function SignupInputFields() {
   const [searchParams] = useSearchParams();
@@ -33,11 +34,20 @@ function SignupInputFields() {
   const apiError = useAuthStore((state) => state.error);
   const clearError = useAuthStore((state) => state.clearError);
 
+  const usernameValid = validate("username", fields.username) === null;
+  const availability = useUsernameAvailability(
+    fields.username,
+    step === 2 && usernameValid,
+  );
+
   useEffect(() => {
     clearError();
   }, [clearError]);
 
   function getError(field: Fields): string | null {
+    if (field === "username" && availability === "taken") {
+      return "Username is taken";
+    }
     const isAttempted = step === 1 ? step1Attempted : step2Attempted;
     if (!touched[field] && !isAttempted) return null;
     return validate(field, fields[field], { password: fields.password });
@@ -67,12 +77,12 @@ function SignupInputFields() {
     const hasError = step2Fields.some(
       (f) => validate(f, fields[f], { password: fields.password }) !== null,
     );
-    if (hasError) return;
+    if (hasError || availability === "taken") return;
 
     register({
       first_name: fields.firstName.trim(),
       last_name: fields.lastName.trim(),
-      username: fields.username.trim(),
+      username: fields.username.trim().toLowerCase(),
       email: fields.email.trim(),
       password: fields.password,
     });
@@ -168,6 +178,7 @@ function SignupInputFields() {
             onBlur={() => handleBlur("username")}
             custom_placeholder="Choose your handle"
             error={getError("username")}
+            hint={availability === "available" ? "Available" : null}
           />
           <div className="flex flex-col sm:flex-row gap-3 min-w-full">
             <InputComponents
