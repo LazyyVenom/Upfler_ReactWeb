@@ -5,8 +5,10 @@ import {
   fetchLearningsApi,
   createLearningApi,
   deleteLearningApi,
+  updateLearningApi,
 } from "../services/learningsApi";
 import { getApiError } from "@/core/api/errors";
+import { useToastStore } from "@/shared/store/toastStore";
 
 interface LearningsState {
   learnings: LearningItem[];
@@ -14,7 +16,11 @@ interface LearningsState {
   error: string | null;
   fetchLearnings: () => Promise<void>;
   addLearning: (data: CreateLearningData) => Promise<LearningItem>;
-  deleteLearning: (id: string) => Promise<void>;
+  updateLearning: (
+    id: string,
+    data: Partial<CreateLearningData>,
+  ) => Promise<LearningItem>;
+  deleteLearning: (id: string) => Promise<boolean>;
   clearLearnings: () => void;
 }
 
@@ -48,15 +54,38 @@ export const useLearningsStore = create<LearningsState>((set, get) => ({
     return created;
   },
 
+  updateLearning: async (id, data) => {
+    const updated = await updateLearningApi(id, data);
+    set((state) => ({
+      learnings: state.learnings.map((item) =>
+        item.id === id ? updated : item,
+      ),
+    }));
+    return updated;
+  },
+
   deleteLearning: async (id) => {
+    const index = get().learnings.findIndex((item) => item.id === id);
+    if (index === -1) return false;
+    const target = get().learnings[index];
     set((state) => ({
       learnings: state.learnings.filter((item) => item.id !== id),
     }));
     try {
       await deleteLearningApi(id);
       if (get().loading) void get().fetchLearnings();
-    } catch {
-      void get().fetchLearnings();
+      return true;
+    } catch (err: unknown) {
+      set((state) => {
+        if (state.learnings.some((item) => item.id === id)) return state;
+        const learnings = [...state.learnings];
+        learnings.splice(Math.min(index, learnings.length), 0, target);
+        return { learnings };
+      });
+      useToastStore
+        .getState()
+        .push({ text: getApiError(err, "Could not delete learning") });
+      return false;
     }
   },
 
