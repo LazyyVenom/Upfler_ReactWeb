@@ -4,7 +4,7 @@ import { CardItem } from "@/shared/components/Card";
 import { useFocusSessionsStore, STATS_DAYS } from "../store/focusSessionsStore";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import { getHabitIconComponent } from "@/features/habits/utils/habitIconHelper";
-import { localDateKey } from "@/shared/utils/date";
+import { profileDateKey, useProfileTimeZone } from "@/features/profile/utils/profileDate";
 import { formatDuration } from "../utils/duration";
 
 export const FocusStatsWidget: React.FC = () => {
@@ -13,10 +13,11 @@ export const FocusStatsWidget: React.FC = () => {
   const statsError = useFocusSessionsStore((s) => s.statsError);
   const fetchStats = useFocusSessionsStore((s) => s.fetchStats);
   const userHabits = useUserHabitDataStore((s) => s.user_habits);
+  const timeZone = useProfileTimeZone();
 
   useEffect(() => {
     void fetchStats();
-  }, [fetchStats]);
+  }, [fetchStats, timeZone]);
 
   const habitRows = useMemo(() => {
     if (!stats) return [];
@@ -52,7 +53,7 @@ export const FocusStatsWidget: React.FC = () => {
     );
   }
 
-  const todayKey = localDateKey();
+  const todayKey = profileDateKey(new Date(), timeZone);
   const today = stats.by_day.find((d) => d.date === todayKey);
 
   return (

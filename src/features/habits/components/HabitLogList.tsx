@@ -8,7 +8,8 @@ import {
 import { useUserHabitDataStore } from "../store/userHabitProgressStore";
 import { CardItem } from "@/shared/components/Card";
 import { getApiError } from "@/core/api/errors";
-import { addDays, localDateKey } from "@/shared/utils/date";
+import { shiftDateKey } from "@/shared/utils/date";
+import { profileDateKey, useProfileTimeZone } from "@/features/profile/utils/profileDate";
 import { formatAmount } from "@/shared/utils/number";
 
 interface HabitLogListProps {
@@ -32,6 +33,7 @@ export const HabitLogList: React.FC<HabitLogListProps> = ({
 }) => {
   const userHabits = useUserHabitDataStore((s) => s.user_habits);
   const fetchUserHabit = useUserHabitDataStore((s) => s.fetchUserHabit);
+  const timeZone = useProfileTimeZone();
 
   const [logs, setLogs] = useState<HabitLogListItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -39,11 +41,11 @@ export const HabitLogList: React.FC<HabitLogListProps> = ({
 
   useEffect(() => {
     let cancelled = false;
-    const today = new Date();
+    const today = profileDateKey(new Date(), timeZone);
     listHabitLogs({
       template_id: templateId,
-      from_date: localDateKey(addDays(today, 1 - days)),
-      to_date: localDateKey(today),
+      from_date: shiftDateKey(today, 1 - days),
+      to_date: today,
     })
       .then((data) => {
         if (cancelled) return;
@@ -56,7 +58,7 @@ export const HabitLogList: React.FC<HabitLogListProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [templateId, days, userHabits]);
+  }, [templateId, days, userHabits, timeZone]);
 
   const handleDelete = async (logId: string) => {
     if (deletingId) return;

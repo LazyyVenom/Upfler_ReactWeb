@@ -9,11 +9,14 @@ import {
   isOverdueTask,
   isTodayTask,
 } from "@/features/tasks/utils/taskDateHelper";
+import { useProfileTimeZone } from "@/features/profile/utils/profileDate";
 
-const isHomeTask = (task: TaskResponse) => isTodayTask(task) || isOverdueTask(task);
+const isHomeTask = (task: TaskResponse, timeZone: string) =>
+  isTodayTask(task, timeZone) || isOverdueTask(task, timeZone);
 
 const YourTodaysTaskChild: React.FC = () => {
   const tasks = useTasksStore((s) => s.tasks);
+  const timeZone = useProfileTimeZone();
   const loading = useTasksStore((s) => s.loading);
   const error = useTasksStore((s) => s.error);
   const fetchTasks = useTasksStore((s) => s.fetchTasks);
@@ -24,7 +27,7 @@ const YourTodaysTaskChild: React.FC = () => {
   const [newTaskTitle, setNewTaskTitle] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const todaysTasks = tasks.filter(isHomeTask);
+  const todaysTasks = tasks.filter((t) => isHomeTask(t, timeZone));
 
   useEffect(() => {
     fetchTasks({});
@@ -102,8 +105,9 @@ const YourTodaysTaskChild: React.FC = () => {
 
 function YourTodaysTask() {
   const tasks = useTasksStore((s) => s.tasks);
+  const timeZone = useProfileTimeZone();
 
-  const todaysTasks = tasks.filter(isHomeTask);
+  const todaysTasks = tasks.filter((t) => isHomeTask(t, timeZone));
 
   const completedCount = todaysTasks.filter((t) => t.completed).length;
   const totalCount = todaysTasks.length;

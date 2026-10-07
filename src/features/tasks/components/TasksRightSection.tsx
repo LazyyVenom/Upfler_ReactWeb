@@ -4,16 +4,18 @@ import { ProgressCapsule } from "@/shared/components/Progress";
 import { useTasksStore } from "../store/tasksStore";
 import TaskJarWidget from "./TaskJarWidget";
 import { isTodayTask } from "../utils/taskDateHelper";
+import { useProfileTimeZone } from "@/features/profile/utils/profileDate";
 import { FaCheckCircle, FaClock, FaCalendarDay } from "react-icons/fa";
 
 export const TasksRightSection: React.FC = () => {
   const tasks = useTasksStore((s) => s.tasks);
+  const timeZone = useProfileTimeZone();
   const completed = useTasksStore((s) => s.completedTotal) ?? 0;
   const pending = useTasksStore((s) => s.openTotal) ?? 0;
 
   const total = completed + pending;
   const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
-  const todayDueCount = tasks.filter(isTodayTask).length;
+  const todayDueCount = tasks.filter((t) => isTodayTask(t, timeZone)).length;
 
   return (
     <div className="flex flex-col gap-4 w-full">

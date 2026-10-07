@@ -2,7 +2,8 @@ import React, { useEffect, useState, useRef } from "react";
 import { useTasksStore } from "../store/tasksStore";
 import { TaskItem } from "./TaskItem";
 import { CreateTaskModal } from "./CreateTaskModal";
-import { isTodayTask } from "../utils/taskDateHelper";
+import { dueDayOffset, isTodayTask } from "../utils/taskDateHelper";
+import { useProfileTimeZone } from "@/features/profile/utils/profileDate";
 import { UnderlineTabs, type TabItem } from "@/shared/components/Tabs";
 import { PublishingType } from "@/shared/types/publishing_types";
 import {
@@ -67,24 +68,10 @@ export const TasksMainSection: React.FC = () => {
     }
   }, [isDueDropdownOpen]);
 
-  const today = new Date();
-  const startOfDay = new Date(
-    today.getFullYear(),
-    today.getMonth(),
-    today.getDate()
-  );
-  const endOfDay = new Date(
-    today.getFullYear(),
-    today.getMonth(),
-    today.getDate(),
-    23,
-    59,
-    59,
-    999
-  );
+  const timeZone = useProfileTimeZone();
 
   const filteredTasks = tasks.filter((task) => {
-    if (activeTab === "TODAY") return isTodayTask(task);
+    if (activeTab === "TODAY") return isTodayTask(task, timeZone);
     if (activeTab === "PENDING") return !task.completed;
     if (activeTab === "COMPLETED") return Boolean(task.completed);
     return true;
@@ -93,7 +80,7 @@ export const TasksMainSection: React.FC = () => {
   const countFor = (type: TaskFilterType) => {
     if (type === "ALL") return tasks.length;
     if (type === "TODAY")
-      return tasks.filter((t) => isTodayTask(t)).length;
+      return tasks.filter((t) => isTodayTask(t, timeZone)).length;
     if (type === "PENDING") return tasks.filter((t) => !t.completed).length;
     if (type === "COMPLETED") return tasks.filter((t) => Boolean(t.completed)).length;
     return 0;
@@ -137,25 +124,10 @@ export const TasksMainSection: React.FC = () => {
   const getDueDateLabel = () => {
     if (!quickDueDate) return null;
     const due = new Date(quickDueDate);
-    const isToday = due >= startOfDay && due <= endOfDay;
-    if (isToday) return "Today";
-    const tomorrow = new Date(today);
-    tomorrow.setDate(today.getDate() + 1);
-    const tomorrowStart = new Date(
-      tomorrow.getFullYear(),
-      tomorrow.getMonth(),
-      tomorrow.getDate()
-    );
-    const tomorrowEnd = new Date(
-      tomorrow.getFullYear(),
-      tomorrow.getMonth(),
-      tomorrow.getDate(),
-      23,
-      59,
-      59
-    );
-    if (due >= tomorrowStart && due <= tomorrowEnd) return "Tomorrow";
-    return due.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    const offset = dueDayOffset(due, timeZone);
+    if (offset === 0) return "Today";
+    if (offset === 1) return "Tomorrow";
+    return due.toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone });
   };
 
   return (

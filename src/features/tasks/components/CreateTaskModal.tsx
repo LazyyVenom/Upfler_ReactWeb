@@ -4,7 +4,8 @@ import { Button } from "@/shared/components/Button";
 import { VisibilityToggle } from "@/shared/components/Tabs";
 import { PublishingType } from "@/shared/types/publishing_types";
 import { useTasksStore, type TaskResponse } from "../store/tasksStore";
-import { localDateKey } from "@/shared/utils/date";
+import { endOfDayInTimeZone } from "@/shared/utils/date";
+import { profileDateKey, profileTimeZone } from "@/features/profile/utils/profileDate";
 
 interface CreateTaskModalProps {
   isOpen: boolean;
@@ -20,7 +21,7 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
   const [title, setTitle] = useState(initialTask?.title || "");
   const [dueDate, setDueDate] = useState(
     initialTask?.end_time
-      ? localDateKey(new Date(initialTask.end_time))
+      ? profileDateKey(new Date(initialTask.end_time))
       : ""
   );
   const [publishingType, setPublishingType] = useState<PublishingType>(
@@ -39,7 +40,7 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
         setTitle(initialTask.title);
         setDueDate(
           initialTask.end_time
-            ? localDateKey(new Date(initialTask.end_time))
+            ? profileDateKey(new Date(initialTask.end_time))
             : ""
         );
         setPublishingType(initialTask.publishing_type || PublishingType.PRIVATE);
@@ -67,7 +68,7 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
     e.preventDefault();
     if (!title.trim() || loading) return;
 
-    const endTime = dueDate ? new Date(`${dueDate}T23:59:59`).toISOString() : null;
+    const endTime = dueDate ? endOfDayInTimeZone(dueDate, profileTimeZone()).toISOString() : null;
     try {
       setLoading(true);
       setSubmitError(null);

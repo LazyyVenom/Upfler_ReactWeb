@@ -1,6 +1,7 @@
 import { useAnalyticsStore } from "@/features/analytics/store/analyticsStore";
 import { Dropdown, type DropdownOption } from "@/shared/components/Dropdown";
 import { SegmentedToggle, type SegmentedToggleOption } from "@/shared/components/Tabs";
+import { profileDateKey, useProfileTimeZone } from "@/features/profile/utils/profileDate";
 
 type PeriodMode = "YEAR" | "MONTH";
 
@@ -36,17 +37,20 @@ function PeriodSelector() {
 
   const isYearView = period.month === null;
   const currentMode: PeriodMode = isYearView ? "YEAR" : "MONTH";
-  const now = new Date();
+  const timeZone = useProfileTimeZone();
+  const [todayYear, todayMonth] = profileDateKey(new Date(), timeZone)
+    .split("-")
+    .map(Number);
   const monthOptions =
-    period.year === now.getFullYear()
-      ? MONTHS.filter((m) => m.value <= now.getMonth() + 1)
+    period.year === todayYear
+      ? MONTHS.filter((m) => m.value <= todayMonth)
       : MONTHS;
 
   const handleModeChange = (mode: PeriodMode) => {
     if (mode === "YEAR") {
       setPeriod({ year: period.year, month: null });
     } else {
-      setPeriod({ year: period.year, month: new Date().getMonth() + 1 });
+      setPeriod({ year: period.year, month: todayMonth });
     }
   };
 
@@ -65,8 +69,8 @@ function PeriodSelector() {
           setPeriod({
             year: val,
             month:
-              period.month && val === now.getFullYear()
-                ? Math.min(period.month, now.getMonth() + 1)
+              period.month && val === todayYear
+                ? Math.min(period.month, todayMonth)
                 : period.month,
           })
         }

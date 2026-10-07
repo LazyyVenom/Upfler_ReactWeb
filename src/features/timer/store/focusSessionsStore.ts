@@ -11,7 +11,8 @@ import {
 import { useXpDataStore } from "@/features/gamification/store/userXpStore";
 import { usePetStore } from "@/features/pets/store/petStore";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
-import { addDays, localDateKey } from "@/shared/utils/date";
+import { shiftDateKey } from "@/shared/utils/date";
+import { profileDateKey } from "@/features/profile/utils/profileDate";
 import {
   deleteFocusSession,
   getFocusSettings,
@@ -226,12 +227,12 @@ export const useFocusSessionsStore = create<FocusSessionsState>((set, get) => ({
   fetchStats: async () => {
     const startEpoch = epoch;
     const seq = ++statsSeq;
-    const today = new Date();
+    const today = profileDateKey();
     set({ statsLoading: true, statsError: null });
     try {
       const stats = await getFocusStats({
-        from_date: localDateKey(addDays(today, 1 - STATS_DAYS)),
-        to_date: localDateKey(today),
+        from_date: shiftDateKey(today, 1 - STATS_DAYS),
+        to_date: today,
       });
       if (startEpoch !== epoch || seq !== statsSeq) return;
       set({ stats, statsLoading: false });
