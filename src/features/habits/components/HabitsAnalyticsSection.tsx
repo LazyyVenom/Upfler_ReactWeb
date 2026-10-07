@@ -94,7 +94,7 @@ function HabitsAnalyticsSection() {
             </div>
             <HabitHeatmapCalendar
               stats={stats}
-              unitAbbreviation={selectedHabit?.unit_abbreviation}
+              unitAbbreviation={selectedHabit?.unit_abbreviation ?? undefined}
             />
           </div>
 
@@ -109,7 +109,7 @@ function HabitsAnalyticsSection() {
               </h2>
               <HabitTrendChart
                 stats={stats}
-                unitAbbreviation={selectedHabit?.unit_abbreviation}
+                unitAbbreviation={selectedHabit?.unit_abbreviation ?? undefined}
               />
             </div>
           )}

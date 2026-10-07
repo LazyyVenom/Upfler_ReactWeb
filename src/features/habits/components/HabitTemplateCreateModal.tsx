@@ -1,7 +1,12 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useTemplateDataStore } from "@/features/habits/store/habitTemplateStore";
 import Modal from "@/shared/components/Modal/Modal";
 import { Button } from "@/shared/components/Button";
+import Dropdown from "@/shared/components/Dropdown/Dropdown";
+import {
+  fetchCategories,
+  type CategoryResponse,
+} from "@/features/profile/services/categoriesApi";
 import { useNavigate } from "react-router-dom";
 import { validateHabitTemplate } from "@/features/habits/validation/habitTemplateSchema";
 
@@ -12,7 +17,20 @@ function HabitTemplateCreateModal({ onClose }: { onClose?: () => void }) {
   const [unitId, setUnitId] = useState("");
   const [iconId, setIconId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [categories, setCategories] = useState<CategoryResponse[]>([]);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    let active = true;
+    fetchCategories()
+      .then((items) => {
+        if (active) setCategories(items);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
   const createTemplate = useTemplateDataStore((s) => s.createTemplate);
   const loading = useTemplateDataStore((s) => s.loading);
   const error = useTemplateDataStore((s) => s.error);
@@ -67,12 +85,13 @@ function HabitTemplateCreateModal({ onClose }: { onClose?: () => void }) {
           />
         </div>
         <div>
-          <label className="block mb-1">Category ID:</label>
-          <input
-            className="w-full border rounded px-2 py-1"
+          <label className="block mb-1">Category:</label>
+          <Dropdown
+            className="w-full"
+            options={categories.map((c) => ({ value: c.id, label: c.name }))}
             value={categoryId}
-            onChange={(e) => setCategoryId(e.target.value)}
-            required
+            onChange={setCategoryId}
+            placeholder="Select a category"
           />
         </div>
         <div>

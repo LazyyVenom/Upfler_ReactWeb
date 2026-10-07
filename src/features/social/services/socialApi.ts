@@ -51,6 +51,7 @@ interface RawPostResponse {
     rocket: boolean;
     inspired: boolean;
   };
+  is_bookmarked?: boolean;
 }
 
 function mapRawPostToFeedPost(p: RawPostResponse): FeedPost {
@@ -79,6 +80,7 @@ function mapRawPostToFeedPost(p: RawPostResponse): FeedPost {
     })),
     reactions: p.reactions || { fire: 0, clap: 0, rocket: 0, inspired: 0 },
     userReactions: p.user_reactions || {},
+    isBookmarked: Boolean(p.is_bookmarked),
   };
 }
 

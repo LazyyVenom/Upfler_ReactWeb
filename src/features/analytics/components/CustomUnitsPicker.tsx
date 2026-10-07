@@ -21,6 +21,7 @@ export const CustomUnitsPicker: React.FC<CustomUnitsPickerProps> = ({
   const customUnits = useCustomUnitsStore((s) => s.customUnits);
   const addCustomUnit = useCustomUnitsStore((s) => s.addCustomUnit);
   const removeCustomUnit = useCustomUnitsStore((s) => s.removeCustomUnit);
+  const unitsError = useCustomUnitsStore((s) => s.error);
 
   const [activeTab, setActiveTab] = useState<CategoryTab>("all");
   const [isAddingNew, setIsAddingNew] = useState(false);
@@ -35,21 +36,22 @@ export const CustomUnitsPicker: React.FC<CustomUnitsPickerProps> = ({
   const filteredUnits = useMemo(() => {
     return allUnits.filter((u) => {
       if (activeTab === "all") return true;
-      if (activeTab === "custom") return u.isCustom;
+      if (activeTab === "custom") return !u.isSystem;
       return u.category === activeTab;
     });
   }, [allUnits, activeTab]);
 
-  const handleSaveCustom = (e: React.FormEvent) => {
+  const handleSaveCustom = async (e: React.FormEvent) => {
     e.preventDefault();
     const clean = newUnitLabel.trim();
     if (!clean) return;
 
-    const created = addCustomUnit({
+    const created = await addCustomUnit({
       label: clean,
       value: clean,
       position: newUnitPosition,
     });
+    if (!created) return;
 
     onSelectUnit(created.value, created.position);
     setNewUnitLabel("");
@@ -137,6 +139,7 @@ export const CustomUnitsPicker: React.FC<CustomUnitsPickerProps> = ({
               type="text"
               value={newUnitLabel}
               onChange={(e) => setNewUnitLabel(e.target.value)}
+              maxLength={16}
               placeholder="e.g. Chapters, Cups, PRs, Coins"
               className="w-full px-3 py-1.5 text-xs rounded-lg border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent"
               autoFocus
@@ -184,6 +187,10 @@ export const CustomUnitsPicker: React.FC<CustomUnitsPickerProps> = ({
             </button>
           </div>
         </form>
+      )}
+
+      {unitsError && (
+        <p className="text-xs text-ui-danger">{unitsError}</p>
       )}
 
       {/* Category Tabs */}
@@ -237,7 +244,7 @@ export const CustomUnitsPicker: React.FC<CustomUnitsPickerProps> = ({
               >
                 {isSelected && <FaCheck size={9} className="text-ui-accent" />}
                 <span>{u.label}</span>
-                {u.isCustom && (
+                {!u.isSystem && (
                   <span
                     onClick={(e) => handleRemoveCustom(e, u.id)}
                     title="Remove custom unit"

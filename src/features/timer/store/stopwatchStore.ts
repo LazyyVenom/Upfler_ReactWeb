@@ -1,10 +1,7 @@
 import { create } from "zustand";
-import { postHabitLog } from "@/features/habits/services/habitLogsApi";
-import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
-import { usePetStore } from "@/features/pets";
-import { calculateLogValueForMinutes } from "../utils/habitTimeDetector";
-import type { SessionCelebration } from "./timerStore";
-import { useTimerHistoryStore } from "./timerHistoryStore";
+import type { SessionCelebration } from "../types/focus";
+import { buildCelebration } from "../utils/celebration";
+import { useFocusSessionsStore } from "./focusSessionsStore";
 
 interface StopwatchState {
   elapsedSeconds: number;
@@ -12,6 +9,8 @@ interface StopwatchState {
   startTime: number | null;
   selectedHabitId: string | null;
   lastCelebration: SessionCelebration | null;
+  sessionStartedAt: string | null;
+  clientSessionId: string | null;
 
   start: () => void;
   pause: () => void;
@@ -22,20 +21,33 @@ interface StopwatchState {
   dismissCelebration: () => void;
 }
 
-export const useStopwatchStore = create<StopwatchState>((set, get) => ({
+const MIN_RECORD_SECONDS = 10;
+
+const cleared = {
   elapsedSeconds: 0,
   isRunning: false,
   startTime: null,
+  sessionStartedAt: null,
+  clientSessionId: null,
+};
+
+export const useStopwatchStore = create<StopwatchState>((set, get) => ({
+  ...cleared,
   selectedHabitId: null,
   lastCelebration: null,
 
   start: () => {
-    const { isRunning, elapsedSeconds } = get();
+    const { isRunning, elapsedSeconds, sessionStartedAt } = get();
     if (isRunning) return;
-    const now = Date.now();
     set({
       isRunning: true,
-      startTime: now - elapsedSeconds * 1000,
+      startTime: Date.now() - elapsedSeconds * 1000,
+      ...(sessionStartedAt
+        ? {}
+        : {
+            sessionStartedAt: new Date().toISOString(),
+            clientSessionId: crypto.randomUUID(),
+          }),
     });
   },
 
@@ -44,26 +56,31 @@ export const useStopwatchStore = create<StopwatchState>((set, get) => ({
   },
 
   reset: (recordToHistory: boolean = true) => {
-    const { elapsedSeconds, selectedHabitId } = get();
-    if (recordToHistory && elapsedSeconds >= 10) {
-      const userHabits = useUserHabitDataStore.getState().user_habits;
-      const targetHabit = selectedHabitId
-        ? userHabits.find((h) => h.template_id === selectedHabitId)
-        : null;
-
-      useTimerHistoryStore.getState().addRecord({
-        type: "stopwatch",
-        durationSeconds: elapsedSeconds,
-        habitId: targetHabit ? targetHabit.template_id : null,
-        habitName: targetHabit ? targetHabit.name : null,
+    const {
+      elapsedSeconds,
+      selectedHabitId,
+      sessionStartedAt,
+      clientSessionId,
+    } = get();
+    set({ ...cleared });
+    if (
+      recordToHistory &&
+      elapsedSeconds >= MIN_RECORD_SECONDS &&
+      sessionStartedAt &&
+      clientSessionId
+    ) {
+      void useFocusSessionsStore.getState().recordSession({
+        kind: "STOPWATCH",
+        mode: "FOCUS",
+        template_id: selectedHabitId,
+        duration_seconds: elapsedSeconds,
+        started_at: sessionStartedAt,
+        ended_at: new Date().toISOString(),
+        completed: true,
+        log_to_habit: false,
+        client_session_id: clientSessionId,
       });
     }
-
-    set({
-      elapsedSeconds: 0,
-      isRunning: false,
-      startTime: null,
-    });
   },
 
   tick: () => {
@@ -78,61 +95,34 @@ export const useStopwatchStore = create<StopwatchState>((set, get) => ({
   },
 
   logAndReset: async () => {
-    const { selectedHabitId, elapsedSeconds } = get();
-    const minutes = Math.floor(elapsedSeconds / 60);
-    const userHabits = useUserHabitDataStore.getState().user_habits;
-    const targetHabit = selectedHabitId
-      ? userHabits.find((h) => h.template_id === selectedHabitId)
-      : null;
-
-    if (selectedHabitId && minutes > 0 && targetHabit) {
-      const conversion = calculateLogValueForMinutes(targetHabit, minutes);
-      const today = new Date().toISOString().split("T")[0];
-
-      try {
-        await postHabitLog({
-          template_id: targetHabit.template_id,
-          value: conversion.value,
-          date: today,
-          log_note: `Stopwatch session: ${minutes}m tracked`,
-        });
-
-        // Award Pet treats and XP
-        const petStore = usePetStore.getState();
-        const primaryPet = petStore.getPrimaryPet();
-        petStore.addTreats(2);
-        if (primaryPet) {
-          petStore.addPetXp(primaryPet.id, 25);
-          petStore.updatePetAttributes(primaryPet.id, { spirit: 1 });
-        }
-
-        useUserHabitDataStore.getState().fetchUserHabit();
-
-        set({
-          lastCelebration: {
-            habitName: targetHabit.name,
-            formattedAmount: conversion.formattedText,
-            petXp: 25,
-            petTreats: 2,
-            timestamp: Date.now(),
-          },
-        });
-      } catch (err) {
-        console.error("Failed to log stopwatch session:", err);
-      }
+    const {
+      selectedHabitId,
+      elapsedSeconds,
+      sessionStartedAt,
+      clientSessionId,
+    } = get();
+    set({ ...cleared });
+    if (
+      elapsedSeconds < MIN_RECORD_SECONDS ||
+      !sessionStartedAt ||
+      !clientSessionId
+    ) {
+      return;
     }
-
-    // Save to history (if not already handled)
-    if (elapsedSeconds >= 10) {
-      useTimerHistoryStore.getState().addRecord({
-        type: "stopwatch",
-        durationSeconds: elapsedSeconds,
-        habitId: targetHabit ? targetHabit.template_id : null,
-        habitName: targetHabit ? targetHabit.name : null,
-      });
-    }
-
-    get().reset(false);
+    const res = await useFocusSessionsStore.getState().recordSession({
+      kind: "STOPWATCH",
+      mode: "FOCUS",
+      template_id: selectedHabitId,
+      duration_seconds: elapsedSeconds,
+      started_at: sessionStartedAt,
+      ended_at: new Date().toISOString(),
+      completed: true,
+      log_to_habit: !!selectedHabitId,
+      client_session_id: clientSessionId,
+    });
+    if (!res) return;
+    const celebration = buildCelebration(res);
+    if (celebration) set({ lastCelebration: celebration });
   },
 
   dismissCelebration: () => {
