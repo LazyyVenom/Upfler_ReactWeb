@@ -1,237 +1,192 @@
 import { create } from "zustand";
 import type { UserPet, PetSpeciesId } from "../types/pet";
 import {
-  getRequiredXpForLevel,
-  PET_SPECIES_CATALOG,
-} from "../data/petSpecies";
-
-const INITIAL_STARTER_PET: UserPet = {
-  id: "pet_starter_fox_01",
-  speciesId: "fox",
-  nickname: "Kitsune",
-  isPrimary: true,
-  level: 1,
-  xp: 0,
-  vitality: 70,
-  bondPoints: 10,
-  wisdomPoints: 0,
-  spiritPoints: 0,
-  lastFedAt: null,
-  lastInteractedAt: new Date().toISOString(),
-  unlockedAt: new Date().toISOString(),
-};
+  getPetSpecies,
+  getPetsMe,
+  mapPet,
+  patchPetNickname,
+  postAdoptPet,
+  postDailyVisit,
+  postFeedPet,
+  postInteractPet,
+  postPetPrimary,
+} from "../services/petsApi";
+import type {
+  PetActionResponse,
+  PetResponse,
+  PetSpeciesResponse,
+} from "../services/petsApi";
+import { getApiError } from "@/core/api/errors";
+import { subscribeRewards } from "@/features/gamification/store/rewardStore";
 
 interface PetState {
   userPets: UserPet[];
+  species: PetSpeciesResponse[];
   treatsCount: number;
-  lastDailyVisitDate: string | null;
+  visitedToday: boolean;
+  loading: boolean;
+  error: string | null;
 
-  // Selectors
-  getPrimaryPet: () => UserPet | null;
-  getPetById: (id: string) => UserPet | undefined;
-
-  // Actions
-  setPrimaryPet: (petId: string) => void;
-  addPetXp: (petId: string, amount: number) => { leveledUp: boolean; newLevel: number };
-  feedPet: (petId: string) => boolean;
-  interactWithPet: (petId: string) => { bondGained: number; xpGained: number; luckyTreatFound: boolean };
-  recordDailyVisit: () => void;
-  addTreats: (amount: number) => void;
-  hatchNewPet: (speciesId: PetSpeciesId, nickname?: string) => UserPet;
-  updatePetAttributes: (
-    petId: string,
-    deltas: { wisdom?: number; spirit?: number }
-  ) => void;
+  clearPets: () => void;
+  fetchPets: () => Promise<void>;
+  fetchSpecies: () => Promise<void>;
+  setPrimaryPet: (petId: string) => Promise<boolean>;
+  renamePet: (petId: string, nickname: string) => Promise<boolean>;
+  adoptPet: (
+    speciesId: PetSpeciesId,
+    method: "TREATS" | "CARDS",
+    nickname?: string,
+  ) => Promise<UserPet | null>;
+  feedPet: (petId: string) => Promise<PetActionResponse | null>;
+  interactWithPet: (petId: string) => Promise<PetActionResponse | null>;
+  recordDailyVisit: () => Promise<PetActionResponse | null>;
 }
 
-export const usePetStore = create<PetState>((set, get) => ({
-  userPets: [INITIAL_STARTER_PET],
-  treatsCount: 5,
-  lastDailyVisitDate: null,
+function upsertPet(pets: UserPet[], pet: PetResponse): UserPet[] {
+  const mapped = mapPet(pet);
+  const exists = pets.some((p) => p.id === mapped.id);
+  const next = exists
+    ? pets.map((p) => (p.id === mapped.id ? mapped : p))
+    : [...pets, mapped];
+  return mapped.isPrimary
+    ? next.map((p) => (p.id === mapped.id ? p : { ...p, isPrimary: false }))
+    : next;
+}
 
-  getPrimaryPet: () => {
-    const pets = get().userPets;
-    return pets.find((p) => p.isPrimary) || pets[0] || null;
-  },
+let visitInFlight = false;
 
-  getPetById: (id: string) => {
-    return get().userPets.find((p) => p.id === id);
-  },
-
-  setPrimaryPet: (petId: string) => {
-    set((state) => ({
-      userPets: state.userPets.map((p) => ({
-        ...p,
-        isPrimary: p.id === petId,
-      })),
-    }));
-  },
-
-  addPetXp: (petId: string, amount: number) => {
-    let leveledUp = false;
-    let finalLevel = 1;
-
-    set((state) => ({
-      userPets: state.userPets.map((pet) => {
-        if (pet.id !== petId) return pet;
-
-        let curXp = pet.xp + amount;
-        let curLevel = pet.level;
-
-        while (curXp >= getRequiredXpForLevel(curLevel)) {
-          curXp -= getRequiredXpForLevel(curLevel);
-          curLevel += 1;
-          leveledUp = true;
-        }
-
-        finalLevel = curLevel;
-        return {
-          ...pet,
-          level: curLevel,
-          xp: curXp,
-        };
-      }),
-    }));
-
-    return { leveledUp, newLevel: finalLevel };
-  },
-
-  feedPet: (petId: string) => {
-    const state = get();
-    if (state.treatsCount <= 0) return false;
-
-    const targetPet = state.userPets.find((p) => p.id === petId);
-    if (!targetPet) return false;
-
-    const xpToAdd = 50;
-    let curXp = targetPet.xp + xpToAdd;
-    let curLevel = targetPet.level;
-
-    while (curXp >= getRequiredXpForLevel(curLevel)) {
-      curXp -= getRequiredXpForLevel(curLevel);
-      curLevel += 1;
-    }
-
-    const now = new Date().toISOString();
-    const updatedVitality = Math.min(100, targetPet.vitality + 35);
-
+export const usePetStore = create<PetState>((set, get) => {
+  const applyAction = (res: PetActionResponse) =>
     set((s) => ({
-      treatsCount: Math.max(0, s.treatsCount - 1),
-      userPets: s.userPets.map((p) =>
-        p.id === petId
-          ? {
-              ...p,
-              level: curLevel,
-              xp: curXp,
-              vitality: updatedVitality,
-              lastFedAt: now,
-              lastInteractedAt: now,
-              bondPoints: p.bondPoints + 2,
-            }
-          : p
-      ),
+      userPets: upsertPet(s.userPets, res.pet),
+      treatsCount: res.treats,
+      error: null,
     }));
 
-    return true;
-  },
+  return {
+    userPets: [],
+    species: [],
+    treatsCount: 0,
+    visitedToday: false,
+    loading: false,
+    error: null,
 
-  interactWithPet: (petId: string) => {
-    const now = new Date().toISOString();
-    const luckyTreatFound = Math.random() < 0.25; // 25% chance to sniff out a treat
+    clearPets: () =>
+      set({
+        userPets: [],
+        species: [],
+        treatsCount: 0,
+        visitedToday: false,
+        loading: false,
+        error: null,
+      }),
 
-    const bondGained = 5;
-    const xpGained = 15;
-
-    set((state) => {
-      const updatedPets = state.userPets.map((pet) => {
-        if (pet.id !== petId) return pet;
-
-        let curXp = pet.xp + xpGained;
-        let curLevel = pet.level;
-
-        while (curXp >= getRequiredXpForLevel(curLevel)) {
-          curXp -= getRequiredXpForLevel(curLevel);
-          curLevel += 1;
-        }
-
-        return {
-          ...pet,
-          level: curLevel,
-          xp: curXp,
-          bondPoints: pet.bondPoints + bondGained,
-          lastInteractedAt: now,
-        };
-      });
-
-      return {
-        userPets: updatedPets,
-        treatsCount: luckyTreatFound
-          ? state.treatsCount + 1
-          : state.treatsCount,
-      };
-    });
-
-    return { bondGained, xpGained, luckyTreatFound };
-  },
-
-  recordDailyVisit: () => {
-    const today = new Date().toISOString().slice(0, 10);
-    const lastVisit = get().lastDailyVisitDate;
-
-    if (lastVisit !== today) {
-      const primaryPet = get().getPrimaryPet();
-      if (primaryPet) {
-        get().interactWithPet(primaryPet.id);
+    fetchPets: async () => {
+      set({ loading: true });
+      try {
+        const data = await getPetsMe();
+        set({
+          userPets: data.pets.map(mapPet),
+          treatsCount: data.treats,
+          visitedToday: data.visited_today,
+          loading: false,
+          error: null,
+        });
+      } catch (err) {
+        set({
+          loading: false,
+          error: getApiError(err, "Failed to load companions"),
+        });
       }
-      set({ lastDailyVisitDate: today });
-    }
-  },
+    },
 
-  addTreats: (amount: number) => {
-    set((state) => ({
-      treatsCount: state.treatsCount + amount,
-    }));
-  },
+    fetchSpecies: async () => {
+      try {
+        const species = await getPetSpecies();
+        set({ species });
+      } catch (err) {
+        set({ error: getApiError(err, "Failed to load species") });
+      }
+    },
 
-  hatchNewPet: (speciesId: PetSpeciesId, nickname?: string) => {
-    const config = PET_SPECIES_CATALOG[speciesId];
-    const newPet: UserPet = {
-      id: `pet_${speciesId}_${Date.now()}`,
-      speciesId,
-      nickname: nickname?.trim() || config.name,
-      isPrimary: false,
-      level: 1,
-      xp: 0,
-      vitality: 100,
-      bondPoints: 5,
-      wisdomPoints: 0,
-      spiritPoints: 0,
-      lastFedAt: new Date().toISOString(),
-      lastInteractedAt: new Date().toISOString(),
-      unlockedAt: new Date().toISOString(),
-    };
+    setPrimaryPet: async (petId) => {
+      try {
+        const pet = await postPetPrimary(petId);
+        set((s) => ({ userPets: upsertPet(s.userPets, pet), error: null }));
+        return true;
+      } catch (err) {
+        set({ error: getApiError(err, "Failed to switch companion") });
+        return false;
+      }
+    },
 
-    set((state) => ({
-      userPets: [...state.userPets, newPet],
-    }));
+    renamePet: async (petId, nickname) => {
+      try {
+        const pet = await patchPetNickname(petId, nickname);
+        set((s) => ({ userPets: upsertPet(s.userPets, pet), error: null }));
+        return true;
+      } catch (err) {
+        set({ error: getApiError(err, "Failed to rename companion") });
+        return false;
+      }
+    },
 
-    return newPet;
-  },
+    adoptPet: async (speciesId, method, nickname) => {
+      try {
+        const pet = await postAdoptPet({
+          species_id: speciesId,
+          nickname,
+          method,
+        });
+        set((s) => ({ userPets: upsertPet(s.userPets, pet), error: null }));
+        await Promise.all([get().fetchPets(), get().fetchSpecies()]);
+        return mapPet(pet);
+      } catch (err) {
+        set({ error: getApiError(err, "Failed to adopt companion") });
+        return null;
+      }
+    },
 
-  updatePetAttributes: (
-    petId: string,
-    deltas: { wisdom?: number; spirit?: number }
-  ) => {
-    set((state) => ({
-      userPets: state.userPets.map((p) =>
-        p.id === petId
-          ? {
-              ...p,
-              wisdomPoints: p.wisdomPoints + (deltas.wisdom || 0),
-              spiritPoints: p.spiritPoints + (deltas.spirit || 0),
-            }
-          : p
-      ),
-    }));
-  },
-}));
+    feedPet: async (petId) => {
+      try {
+        const res = await postFeedPet(petId);
+        applyAction(res);
+        return res;
+      } catch (err) {
+        set({ error: getApiError(err, "Failed to feed companion") });
+        return null;
+      }
+    },
+
+    interactWithPet: async (petId) => {
+      try {
+        const res = await postInteractPet(petId);
+        applyAction(res);
+        return res;
+      } catch (err) {
+        set({ error: getApiError(err, "Failed to bond with companion") });
+        return null;
+      }
+    },
+
+    recordDailyVisit: async () => {
+      if (get().visitedToday || visitInFlight) return null;
+      visitInFlight = true;
+      try {
+        const res = await postDailyVisit();
+        applyAction(res);
+        set({ visitedToday: true });
+        return res;
+      } catch (err) {
+        set({ error: getApiError(err, "Failed to record visit") });
+        return null;
+      } finally {
+        visitInFlight = false;
+      }
+    },
+  };
+});
+
+subscribeRewards((r) => {
+  if (r.pet_xp || r.treats) void usePetStore.getState().fetchPets();
+});

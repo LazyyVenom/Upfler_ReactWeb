@@ -1,6 +1,9 @@
-import React, { useState } from "react";
+import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { usePetStore } from "../store/petStore";
+import { useDailyPetVisit, usePetActions } from "../hooks/usePetActions";
+import { useToastStore } from "@/shared/store/toastStore";
+import { useTreasureStore } from "@/features/treasure";
 import {
   getStageFromLevel,
   getRequiredXpForLevel,
@@ -29,14 +32,20 @@ export const PetsMainSection: React.FC = () => {
   const userPets = usePetStore((s) => s.userPets);
   const treatsCount = usePetStore((s) => s.treatsCount);
   const setPrimaryPet = usePetStore((s) => s.setPrimaryPet);
-  const feedPet = usePetStore((s) => s.feedPet);
-  const interactWithPet = usePetStore((s) => s.interactWithPet);
-  const hatchNewPet = usePetStore((s) => s.hatchNewPet);
+  const species = usePetStore((s) => s.species);
+  const fetchSpecies = usePetStore((s) => s.fetchSpecies);
+  const adoptPet = usePetStore((s) => s.adoptPet);
+  const cardCounts = useTreasureStore((s) => s.cardCounts);
+  const fetchTreasure = useTreasureStore((s) => s.fetchTreasure);
+  const { feed, interact } = usePetActions();
+  useDailyPetVisit();
+
+  useEffect(() => {
+    void fetchSpecies();
+    void fetchTreasure();
+  }, [fetchSpecies, fetchTreasure]);
 
   const primaryPet = userPets.find((p) => p.isPrimary) || userPets[0];
-
-  const [interactionToast, setInteractionToast] = useState<string | null>(null);
-  const [hatchFeedback, setHatchFeedback] = useState<string | null>(null);
 
   if (!primaryPet) return null;
 
@@ -56,33 +65,26 @@ export const PetsMainSection: React.FC = () => {
   };
 
   const handlePetInteraction = () => {
-    const result = interactWithPet(primaryPet.id);
-    setInteractionToast(result.luckyTreatFound ? "+1 Treat Found" : "+5 Bond");
-    setTimeout(() => setInteractionToast(null), 1500);
+    void interact(primaryPet.id);
   };
 
   const handleFeed = () => {
     if (treatsCount <= 0 || primaryPet.vitality >= 100) return;
-    const success = feedPet(primaryPet.id);
-    if (success) {
-      setInteractionToast("+50 Pet XP");
-      setTimeout(() => setInteractionToast(null), 1500);
-    }
+    void feed(primaryPet.id);
   };
 
-  const handleAdoptPet = (speciesId: PetSpeciesId) => {
+  const handleAdoptPet = async (
+    speciesId: PetSpeciesId,
+    method: "TREATS" | "CARDS",
+  ) => {
     const config = PET_SPECIES_CATALOG[speciesId];
-    if (treatsCount < 3) {
-      setHatchFeedback("Need at least 3 treats to adopt a new companion.");
-      setTimeout(() => setHatchFeedback(null), 2000);
-      return;
+    const pet = await adoptPet(speciesId, method, config.name);
+    if (pet) {
+      useToastStore.getState().push({ text: `Welcome, ${config.name}` });
+    } else {
+      const message = usePetStore.getState().error;
+      if (message) useToastStore.getState().push({ text: message });
     }
-
-    usePetStore.getState().addTreats(-3);
-    const newPet = hatchNewPet(speciesId, config.name);
-    setPrimaryPet(newPet.id);
-    setHatchFeedback(`Welcome, ${config.name}! Set as active companion.`);
-    setTimeout(() => setHatchFeedback(null), 2500);
   };
 
   return (
@@ -108,12 +110,6 @@ export const PetsMainSection: React.FC = () => {
           </div>
         }
       />
-
-      {hatchFeedback && (
-        <div className="p-3 rounded-xl bg-ui-accent/10 border border-ui-accent/20 text-xs font-bold text-ui-accent text-center">
-          {hatchFeedback}
-        </div>
-      )}
 
       {/* ─── HERO STAGE: Active Primary Companion ─── */}
       <section className="flex flex-col gap-5 p-5 sm:p-6 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-xs relative">
@@ -145,13 +141,6 @@ export const PetsMainSection: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
           {/* Left: Pixel Art Canvas (5 cols) */}
           <div className="md:col-span-5 flex flex-col items-center justify-center p-6 rounded-2xl border border-ui-border bg-ui-surface-inset relative group shadow-inner min-h-[220px]">
-            {/* Feedback Toast */}
-            {interactionToast && (
-              <div className="absolute top-2 left-1/2 -translate-x-1/2 text-xs font-bold text-ui-accent bg-ui-surface px-2.5 py-1 rounded-md border border-ui-border shadow-xs">
-                {interactionToast}
-              </div>
-            )}
-
             {/* Pet Sprite */}
             <button
               type="button"
@@ -349,7 +338,7 @@ export const PetsMainSection: React.FC = () => {
                   ) : (
                     <button
                       type="button"
-                      onClick={() => setPrimaryPet(pet.id)}
+                      onClick={() => void setPrimaryPet(pet.id)}
                       className="w-full py-1.5 rounded-xl border border-ui-border bg-ui-surface hover:bg-ui-hover hover:border-ui-border-bold text-ui-text text-xs font-semibold cursor-pointer shadow-2xs"
                     >
                       Make Primary
@@ -365,6 +354,12 @@ export const PetsMainSection: React.FC = () => {
             .filter((sid) => !userPets.some((up) => up.speciesId === sid))
             .map((speciesId) => {
               const config = PET_SPECIES_CATALOG[speciesId];
+              const meta = species.find((sp) => sp.id === speciesId);
+              const unlocked = meta?.is_unlocked ?? false;
+              const canAdoptWithTreats =
+                treatsCount >= 3 &&
+                (meta?.starter_available ?? config.starterAvailable);
+              const cardCount = cardCounts[`pet_${speciesId}`] || 0;
               return (
                 <div
                   key={speciesId}
@@ -398,13 +393,27 @@ export const PetsMainSection: React.FC = () => {
                     </p>
                   </div>
 
-                  <div className="pt-1 mt-auto">
+                  <div className="pt-1 mt-auto flex flex-col gap-1.5">
+                    {unlocked ? (
+                      <button
+                        type="button"
+                        onClick={() => void handleAdoptPet(speciesId, "CARDS")}
+                        className="w-full py-1.5 text-xs font-bold rounded-xl cursor-pointer flex items-center justify-center gap-1.5 bg-ui-accent text-ui-accent-contrast hover:bg-ui-accent-hover shadow-2xs"
+                      >
+                        <IoSparkles size={11} />
+                        <span>Summon</span>
+                      </button>
+                    ) : (
+                      <span className="text-[10px] text-ui-text-muted text-center">
+                        {cardCount}/4 Cards
+                      </span>
+                    )}
                     <button
                       type="button"
-                      onClick={() => handleAdoptPet(speciesId)}
-                      disabled={treatsCount < 3}
+                      onClick={() => void handleAdoptPet(speciesId, "TREATS")}
+                      disabled={!canAdoptWithTreats}
                       className={`w-full py-1.5 text-xs font-bold rounded-xl cursor-pointer flex items-center justify-center gap-1.5 ${
-                        treatsCount >= 3
+                        canAdoptWithTreats
                           ? "bg-ui-bold text-ui-text-inverse hover:opacity-90 shadow-2xs"
                           : "bg-ui-surface border border-ui-border text-ui-text-muted opacity-50 cursor-not-allowed"
                       }`}
