@@ -7,7 +7,6 @@ interface BlogSeoHelmetProps {
   description?: string;
   keywords?: string[];
   type?: "website" | "article";
-  slug?: string;
 }
 
 export const BlogSeoHelmet: React.FC<BlogSeoHelmetProps> = ({
@@ -16,7 +15,6 @@ export const BlogSeoHelmet: React.FC<BlogSeoHelmetProps> = ({
   description,
   keywords,
   type = post ? "article" : "website",
-  slug,
 }) => {
   const pageTitle = post
     ? post.seo.metaTitle
@@ -46,8 +44,6 @@ export const BlogSeoHelmet: React.FC<BlogSeoHelmetProps> = ({
   const siteUrl = typeof window !== "undefined" ? window.location.origin : "https://upfler.com";
   const canonicalUrl = post
     ? `${siteUrl}/blogs/${post.slug}`
-    : slug
-    ? `${siteUrl}/blogs/${slug}`
     : `${siteUrl}/blogs`;
 
   useEffect(() => {
@@ -120,7 +116,7 @@ export const BlogSeoHelmet: React.FC<BlogSeoHelmetProps> = ({
         "headline": post.title,
         "description": post.excerpt,
         "datePublished": post.publishedAt,
-        "dateModified": post.updatedAt || post.publishedAt,
+        "dateModified": post.publishedAt,
         "mainEntityOfPage": {
           "@type": "WebPage",
           "@id": canonicalUrl,

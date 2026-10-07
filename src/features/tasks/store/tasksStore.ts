@@ -6,7 +6,7 @@ import type { PublishingType } from "@/shared/types/publishing_types";
 import { announceRewardsAndSyncXp } from "@/features/gamification/store/rewardStore";
 import type { RewardSummary } from "@/core/api/types";
 
-export interface TaskBase {
+interface TaskBase {
   title: string;
   completed?: boolean;
   publishing_type?: PublishingType;
@@ -20,14 +20,14 @@ export interface TaskResponse extends TaskBase {
   rewards?: RewardSummary | null;
 }
 
-export interface TaskUpdateRequest {
+interface TaskUpdateRequest {
   title?: string | null;
   end_time?: string | null;
   publishing_type?: PublishingType | null;
   completed?: boolean | null;
 }
 
-export type TaskCreationRequest = TaskBase;
+type TaskCreationRequest = TaskBase;
 
 interface TasksState {
   tasks: TaskResponse[];

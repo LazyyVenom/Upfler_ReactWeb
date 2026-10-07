@@ -3,9 +3,9 @@ import type { PixelAvatarConfig } from "@/features/avatar/types/avatar";
 
 export type ChestTierApi = "WOODEN" | "IRON" | "GOLD";
 
-export type CardCategory = "skin" | "pet";
+type CardCategory = "skin" | "pet";
 
-export type SkinSlot =
+type SkinSlot =
   | "hairStyle"
   | "hairColor"
   | "eyes"
@@ -64,7 +64,7 @@ export interface ChestOpeningResult {
   newUnlocks: CollectibleCard[];
 }
 
-export interface CardDrop {
+interface CardDrop {
   card_id: string;
   count: number;
   is_new_unlock: boolean;

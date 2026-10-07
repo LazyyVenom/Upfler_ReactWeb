@@ -2,7 +2,7 @@ import React, { useState, useMemo } from "react";
 import type { PixelAvatarConfig } from "../types/avatar";
 import { getDeterministicAvatarConfig, pixelAvatarToDataUri } from "../utils/avatarUtils";
 
-export interface UserAvatarProps {
+interface UserAvatarProps {
   src?: string | null;
   username?: string;
   name?: string;

@@ -26,7 +26,6 @@ export const BLOG_POSTS: BlogPost[] = [
       name: "Anubhav Choubey",
       role: "Founder & Lead Architect",
       avatarUrl: AUTHOR_PIXEL_AVATAR,
-      handle: "anubhav",
       bio: "Still learning and posting my progress on upfler.com",
     },
     seo: {
@@ -143,7 +142,6 @@ Welcome to the community. Let's make today count.
       name: "Anubhav Choubey",
       role: "Founder & Lead Architect",
       avatarUrl: AUTHOR_PIXEL_AVATAR,
-      handle: "anubhav",
       bio: "Still learning and posting my progress on upfler.com",
     },
     seo: {
@@ -286,7 +284,6 @@ Start small, build unbreakable momentum, and let compounding do the heavy liftin
       name: "Anubhav Choubey",
       role: "Founder & Lead Architect",
       avatarUrl: AUTHOR_PIXEL_AVATAR,
-      handle: "anubhav",
       bio: "Still learning and posting my progress on upfler.com",
     },
     seo: {
@@ -386,7 +383,6 @@ We built UpFler because traditional productivity apps felt like sterile spreadsh
       name: "Anubhav Choubey",
       role: "Founder & Lead Architect",
       avatarUrl: AUTHOR_PIXEL_AVATAR,
-      handle: "anubhav",
       bio: "Still learning and posting my progress on upfler.com",
     },
     seo: {
@@ -492,7 +488,6 @@ If you are exhausted, scale the habit down to a micro-version (do 1 pushup, read
       name: "Anubhav Choubey",
       role: "Founder & Lead Architect",
       avatarUrl: AUTHOR_PIXEL_AVATAR,
-      handle: "anubhav",
       bio: "Still learning and posting my progress on upfler.com",
     },
     seo: {

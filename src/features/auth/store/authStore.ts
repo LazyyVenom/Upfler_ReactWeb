@@ -32,6 +32,8 @@ interface AuthState {
   logout: () => void;
   clearError: () => void;
   setAccessToken: (token: string) => void;
+  applyTokens: (accessToken: string, refreshToken: string) => void;
+  expireSession: (message: string) => void;
   syncFromStorage: () => void;
 }
 
@@ -142,6 +144,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ accessToken: token });
   },
 
+  applyTokens: (accessToken, refreshToken) => {
+    storeTokens(accessToken, refreshToken);
+    set({ accessToken, error: null });
+  },
+
+  expireSession: (message) => {
+    get().logout();
+    set({ error: message });
+  },
+
   syncFromStorage: () => {
     const stored = localStorage.getItem("access_token");
     const current = get().accessToken;
@@ -154,7 +166,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (!sameUser) {
       resetAuthState();
       clearUserScopedStores();
-      if (stored === null) useAccentStore.getState().resetAccent();
+      clearDeviceUserState();
     }
     set({ accessToken: stored, error: null });
   },

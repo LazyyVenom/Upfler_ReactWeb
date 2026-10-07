@@ -7,7 +7,7 @@ import HabitIcon from "@/features/habits/components/HabitIcon";
 import { FaCheck } from "react-icons/fa";
 import { formatAmount } from "@/shared/utils/number";
 
-export interface HabitProgressItemProps {
+interface HabitProgressItemProps {
   template_id?: string;
   name: string;
   value: number;

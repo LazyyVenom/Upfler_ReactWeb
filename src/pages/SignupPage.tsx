@@ -3,6 +3,7 @@ import InputComponents from "@/features/auth/components/InputComponents";
 import AuthPageGen from "@/features/auth/components/AuthSection";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { useState, useEffect } from "react";
+import type { FormEvent } from "react";
 import { FiArrowRight, FiArrowLeft } from "react-icons/fi";
 import { Button } from "@/shared/components/Button";
 import {
@@ -77,8 +78,14 @@ function SignupInputFields() {
     });
   }
 
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (step === 1) handleNextStep();
+    else performRegister();
+  }
+
   return (
-    <div className="flex flex-col gap-3.5">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
       <div className="flex flex-col gap-1.5 pb-1">
         <div className="flex items-center justify-between text-xs font-mono text-ui-text-muted">
           <span>
@@ -140,12 +147,11 @@ function SignupInputFields() {
             error={getError("confirmPassword")}
           />
           <Button
-            type="button"
+            type="submit"
             fullWidth
             size="md"
             className="mt-2"
             rightIcon={<FiArrowRight className="w-4 h-4" />}
-            onClick={handleNextStep}
           >
             Continue
           </Button>
@@ -196,10 +202,9 @@ function SignupInputFields() {
             </Button>
 
             <Button
-              type="button"
+              type="submit"
               size="md"
               className="flex-1"
-              onClick={performRegister}
               isLoading={loading}
               loadingText="Creating Account..."
             >
@@ -208,7 +213,7 @@ function SignupInputFields() {
           </div>
         </div>
       )}
-    </div>
+    </form>
   );
 }
 

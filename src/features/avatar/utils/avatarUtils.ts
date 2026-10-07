@@ -62,7 +62,7 @@ function basePick<T>(items: T[]): T {
   return items[Math.floor(Math.random() * items.length)];
 }
 
-export const CURATED_EXPRESSIONS: {
+const CURATED_EXPRESSIONS: {
   id: string;
   label: string;
   eyes: EyeExpression;
@@ -303,7 +303,7 @@ export function getDeterministicAvatarConfig(
   };
 }
 
-export function pixelAvatarToSvgMarkup(config: PixelAvatarConfig): string {
+function pixelAvatarToSvgMarkup(config: PixelAvatarConfig): string {
   const skin = SKIN_PALETTES[config.skinTone] || SKIN_PALETTES.peach;
   const hair = HAIR_PALETTES[config.hairColor] || HAIR_PALETTES.brown;
   const eye = EYE_PALETTES[config.eyeColor] || EYE_PALETTES.dark;

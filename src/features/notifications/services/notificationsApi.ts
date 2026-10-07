@@ -6,7 +6,7 @@ import type {
   NotificationResponse,
 } from "../types/notification";
 
-export interface NotificationQuery {
+interface NotificationQuery {
   category?: NotificationCategory;
   unread_only?: boolean;
   page: number;

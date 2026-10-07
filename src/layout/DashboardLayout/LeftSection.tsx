@@ -1,7 +1,6 @@
 import upflerIconDark from "@/assets/icons/upfler-icon.svg";
 import upflerIconLight from "@/assets/icons/upfler-icon-light.svg";
 import {
-  FaSearch,
   FaHome,
   FaBell,
   FaLeaf,
@@ -38,23 +37,6 @@ function LogoTitle() {
   );
 }
 
-function SearchInspiration() {
-  return (
-    <div className="flex w-full px-3 py-3 items-center justify-center">
-      <div className="relative w-full">
-        <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-          <FaSearch className="w-3.5 h-3.5 text-ui-text-muted" />
-        </div>
-        <input
-          className="block w-full rounded-xl border border-ui-border bg-ui-surface-inset py-2 pl-9 pr-3 text-sm placeholder:text-ui-text-muted focus:border-ui-accent focus:outline-hidden transition-colors"
-          type="text"
-          placeholder="Search..."
-        />
-      </div>
-    </div>
-  );
-}
-
 function LeftSection() {
   const unreadCount = useNotificationsStore((s) => s.unreadCount);
   const fetchUnreadCount = useNotificationsStore((s) => s.fetchUnreadCount);
@@ -67,7 +49,6 @@ function LeftSection() {
   return (
     <div className="h-full w-68 xl:w-74 shrink-0 flex flex-col rounded-2xl border border-ui-border bg-ui-surface shadow-2xs overflow-hidden">
       <LogoTitle />
-      <SearchInspiration />
       <nav className="flex flex-col gap-1 px-3 py-1 flex-1 overflow-y-auto">
         <SideBarElement title="Home" link="/home" icon={<FaHome />} />
         <SideBarElement title="Your Habits" link="/habits" icon={<FaLeaf />} />

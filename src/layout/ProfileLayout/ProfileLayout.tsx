@@ -1,11 +1,19 @@
+import { useEffect } from "react";
 import { Outlet, Link } from "react-router-dom";
 import upflerIconDark from "@/assets/icons/upfler-icon.svg";
 import upflerIconLight from "@/assets/icons/upfler-icon-light.svg";
 import { useThemeStore } from "@/shared/store/themeStore";
+import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import { FaArrowLeft } from "react-icons/fa";
 
 function OtherPageLayout() {
   const theme = useThemeStore((s) => s.theme);
+  const selfUsername = useUserDataStore((s) => s.username);
+  const fetchUserData = useUserDataStore((s) => s.fetchUserData);
+
+  useEffect(() => {
+    if (!selfUsername) void fetchUserData();
+  }, [selfUsername, fetchUserData]);
 
   return (
     <div className="bg-ui-base text-ui-text h-dvh w-full overflow-hidden p-3 sm:p-4 lg:p-5 flex justify-center">

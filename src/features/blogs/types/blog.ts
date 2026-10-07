@@ -9,16 +9,13 @@ export interface BlogAuthor {
   name: string;
   role: string;
   avatarUrl: string;
-  handle: string;
   bio: string;
 }
 
-export interface BlogSeo {
+interface BlogSeo {
   metaTitle: string;
   metaDescription: string;
   keywords: string[];
-  canonicalUrl?: string;
-  ogImage?: string;
 }
 
 export interface TableOfContentItem {
@@ -38,7 +35,6 @@ export interface BlogPost {
   tags: string[];
   author: BlogAuthor;
   publishedAt: string;
-  updatedAt?: string;
   readingTimeMinutes: number;
   featured?: boolean;
   seo: BlogSeo;

@@ -1,40 +1,13 @@
 import type { IconType } from "react-icons";
-import {
-  FaGithub,
-  FaInstagram,
-  FaLinkedinIn,
-  FaYoutube,
-  FaFacebook,
-  FaDiscord,
-  FaTwitch,
-  FaRedditAlien,
-  FaPinterestP,
-  FaSnapchatGhost,
-  FaStar,
-  FaLink,
-  FaBriefcase,
-  FaGlobe,
-} from "react-icons/fa";
-import { FaXTwitter, FaTiktok } from "react-icons/fa6";
+import { FaGithub, FaLinkedinIn, FaStar, FaGlobe } from "react-icons/fa";
+import { FaXTwitter } from "react-icons/fa6";
 import type { SocialProfile } from "@/features/social/types/socialProfile";
 
 const PLATFORM_MAP: Record<string, { icon: IconType; label: string }> = {
   github: { icon: FaGithub, label: "GitHub" },
   twitter: { icon: FaXTwitter, label: "Twitter / X" },
-  x: { icon: FaXTwitter, label: "X" },
-  instagram: { icon: FaInstagram, label: "Instagram" },
   linkedin: { icon: FaLinkedinIn, label: "LinkedIn" },
-  youtube: { icon: FaYoutube, label: "YouTube" },
-  facebook: { icon: FaFacebook, label: "Facebook" },
-  tiktok: { icon: FaTiktok, label: "TikTok" },
-  discord: { icon: FaDiscord, label: "Discord" },
-  twitch: { icon: FaTwitch, label: "Twitch" },
-  reddit: { icon: FaRedditAlien, label: "Reddit" },
-  pinterest: { icon: FaPinterestP, label: "Pinterest" },
-  snapchat: { icon: FaSnapchatGhost, label: "Snapchat" },
-  portfolio: { icon: FaBriefcase, label: "Portfolio" },
   website: { icon: FaGlobe, label: "Website" },
-  personal: { icon: FaLink, label: "Personal Website" },
 };
 
 function SocialProfiles({ profiles }: { profiles: SocialProfile[] }) {
