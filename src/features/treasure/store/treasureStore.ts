@@ -30,8 +30,10 @@ interface TreasureState {
   canClaimDaily: boolean;
   history: ChestOpeningResponse[];
   loading: boolean;
+  loaded: boolean;
   error: string | null;
 
+  clearTreasure: () => void;
   fetchTreasure: () => Promise<void>;
   fetchHistory: () => Promise<void>;
   openChest: (tier: ChestTierApi) => Promise<ChestOpeningResult | null>;
@@ -73,7 +75,21 @@ export const useTreasureStore = create<TreasureState>((set, get) => ({
   canClaimDaily: false,
   history: [],
   loading: false,
+  loaded: false,
   error: null,
+
+  clearTreasure: () =>
+    set({
+      chestCounts: {},
+      cardCounts: {},
+      unlockedCardIds: [],
+      stats: { totalChestsOpened: 0, totalCardsCollected: 0 },
+      canClaimDaily: false,
+      history: [],
+      loading: false,
+      loaded: false,
+      error: null,
+    }),
 
   fetchTreasure: async () => {
     set({ loading: true });
@@ -89,6 +105,7 @@ export const useTreasureStore = create<TreasureState>((set, get) => ({
         },
         canClaimDaily: data.can_claim_daily,
         loading: false,
+        loaded: true,
         error: null,
       });
     } catch (err) {

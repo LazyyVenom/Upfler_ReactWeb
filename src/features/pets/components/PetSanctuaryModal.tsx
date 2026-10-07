@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Modal from "@/shared/components/Modal/Modal";
 import { Badge } from "@/shared/components/Badge";
@@ -45,6 +45,12 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
     primaryPet?.id || userPets[0]?.id
   );
   const [hatchFeedback, setHatchFeedback] = useState<string | null>(null);
+  const cardCounts = useTreasureStore((s) => s.cardCounts);
+  const fetchTreasure = useTreasureStore((s) => s.fetchTreasure);
+
+  useEffect(() => {
+    if (isOpen) void fetchTreasure();
+  }, [isOpen, fetchTreasure]);
 
   if (!isOpen) return null;
 
@@ -60,7 +66,7 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
 
   const handleAdoptPet = (speciesId: PetSpeciesId) => {
     const config = PET_SPECIES_CATALOG[speciesId];
-    const petCardCount = useTreasureStore.getState().cardCounts[`pet_${speciesId}`] || 0;
+    const petCardCount = cardCounts[`pet_${speciesId}`] || 0;
     const isUnlockedViaCards = petCardCount >= 4;
 
     if (!isUnlockedViaCards && treatsCount < 3) {
@@ -190,7 +196,7 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
               .map((speciesId) => {
                 const config = PET_SPECIES_CATALOG[speciesId];
                 const cardCount =
-                  useTreasureStore.getState().cardCounts[`pet_${speciesId}`] || 0;
+                  cardCounts[`pet_${speciesId}`] || 0;
                 const isCardsUnlocked = cardCount >= 4;
 
                 return (

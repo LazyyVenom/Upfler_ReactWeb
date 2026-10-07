@@ -9,12 +9,17 @@ export const TreasureRightSection: React.FC = () => {
   const navigate = useNavigate();
   const cardCounts = useTreasureStore((s) => s.cardCounts);
   const stats = useTreasureStore((s) => s.stats);
+  const loaded = useTreasureStore((s) => s.loaded);
 
   const totalCards = ALL_COLLECTIBLE_CARDS.length;
   const unlockedCards = ALL_COLLECTIBLE_CARDS.filter(
     (c) => (cardCounts[c.id] || 0) >= c.requiredCount
   );
   const completionPercentage = Math.round((unlockedCards.length / totalCards) * 100);
+
+  if (!loaded) {
+    return <p className="text-xs text-ui-text-muted">Loading...</p>;
+  }
 
   return (
     <div className="flex flex-col gap-4 w-full text-left">

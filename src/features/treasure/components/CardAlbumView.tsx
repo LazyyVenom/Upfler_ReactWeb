@@ -10,6 +10,7 @@ type MainFilter = "all" | "skin" | "pet" | "unlocked" | "in_progress" | "locked"
 
 export const CardAlbumView: React.FC = () => {
   const cardCounts = useTreasureStore((s) => s.cardCounts);
+  const loaded = useTreasureStore((s) => s.loaded);
 
   const [mainFilter, setMainFilter] = useState<MainFilter>("all");
   const [selectedSlot, setSelectedSlot] = useState<string>("all");
@@ -53,6 +54,10 @@ export const CardAlbumView: React.FC = () => {
     (c) => (cardCounts[c.id] || 0) >= c.requiredCount
   ).length;
   const completionPercentage = Math.round((unlockedCount / totalCards) * 100);
+
+  if (!loaded) {
+    return <p className="text-xs text-ui-text-muted">Loading...</p>;
+  }
 
   return (
     <div className="flex flex-col gap-5 w-full">

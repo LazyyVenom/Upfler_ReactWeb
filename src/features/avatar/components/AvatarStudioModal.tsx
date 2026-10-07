@@ -35,6 +35,7 @@ import {
 } from "../data/avatarPresets";
 import {
   getRandomPixelAvatar,
+  createUnlockedPredicate,
   pixelAvatarToDataUri,
   downloadAvatarSvg,
   saveStoredAvatarConfig,
@@ -229,7 +230,7 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
   const handleRandomize = () => {
     setIsRolling(true);
     setTimeout(() => setIsRolling(false), 300);
-    const random = getRandomPixelAvatar();
+    const random = getRandomPixelAvatar(createUnlockedPredicate(manifest));
     setConfig(random);
   };
 
