@@ -71,6 +71,8 @@ function fromResponse(data: UserResponse): UserData {
   };
 }
 
+let timezoneSyncing = false;
+
 export const useUserDataStore = create<UserDataState>((set) => ({
   ...emptyUser,
   loading: false,
@@ -87,10 +89,14 @@ export const useUserDataStore = create<UserDataState>((set) => ({
         useThemeStore.getState().applyThemeLocal(data.theme);
       }
       const zone = browserTimeZone();
-      if (zone && data.timezone !== zone) {
+      if (zone && data.timezone !== zone && !timezoneSyncing) {
+        timezoneSyncing = true;
         patchMe({ timezone: zone })
           .then((updated) => set({ timezone: updated.timezone }))
-          .catch(() => undefined);
+          .catch(() => undefined)
+          .finally(() => {
+            timezoneSyncing = false;
+          });
       }
     } catch (err) {
       set({

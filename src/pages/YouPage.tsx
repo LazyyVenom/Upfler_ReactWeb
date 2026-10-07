@@ -51,6 +51,7 @@ const UrlSchema = v.pipe(
 function handleToUrl(raw: string, base: string): string {
   const value = raw.trim();
   if (/^https?:\/\//i.test(value)) return value;
+  if (/[./]/.test(value)) return `https://${value}`;
   return `${base}${value.replace(/^@/, "")}`;
 }
 
@@ -449,7 +450,12 @@ function YouMainSection() {
             type="button"
             variant="danger"
             size="md"
-            onClick={() => setShowDeleteModal(true)}
+            onClick={() => {
+              setDeletePassword("");
+              setDeleteError(null);
+              setDeleting(false);
+              setShowDeleteModal(true);
+            }}
             className="shrink-0"
           >
             Delete Account

@@ -55,6 +55,7 @@ export function initTheme() {
 }
 
 function syncTheme(theme: Theme) {
+  if (!localStorage.getItem("access_token")) return;
   api.patch(endpoints.me, { theme }).catch(() => undefined);
 }
 
