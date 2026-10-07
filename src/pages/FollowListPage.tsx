@@ -15,6 +15,7 @@ import {
 } from "@/features/social/services/socialApi";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import { getApiError } from "@/core/api/errors";
+import { useToastStore } from "@/shared/store/toastStore";
 
 const TABS: TabItem<FollowListMode>[] = [
   { key: "followers", label: "Followers" },
@@ -82,7 +83,8 @@ function FollowListPage({ mode }: FollowListPageProps) {
     try {
       if (next) await followUser(item.username);
       else await unfollowUser(item.username);
-    } catch {
+    } catch (err) {
+      useToastStore.getState().push({ text: getApiError(err, "Could not update follow") });
       setFollowing(item.username, !next);
     }
   };

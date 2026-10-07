@@ -58,6 +58,7 @@ let userPostsRequestId = 0;
 let userPostsSize = 0;
 let userPostsExclude: string | undefined;
 const reactingPosts = new Set<string>();
+const bookmarkingPosts = new Set<string>();
 
 function notifyError(text: string) {
   useToastStore.getState().push({ text });
@@ -333,8 +334,10 @@ export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
   },
 
   toggleBookmark: async (postId) => {
+    if (bookmarkingPosts.has(postId)) return;
     const target = findPost(get(), postId);
     if (!target) return;
+    bookmarkingPosts.add(postId);
     const next = !target.isBookmarked;
     const apply = (value: boolean) =>
       set((state) =>
@@ -347,6 +350,8 @@ export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
     } catch (err: unknown) {
       apply(!next);
       notifyError(getApiError(err, "Could not update bookmark"));
+    } finally {
+      bookmarkingPosts.delete(postId);
     }
   },
 
@@ -355,6 +360,7 @@ export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
     postRequestId++;
     userPostsRequestId++;
     reactingPosts.clear();
+    bookmarkingPosts.clear();
     set({
       posts: [],
       currentPost: null,
