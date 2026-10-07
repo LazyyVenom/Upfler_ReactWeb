@@ -243,6 +243,7 @@ export const useMultiHabitAnalyticsStore = create<MultiHabitAnalyticsState>((set
         unit_abbreviation: unit,
         min_value: 0,
         target_type: oh.target_type,
+        publishing_type: null,
       };
 
       return {
