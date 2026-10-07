@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import type { ReactElement } from "react";
 import { FaGoogle } from "react-icons/fa";
 import { FiArrowLeft } from "react-icons/fi";
@@ -17,6 +17,7 @@ type InputFieldsSetType = {
 
 function AuthPageGen({ Inputs, isLogin }: InputFieldsSetType) {
   const theme = useThemeStore((s) => s.theme);
+  const location = useLocation();
 
   const handleGoogleAuth = useCallback(() => {
     window.open(getApiUrl(endpoints.google_auth), "_self");
@@ -86,6 +87,7 @@ function AuthPageGen({ Inputs, isLogin }: InputFieldsSetType) {
               <Link
                 className="font-semibold text-ui-text underline decoration-ui-border-bold underline-offset-4 hover:opacity-80 transition-opacity"
                 to={isLogin ? "/signup" : "/login"}
+                state={location.state}
               >
                 {isLogin ? "Sign up" : "Log in"}
               </Link>

@@ -10,6 +10,11 @@ import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import AvatarProfilePicker from "@/features/avatar/components/AvatarProfilePicker";
 import { Button } from "@/shared/components/Button";
+import { useUsernameAvailability } from "@/features/auth/hooks/useUsernameAvailability";
+import {
+  validateSignupField,
+  validateUsername,
+} from "@/features/auth/validation/authSchemas";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
 import {
   apiDetail,
@@ -81,6 +86,38 @@ function buildSocialItems(fields: {
   return { items, error: null };
 }
 
+const COUNTRY_CODES = (() => {
+  const codes: string[] = [];
+  for (let a = 65; a <= 90; a++) {
+    for (let b = 65; b <= 90; b++) {
+      codes.push(String.fromCharCode(a, b));
+    }
+  }
+  return codes;
+})();
+
+const COUNTRY_OPTIONS = (() => {
+  let names: Intl.DisplayNames | null = null;
+  try {
+    names = new Intl.DisplayNames(undefined, { type: "region" });
+  } catch {
+    return [] as { code: string; name: string }[];
+  }
+  return COUNTRY_CODES.flatMap((code) => {
+    const name = names?.of(code);
+    return name && name !== code ? [{ code, name }] : [];
+  }).sort((a, b) => a.name.localeCompare(b.name));
+})();
+
+function timezoneOptions(current: string): string[] {
+  const supported =
+    (Intl as unknown as { supportedValuesOf?: (key: string) => string[] })
+      .supportedValuesOf?.("timeZone") ?? [];
+  return current && !supported.includes(current)
+    ? [current, ...supported]
+    : supported;
+}
+
 const PasswordSchema = v.pipe(
   v.string(),
   v.minLength(8, "New password must be at least 8 characters"),
@@ -91,6 +128,9 @@ function YouMainSection() {
   const firstName = useUserDataStore((s) => s.first_name);
   const lastName = useUserDataStore((s) => s.last_name);
   const username = useUserDataStore((s) => s.username);
+  const email = useUserDataStore((s) => s.email);
+  const countryCode = useUserDataStore((s) => s.country_code);
+  const timezone = useUserDataStore((s) => s.timezone);
   const bio = useUserDataStore((s) => s.bio);
   const hasPassword = useUserDataStore((s) => s.has_password);
   const socialProfiles = useUserDataStore((s) => s.social_profiles);
@@ -100,9 +140,12 @@ function YouMainSection() {
   const setSocialProfiles = useUserDataStore((s) => s.setSocialProfiles);
   const logout = useAuthStore((s) => s.logout);
 
-  const [formName, setFormName] = useState(
-    [firstName, lastName].filter(Boolean).join(" "),
-  );
+  const [formFirstName, setFormFirstName] = useState(firstName);
+  const [formLastName, setFormLastName] = useState(lastName ?? "");
+  const [formUsername, setFormUsername] = useState(username);
+  const [formEmail, setFormEmail] = useState(email);
+  const [formCountry, setFormCountry] = useState(countryCode ?? "");
+  const [formTimezone, setFormTimezone] = useState(timezone);
   const [formBio, setFormBio] = useState(bio ?? "");
   const [categories, setCategories] = useState<CategoryResponse[]>([]);
   const [initialInterests, setInitialInterests] = useState<string[]>([]);
@@ -121,9 +164,23 @@ function YouMainSection() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   useEffect(() => {
-    setFormName([firstName, lastName].filter(Boolean).join(" "));
+    setFormFirstName(firstName);
+    setFormLastName(lastName ?? "");
+    setFormUsername(username);
+    setFormEmail(email);
+    setFormCountry(countryCode ?? "");
+    setFormTimezone(timezone);
     setFormBio(bio ?? "");
-  }, [firstName, lastName, bio]);
+  }, [firstName, lastName, username, email, countryCode, timezone, bio]);
+
+  const usernameChanged =
+    formUsername.trim().toLowerCase() !== username.toLowerCase();
+  const usernameError = usernameChanged ? validateUsername(formUsername) : null;
+  const availability = useUsernameAvailability(
+    formUsername,
+    usernameChanged && usernameError === null,
+  );
+  const timezones = timezoneOptions(timezone);
 
   useEffect(() => {
     const find = (platform: string) =>
@@ -170,17 +227,37 @@ function YouMainSection() {
       setSaveError(error);
       return;
     }
-    const [first, ...rest] = formName.trim().split(/\s+/);
-    if (!first) {
-      setSaveError("Name is required");
+    const nameError =
+      validateSignupField("firstName", formFirstName) ??
+      validateSignupField("lastName", formLastName) ??
+      validateSignupField("email", formEmail) ??
+      usernameError;
+    if (nameError) {
+      setSaveError(nameError);
+      return;
+    }
+    if (usernameChanged && availability === "taken") {
+      setSaveError("Username is taken");
       return;
     }
     setSaving(true);
     try {
       await updateProfile({
-        first_name: first,
-        last_name: rest.join(" ") || null,
+        first_name: formFirstName.trim(),
+        last_name: formLastName.trim() || null,
         bio: formBio.trim() || null,
+        ...(usernameChanged && {
+          username: formUsername.trim().toLowerCase(),
+        }),
+        ...(formEmail.trim().toLowerCase() !== email.toLowerCase() && {
+          email: formEmail.trim(),
+        }),
+        ...(formCountry && formCountry !== (countryCode ?? "") && {
+          country_code: formCountry,
+        }),
+        ...(formTimezone && formTimezone !== timezone && {
+          timezone: formTimezone,
+        }),
       });
       const saved = await putSocialProfiles(items);
       setSocialProfiles(saved);
@@ -247,13 +324,26 @@ function YouMainSection() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="flex flex-col gap-1.5">
             <label className="text-sm font-medium text-ui-text-heading">
-              Display Name
+              First Name
             </label>
             <input
               type="text"
-              value={formName}
-              onChange={(e) => setFormName(e.target.value)}
-              placeholder="Full name"
+              value={formFirstName}
+              onChange={(e) => setFormFirstName(e.target.value)}
+              maxLength={50}
+              className={inputClass}
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-ui-text-heading">
+              Last Name
+            </label>
+            <input
+              type="text"
+              value={formLastName}
+              onChange={(e) => setFormLastName(e.target.value)}
+              maxLength={50}
               className={inputClass}
             />
           </div>
@@ -268,11 +358,67 @@ function YouMainSection() {
               </span>
               <input
                 type="text"
-                value={username}
-                disabled
-                className="w-full pl-7 pr-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface-inset text-ui-text-muted cursor-not-allowed select-none"
+                value={formUsername}
+                onChange={(e) => setFormUsername(e.target.value)}
+                maxLength={25}
+                className={`w-full pl-7 pr-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors`}
               />
             </div>
+            {usernameChanged && (usernameError || availability === "taken") && (
+              <span className="text-xs text-ui-danger">
+                {usernameError ?? "Username is taken"}
+              </span>
+            )}
+            {usernameChanged && !usernameError && availability === "available" && (
+              <span className="text-xs text-ui-success">Available</span>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-ui-text-heading">
+              Email
+            </label>
+            <input
+              type="email"
+              value={formEmail}
+              onChange={(e) => setFormEmail(e.target.value)}
+              className={inputClass}
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-ui-text-heading">
+              Country
+            </label>
+            <select
+              value={formCountry}
+              onChange={(e) => setFormCountry(e.target.value)}
+              className={inputClass}
+            >
+              <option value="">Not set</option>
+              {COUNTRY_OPTIONS.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-ui-text-heading">
+              Timezone
+            </label>
+            <select
+              value={formTimezone}
+              onChange={(e) => setFormTimezone(e.target.value)}
+              className={inputClass}
+            >
+              {timezones.map((tz) => (
+                <option key={tz} value={tz}>
+                  {tz}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 

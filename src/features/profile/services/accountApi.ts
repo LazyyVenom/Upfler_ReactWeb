@@ -10,7 +10,7 @@ export type AccentId =
   | "emerald"
   | "amber"
   | "rose";
-type ThemeMode = "light" | "dark" | "system";
+type ThemeMode = "light" | "dark";
 export type SocialPlatform = "GITHUB" | "TWITTER" | "LINKEDIN" | "WEBSITE";
 
 export interface SocialProfileItem {
