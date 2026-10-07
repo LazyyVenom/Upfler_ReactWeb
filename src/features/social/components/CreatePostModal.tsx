@@ -12,6 +12,7 @@ import { useGoalsStore } from "@/features/goals/store/goalsStore";
 import { useTasksStore } from "@/features/tasks/store/tasksStore";
 import { useLearningsStore } from "@/features/learnings/store/learningsStore";
 import { listHabitLogs, type HabitLogListItem } from "@/features/habits/services/habitLogsApi";
+import { getApiError } from "@/core/api/errors";
 import { addDays, localDateKey } from "@/shared/utils/date";
 import { IoFlame } from "react-icons/io5";
 import {
@@ -47,6 +48,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
   );
   const [tabMode, setTabMode] = useState<"write" | "preview">("write");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   // Attachments state
   const [attachments, setAttachments] = useState<CreateAttachmentInput[]>([]);
@@ -110,6 +112,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
     setAttachments([]);
     setActivePicker(null);
     setTabMode("write");
+    setSubmitError(null);
     setSelectedHabitId("");
     setSelectedLearningId("");
     setNewLearningTitle("");
@@ -270,6 +273,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
     if (!content.trim()) return;
 
     setIsSubmitting(true);
+    setSubmitError(null);
     try {
       await addPost({
         title: title.trim() || undefined,
@@ -279,7 +283,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
       });
       handleClose();
     } catch (err) {
-      console.error(err);
+      setSubmitError(getApiError(err, "Failed to publish post"));
     } finally {
       setIsSubmitting(false);
     }
@@ -776,6 +780,11 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
 
             {/* Action Buttons */}
             <div className="flex items-center gap-2 justify-end">
+              {submitError && (
+                <span className="mr-auto text-xs text-ui-danger">
+                  {submitError}
+                </span>
+              )}
               <Button type="button" variant="outline" size="sm" onClick={handleClose}>
                 Cancel
               </Button>
