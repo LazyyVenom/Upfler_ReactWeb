@@ -102,8 +102,8 @@ export const HEADWEAR_PALETTES: Record<
 > = {
   red: { base: "#ef4444", shadow: "#991b1b", accent: "#ffffff", label: "Crimson Red" },
   blue: { base: "#3b82f6", shadow: "#1e40af", accent: "#ffffff", label: "Cerulean Blue" },
-  charcoal: { base: "#334155", shadow: "#0f172a", accent: "#94a3b8", label: "Stealth Dark" },
-  emerald: { base: "#10b981", shadow: "#047857", accent: "#a7f3d0", label: "Emerald Green" },
+  black: { base: "#334155", shadow: "#0f172a", accent: "#94a3b8", label: "Stealth Dark" },
+  white: { base: "#e2e8f0", shadow: "#94a3b8", accent: "#f8fafc", label: "Arctic White" },
   gold: { base: "#f59e0b", shadow: "#b45309", accent: "#fef3c7", label: "Champion Gold" },
 };
 
@@ -113,7 +113,7 @@ export const GLASSES_PALETTES: Record<
 > = {
   black: { frame: "#0f172a", lens: "#1e293b", glint: "#94a3b8", label: "Midnight Dark" },
   gold: { frame: "#f59e0b", lens: "#78350f", glint: "#fde68a", label: "Vintage Gold" },
-  neonCyan: { frame: "#06b6d4", lens: "#0891b2", glint: "#cffafe", label: "Cyber Neon" },
+  neon: { frame: "#06b6d4", lens: "#0891b2", glint: "#cffafe", label: "Cyber Neon" },
   silver: { frame: "#94a3b8", lens: "#475569", glint: "#f8fafc", label: "Retro Silver" },
 };
 

@@ -155,7 +155,7 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     requiredCount: REQUIRED_CARDS_PER_UNLOCK,
     description: "High-tech cyberspace headset with glowing cyan neon HUD telemetry.",
     colorAccent: "#06b6d4",
-    avatarPreviewConfig: { glasses: "vrVisor", glassesColor: "neonCyan" },
+    avatarPreviewConfig: { glasses: "vrVisor", glassesColor: "neon" },
   },
   {
     id: "glasses:retroRound",
@@ -188,7 +188,7 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     requiredCount: REQUIRED_CARDS_PER_UNLOCK,
     description: "Over-ear hi-fi studio cans with glowing bass earcups.",
     colorAccent: "#06b6d4",
-    avatarPreviewConfig: { headwear: "headphones", headwearColor: "emerald" },
+    avatarPreviewConfig: { headwear: "headphones", headwearColor: "black" },
   },
   {
     id: "headwear:bandana",

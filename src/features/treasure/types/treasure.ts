@@ -64,14 +64,6 @@ export interface ChestOpeningResult {
   newUnlocks: CollectibleCard[];
 }
 
-export interface CardProgressInfo {
-  card: CollectibleCard;
-  currentCount: number;
-  requiredCount: number;
-  isUnlocked: boolean;
-  progressPercentage: number;
-}
-
 export interface CardDrop {
   card_id: string;
   count: number;

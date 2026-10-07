@@ -16,10 +16,6 @@ interface PixelAvatarSvgProps {
   className?: string;
 }
 
-/**
- * Chunky Neo-Retro Pixel Art SVG Engine (Strict Integer Coordinate Grid, 0 Curves, 0 Circles)
- * Floating Head Portrait with Bold Silhouettes matching reference style
- */
 export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
   config,
   size = 120,
@@ -37,32 +33,24 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
 
   const outline = "#0c0805";
 
-  // 0. NECK & SIMPLE ROUND-NECK T-SHIRT (Classic Crewneck & Stepped Silhouette)
   const renderNeckAndShirt = () => {
     return (
       <g>
-        {/* Neck Column (Rows 22..26, seamless under chin) */}
         <rect x="11" y="22" width="10" height="5" fill={outline} />
         <rect x="12" y="22" width="8" height="5" fill={skin.base} />
-        {/* Under-chin cast shadow */}
         <rect x="12" y="22" width="8" height="3" fill={skin.shadow} />
 
-        {/* T-Shirt Shoulder & Body Outer Silhouette (Merged Polygon, 0 seams) */}
         <polygon
           points="9,27 23,27 23,28 25,28 25,29 27,29 27,30 29,30 29,32 3,32 3,30 5,30 5,29 7,29 7,28 9,28"
           fill={outline}
         />
 
-        {/* Main T-Shirt Body Fabric Fill */}
         <polygon
           points="10,28 22,28 22,29 24,29 24,30 26,30 26,31 28,31 28,32 4,32 4,31 6,31 6,30 8,30 8,29 10,29"
           fill={shirt.base}
         />
 
-        {/* Simple Round-Neck Crew Collar Scoop */}
-        {/* Neckline scoop border separating skin from collar */}
         <rect x="12" y="27" width="8" height="1" fill={outline} />
-        {/* Collar band: corners at row 27, curved front band at row 28 */}
         <rect x="11" y="27" width="1" height="1" fill={shirt.collar} />
         <rect x="20" y="27" width="1" height="1" fill={shirt.collar} />
         <rect x="12" y="28" width="8" height="1" fill={shirt.collar} />
@@ -70,7 +58,6 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
     );
   };
 
-  // 1. HEAD & SKIN (Chunky Stepped Silhouette)
   const renderHeadAndSkin = () => {
     const renderJawAndChin = () => {
       switch (config.headShape) {
@@ -110,27 +97,21 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
 
     return (
       <g>
-        {/* Ears */}
-        {/* Left Ear */}
         <rect x="4" y="13" width="3" height="6" fill={outline} />
         <rect x="5" y="14" width="2" height="4" fill={skin.base} />
         <rect x="5" y="15" width="1" height="2" fill={skin.shadow} />
-        {/* Right Ear */}
         <rect x="25" y="13" width="3" height="6" fill={outline} />
         <rect x="25" y="14" width="2" height="4" fill={skin.base} />
         <rect x="26" y="15" width="1" height="2" fill={skin.shadow} />
 
-        {/* Face Base */}
         <rect x="6" y="8" width="20" height="15" fill={outline} />
         <rect x="7" y="8" width="18" height="14" fill={skin.base} />
 
-        {/* Jaw & Chin */}
         {renderJawAndChin()}
       </g>
     );
   };
 
-  // 3. FACE ACCESSORIES (Chunky Pure Pixels)
   const renderAccessory = () => {
     switch (config.accessory) {
       case "blush":
@@ -166,7 +147,6 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
     }
   };
 
-  // 4. EYES AND EYEBROWS (Chunky Bold Blocks)
   const renderEyesAndBrows = () => {
     const renderLeftEye = () => {
       switch (config.eyes) {
@@ -299,7 +279,6 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
     );
   };
 
-  // 5. FACIAL HAIR (Chunky Retro Wrap)
   const renderFacialHair = () => {
     const renderBeardMouthSlot = () => {
       switch (config.mouth) {
@@ -339,25 +318,21 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
       case "stubble":
         return (
           <g fill={outline} opacity="0.35">
-            {/* Upper lip */}
             <rect x="12" y="18" width="1" height="1" />
             <rect x="14" y="18" width="1" height="1" />
             <rect x="17" y="18" width="1" height="1" />
             <rect x="19" y="18" width="1" height="1" />
 
-            {/* Left jaw/sideburn */}
             <rect x="7" y="18" width="1" height="1" />
             <rect x="8" y="19" width="1" height="1" />
             <rect x="7" y="20" width="1" height="1" />
             <rect x="9" y="21" width="1" height="1" />
 
-            {/* Right jaw/sideburn */}
             <rect x="24" y="18" width="1" height="1" />
             <rect x="23" y="19" width="1" height="1" />
             <rect x="24" y="20" width="1" height="1" />
             <rect x="22" y="21" width="1" height="1" />
 
-            {/* Chin & lower jawline */}
             <rect x="11" y="21" width="1" height="1" />
             <rect x="13" y="21" width="1" height="1" />
             <rect x="15" y="21" width="1" height="1" />
@@ -393,24 +368,20 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
       case "lightBeard":
         return (
           <g>
-            {/* Sideburns seamlessly connected from ear to jaw */}
             <rect x="6" y="16" width="2" height="6" fill={outline} />
             <rect x="7" y="17" width="1" height="4" fill={hair.base} />
             <rect x="24" y="16" width="2" height="6" fill={outline} />
             <rect x="24" y="17" width="1" height="4" fill={hair.base} />
 
-            {/* Jawline Trim */}
             <rect x="8" y="21" width="3" height="2" fill={outline} />
             <rect x="8" y="21" width="2" height="1" fill={hair.base} />
             <rect x="21" y="21" width="3" height="2" fill={outline} />
             <rect x="22" y="21" width="2" height="1" fill={hair.base} />
 
-            {/* Neat Trimmed Chin */}
             <rect x="10" y="23" width="12" height="2" fill={outline} />
             <rect x="11" y="23" width="10" height="1" fill={hair.base} />
             <rect x="12" y="24" width="8" height="1" fill={outline} />
 
-            {/* Trimmed Mustache */}
             <rect x="11" y="18" width="10" height="2" fill={outline} />
             <rect x="12" y="18" width="8" height="2" fill={hair.base} />
             <rect x="10" y="19" width="1" height="1" fill={outline} />
@@ -422,29 +393,24 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
       case "beard":
         return (
           <g>
-            {/* Sideburns */}
             <rect x="6" y="16" width="2" height="6" fill={outline} />
             <rect x="7" y="17" width="1" height="5" fill={hair.base} />
             <rect x="24" y="16" width="2" height="6" fill={outline} />
             <rect x="24" y="17" width="1" height="5" fill={hair.base} />
 
-            {/* Chin beard base */}
             <rect x="7" y="21" width="18" height="4" fill={outline} />
             <rect x="8" y="21" width="16" height="3" fill={hair.base} />
             <rect x="9" y="24" width="14" height="2" fill={outline} />
             <rect x="10" y="24" width="12" height="1" fill={hair.base} />
             <rect x="11" y="25" width="10" height="1" fill={outline} />
 
-            {/* Mustache */}
             <rect x="10" y="18" width="12" height="2" fill={outline} />
             <rect x="11" y="18" width="10" height="1" fill={hair.base} />
             <rect x="10" y="19" width="1" height="1" fill={outline} />
             <rect x="21" y="19" width="1" height="1" fill={outline} />
 
-            {/* Skin Cutout behind mouth */}
             <rect x="12" y="19" width="8" height="2" fill={skin.base} />
 
-            {/* Dynamic Mouth Open Slot in Beard */}
             {renderBeardMouthSlot()}
           </g>
         );
@@ -454,7 +420,6 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
     }
   };
 
-  // 6. MOUTH EXPRESSIONS (Pure Pixels - rendered if not full beard)
   const renderMouth = () => {
     if (config.facialHair === "beard") return null;
 
@@ -492,7 +457,6 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
     }
   };
 
-  // 7. HAIR FRONT (Chunky Silhouette Locks)
   const renderHairFront = () => {
     const hasHat = config.headwear === "trainerCap" || config.headwear === "beanie";
     const hasHeadwearExceptBandana = config.headwear && config.headwear !== "none" && config.headwear !== "bandana";
@@ -501,7 +465,6 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
       case "spiky":
         return (
           <g>
-            {/* Chunky Anime Spikes */}
             {!hasHeadwearExceptBandana && (
               <g>
                 <rect x="8" y="2" width="3" height="3" fill={outline} />
@@ -519,7 +482,6 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
             <rect x="6" y="5" width="20" height="6" fill={hair.base} />
             <rect x="8" y="6" width="15" height="2" fill={hair.highlight} />
 
-            {/* Bangs & Side Locks */}
             <rect x="6" y="9" width="3" height="4" fill={outline} />
             <rect x="7" y="9" width="2" height="3" fill={hair.base} />
             <rect x="7" y="12" width="1" height="1" fill={outline} />
@@ -565,7 +527,6 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
             <rect x="9" y="4" width="14" height="4" fill={hair.base} />
             <rect x="7" y="5" width="18" height="6" fill={hair.base} />
             <rect x="9" y="5" width="12" height="2" fill={hair.highlight} />
-            {/* Swept Bangs */}
             <rect x="6" y="9" width="4" height="5" fill={outline} />
             <rect x="7" y="9" width="2" height="4" fill={hair.base} />
             <rect x="10" y="8" width="10" height="3" fill={outline} />
@@ -615,7 +576,6 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
       default:
         return (
           <g>
-            {/* Top Tufts matching reference */}
             {!hasHat && (
               <g>
                 <rect x="9" y="3" width="2" height="2" fill={outline} />
@@ -624,20 +584,17 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
               </g>
             )}
 
-            {/* Hair Body */}
             <rect x="6" y="5" width="20" height="7" fill={outline} />
             <rect x="5" y="7" width="22" height="6" fill={outline} />
             <rect x="7" y="5" width="18" height="6" fill={hair.base} />
             <rect x="6" y="7" width="20" height="5" fill={hair.base} />
             <rect x="8" y="6" width="15" height="2" fill={hair.highlight} />
 
-            {/* Side Locks */}
             <rect x="5" y="8" width="3" height="9" fill={outline} />
             <rect x="6" y="8" width="2" height="8" fill={hair.base} />
             <rect x="24" y="8" width="3" height="9" fill={outline} />
             <rect x="24" y="8" width="2" height="8" fill={hair.base} />
 
-            {/* Organic Bangs (Layered Tufts, No flat black bar!) */}
             <rect x="6" y="9" width="3" height="4" fill={outline} />
             <rect x="7" y="9" width="2" height="3" fill={hair.base} />
             <rect x="10" y="8" width="4" height="3" fill={outline} />
@@ -651,7 +608,6 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
     }
   };
 
-  // 8. HEADWEAR & HATS (Chunky Bold Fits)
   const renderHeadwear = () => {
     switch (config.headwear) {
       case "trainerCap":
@@ -706,7 +662,6 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
     }
   };
 
-  // 9. GLASSES & SHADES (Chunky Frames)
   const renderGlasses = () => {
     switch (config.glasses) {
       case "pixelShades":
@@ -723,7 +678,6 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
       case "retroRound":
         return (
           <g>
-            {/* Left Frame & Lens */}
             <rect x="8" y="12" width="6" height="1" fill={outline} />
             <rect x="7" y="13" width="8" height="5" fill={outline} />
             <rect x="8" y="18" width="6" height="1" fill={outline} />
@@ -732,7 +686,6 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
             <rect x="9" y="17" width="4" height="1" fill="#ffffff" opacity="0.35" />
             <rect x="9" y="14" width="1" height="2" fill="#ffffff" />
 
-            {/* Right Frame & Lens */}
             <rect x="18" y="12" width="6" height="1" fill={outline} />
             <rect x="17" y="13" width="8" height="5" fill={outline} />
             <rect x="18" y="18" width="6" height="1" fill={outline} />
@@ -741,7 +694,6 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
             <rect x="19" y="17" width="4" height="1" fill="#ffffff" opacity="0.35" />
             <rect x="19" y="14" width="1" height="2" fill="#ffffff" />
 
-            {/* Bridge */}
             <rect x="14" y="14" width="4" height="2" fill={outline} />
           </g>
         );
@@ -760,7 +712,6 @@ export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
     }
   };
 
-  // 10. PARTICLE AURAS (Subtle Sparkles)
   const renderAura = () => {
     if (config.aura === "sparkles") {
       return (
