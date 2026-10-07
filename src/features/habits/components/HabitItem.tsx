@@ -13,7 +13,7 @@ import { StoryProgressRing } from "./StoryProgressRing";
 import { getHabitIconComponent } from "../utils/habitIconHelper";
 import { getApiError } from "@/core/api/errors";
 import { localDateKey } from "@/shared/utils/date";
-import { announceRewards } from "@/features/gamification/store/rewardStore";
+import { announceRewardsAndSyncXp } from "@/features/gamification/store/rewardStore";
 
 interface HabitItemProps {
   habit: UserHabitProgress;
@@ -83,7 +83,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
         log_note: logNote || null,
         mode: "SET",
       });
-      announceRewards(res.rewards);
+      announceRewardsAndSyncXp(res.rewards);
       void fetchUserHabit();
 
       setShowModal(false);

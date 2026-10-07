@@ -2,7 +2,7 @@ import { create } from "zustand";
 import api, { endpoints } from "@/core/api/client";
 import { getApiError } from "@/core/api/errors";
 import type { PublishingType } from "@/shared/types/publishing_types";
-import { announceRewards } from "@/features/gamification/store/rewardStore";
+import { announceRewardsAndSyncXp } from "@/features/gamification/store/rewardStore";
 import type { RewardSummary } from "@/core/api/types";
 
 export interface TaskBase {
@@ -107,7 +107,7 @@ export const useTasksStore = create<TasksState>((set) => ({
       set((state) => ({
         tasks: state.tasks.map((t) => (t.id === res.data.id ? res.data : t)),
       }));
-      announceRewards(res.data.rewards);
+      announceRewardsAndSyncXp(res.data.rewards);
     } catch (err) {
       set((state) => ({
         error: getApiError(err, "Failed to complete task"),
@@ -132,6 +132,7 @@ export const useTasksStore = create<TasksState>((set) => ({
       set((state) => ({
         tasks: state.tasks.map((t) => (t.id === res.data.id ? res.data : t)),
       }));
+      announceRewardsAndSyncXp(res.data.rewards);
     } catch (err) {
       set((state) => ({
         error: getApiError(err, "Failed to mark task uncompleted"),
