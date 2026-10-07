@@ -11,6 +11,7 @@ import { useTreasureStore } from "@/features/treasure/store/treasureStore";
 import { useXpDataStore } from "@/features/gamification/store/userXpStore";
 import { usePetStore } from "@/features/pets/store/petStore";
 import { useSocialFeedStore } from "@/features/social/store/socialFeedStore";
+import { useTemplateBookmarksStore } from "@/features/social/store/templateBookmarksStore";
 import { useNotificationsStore } from "@/features/notifications/store/notificationsStore";
 import { useLearningsStore } from "@/features/learnings/store/learningsStore";
 import { useLeaderboardStore } from "@/features/leaderboards/store/leaderboardStore";
@@ -55,6 +56,7 @@ function clearUserScopedStores() {
   useTreasureStore.getState().clearTreasure();
   usePetStore.getState().clearPets();
   useSocialFeedStore.getState().clearFeed();
+  useTemplateBookmarksStore.getState().clear();
   useNotificationsStore.getState().clearNotifications();
   useLearningsStore.getState().clearLearnings();
   useLeaderboardStore.getState().clearLeaderboard();

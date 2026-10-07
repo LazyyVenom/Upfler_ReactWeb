@@ -11,6 +11,7 @@ import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgress
 import { PublishingType } from "@/shared/types/publishing_types";
 import type { TargetTypeApi } from "@/core/api/types";
 import { getApiError } from "@/core/api/errors";
+import TemplateBookmarkButton from "@/features/social/components/TemplateBookmarkButton";
 
 function HabitTemplateModal() {
   const { habit_id } = useParams();
@@ -82,6 +83,7 @@ function HabitTemplateModal() {
               />
             )}
             <span className="font-semibold text-lg">{habitDetails.name}</span>
+            {habit_id && <TemplateBookmarkButton templateId={habit_id} />}
           </div>
           <div className="mb-2">
             <span className="font-medium">Category:</span>{" "}
