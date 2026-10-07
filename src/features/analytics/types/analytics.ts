@@ -9,7 +9,6 @@ export interface HabitStatsResponse {
   data: Record<string, number>;
   days: Record<string, { value: number; status: DayStatus }>;
   total_count: number;
-  streak: number;
   longest_streak: number;
   completion_rate: number;
   target_value: number;
@@ -30,7 +29,6 @@ interface OverviewHabit {
   target_value: number;
   target_type: TargetTypeApi;
   streak: number;
-  longest_streak: number;
   days: OverviewDay[];
 }
 

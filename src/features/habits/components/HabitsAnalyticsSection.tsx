@@ -101,7 +101,7 @@ function HabitsAnalyticsSection() {
                   : ""}
               </h2>
               <HabitTrendChart
-                stats={stats}
+                data={stats.data}
                 unitAbbreviation={selectedHabit?.unit_abbreviation ?? undefined}
               />
             </div>

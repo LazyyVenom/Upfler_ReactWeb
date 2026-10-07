@@ -1,0 +1,117 @@
+import React, { useEffect, useState } from "react";
+import { FaTrash } from "react-icons/fa";
+import {
+  deleteHabitLog,
+  listHabitLogs,
+  type HabitLogListItem,
+} from "../services/habitLogsApi";
+import { useUserHabitDataStore } from "../store/userHabitProgressStore";
+import { CardItem } from "@/shared/components/Card";
+import { getApiError } from "@/core/api/errors";
+import { addDays, localDateKey } from "@/shared/utils/date";
+import { formatAmount } from "@/shared/utils/number";
+
+interface HabitLogListProps {
+  templateId: string;
+  unitAbbreviation: string | null;
+  days: number;
+}
+
+function formatLogDate(key: string): string {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+  });
+}
+
+export const HabitLogList: React.FC<HabitLogListProps> = ({
+  templateId,
+  unitAbbreviation,
+  days,
+}) => {
+  const userHabits = useUserHabitDataStore((s) => s.user_habits);
+  const fetchUserHabit = useUserHabitDataStore((s) => s.fetchUserHabit);
+
+  const [logs, setLogs] = useState<HabitLogListItem[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const today = new Date();
+    listHabitLogs({
+      template_id: templateId,
+      from_date: localDateKey(addDays(today, 1 - days)),
+      to_date: localDateKey(today),
+    })
+      .then((data) => {
+        if (cancelled) return;
+        setLogs(data);
+        setError(null);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(getApiError(err, "Failed to load logs"));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [templateId, days, userHabits]);
+
+  const handleDelete = async (logId: string) => {
+    if (deletingId) return;
+    setDeletingId(logId);
+    setError(null);
+    try {
+      await deleteHabitLog(logId);
+      setLogs((prev) => prev?.filter((l) => l.id !== logId) ?? null);
+      void fetchUserHabit();
+    } catch (err) {
+      setError(getApiError(err, "Failed to delete log"));
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  if (error) return <p className="text-xs text-ui-danger">{error}</p>;
+  if (!logs || logs.length === 0) return null;
+
+  return (
+    <ul className="flex flex-col gap-1.5">
+      {logs.map((log) => (
+        <CardItem
+          key={log.id}
+          as="li"
+          size="sm"
+          className="flex items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-3 min-w-0 text-xs">
+            <span className="text-ui-text-muted tabular-nums shrink-0 w-14">
+              {formatLogDate(log.date)}
+            </span>
+            <span className="font-semibold text-ui-text tabular-nums shrink-0">
+              {formatAmount(log.value)} {unitAbbreviation ?? ""}
+            </span>
+            {log.log_note && (
+              <span className="text-ui-text-muted truncate" title={log.log_note}>
+                {log.log_note}
+              </span>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => void handleDelete(log.id)}
+            disabled={deletingId !== null}
+            title="Delete log"
+            aria-label="Delete log"
+            className="p-1 text-ui-text-muted hover:text-ui-danger transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+          >
+            <FaTrash size={10} />
+          </button>
+        </CardItem>
+      ))}
+    </ul>
+  );
+};
+
+export default HabitLogList;

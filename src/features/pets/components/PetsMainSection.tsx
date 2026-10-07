@@ -1,22 +1,19 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { usePetStore } from "../store/petStore";
 import { usePetActions } from "../hooks/usePetActions";
 import { useToastStore } from "@/shared/store/toastStore";
-import {
-  MASTER_CARD_CATALOG,
-  REQUIRED_CARDS_PER_UNLOCK,
-  useTreasureStore,
-} from "@/features/treasure";
+import { useTreasureStore } from "@/features/treasure";
 import {
   getStageFromLevel,
   getRequiredXpForLevel,
   calculatePetMood,
+  bondCooldownMinutes,
   PET_SPECIES_CATALOG,
   STAGE_1_MAX_LEVEL,
   STAGE_2_MAX_LEVEL,
 } from "../data/petSpecies";
-import type { PetSpeciesId } from "../types/pet";
+import type { PetSpeciesId, UserPet } from "../types/pet";
 import PixelPetSvg from "./PixelPetSvg";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
 import { Badge } from "@/shared/components/Badge";
@@ -29,8 +26,69 @@ import {
   FaLock,
   FaEgg,
   FaGem,
+  FaPen,
 } from "react-icons/fa6";
 import { IoSparkles } from "react-icons/io5";
+
+const PetNickname: React.FC<{ pet: UserPet }> = ({ pet }) => {
+  const renamePet = usePetStore((s) => s.renamePet);
+  const [draft, setDraft] = useState<string | null>(null);
+  const editingRef = useRef(false);
+
+  const startEditing = () => {
+    editingRef.current = true;
+    setDraft(pet.nickname);
+  };
+
+  const cancel = () => {
+    editingRef.current = false;
+    setDraft(null);
+  };
+
+  const save = async () => {
+    if (!editingRef.current || draft === null) return;
+    editingRef.current = false;
+    const nickname = draft.trim();
+    setDraft(null);
+    if (!nickname || nickname === pet.nickname) return;
+    const ok = await renamePet(pet.id, nickname);
+    if (!ok) {
+      const message = usePetStore.getState().error;
+      if (message) useToastStore.getState().push({ text: message });
+    }
+  };
+
+  if (draft !== null) {
+    return (
+      <input
+        autoFocus
+        value={draft}
+        maxLength={40}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={() => void save()}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") void save();
+          if (e.key === "Escape") cancel();
+        }}
+        className="text-xl font-extrabold text-ui-text-heading bg-ui-surface-inset border border-ui-border rounded-lg px-2 py-0.5 w-full max-w-60 focus:border-ui-accent focus:outline-hidden"
+      />
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={startEditing}
+      title="Rename"
+      className="flex items-center gap-2 cursor-pointer group min-w-0"
+    >
+      <h2 className="text-xl font-extrabold text-ui-text-heading truncate">
+        {pet.nickname}
+      </h2>
+      <FaPen size={11} className="text-ui-text-faded group-hover:text-ui-text-muted shrink-0" />
+    </button>
+  );
+};
 
 export const PetsMainSection: React.FC = () => {
   const userPets = usePetStore((s) => s.userPets);
@@ -44,12 +102,15 @@ export const PetsMainSection: React.FC = () => {
   const adoptPet = usePetStore((s) => s.adoptPet);
   const cardCounts = useTreasureStore((s) => s.cardCounts);
   const fetchTreasure = useTreasureStore((s) => s.fetchTreasure);
+  const cards = useTreasureStore((s) => s.cards);
+  const fetchCatalog = useTreasureStore((s) => s.fetchCatalog);
   const { feed, interact } = usePetActions();
 
   useEffect(() => {
     void fetchSpecies();
     void fetchTreasure();
-  }, [fetchSpecies, fetchTreasure]);
+    void fetchCatalog();
+  }, [fetchSpecies, fetchTreasure, fetchCatalog]);
 
   const primaryPet = userPets.find((p) => p.isPrimary) || userPets[0];
 
@@ -74,12 +135,12 @@ export const PetsMainSection: React.FC = () => {
 
   const speciesConfig =
     PET_SPECIES_CATALOG[primaryPet.speciesId] || PET_SPECIES_CATALOG.fox;
+  const primaryMeta = species.find((sp) => sp.id === primaryPet.speciesId);
+  const cooldown = bondCooldownMinutes(primaryPet);
   const stage = getStageFromLevel(primaryPet.level);
   const requiredXp = getRequiredXpForLevel(primaryPet.level);
   const moodStatus = calculatePetMood(primaryPet);
   const xpPercent = Math.min(100, Math.round((primaryPet.xp / requiredXp) * 100));
-
-  const allSpeciesIds = Object.keys(PET_SPECIES_CATALOG) as PetSpeciesId[];
 
   const stageLabels = {
     baby: "Baby",
@@ -100,10 +161,9 @@ export const PetsMainSection: React.FC = () => {
     speciesId: PetSpeciesId,
     method: "TREATS" | "CARDS",
   ) => {
-    const config = PET_SPECIES_CATALOG[speciesId];
-    const pet = await adoptPet(speciesId, method, config.name);
+    const pet = await adoptPet(speciesId, method);
     if (pet) {
-      useToastStore.getState().push({ text: `Welcome, ${config.name}` });
+      useToastStore.getState().push({ text: `Welcome, ${pet.nickname}` });
     } else {
       const message = usePetStore.getState().error;
       if (message) useToastStore.getState().push({ text: message });
@@ -174,23 +234,28 @@ export const PetsMainSection: React.FC = () => {
             </button>
 
             <span className="text-xs text-ui-text-muted mt-2 flex items-center gap-1.5 font-medium">
-              <FaPaw size={11} className="text-ui-accent" /> Tap to bond (+5 Bond)
+              <FaPaw size={11} className="text-ui-accent" />
+              {cooldown > 0 ? `Bond again in ${cooldown}m` : "Tap to bond (+5 Bond)"}
             </span>
           </div>
 
           <div className="md:col-span-7 flex flex-col gap-4 text-left">
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-xl font-extrabold text-ui-text-heading">
-                  {primaryPet.nickname}
-                </h2>
-                <span className="text-xs text-ui-text-muted font-medium">
-                  ({speciesConfig.name})
-                </span>
+                <PetNickname key={primaryPet.id} pet={primaryPet} />
+                {primaryMeta && (
+                  <span className="text-xs text-ui-text-muted font-medium shrink-0">
+                    ({primaryMeta.name})
+                  </span>
+                )}
               </div>
-              <p className="text-xs text-ui-text-muted mt-0.5 leading-relaxed">
-                {speciesConfig.title} &bull; {speciesConfig.description}
-              </p>
+              {primaryMeta && (primaryMeta.title || primaryMeta.description) && (
+                <p className="text-xs text-ui-text-muted mt-0.5 leading-relaxed">
+                  {[primaryMeta.title, primaryMeta.description]
+                    .filter(Boolean)
+                    .join(" \u2022 ")}
+                </p>
+              )}
             </div>
 
             <div className="flex flex-col gap-1.5 p-3 rounded-xl bg-ui-surface border border-ui-border">
@@ -268,7 +333,7 @@ export const PetsMainSection: React.FC = () => {
                 <FaDrumstickBite size={13} className="text-ui-warning" />
                 <span>
                   {primaryPet.vitality >= 100
-                    ? "Fully Fed Today (100% Vitality)"
+                    ? "Vitality full"
                     : `Feed Treat (${treatsCount} available)`}
                 </span>
               </button>
@@ -280,7 +345,7 @@ export const PetsMainSection: React.FC = () => {
       <section className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-ui-text-heading uppercase tracking-wider">
-            Your Sanctuary Roster ({userPets.length}/{allSpeciesIds.length})
+            Your Sanctuary Roster ({userPets.length}/{species.length || userPets.length})
           </h3>
           <span className="text-xs text-ui-text-muted">
             Switch your active companion or adopt new species
@@ -289,8 +354,6 @@ export const PetsMainSection: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {userPets.map((pet) => {
-            const config =
-              PET_SPECIES_CATALOG[pet.speciesId] || PET_SPECIES_CATALOG.fox;
             const petStage = getStageFromLevel(pet.level);
             const isPrimary = pet.isPrimary;
 
@@ -330,9 +393,6 @@ export const PetsMainSection: React.FC = () => {
                       {pet.bondPoints} Bond &bull; {pet.vitality}% Vitality
                     </span>
                   </div>
-                  <p className="text-[11px] text-ui-text-muted leading-tight line-clamp-2">
-                    {config.perk}
-                  </p>
                 </div>
 
                 <div className="pt-1 mt-auto">
@@ -355,20 +415,16 @@ export const PetsMainSection: React.FC = () => {
             );
           })}
 
-          {allSpeciesIds
-            .filter((sid) => !userPets.some((up) => up.speciesId === sid))
-            .map((speciesId) => {
-              const config = PET_SPECIES_CATALOG[speciesId];
-              const meta = species.find((sp) => sp.id === speciesId);
-              const isStarter =
-                meta?.starter_available ?? config.starterAvailable;
-              const unlocked = !isStarter && (meta?.is_unlocked ?? false);
+          {species
+            .filter((meta) => !userPets.some((up) => up.speciesId === meta.id))
+            .map((meta) => {
+              const speciesId = meta.id;
+              const isStarter = meta.starter_available;
+              const unlocked = !isStarter && meta.is_unlocked;
               const canAdoptWithTreats = treatsCount >= 3 && isStarter;
-              const cardId = meta?.unlock_card_id ?? `pet_${speciesId}`;
-              const cardCount = cardCounts[cardId] || 0;
-              const cardsRequired =
-                MASTER_CARD_CATALOG[cardId]?.requiredCount ??
-                REQUIRED_CARDS_PER_UNLOCK;
+              const cardId = meta.unlock_card_id;
+              const cardCount = cardId ? cardCounts[cardId] || 0 : 0;
+              const cardsRequired = cards.find((c) => c.id === cardId)?.requiredCount;
               return (
                 <div
                   key={speciesId}
@@ -378,11 +434,11 @@ export const PetsMainSection: React.FC = () => {
                     <div className="flex items-center gap-2">
                       <FaLock size={11} className="text-ui-text-muted" />
                       <span className="text-sm font-semibold text-ui-text">
-                        {config.name}
+                        {meta.name}
                       </span>
                     </div>
                     <span className="text-[10px] text-ui-text-muted">
-                      {config.title}
+                      {meta.title}
                     </span>
                   </div>
 
@@ -396,11 +452,11 @@ export const PetsMainSection: React.FC = () => {
                     />
                   </div>
 
-                  <div className="flex flex-col gap-1">
+                  {meta.description && (
                     <p className="text-[11px] text-ui-text-muted line-clamp-2">
-                      {config.perk}
+                      {meta.description}
                     </p>
-                  </div>
+                  )}
 
                   <div className="pt-1 mt-auto flex flex-col gap-1.5">
                     {unlocked ? (
@@ -413,9 +469,12 @@ export const PetsMainSection: React.FC = () => {
                         <span>Summon</span>
                       </button>
                     ) : (
-                      !isStarter && (
+                      !isStarter &&
+                      cardId && (
                         <span className="text-[10px] text-ui-text-muted text-center">
-                          {cardCount}/{cardsRequired} Cards
+                          {cardsRequired !== undefined
+                            ? `${cardCount}/${cardsRequired} Cards`
+                            : `${cardCount} Cards`}
                         </span>
                       )
                     )}

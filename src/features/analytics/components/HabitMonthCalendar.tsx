@@ -234,7 +234,7 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
                 });
               }}
               onMouseLeave={() => setTooltip(null)}
-              className={`h-8 sm:h-9 px-2 rounded-lg border transition-all flex items-center justify-between relative cursor-pointer ${
+              className={`h-8 sm:h-9 px-2 rounded-lg border transition-all flex items-center justify-between relative ${
                 d.isToday
                   ? "ring-2 ring-ui-accent border-ui-accent shadow-xs"
                   : ""

@@ -17,6 +17,7 @@ import type {
   PetSpeciesResponse,
 } from "../services/petsApi";
 import { getApiError } from "@/core/api/errors";
+import { getWallet } from "@/features/gamification/services/rewardsApi";
 import { subscribeRewards } from "@/features/gamification/store/rewardStore";
 
 interface PetState {
@@ -30,6 +31,7 @@ interface PetState {
   clearPets: () => void;
   fetchPets: () => Promise<void>;
   fetchSpecies: () => Promise<void>;
+  fetchWallet: () => Promise<void>;
   setPrimaryPet: (petId: string) => Promise<boolean>;
   renamePet: (petId: string, nickname: string) => Promise<boolean>;
   adoptPet: (
@@ -139,6 +141,16 @@ export const usePetStore = create<PetState>((set, get) => {
         if (startEpoch === epoch) set({ species });
       } catch (err) {
         fail(startEpoch, err, "Failed to load species");
+      }
+    },
+
+    fetchWallet: async () => {
+      const startEpoch = epoch;
+      try {
+        const wallet = await getWallet();
+        if (startEpoch === epoch) set({ treatsCount: wallet.treats });
+      } catch {
+        return;
       }
     },
 

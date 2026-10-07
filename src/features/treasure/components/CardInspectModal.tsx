@@ -36,7 +36,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
 
   const handleAction = () => {
     onClose();
-    navigate(card.category === "pet" ? "/pets" : "/you");
+    navigate(card.category === "pet" ? "/pets" : "/you?studio=1");
   };
 
   return (

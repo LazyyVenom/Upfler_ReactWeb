@@ -252,8 +252,8 @@ function YouMainSection() {
         ...(formEmail.trim().toLowerCase() !== email.toLowerCase() && {
           email: formEmail.trim(),
         }),
-        ...(formCountry && formCountry !== (countryCode ?? "") && {
-          country_code: formCountry,
+        ...(formCountry !== (countryCode ?? "") && {
+          country_code: formCountry || null,
         }),
         ...(formTimezone && formTimezone !== timezone && {
           timezone: formTimezone,
@@ -384,6 +384,11 @@ function YouMainSection() {
               onChange={(e) => setFormEmail(e.target.value)}
               className={inputClass}
             />
+            {formEmail.trim().toLowerCase() !== email.toLowerCase() && (
+              <span className="text-xs text-ui-text-muted">
+                Changing your email resets its verification.
+              </span>
+            )}
           </div>
 
           <div className="flex flex-col gap-1.5">

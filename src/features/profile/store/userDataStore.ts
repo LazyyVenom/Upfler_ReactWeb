@@ -89,7 +89,8 @@ export const useUserDataStore = create<UserDataState>((set) => ({
         useThemeStore.getState().applyThemeLocal(data.theme);
       }
       const zone = browserTimeZone();
-      if (zone && data.timezone !== zone && !timezoneSyncing) {
+      const isDefaultZone = !data.timezone || data.timezone === "UTC";
+      if (zone && isDefaultZone && data.timezone !== zone && !timezoneSyncing) {
         timezoneSyncing = true;
         patchMe({ timezone: zone })
           .then((updated) => set({ timezone: updated.timezone }))

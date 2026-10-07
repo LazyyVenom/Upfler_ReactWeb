@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import Modal from "@/shared/components/Modal/Modal";
 import type { ChestTierApi, ChestOpeningResult } from "../types/treasure";
-import { CHEST_CONFIGS } from "../data/treasureCatalog";
+import { CHEST_NAMES } from "../data/treasureCatalog";
 import { useTreasureStore } from "../store/treasureStore";
 import ChestSvg from "./ChestSvg";
 import CollectibleCardView from "./CollectibleCardView";
@@ -51,7 +51,7 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
 
   if (!isOpen || !tier) return null;
 
-  const config = CHEST_CONFIGS[tier];
+  const chestName = CHEST_NAMES[tier];
   const availableChests = chestCounts[tier] || 0;
 
   const handleStartOpening = () => {
@@ -111,13 +111,13 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
   return (
     <Modal
       onClose={onClose}
-      label={config.name}
+      label={chestName}
       className="max-w-md w-full text-center"
     >
       <div className="flex flex-col items-center justify-between p-2 min-h-[440px] w-full">
         <div className="flex items-center justify-between w-full pb-2.5 border-b border-ui-border">
           <span className="text-sm font-bold text-ui-text-heading">
-            {config.name}
+            {chestName}
           </span>
           <span className="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-ui-surface-raised border border-ui-border text-ui-text">
             x{availableChests}

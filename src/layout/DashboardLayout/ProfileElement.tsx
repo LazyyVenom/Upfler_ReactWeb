@@ -1,12 +1,12 @@
 import { MdLogout } from "react-icons/md";
-import { FaGem } from "react-icons/fa";
-import { Badge } from "@/shared/components/Badge";
+import { FaDrumstickBite } from "react-icons/fa6";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import { useXpDataStore } from "@/features/gamification/store/userXpStore";
 import XpBar from "@/features/gamification/components/XpBar";
+import { usePetStore } from "@/features/pets/store/petStore";
 
 import { UserAvatar } from "@/features/avatar";
 
@@ -64,10 +64,13 @@ function ProfileElement() {
   const xp_for_next_level = useXpDataStore((s) => s.xp_for_next_level);
   const is_max_level = useXpDataStore((s) => s.is_max_level);
   const fetchXpData = useXpDataStore((s) => s.fetchXpData);
+  const treats = usePetStore((s) => s.treatsCount);
+  const fetchWallet = usePetStore((s) => s.fetchWallet);
 
   useEffect(() => {
     fetchXpData();
-  }, [fetchXpData]);
+    void fetchWallet();
+  }, [fetchXpData, fetchWallet]);
 
   const first_name = useUserDataStore((s) => s.first_name);
   const last_name = useUserDataStore((s) => s.last_name);
@@ -96,16 +99,14 @@ function ProfileElement() {
           is_max_level={is_max_level}
         />
         <Link
-          to="/treasures"
-          className="flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-ui-border bg-ui-surface hover:bg-ui-hover text-xs font-semibold text-ui-text transition-colors group"
+          to="/pets"
+          className="flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-ui-border bg-ui-surface hover:bg-ui-hover text-xs font-semibold text-ui-text transition-colors"
         >
           <div className="flex items-center gap-2">
-            <FaGem className="text-ui-accent text-xs" />
-            <span>Treasure Vault</span>
+            <FaDrumstickBite className="text-ui-warning text-xs" />
+            <span>Treats</span>
           </div>
-          <Badge variant="accent-subtle" size="xs">
-            Open
-          </Badge>
+          <span className="text-ui-text-muted tabular-nums">{treats}</span>
         </Link>
       </div>
     </div>

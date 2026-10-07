@@ -30,6 +30,13 @@ export default function LandingNavBar() {
             <ThemeToggle />
 
             <Link
+              to="/blogs"
+              className="text-xs sm:text-sm font-medium px-3 py-1.5 text-ui-text-secondary hover:text-ui-text transition-colors"
+            >
+              Blogs
+            </Link>
+
+            <Link
               to="/login"
               className="text-xs sm:text-sm font-medium px-3 py-1.5 text-ui-text-secondary hover:text-ui-text transition-colors"
             >

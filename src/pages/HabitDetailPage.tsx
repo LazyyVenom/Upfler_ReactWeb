@@ -2,14 +2,11 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
   fetchHabitTemplate,
-  takeHabitTemplate,
   type HabitTemplateDetails,
 } from "@/features/habits/services/habitsApi";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import { HabitDetailMainSection } from "@/features/habits/components/HabitDetailMainSection";
 import { HabitDetailRightSection } from "@/features/habits/components/HabitDetailRightSection";
-import type { PublishingType } from "@/shared/types/publishing_types";
-import type { TargetTypeApi } from "@/core/api/types";
 import { useAuthStore } from "@/features/auth/store/authStore";
 
 function HabitDetailPage() {
@@ -51,21 +48,6 @@ function HabitDetailPage() {
     };
   }, [habit_id]);
 
-  const handleAdopt = async (
-    targetValue: number,
-    targetType: TargetTypeApi,
-    publishingType: PublishingType,
-  ) => {
-    if (!habit_id) return;
-    await takeHabitTemplate({
-      template_id: habit_id,
-      target_value: targetValue,
-      target_type: targetType,
-      publishing_type: publishingType,
-    });
-    await fetchUserHabit();
-  };
-
   if (loading) {
     return (
       <div className="flex-1 h-full rounded-2xl border border-ui-border bg-ui-surface flex items-center justify-center text-xs text-ui-text-muted">
@@ -89,7 +71,6 @@ function HabitDetailPage() {
         key={template.id}
         template={template}
         canAdopt={!!accessToken && habitsLoaded && !habitsError}
-        onAdopt={handleAdopt}
       />
       <HabitDetailRightSection
         currentTemplateId={template.id}

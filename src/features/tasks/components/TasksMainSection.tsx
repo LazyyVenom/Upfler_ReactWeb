@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef } from "react";
 import { useTasksStore } from "../store/tasksStore";
 import { TaskItem } from "./TaskItem";
 import { CreateTaskModal } from "./CreateTaskModal";
+import { isTodayTask } from "../utils/taskDateHelper";
 import { UnderlineTabs, type TabItem } from "@/shared/components/Tabs";
 import { PublishingType } from "@/shared/types/publishing_types";
 import {
@@ -82,14 +83,8 @@ export const TasksMainSection: React.FC = () => {
     999
   );
 
-  const isTodayTask = (taskEndTime?: string | null, taskCreatedAt?: string) => {
-    const targetDate = taskEndTime ? new Date(taskEndTime) : taskCreatedAt ? new Date(taskCreatedAt) : null;
-    if (!targetDate) return false;
-    return targetDate >= startOfDay && targetDate <= endOfDay;
-  };
-
   const filteredTasks = tasks.filter((task) => {
-    if (activeTab === "TODAY") return isTodayTask(task.end_time, task.created_at);
+    if (activeTab === "TODAY") return isTodayTask(task);
     if (activeTab === "PENDING") return !task.completed;
     if (activeTab === "COMPLETED") return Boolean(task.completed);
     return true;
@@ -98,7 +93,7 @@ export const TasksMainSection: React.FC = () => {
   const countFor = (type: TaskFilterType) => {
     if (type === "ALL") return tasks.length;
     if (type === "TODAY")
-      return tasks.filter((t) => isTodayTask(t.end_time, t.created_at)).length;
+      return tasks.filter((t) => isTodayTask(t)).length;
     if (type === "PENDING") return tasks.filter((t) => !t.completed).length;
     if (type === "COMPLETED") return tasks.filter((t) => Boolean(t.completed)).length;
     return 0;

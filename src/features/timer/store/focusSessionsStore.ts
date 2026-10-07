@@ -10,9 +10,11 @@ import {
 } from "@/features/gamification/store/rewardStore";
 import { useXpDataStore } from "@/features/gamification/store/userXpStore";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
+import { addDays, localDateKey } from "@/shared/utils/date";
 import {
   deleteFocusSession,
   getFocusSettings,
+  getFocusStats,
   listFocusSessions,
   postFocusSession,
   putFocusSettings,
@@ -21,17 +23,20 @@ import type {
   FocusSessionCreate,
   FocusSessionResponse,
   FocusSettings,
+  FocusStats,
 } from "../types/focus";
 
 interface FocusSessionsState {
   sessions: FocusSessionResponse[];
   settings: FocusSettings | null;
+  stats: FocusStats | null;
   pending: FocusSessionCreate[];
   loading: boolean;
   error: string | null;
 
   fetchSessions: () => Promise<void>;
   fetchSettings: () => Promise<void>;
+  fetchStats: () => Promise<void>;
   saveSettings: (partial: Partial<FocusSettings>) => Promise<void>;
   recordSession: (
     input: FocusSessionCreate,
@@ -100,6 +105,8 @@ function savePending(pending: FocusSessionCreate[]) {
   }
 }
 
+export const STATS_DAYS = 7;
+
 export const DEFAULT_FOCUS_SETTINGS: FocusSettings = {
   focus_minutes: 25,
   short_break_minutes: 5,
@@ -111,6 +118,7 @@ export const DEFAULT_FOCUS_SETTINGS: FocusSettings = {
 
 let epoch = 0;
 let settingsSeq = 0;
+let statsSeq = 0;
 let retrying = false;
 
 async function submitSession(
@@ -129,6 +137,7 @@ async function submitSession(
         (p) => p.client_session_id !== input.client_session_id,
       ),
     }));
+    void store.getState().fetchStats();
     if (res.habit_log_id) {
       announceRewardsAndSyncXp(res.rewards);
       void useUserHabitDataStore.getState().fetchUserHabit();
@@ -162,6 +171,7 @@ async function submitSession(
 export const useFocusSessionsStore = create<FocusSessionsState>((set, get) => ({
   sessions: [],
   settings: null,
+  stats: null,
   pending: loadPending(),
   loading: false,
   error: null,
@@ -192,6 +202,22 @@ export const useFocusSessionsStore = create<FocusSessionsState>((set, get) => ({
     } catch (err) {
       if (startEpoch !== epoch) return;
       set({ error: getApiError(err, "Failed to load settings") });
+    }
+  },
+
+  fetchStats: async () => {
+    const startEpoch = epoch;
+    const seq = ++statsSeq;
+    const today = new Date();
+    try {
+      const stats = await getFocusStats({
+        from_date: localDateKey(addDays(today, 1 - STATS_DAYS)),
+        to_date: localDateKey(today),
+      });
+      if (startEpoch !== epoch || seq !== statsSeq) return;
+      set({ stats });
+    } catch {
+      return;
     }
   },
 
@@ -251,6 +277,7 @@ export const useFocusSessionsStore = create<FocusSessionsState>((set, get) => ({
       set((state) => ({
         sessions: state.sessions.filter((s) => s.id !== id),
       }));
+      void get().fetchStats();
       void useUserHabitDataStore.getState().fetchUserHabit();
       void useXpDataStore.getState().fetchXpData();
     } catch (err) {
@@ -262,10 +289,12 @@ export const useFocusSessionsStore = create<FocusSessionsState>((set, get) => ({
   clearFocusSessions: () => {
     epoch++;
     settingsSeq++;
+    statsSeq++;
     savePending([]);
     set({
       sessions: [],
       settings: null,
+      stats: null,
       pending: [],
       loading: false,
       error: null,

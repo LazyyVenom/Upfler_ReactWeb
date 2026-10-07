@@ -3,6 +3,7 @@ import type {
   FocusSessionCreate,
   FocusSessionResponse,
   FocusSettings,
+  FocusStats,
 } from "../types/focus";
 
 export async function postFocusSession(
@@ -45,5 +46,13 @@ export async function putFocusSettings(
   payload: FocusSettings,
 ): Promise<FocusSettings> {
   const res = await api.put<FocusSettings>(endpoints.focus_settings, payload);
+  return res.data;
+}
+
+export async function getFocusStats(params: {
+  from_date?: string;
+  to_date?: string;
+}): Promise<FocusStats> {
+  const res = await api.get<FocusStats>(endpoints.focus_stats, { params });
   return res.data;
 }

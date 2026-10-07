@@ -1,45 +1,11 @@
-import type {
-  CollectibleCard,
-  ChestTierApi,
-  ChestTierConfig,
-} from "../types/treasure";
+import type { CollectibleCard, ChestTierApi } from "../types/treasure";
 
 export const REQUIRED_CARDS_PER_UNLOCK = 4;
 
-export const CHEST_CONFIGS: Record<ChestTierApi, ChestTierConfig> = {
-  WOODEN: {
-    tier: "WOODEN",
-    name: "Wooden Chest",
-    subtitle: "Wooden",
-    description: "Contains 2 collectible cards.",
-    skinCardsCount: 1,
-    petCardsCount: 1,
-    totalCards: 2,
-    accentColor: "#d97706",
-    bgGlowColor: "rgba(217, 119, 6, 0.25)",
-  },
-  IRON: {
-    tier: "IRON",
-    name: "Iron Chest",
-    subtitle: "Iron",
-    description: "Contains 4 collectible cards.",
-    skinCardsCount: 2,
-    petCardsCount: 2,
-    totalCards: 4,
-    accentColor: "#06b6d4",
-    bgGlowColor: "rgba(6, 182, 212, 0.25)",
-  },
-  GOLD: {
-    tier: "GOLD",
-    name: "Gold Chest",
-    subtitle: "Gold",
-    description: "Contains 6 collectible cards.",
-    skinCardsCount: 3,
-    petCardsCount: 3,
-    totalCards: 6,
-    accentColor: "#eab308",
-    bgGlowColor: "rgba(234, 179, 8, 0.35)",
-  },
+export const CHEST_NAMES: Record<ChestTierApi, string> = {
+  WOODEN: "Wooden Chest",
+  IRON: "Iron Chest",
+  GOLD: "Gold Chest",
 };
 
 const PET_CARDS: CollectibleCard[] = [
@@ -50,7 +16,6 @@ const PET_CARDS: CollectibleCard[] = [
     targetValue: "dragon",
     requiredCount: REQUIRED_CARDS_PER_UNLOCK,
     description: "An ancient serpentine dragon summoned through unwavering discipline. Grants soaring vitality and celestial aura.",
-    perkSummary: "+30% All XP & 7 Dragon Balls Aura",
     colorAccent: "#f59e0b",
     petSpeciesPreview: "dragon",
   },
@@ -61,7 +26,6 @@ const PET_CARDS: CollectibleCard[] = [
     targetValue: "owl",
     requiredCount: REQUIRED_CARDS_PER_UNLOCK,
     description: "A wise cosmic owl that absorbs starlight wisdom during deep reflection sessions and evening learning.",
-    perkSummary: "+25% Learnings XP & Night Focus Boost",
     colorAccent: "#f59e0b",
     petSpeciesPreview: "owl",
   },
@@ -433,8 +397,3 @@ export const MASTER_CARD_CATALOG: Record<string, CollectibleCard> = [
   },
   {} as Record<string, CollectibleCard>
 );
-
-export const ALL_COLLECTIBLE_CARDS: CollectibleCard[] = [
-  ...PET_CARDS,
-  ...USER_SKIN_CARDS,
-];

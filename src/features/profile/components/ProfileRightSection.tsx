@@ -9,6 +9,7 @@ import type {
 import type { UserTask } from "@/features/profile/types/userInfo";
 import TaskList from "@/features/tasks/components/TaskList";
 import { useTasksStore } from "@/features/tasks/store/tasksStore";
+import { isTodayTask } from "@/features/tasks/utils/taskDateHelper";
 
 function UserTasks({
   tasks,
@@ -28,25 +29,7 @@ function UserTasks({
   }, [is_owner, fetchTasks]);
 
   if (is_owner) {
-    const today = new Date();
-    const startOfDay = new Date(
-      today.getFullYear(),
-      today.getMonth(),
-      today.getDate(),
-    );
-    const endOfDay = new Date(
-      today.getFullYear(),
-      today.getMonth(),
-      today.getDate(),
-      23,
-      59,
-      59,
-      999,
-    );
-    const todaysTasks = storeTasks.filter((t) => {
-      const created = new Date(t.created_at);
-      return created >= startOfDay && created <= endOfDay;
-    });
+    const todaysTasks = storeTasks.filter(isTodayTask);
 
     return (
       <div className="w-full flex flex-col gap-2">
