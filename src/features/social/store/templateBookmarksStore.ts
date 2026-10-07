@@ -50,6 +50,7 @@ export const useTemplateBookmarksStore = create<TemplateBookmarksState>(
       if (!loadPromise) {
         const current = epoch;
         touchedDuringLoad.clear();
+        pending.forEach((id) => touchedDuringLoad.set(id, get().ids.has(id)));
         loadPromise = fetchAllIds()
           .then((ids) => {
             if (current !== epoch) return;
