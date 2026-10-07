@@ -96,7 +96,6 @@ export const CustomUnitsPicker: React.FC<CustomUnitsPickerProps> = ({
         </div>
       </div>
 
-      {/* Manual Input with Current Selection */}
       <div className="relative">
         <input
           type="text"
@@ -115,7 +114,6 @@ export const CustomUnitsPicker: React.FC<CustomUnitsPickerProps> = ({
         </button>
       </div>
 
-      {/* Add Custom Unit Inline Expandable Drawer */}
       {isAddingNew && (
         <form
           onSubmit={handleSaveCustom}
@@ -193,7 +191,6 @@ export const CustomUnitsPicker: React.FC<CustomUnitsPickerProps> = ({
         <p className="text-xs text-ui-danger">{unitsError}</p>
       )}
 
-      {/* Category Tabs */}
       <div className="flex items-center gap-1 overflow-x-auto pb-1 scrollbar-none">
         {(
           [
@@ -220,7 +217,6 @@ export const CustomUnitsPicker: React.FC<CustomUnitsPickerProps> = ({
         ))}
       </div>
 
-      {/* Filtered Unit Pills Grid */}
       <div className="flex flex-wrap gap-1 max-h-36 overflow-y-auto pr-1">
         {filteredUnits.length === 0 ? (
           <div className="w-full text-center py-3 text-xs text-ui-text-muted">

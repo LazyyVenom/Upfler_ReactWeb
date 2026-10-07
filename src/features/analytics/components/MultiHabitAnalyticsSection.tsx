@@ -13,7 +13,7 @@ export function MultiHabitAnalyticsSection() {
   const error = useMultiHabitAnalyticsStore((s) => s.error);
 
   useEffect(() => {
-    fetchOverview();
+    void fetchOverview();
   }, [fetchOverview]);
 
   const multiData = useMemo(
@@ -66,10 +66,7 @@ export function MultiHabitAnalyticsSection() {
 
       <MultiHabitConsistencyMatrix data={multiData} />
 
-      <MultiHabitRoutineCards
-        data={multiData}
-        onSelectHabitForDeepDive={() => {}}
-      />
+      <MultiHabitRoutineCards data={multiData} />
     </div>
   );
 }

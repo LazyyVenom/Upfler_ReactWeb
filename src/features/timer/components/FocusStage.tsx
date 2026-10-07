@@ -14,25 +14,25 @@ import {
   FaCheck,
   FaTimes,
   FaCheckCircle,
+  FaForward,
 } from "react-icons/fa";
 
 export const FocusStage: React.FC = () => {
-  const {
-    mode,
-    durationMinutes,
-    timeLeftSeconds,
-    isRunning,
-    selectedHabitId,
-    lastCelebration,
-    start,
-    pause,
-    tick,
-    setCustomMinutes,
-    selectHabit,
-    dismissCelebration,
-  } = useTimerStore();
+  const mode = useTimerStore((s) => s.mode);
+  const durationMinutes = useTimerStore((s) => s.durationMinutes);
+  const timeLeftSeconds = useTimerStore((s) => s.timeLeftSeconds);
+  const isRunning = useTimerStore((s) => s.isRunning);
+  const selectedHabitId = useTimerStore((s) => s.selectedHabitId);
+  const lastCelebration = useTimerStore((s) => s.lastCelebration);
+  const start = useTimerStore((s) => s.start);
+  const pause = useTimerStore((s) => s.pause);
+  const skipBreak = useTimerStore((s) => s.skipBreak);
+  const setCustomMinutes = useTimerStore((s) => s.setCustomMinutes);
+  const selectHabit = useTimerStore((s) => s.selectHabit);
+  const dismissCelebration = useTimerStore((s) => s.dismissCelebration);
 
   const userHabits = useUserHabitDataStore((s) => s.user_habits);
+  const habitsLoaded = useUserHabitDataStore((s) => s.loaded);
   const fetchUserHabit = useUserHabitDataStore((s) => s.fetchUserHabit);
 
   const [isCustomOpen, setIsCustomOpen] = useState(false);
@@ -42,21 +42,9 @@ export const FocusStage: React.FC = () => {
   const customRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!userHabits || userHabits.length === 0) {
-      fetchUserHabit();
-    }
-  }, [userHabits, fetchUserHabit]);
+    if (!habitsLoaded) void fetchUserHabit();
+  }, [habitsLoaded, fetchUserHabit]);
 
-  // Global ticker
-  useEffect(() => {
-    if (!isRunning) return;
-    const interval = setInterval(() => {
-      tick();
-    }, 500);
-    return () => clearInterval(interval);
-  }, [isRunning, tick]);
-
-  // Close dropdowns on outside click
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (attachRef.current && !attachRef.current.contains(e.target as Node)) {
@@ -72,7 +60,6 @@ export const FocusStage: React.FC = () => {
     }
   }, [isAttachOpen, isCustomOpen]);
 
-  // Only time-based habits for the attach dropdown
   const timeBasedHabits = useMemo(() => {
     return sortHabitsByTimeDetection(userHabits).detected;
   }, [userHabits]);
@@ -106,31 +93,25 @@ export const FocusStage: React.FC = () => {
 
   return (
     <div className="w-full flex flex-col items-center gap-4">
-      {/* Focus Stage Main Card */}
       <div className="w-full flex flex-col items-center justify-center gap-8 py-14 sm:py-20 px-6 sm:px-8 rounded-3xl border border-ui-border bg-ui-surface-raised shadow-xs relative overflow-hidden select-none">
-      {/* Subscriber Countdown Style Odometer Ticker */}
       <div className="flex flex-col items-center gap-6">
         <div className="flex items-center gap-2 sm:gap-3">
-          {/* Minutes Digits */}
           <div className="flex items-center gap-1 sm:gap-1.5">
             <OdometerDigit digit={m1} />
             <OdometerDigit digit={m2} />
           </div>
 
-          {/* Colon Separator */}
           <div className="flex flex-col items-center justify-center gap-2 sm:gap-3 px-1 sm:px-2">
             <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-ui-text-muted/60" />
             <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-ui-text-muted/60" />
           </div>
 
-          {/* Seconds Digits */}
           <div className="flex items-center gap-1 sm:gap-1.5">
             <OdometerDigit digit={s1} />
             <OdometerDigit digit={s2} />
           </div>
         </div>
 
-        {/* Razor-Thin Linear Progress Track */}
         <div className="w-48 sm:w-64 h-1 rounded-full bg-ui-surface-overlay overflow-hidden">
           <div
             className={`h-full rounded-full transition-all duration-1000 ease-linear ${
@@ -141,7 +122,6 @@ export const FocusStage: React.FC = () => {
         </div>
       </div>
 
-      {/* Primary Play / Pause Pill Button */}
       <div className="flex items-center justify-center relative z-10">
         <button
           type="button"
@@ -166,12 +146,20 @@ export const FocusStage: React.FC = () => {
             </>
           )}
         </button>
+        {isBreak && !isRunning && (
+          <button
+            type="button"
+            onClick={skipBreak}
+            className="ml-3 px-5 py-3.5 rounded-full font-semibold text-sm flex items-center gap-2 border border-ui-border bg-ui-surface text-ui-text-muted hover:text-ui-text hover:border-ui-border-bold transition-all cursor-pointer active:scale-95"
+          >
+            <FaForward size={12} />
+            <span>Skip Break</span>
+          </button>
+        )}
       </div>
     </div>
 
-    {/* Options Row Below Focus Stage: Time Presets (15, 25, 60, custom) + Attach Time-Based Habit */}
     <div className="flex flex-wrap items-center justify-center gap-2.5 relative z-10">
-        {/* Time Selector Pill Bar */}
         <div ref={customRef} className="relative">
           <div className="inline-flex items-center gap-1 p-1 rounded-2xl bg-ui-surface border border-ui-border text-xs shadow-2xs">
             {[15, 25, 60].map((mins) => {
@@ -196,7 +184,6 @@ export const FocusStage: React.FC = () => {
               );
             })}
 
-            {/* Custom Button Trigger */}
             <button
               type="button"
               disabled={isRunning}
@@ -217,7 +204,6 @@ export const FocusStage: React.FC = () => {
             </button>
           </div>
 
-          {/* Custom Duration Popover */}
           {isCustomOpen && (
             <div className="absolute left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0 top-full mt-2 z-50 w-72 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-xl p-3 flex flex-col gap-3 backdrop-blur-md animate-fadeIn">
               <div className="flex items-center justify-between text-xs font-bold text-ui-text border-b border-ui-border/60 pb-2">
@@ -231,7 +217,6 @@ export const FocusStage: React.FC = () => {
                 </button>
               </div>
 
-              {/* Stepper & Number Input */}
               <div className="flex items-center justify-center gap-2.5 py-1">
                 <button
                   type="button"
@@ -285,7 +270,6 @@ export const FocusStage: React.FC = () => {
                 </button>
               </div>
 
-              {/* Quick Preset Chips */}
               <div className="flex flex-col gap-1.5">
                 <span className="text-[10px] font-semibold text-ui-text-muted uppercase tracking-wider">
                   Quick Presets
@@ -308,7 +292,6 @@ export const FocusStage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Apply Button */}
               <button
                 type="button"
                 onClick={() => {
@@ -326,7 +309,6 @@ export const FocusStage: React.FC = () => {
           )}
         </div>
 
-        {/* Attach Time-Based Habit Button & Dropdown */}
         <div ref={attachRef} className="relative">
           {attachedHabit ? (
             <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-ui-surface border border-ui-accent/40 text-xs shadow-2xs group">
@@ -363,7 +345,6 @@ export const FocusStage: React.FC = () => {
             </button>
           )}
 
-          {/* Time-Based Habits Dropdown Menu */}
           {isAttachOpen && (
             <div className="absolute left-1/2 -translate-x-1/2 sm:left-auto sm:right-0 sm:translate-x-0 top-full mt-2 z-50 w-80 max-h-72 overflow-y-auto rounded-2xl border border-ui-border bg-ui-surface-raised shadow-xl p-2.5 flex flex-col gap-1.5 backdrop-blur-md animate-fadeIn">
               <div className="px-2 py-1 text-[11px] font-bold text-ui-text-muted flex items-center justify-between border-b border-ui-border/60 pb-1.5 mb-0.5">
@@ -398,7 +379,6 @@ export const FocusStage: React.FC = () => {
                         isSelected ? "ring-1 ring-ui-accent border-ui-accent bg-ui-accent/[0.04]" : ""
                       }`}
                     >
-                      {/* Top Row: Icon + Name + Active indicator */}
                       <div className="flex items-center justify-between gap-2 min-w-0 w-full">
                         <div className="flex items-center gap-2 min-w-0">
                           <div
@@ -429,7 +409,6 @@ export const FocusStage: React.FC = () => {
                         )}
                       </div>
 
-                      {/* Bottom Row: Progress Capsule + Compact Target */}
                       <div className="flex items-center gap-2.5 w-full">
                         <div className="flex-1">
                           <ProgressCapsule
@@ -473,7 +452,6 @@ export const FocusStage: React.FC = () => {
         </div>
       </div>
 
-      {/* Session Finished Celebration Banner (only shown upon completion) */}
       {lastCelebration && (
         <div className="w-full max-w-xl mx-auto p-4 rounded-2xl border border-ui-border bg-ui-surface flex items-start justify-between gap-3 animate-fadeIn relative z-10 shadow-xs">
           <div className="flex items-start gap-3">

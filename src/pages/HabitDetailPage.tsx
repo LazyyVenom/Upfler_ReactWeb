@@ -9,6 +9,8 @@ import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgress
 import { HabitDetailMainSection } from "@/features/habits/components/HabitDetailMainSection";
 import { HabitDetailRightSection } from "@/features/habits/components/HabitDetailRightSection";
 import type { PublishingType } from "@/shared/types/publishing_types";
+import type { TargetTypeApi } from "@/core/api/types";
+import { useAuthStore } from "@/features/auth/store/authStore";
 
 function HabitDetailPage() {
   const { habit_id } = useParams<{ habit_id: string }>();
@@ -17,6 +19,13 @@ function HabitDetailPage() {
   const [error, setError] = useState<string | null>(null);
 
   const fetchUserHabit = useUserHabitDataStore((s) => s.fetchUserHabit);
+  const habitsLoaded = useUserHabitDataStore((s) => s.loaded);
+  const habitsError = useUserHabitDataStore((s) => s.error);
+  const accessToken = useAuthStore((s) => s.accessToken);
+
+  useEffect(() => {
+    if (accessToken && !habitsLoaded) void fetchUserHabit();
+  }, [accessToken, habitsLoaded, fetchUserHabit]);
 
   useEffect(() => {
     let isCancelled = false;
@@ -43,17 +52,16 @@ function HabitDetailPage() {
 
   const handleAdopt = async (
     targetValue: number,
-    targetType: string,
+    targetType: TargetTypeApi,
     publishingType: PublishingType,
   ) => {
     if (!habit_id) return;
     await takeHabitTemplate({
       template_id: habit_id,
-      target_value: String(targetValue),
+      target_value: targetValue,
       target_type: targetType,
       publishing_type: publishingType,
     });
-    // Refresh user habits
     await fetchUserHabit();
   };
 
@@ -78,6 +86,7 @@ function HabitDetailPage() {
       <title>{`${template.name} \u00b7 UpFler Habits`}</title>
       <HabitDetailMainSection
         template={template}
+        canAdopt={!!accessToken && habitsLoaded && !habitsError}
         onAdopt={handleAdopt}
       />
       <HabitDetailRightSection

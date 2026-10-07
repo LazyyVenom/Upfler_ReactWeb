@@ -38,18 +38,15 @@ export const TasksRightSection: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-4 w-full">
-      {/* Modernized Tasks Overview Widget */}
       <RightSideWrapper
         heading="Tasks Overview"
         count={total > 0 ? `${completed}/${total}` : undefined}
       >
         <div className="flex flex-col gap-3 w-full">
-          {/* Quick Stats Grid */}
           <div className="grid grid-cols-3 gap-2 w-full">
-            {/* Pending Stat */}
             <div className="p-2.5 rounded-xl border border-ui-border bg-ui-surface flex flex-col gap-0.5 text-left">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold text-ui-text-muted">
-                <FaClock size={10} className="text-amber-500" />
+                <FaClock size={10} className="text-ui-warning" />
                 <span>Pending</span>
               </div>
               <span className="text-base font-bold text-ui-text tabular-nums">
@@ -57,7 +54,6 @@ export const TasksRightSection: React.FC = () => {
               </span>
             </div>
 
-            {/* Today Due Stat */}
             <div className="p-2.5 rounded-xl border border-ui-border bg-ui-surface flex flex-col gap-0.5 text-left">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold text-ui-text-muted">
                 <FaCalendarDay size={10} className="text-ui-accent" />
@@ -68,19 +64,17 @@ export const TasksRightSection: React.FC = () => {
               </span>
             </div>
 
-            {/* Done Stat */}
             <div className="p-2.5 rounded-xl border border-ui-border bg-ui-surface flex flex-col gap-0.5 text-left">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold text-ui-text-muted">
-                <FaCheckCircle size={10} className="text-emerald-500" />
+                <FaCheckCircle size={10} className="text-ui-success" />
                 <span>Done</span>
               </div>
-              <span className="text-base font-bold text-emerald-500 tabular-nums">
+              <span className="text-base font-bold text-ui-success tabular-nums">
                 {completed}
               </span>
             </div>
           </div>
 
-          {/* Progress Capsule Bar */}
           <div className="flex flex-col gap-1.5 w-full pt-1 border-t border-ui-border/60">
             <div className="flex items-center justify-between text-xs">
               <span className="text-ui-text-muted font-medium">Progress</span>
@@ -98,7 +92,6 @@ export const TasksRightSection: React.FC = () => {
         </div>
       </RightSideWrapper>
 
-      {/* Gamified Task Jar Widget */}
       <TaskJarWidget />
     </div>
   );

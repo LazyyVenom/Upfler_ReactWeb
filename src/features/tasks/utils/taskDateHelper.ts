@@ -6,7 +6,7 @@ export interface DueDateStatus {
 }
 
 export function getDueDateStatus(
-  end_time?: string,
+  end_time?: string | null,
   isCompleted: boolean = false
 ): DueDateStatus | null {
   if (!end_time) return null;

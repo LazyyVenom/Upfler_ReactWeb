@@ -32,13 +32,6 @@ export interface FocusSessionResponse {
   rewards: RewardSummary | null;
 }
 
-export interface FocusStatsResponse {
-  total_seconds: number;
-  sessions_count: number;
-  by_day: { date: string; seconds: number; sessions: number }[];
-  by_habit: { template_id: string | null; seconds: number }[];
-}
-
 export interface FocusSettings {
   focus_minutes: number;
   short_break_minutes: number;

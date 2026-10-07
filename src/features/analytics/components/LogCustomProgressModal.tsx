@@ -9,12 +9,6 @@ import {
 } from "@/features/analytics/store/customProgressStore";
 import { FaPlus, FaTrash, FaEdit, FaCheck, FaHistory } from "react-icons/fa";
 
-interface LogCustomProgressModalProps {
-  item: CustomProgressItem | null;
-  onClose: () => void;
-  onEditItem?: (item: CustomProgressItem) => void;
-}
-
 function formatTimeAgo(iso: string, now: number) {
   const d = new Date(iso);
   const diffSec = Math.floor((now - d.getTime()) / 1000);
@@ -22,6 +16,12 @@ function formatTimeAgo(iso: string, now: number) {
   if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
   if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
   return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
+interface LogCustomProgressModalProps {
+  item: CustomProgressItem | null;
+  onClose: () => void;
+  onEditItem?: (item: CustomProgressItem) => void;
 }
 
 export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
@@ -52,7 +52,12 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
   const [note, setNote] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [now] = useState(() => Date.now());
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const handle = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(handle);
+  }, []);
 
   useEffect(() => {
     clearError();
@@ -98,7 +103,6 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
     if (await deleteItem(item.id)) onClose();
   };
 
-  // Compute 4 quick-step chips
   const step = item.step || 1;
   const quickChips = [step, step * 2, step * 5, step * 10];
 
@@ -109,7 +113,6 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
       className="max-w-lg w-full"
     >
       <div className="flex flex-col gap-4 text-left">
-        {/* Header with Title and Quick Edit / Delete */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-col min-w-0">
             <div className="flex items-center gap-2">
@@ -151,7 +154,6 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
           </div>
         </div>
 
-        {/* Delete Confirmation Alert */}
         {confirmDelete && (
           <div className="p-3 rounded-xl border border-ui-danger/30 bg-ui-danger/10 flex items-center justify-between gap-2">
             <span className="text-xs text-ui-danger font-medium">
@@ -168,7 +170,7 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
               <button
                 type="button"
                 onClick={handleDeleteTracker}
-                className="px-2 py-1 rounded-lg text-xs font-semibold bg-ui-danger text-white hover:bg-ui-danger/90 cursor-pointer"
+                className="px-2 py-1 rounded-lg text-xs font-semibold bg-ui-danger text-ui-text-inverse hover:bg-ui-danger/90 cursor-pointer"
               >
                 Confirm Delete
               </button>
@@ -176,7 +178,6 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
           </div>
         )}
 
-        {/* Slim, Theme-Aligned Live Card Display */}
         <div className="relative w-full rounded-xl border border-ui-border bg-ui-surface p-3 flex flex-col gap-1.5 shadow-2xs overflow-hidden">
           {percentage > 0 && (
             <div
@@ -226,7 +227,6 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
           </div>
         )}
 
-        {/* Feedback toast */}
         {toastMessage && (
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-ui-accent/15 border border-ui-accent/30 text-ui-accent text-xs font-medium animate-in fade-in">
             <FaCheck size={11} />
@@ -234,7 +234,6 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
           </div>
         )}
 
-        {/* Quick Add Chips */}
         <div className="flex flex-col gap-2">
           <label className="text-xs font-semibold text-ui-text">
             Quick Add Progress
@@ -256,7 +255,6 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
           </div>
         </div>
 
-        {/* Custom Progress Input Form */}
         <form onSubmit={handleFormSubmit} className="flex flex-col gap-2.5 p-3 rounded-xl border border-ui-border bg-ui-surface-raised">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1 bg-ui-surface-overlay/80 p-0.5 rounded-lg border border-ui-border">
@@ -341,7 +339,6 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
           </Button>
         </form>
 
-        {/* Activity / Progress Log History */}
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-ui-text flex items-center gap-1.5">
@@ -400,7 +397,6 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
           )}
         </div>
 
-        {/* Footer */}
         <div className="flex items-center justify-end pt-2 border-t border-ui-border">
           <Button type="button" variant="outline" size="sm" onClick={onClose}>
             Done

@@ -1,57 +1,63 @@
 import { create } from "zustand";
 import api, { endpoints } from "@/core/api/client";
+import { fetchAllPages } from "@/core/api/pagination";
 import type { TemplateData } from "@/features/habits/types/habits";
 import { getApiError } from "@/core/api/errors";
+
+export type HabitType = "POSITIVE" | "NEGATIVE" | "NEUTRAL";
+
+interface CreateTemplatePayload {
+  category_id: string;
+  name: string;
+  icon_id?: string | null;
+  habit_type: HabitType;
+  unit_id: string;
+}
 
 interface TemplateDataState {
   templates: TemplateData[];
   yourTemplates: TemplateData[];
   loading: boolean;
   error: string | null;
+  yourError: string | null;
+  creating: boolean;
   fetchTemplates: (categoryId?: string, search_query?: string) => Promise<void>;
   fetchYourTemplates: () => Promise<void>;
-  clearTemplates: () => void;
   createTemplate: (payload: CreateTemplatePayload) => Promise<void>;
-}
-
-interface CreateTemplatePayload {
-  category_id: string;
-  name: string;
-  icon_id?: string | null;
-  habit_type: string;
-  is_approved?: boolean;
-  unit_id: string;
+  clearTemplates: () => void;
 }
 
 const emptyTemplates: TemplateData[] = [];
 
-export const useTemplateDataStore = create<TemplateDataState>((set) => ({
+let epoch = 0;
+let templatesSeq = 0;
+let yourSeq = 0;
+
+export const useTemplateDataStore = create<TemplateDataState>((set, get) => ({
   templates: emptyTemplates,
   yourTemplates: emptyTemplates,
   loading: false,
   error: null,
+  yourError: null,
+  creating: false,
 
-  fetchTemplates: async (categoryId?: string, search_query?: string) => {
+  fetchTemplates: async (categoryId, search_query) => {
+    const seq = ++templatesSeq;
     set({ loading: true, error: null });
+    const params: Record<string, string> = {};
+    if (categoryId) params.category_id = categoryId;
+    if (search_query && search_query.trim() !== "") {
+      params.search_query = search_query.trim();
+    }
     try {
-      let url = endpoints.habits_templates;
-      const params = [];
-      if (categoryId) {
-        params.push(`category_id=${encodeURIComponent(categoryId)}`);
-      }
-      if (search_query && search_query.trim() !== "") {
-        params.push(`search_query=${encodeURIComponent(search_query)}`);
-      }
-      if (params.length > 0) {
-        url += "?" + params.join("&");
-      }
-      const res = await api.get(url);
-      set({
-        templates: res.data.items,
-        loading: false,
-        error: null,
-      });
+      const templates = await fetchAllPages<TemplateData>(
+        endpoints.habits_templates,
+        params,
+      );
+      if (seq !== templatesSeq) return;
+      set({ templates, loading: false });
     } catch (err) {
+      if (seq !== templatesSeq) return;
       set({
         error: getApiError(err, "Failed to load templates"),
         loading: false,
@@ -60,45 +66,46 @@ export const useTemplateDataStore = create<TemplateDataState>((set) => ({
   },
 
   fetchYourTemplates: async () => {
-    set({ loading: true, error: null });
+    const seq = ++yourSeq;
+    set({ yourError: null });
     try {
-      const url = endpoints.habits_templates_me;
-      const res = await api.get(url);
-      set({
-        yourTemplates: res.data.items,
-        loading: false,
-        error: null,
-      });
+      const yourTemplates = await fetchAllPages<TemplateData>(
+        endpoints.habits_templates_me,
+      );
+      if (seq !== yourSeq) return;
+      set({ yourTemplates });
     } catch (err) {
-      set({
-        error: getApiError(err, "Failed to load your templates"),
-        loading: false,
-      });
+      if (seq !== yourSeq) return;
+      set({ yourError: getApiError(err, "Failed to load your templates") });
     }
   },
 
-  createTemplate: async (payload: CreateTemplatePayload) => {
-    set({ loading: true, error: null });
+  createTemplate: async (payload) => {
+    const startEpoch = epoch;
+    set({ creating: true });
     try {
-      const dataToSend = {
-        ...payload,
-      };
-      await api.post(endpoints.habits_templates, dataToSend);
-      await useTemplateDataStore.getState().fetchTemplates();
-      set({ loading: false, error: null });
+      await api.post(endpoints.habits_templates, payload);
     } catch (err) {
-      set({
-        error: getApiError(err, "Failed to create template"),
-        loading: false,
-      });
+      if (startEpoch === epoch) set({ creating: false });
+      throw new Error(getApiError(err, "Failed to create template"));
     }
+    if (startEpoch !== epoch) return;
+    set({ creating: false });
+    void get().fetchYourTemplates();
+    void get().fetchTemplates();
   },
 
-  clearTemplates: () =>
+  clearTemplates: () => {
+    epoch++;
+    templatesSeq++;
+    yourSeq++;
     set({
       templates: emptyTemplates,
       yourTemplates: emptyTemplates,
       loading: false,
       error: null,
-    }),
+      yourError: null,
+      creating: false,
+    });
+  },
 }));

@@ -26,24 +26,19 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
 
   return (
     <div className="flex flex-col gap-4 p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
-      {/* Header */}
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-sm sm:text-base font-bold text-ui-text-heading">
           Consistency Matrix
         </h2>
       </div>
 
-      {/* Matrix Table Container */}
       <div className="w-full overflow-x-auto pb-2 scrollbar-none">
         <div className="min-w-[540px] flex flex-col gap-1.5">
-          {/* Header Row: Days of the Window */}
           <div className="flex items-center gap-2 pb-1.5 border-b border-ui-border/70 px-1.5">
-            {/* Left Header Spacer */}
             <div className="w-48 sm:w-56 shrink-0 text-xs font-semibold text-ui-text-muted pr-2 min-w-0">
               Habit
             </div>
 
-            {/* Date Columns */}
             <div className="flex-1 grid grid-cols-10 gap-2">
               {dailySynergy.map((col, idx) => {
                 const isToday = idx === dailySynergy.length - 1;
@@ -68,14 +63,12 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
             </div>
           </div>
 
-          {/* Habit Rows */}
           {rows.map((row) => {
             return (
               <div
                 key={row.habit.template_id}
                 className="flex items-center gap-2 py-1 px-1.5 rounded-xl hover:bg-ui-hover/60 transition-colors group"
               >
-                {/* Left: Habit Info */}
                 <div className="w-48 sm:w-56 shrink-0 flex items-center pr-2 min-w-0">
                   <span
                     className="text-xs font-semibold text-ui-text truncate group-hover:text-ui-accent transition-colors"
@@ -85,7 +78,6 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
                   </span>
                 </div>
 
-                {/* Day Cells (Squarish check marks) */}
                 <div className="flex-1 grid grid-cols-10 gap-2">
                   {row.days.map((day) => {
                     const isFull = day.isCompleted;
@@ -136,7 +128,6 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
             );
           })}
 
-          {/* Daily Routine Synergy Bottom Row */}
           <div className="flex items-center gap-2 pt-2 mt-1 border-t border-ui-border px-1.5">
             <div className="w-48 sm:w-56 shrink-0 flex items-center gap-2 pr-2 min-w-0 text-xs font-semibold text-ui-text">
               <FaFire size={12} className="text-ui-text-muted shrink-0" />
@@ -174,7 +165,6 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
         </div>
       </div>
 
-      {/* Legend */}
       <div className="flex items-center gap-4 pt-2 border-t border-ui-border/60 text-[11px] text-ui-text-muted flex-wrap px-1.5">
         <div className="flex items-center gap-1.5">
           <div className="w-3 h-3 rounded-sm bg-ui-surface-overlay/60 border border-ui-border" />
@@ -198,7 +188,6 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
         </div>
       </div>
 
-      {/* Floating Tooltip */}
       {hoveredCell && (
         <div
           className="fixed z-50 pointer-events-none transform -translate-x-1/2 -translate-y-full px-3 py-2 rounded-xl bg-ui-surface border border-ui-border shadow-xl text-xs flex flex-col gap-0.5 animate-in fade-in zoom-in-95 duration-75"

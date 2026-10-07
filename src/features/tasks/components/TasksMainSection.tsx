@@ -50,7 +50,6 @@ export const TasksMainSection: React.FC = () => {
     fetchTasks();
   }, [fetchTasks]);
 
-  // Handle outside click for quick due date dropdown
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (
@@ -83,7 +82,7 @@ export const TasksMainSection: React.FC = () => {
     999
   );
 
-  const isTodayTask = (taskEndTime?: string, taskCreatedAt?: string) => {
+  const isTodayTask = (taskEndTime?: string | null, taskCreatedAt?: string) => {
     const targetDate = taskEndTime ? new Date(taskEndTime) : taskCreatedAt ? new Date(taskCreatedAt) : null;
     if (!targetDate) return false;
     return targetDate >= startOfDay && targetDate <= endOfDay;
@@ -133,6 +132,8 @@ export const TasksMainSection: React.FC = () => {
       setQuickTitle("");
       setQuickDueDate(null);
       setQuickPublishing(PublishingType.PRIVATE);
+    } catch {
+      return;
     } finally {
       setIsQuickAdding(false);
     }
@@ -164,10 +165,8 @@ export const TasksMainSection: React.FC = () => {
 
   return (
     <div className="w-full flex flex-col gap-4 pb-6">
-      {/* Quick Add Bar */}
       <div className="w-full rounded-2xl border border-ui-border bg-ui-surface-raised p-2.5 sm:p-3 flex flex-col gap-2 shadow-2xs">
         <form onSubmit={handleQuickAdd} className="flex items-center gap-2 w-full">
-          {/* Input Field */}
           <div className="flex items-center gap-2 flex-1 px-3 py-2 rounded-xl bg-ui-surface border border-ui-border focus-within:border-ui-accent transition-colors">
             <input
               type="text"
@@ -177,7 +176,6 @@ export const TasksMainSection: React.FC = () => {
               className="flex-1 text-sm text-ui-text placeholder:text-ui-text-muted bg-transparent outline-none"
             />
 
-            {/* Quick Due Date Chip inside Input (if selected) */}
             {quickDueDate && (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-ui-accent/15 text-ui-accent border border-ui-accent/30 shrink-0">
                 <FaCalendarAlt size={9} />
@@ -194,9 +192,7 @@ export const TasksMainSection: React.FC = () => {
             )}
           </div>
 
-          {/* Quick Controls */}
           <div className="flex items-center gap-1.5 shrink-0">
-            {/* Quick Due Date Popover Button */}
             <div ref={dueDropdownRef} className="relative">
               <button
                 type="button"
@@ -264,7 +260,6 @@ export const TasksMainSection: React.FC = () => {
               )}
             </div>
 
-            {/* Quick Visibility Toggle */}
             <button
               type="button"
               onClick={() =>
@@ -276,7 +271,7 @@ export const TasksMainSection: React.FC = () => {
               }
               className={`p-2.5 rounded-xl border text-xs transition-colors cursor-pointer ${
                 quickPublishing === PublishingType.PUBLIC
-                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-500"
+                  ? "border-ui-success/40 bg-ui-success/10 text-ui-success"
                   : "border-ui-border bg-ui-surface text-ui-text-muted hover:text-ui-text hover:bg-ui-hover"
               }`}
               title={
@@ -292,7 +287,6 @@ export const TasksMainSection: React.FC = () => {
               )}
             </button>
 
-            {/* Submit Button */}
             {quickTitle.trim() && (
               <button
                 type="submit"
@@ -304,7 +298,6 @@ export const TasksMainSection: React.FC = () => {
               </button>
             )}
 
-            {/* Options Modal Trigger */}
             <button
               type="button"
               onClick={() => setIsModalOpen(true)}
@@ -318,14 +311,12 @@ export const TasksMainSection: React.FC = () => {
         </form>
       </div>
 
-      {/* Filter Tabs below Quick Add bar */}
       <UnderlineTabs<TaskFilterType>
         tabs={tabsWithCounts}
         activeKey={activeTab}
         onChange={setActiveTab}
       />
 
-      {/* Loading & Error States */}
       {loading && tasks.length === 0 && (
         <div className="text-center py-6 text-sm text-ui-text-muted">
           Loading tasks...
@@ -337,7 +328,6 @@ export const TasksMainSection: React.FC = () => {
         </div>
       )}
 
-      {/* Tasks List */}
       {!loading && filteredTasks.length > 0 ? (
         <div className="flex flex-col gap-2">
           {filteredTasks.map((task) => (
@@ -354,9 +344,9 @@ export const TasksMainSection: React.FC = () => {
           <div className="w-full rounded-2xl border border-ui-border bg-ui-surface-raised p-10 flex flex-col items-center justify-center text-center gap-3 shadow-2xs animate-fadeIn">
             <div className="w-12 h-12 rounded-2xl bg-ui-surface border border-ui-border flex items-center justify-center text-xl text-ui-text-muted">
               {activeTab === "COMPLETED" ? (
-                <FaCheckCircle className="text-emerald-500" />
+                <FaCheckCircle className="text-ui-success" />
               ) : activeTab === "TODAY" ? (
-                <FaSun className="text-amber-500" />
+                <FaSun className="text-ui-warning" />
               ) : (
                 <FaTasks className="text-ui-accent" />
               )}
@@ -376,7 +366,6 @@ export const TasksMainSection: React.FC = () => {
         )
       )}
 
-      {/* Modal for detailed task creation */}
       <CreateTaskModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}

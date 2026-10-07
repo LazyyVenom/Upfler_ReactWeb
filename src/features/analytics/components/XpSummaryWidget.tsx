@@ -28,7 +28,6 @@ function XpSummaryWidgetChild() {
 
   return (
     <div className="flex flex-col gap-3 w-full">
-      {/* Level badge */}
       <CardItem className="flex items-center gap-2.5">
         <div className="w-8 h-8 rounded-lg bg-ui-accent/10 border border-ui-accent/20 flex items-center justify-center shrink-0">
           <FaStar className="text-ui-accent text-sm" />
@@ -43,7 +42,6 @@ function XpSummaryWidgetChild() {
         </div>
       </CardItem>
 
-      {/* XP Bar — reusing existing component */}
       <XpBar
         level={level}
         tier={tier}
@@ -54,7 +52,6 @@ function XpSummaryWidgetChild() {
         variant="compact"
       />
 
-      {/* XP count */}
       <div className="flex items-center justify-between text-xs">
         <span className="text-ui-text-muted">Total XP earned</span>
         <span className="font-bold text-ui-text">{xp.toLocaleString()} XP</span>

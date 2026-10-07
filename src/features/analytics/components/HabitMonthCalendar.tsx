@@ -84,9 +84,9 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
   const monthData = useMemo(() => {
     const startDate = new Date(stats.start_date + "T00:00:00");
     const year = startDate.getFullYear();
-    const month = startDate.getMonth(); // 0-indexed
+    const month = startDate.getMonth();
 
-    const firstDayIndex = new Date(year, month, 1).getDay(); // 0 = Sunday
+    const firstDayIndex = new Date(year, month, 1).getDay();
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const prevMonthDays = new Date(year, month, 0).getDate();
 
@@ -142,7 +142,6 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
       });
     }
 
-    // Trailing days needed to fill the final 7-day row
     const totalSlotsUsed = firstDayIndex + daysInMonth;
     const trailingCount = (7 - (totalSlotsUsed % 7)) % 7;
 
@@ -168,7 +167,6 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
 
   return (
     <div className="flex flex-col gap-2.5 w-full">
-      {/* Month Header Banner */}
       <div className="flex items-center justify-between flex-wrap gap-2 pb-1">
         <div className="flex items-center gap-2">
           <span className="text-sm sm:text-base font-bold text-ui-text-heading">
@@ -179,7 +177,6 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
           </span>
         </div>
 
-        {/* Quick Month Metrics */}
         <div className="flex items-center gap-3 text-xs text-ui-text-muted">
           {monthData.totalSum > 0 && (
             <span className="flex items-center gap-1 text-[11px]">
@@ -193,7 +190,6 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
         </div>
       </div>
 
-      {/* 7-Column Day Headers */}
       <div className="grid grid-cols-7 gap-1 sm:gap-1.5 text-center">
         {DAY_LABELS.map((day) => (
           <div
@@ -205,9 +201,7 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
         ))}
       </div>
 
-      {/* 7-Column Compact Grid */}
       <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
-        {/* Leading muted days from previous month */}
         {Array.from({ length: monthData.firstDayIndex }).map((_, i) => {
           const prevDayNum = monthData.prevMonthDays - monthData.firstDayIndex + 1 + i;
           return (
@@ -222,7 +216,6 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
           );
         })}
 
-        {/* Active Month days */}
         {monthData.days.map((d) => {
           const style = getIntensityStyle(d.level, d.skipped);
 
@@ -246,7 +239,6 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
                   : ""
               } ${style.bgClass} ${d.isFuture ? "opacity-40" : ""}`}
             >
-              {/* Day Number */}
               <span
                 className={`text-[11px] sm:text-xs font-semibold leading-none ${
                   d.isToday
@@ -259,7 +251,6 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
                 {d.dayNum}
               </span>
 
-              {/* Status Indicator */}
               {d.isCompleted ? (
                 <span className="text-[9px] sm:text-[10px] text-ui-accent shrink-0 font-bold">
                   <FaCheck />
@@ -271,7 +262,6 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
           );
         })}
 
-        {/* Trailing muted days for next month */}
         {Array.from({ length: monthData.trailingCount }).map((_, i) => (
           <div
             key={`next-${i}`}
@@ -284,7 +274,6 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
         ))}
       </div>
 
-      {/* Monthly Metrics & Heatmap Scale Footer */}
       <div className="flex items-center justify-between text-xs text-ui-text-muted pt-1.5 border-t border-ui-border flex-wrap gap-2">
         <div className="flex items-center gap-1.5 shrink-0">
           <span className="text-[11px] mr-0.5">Intensity: Less</span>
@@ -321,7 +310,6 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
         )}
       </div>
 
-      {/* Floating Hover Tooltip */}
       {tooltip && (
         <div
           className="fixed z-50 px-2.5 py-1.5 rounded-xl bg-ui-surface border border-ui-border shadow-xl text-xs text-ui-text pointer-events-none whitespace-nowrap flex flex-col gap-0.5"

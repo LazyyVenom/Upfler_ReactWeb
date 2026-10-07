@@ -9,54 +9,106 @@ import {
 export type TimerMode = "FOCUS" | "SHORT_BREAK" | "LONG_BREAK";
 export type { SessionCelebration };
 
-interface TimerState {
+interface PersistedTimer {
   mode: TimerMode;
   durationMinutes: number;
   timeLeftSeconds: number;
   isRunning: boolean;
   targetEndTime: number | null;
-  selectedHabitId: string | null;
   sessionsCompleted: number;
-  isExpanded: boolean;
-  autoLogOnComplete: boolean;
-  lastCelebration: SessionCelebration | null;
   sessionStartedAt: string | null;
   clientSessionId: string | null;
+  selectedHabitId: string | null;
+  autoLogOnComplete: boolean;
+}
+
+interface TimerState extends PersistedTimer {
+  lastCelebration: SessionCelebration | null;
 
   start: () => void;
   pause: () => void;
-  reset: () => void;
-  skip: () => void;
+  skipBreak: () => void;
   tick: () => void;
-  setMode: (mode: TimerMode) => void;
   setCustomMinutes: (minutes: number) => void;
   selectHabit: (habitId: string | null) => void;
-  toggleExpanded: (force?: boolean) => void;
   dismissCelebration: () => void;
   clearTimer: () => void;
 }
 
-const STORAGE_KEY = "upfler-timer-settings";
+const STORAGE_KEY = "upfler-focus-timer";
+const TICK_MS = 500;
 
-function loadExpanded(): boolean {
-  if (typeof window === "undefined") return false;
+const initialTimer: PersistedTimer = {
+  mode: "FOCUS",
+  durationMinutes: DEFAULT_FOCUS_SETTINGS.focus_minutes,
+  timeLeftSeconds: DEFAULT_FOCUS_SETTINGS.focus_minutes * 60,
+  isRunning: false,
+  targetEndTime: null,
+  sessionsCompleted: 0,
+  sessionStartedAt: null,
+  clientSessionId: null,
+  selectedHabitId: null,
+  autoLogOnComplete: DEFAULT_FOCUS_SETTINGS.auto_log,
+};
+
+function loadTimer(): PersistedTimer {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return false;
-    const parsed = JSON.parse(raw);
-    return typeof parsed.isExpanded === "boolean" ? parsed.isExpanded : false;
+    if (!raw) return initialTimer;
+    const parsed = JSON.parse(raw) as Partial<PersistedTimer>;
+    const merged = { ...initialTimer, ...parsed };
+    if (merged.isRunning && !merged.targetEndTime) return initialTimer;
+    return merged;
   } catch {
-    return false;
+    return initialTimer;
   }
 }
 
-function saveExpanded(isExpanded: boolean) {
-  if (typeof window === "undefined") return;
+let lastPersisted: string | null = null;
+
+function removePersisted() {
+  lastPersisted = null;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ isExpanded }));
+    localStorage.removeItem(STORAGE_KEY);
   } catch {
     return;
   }
+}
+
+function persistTimer(state: PersistedTimer) {
+  const snapshot: PersistedTimer = {
+    mode: state.mode,
+    durationMinutes: state.durationMinutes,
+    timeLeftSeconds: state.isRunning ? 0 : state.timeLeftSeconds,
+    isRunning: state.isRunning,
+    targetEndTime: state.targetEndTime,
+    sessionsCompleted: state.sessionsCompleted,
+    sessionStartedAt: state.sessionStartedAt,
+    clientSessionId: state.clientSessionId,
+    selectedHabitId: state.selectedHabitId,
+    autoLogOnComplete: state.autoLogOnComplete,
+  };
+  const serialized = JSON.stringify(snapshot);
+  if (serialized === lastPersisted) return;
+  lastPersisted = serialized;
+  try {
+    localStorage.setItem(STORAGE_KEY, serialized);
+  } catch {
+    return;
+  }
+}
+
+let ticker: ReturnType<typeof setInterval> | null = null;
+
+function startTicker() {
+  if (ticker) return;
+  ticker = setInterval(() => useTimerStore.getState().tick(), TICK_MS);
+}
+
+function stopTicker() {
+  if (!ticker) return;
+  clearInterval(ticker);
+  ticker = null;
 }
 
 function currentSettings() {
@@ -78,33 +130,21 @@ function nextBreakMode(sessionsCompleted: number): TimerMode {
 
 const freshSession = { sessionStartedAt: null, clientSessionId: null };
 
-export const useTimerStore = create<TimerState>((set, get) => ({
-  mode: "FOCUS",
-  durationMinutes: DEFAULT_FOCUS_SETTINGS.focus_minutes,
-  timeLeftSeconds: DEFAULT_FOCUS_SETTINGS.focus_minutes * 60,
-  isRunning: false,
-  targetEndTime: null,
-  selectedHabitId: null,
-  sessionsCompleted: 0,
-  isExpanded: loadExpanded(),
-  autoLogOnComplete: DEFAULT_FOCUS_SETTINGS.auto_log,
-  lastCelebration: null,
-  sessionStartedAt: null,
-  clientSessionId: null,
+function focusReset() {
+  const focusMinutes = minutesFor("FOCUS");
+  return {
+    mode: "FOCUS" as TimerMode,
+    durationMinutes: focusMinutes,
+    timeLeftSeconds: focusMinutes * 60,
+    isRunning: false,
+    targetEndTime: null,
+    ...freshSession,
+  };
+}
 
-  clearTimer: () =>
-    set({
-      mode: "FOCUS",
-      durationMinutes: DEFAULT_FOCUS_SETTINGS.focus_minutes,
-      timeLeftSeconds: DEFAULT_FOCUS_SETTINGS.focus_minutes * 60,
-      isRunning: false,
-      targetEndTime: null,
-      selectedHabitId: null,
-      sessionsCompleted: 0,
-      autoLogOnComplete: DEFAULT_FOCUS_SETTINGS.auto_log,
-      lastCelebration: null,
-      ...freshSession,
-    }),
+export const useTimerStore = create<TimerState>((set, get) => ({
+  ...loadTimer(),
+  lastCelebration: null,
 
   start: () => {
     const { isRunning, timeLeftSeconds, sessionStartedAt } = get();
@@ -135,43 +175,9 @@ export const useTimerStore = create<TimerState>((set, get) => ({
     });
   },
 
-  reset: () => {
-    const { durationMinutes } = get();
-    set({
-      isRunning: false,
-      targetEndTime: null,
-      timeLeftSeconds: durationMinutes * 60,
-      ...freshSession,
-    });
-  },
-
-  skip: () => {
-    const { mode, sessionsCompleted } = get();
-
-    if (mode === "FOCUS") {
-      const nextSessions = sessionsCompleted + 1;
-      const nextMode = nextBreakMode(nextSessions);
-      const nextDuration = minutesFor(nextMode);
-      set({
-        mode: nextMode,
-        durationMinutes: nextDuration,
-        timeLeftSeconds: nextDuration * 60,
-        isRunning: false,
-        targetEndTime: null,
-        sessionsCompleted: nextSessions,
-        ...freshSession,
-      });
-    } else {
-      const focusMinutes = minutesFor("FOCUS");
-      set({
-        mode: "FOCUS",
-        durationMinutes: focusMinutes,
-        timeLeftSeconds: focusMinutes * 60,
-        isRunning: false,
-        targetEndTime: null,
-        ...freshSession,
-      });
-    }
+  skipBreak: () => {
+    if (get().mode === "FOCUS") return;
+    set(focusReset());
   },
 
   tick: () => {
@@ -179,9 +185,10 @@ export const useTimerStore = create<TimerState>((set, get) => ({
     if (!isRunning || !targetEndTime) return;
 
     const remaining = Math.max(0, Math.ceil((targetEndTime - Date.now()) / 1000));
-    set({ timeLeftSeconds: remaining });
-
-    if (remaining > 0) return;
+    if (remaining > 0) {
+      if (remaining !== get().timeLeftSeconds) set({ timeLeftSeconds: remaining });
+      return;
+    }
 
     const {
       mode,
@@ -189,84 +196,62 @@ export const useTimerStore = create<TimerState>((set, get) => ({
       selectedHabitId,
       sessionsCompleted,
       autoLogOnComplete,
-      sessionStartedAt,
       clientSessionId,
     } = get();
 
-    if (mode === "FOCUS") {
-      const nextSessions = sessionsCompleted + 1;
-      const nextMode = nextBreakMode(nextSessions);
-      const nextDuration = minutesFor(nextMode);
-
-      set({
-        mode: nextMode,
-        durationMinutes: nextDuration,
-        timeLeftSeconds: nextDuration * 60,
-        isRunning: false,
-        targetEndTime: null,
-        sessionsCompleted: nextSessions,
-        ...freshSession,
-      });
-
-      if (sessionStartedAt && clientSessionId) {
-        void useFocusSessionsStore
-          .getState()
-          .recordSession({
-            kind: "TIMER",
-            mode: "FOCUS",
-            template_id: selectedHabitId,
-            planned_seconds: durationMinutes * 60,
-            duration_seconds: durationMinutes * 60,
-            started_at: sessionStartedAt,
-            ended_at: new Date().toISOString(),
-            completed: true,
-            log_to_habit: autoLogOnComplete && !!selectedHabitId,
-            client_session_id: clientSessionId,
-          })
-          .then((res) => {
-            if (!res) return;
-            const celebration = buildCelebration(res);
-            if (celebration) set({ lastCelebration: celebration });
-          });
-      }
-    } else {
-      const focusMinutes = minutesFor("FOCUS");
-      set({
-        mode: "FOCUS",
-        durationMinutes: focusMinutes,
-        timeLeftSeconds: focusMinutes * 60,
-        isRunning: false,
-        targetEndTime: null,
-        ...freshSession,
-      });
+    if (mode !== "FOCUS") {
+      set(focusReset());
+      return;
     }
-  },
 
-  setMode: (mode) => {
-    const duration = minutesFor(mode);
+    const nextSessions = sessionsCompleted + 1;
+    const nextMode = nextBreakMode(nextSessions);
+    const nextDuration = minutesFor(nextMode);
+
     set({
-      mode,
-      durationMinutes: duration,
-      timeLeftSeconds: duration * 60,
+      mode: nextMode,
+      durationMinutes: nextDuration,
+      timeLeftSeconds: nextDuration * 60,
       isRunning: false,
       targetEndTime: null,
+      sessionsCompleted: nextSessions,
       ...freshSession,
     });
+
+    if (!clientSessionId) return;
+    const durationSeconds = durationMinutes * 60;
+    void useFocusSessionsStore
+      .getState()
+      .recordSession({
+        kind: "TIMER",
+        mode: "FOCUS",
+        template_id: selectedHabitId,
+        planned_seconds: durationSeconds,
+        duration_seconds: durationSeconds,
+        started_at: new Date(targetEndTime - durationSeconds * 1000).toISOString(),
+        ended_at: new Date(targetEndTime).toISOString(),
+        completed: true,
+        log_to_habit: autoLogOnComplete && !!selectedHabitId,
+        client_session_id: clientSessionId,
+      })
+      .then((res) => {
+        if (!res) return;
+        const celebration = buildCelebration(res);
+        if (celebration) set({ lastCelebration: celebration });
+      });
   },
 
   setCustomMinutes: (minutes) => {
     const mins = Math.max(1, Math.min(180, minutes));
-    const { mode } = get();
     set({
+      mode: "FOCUS",
       durationMinutes: mins,
       timeLeftSeconds: mins * 60,
       isRunning: false,
       targetEndTime: null,
       ...freshSession,
     });
-    if (mode === "FOCUS") {
-      void useFocusSessionsStore.getState().saveSettings({ focus_minutes: mins });
-    }
+    void useFocusSessionsStore.getState().saveSettings({ focus_minutes: mins });
   },
 
   selectHabit: (habitId) => {
@@ -276,16 +261,33 @@ export const useTimerStore = create<TimerState>((set, get) => ({
       .saveSettings({ default_template_id: habitId });
   },
 
-  toggleExpanded: (force) => {
-    const next = typeof force === "boolean" ? force : !get().isExpanded;
-    saveExpanded(next);
-    set({ isExpanded: next });
-  },
-
   dismissCelebration: () => {
     set({ lastCelebration: null });
   },
+
+  clearTimer: () => {
+    stopTicker();
+    set({ ...initialTimer, lastCelebration: null });
+    removePersisted();
+  },
 }));
+
+useTimerStore.subscribe((state, prev) => {
+  if (state.isRunning !== prev.isRunning) {
+    if (state.isRunning) startTicker();
+    else stopTicker();
+  }
+  if (state.isRunning || state.clientSessionId || state.mode !== "FOCUS") {
+    persistTimer(state);
+  } else if (lastPersisted !== null) {
+    removePersisted();
+  }
+});
+
+if (useTimerStore.getState().isRunning) {
+  startTicker();
+  useTimerStore.getState().tick();
+}
 
 useFocusSessionsStore.subscribe((state, prev) => {
   const settings = state.settings;

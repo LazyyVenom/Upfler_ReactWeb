@@ -21,7 +21,6 @@ export const MultiHabitKpiBar: React.FC<MultiHabitKpiBarProps> = ({ data }) => {
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
-      {/* 1. Today's Routine */}
       <div className="flex items-center gap-2.5 p-3 rounded-xl border border-ui-border bg-ui-surface hover:border-ui-border-bold transition-all">
         <div className="relative w-9 h-9 shrink-0 flex items-center justify-center">
           <svg className="w-9 h-9 -rotate-90" viewBox="0 0 36 36">
@@ -57,13 +56,12 @@ export const MultiHabitKpiBar: React.FC<MultiHabitKpiBarProps> = ({ data }) => {
         </div>
       </div>
 
-      {/* 2. Pending Today */}
       <div className="flex items-center gap-2.5 p-3 rounded-xl border border-ui-border bg-ui-surface hover:border-ui-border-bold transition-all">
         <div className="w-9 h-9 rounded-lg bg-ui-surface-overlay/80 border border-ui-border flex items-center justify-center text-ui-text-secondary shrink-0">
           {atRiskHabits.length > 0 ? (
-            <FaExclamationCircle size={14} className="text-amber-500" />
+            <FaExclamationCircle size={14} className="text-ui-warning" />
           ) : (
-            <FaCheckCircle size={14} className="text-emerald-500" />
+            <FaCheckCircle size={14} className="text-ui-success" />
           )}
         </div>
         <div className="flex flex-col min-w-0 flex-1">

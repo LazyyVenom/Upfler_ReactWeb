@@ -103,7 +103,6 @@ export const TimerHistoryWidget: React.FC = () => {
           </div>
         )}
 
-        {/* List of Sessions */}
         {records.length === 0 && loading ? (
           <div className="p-4 rounded-xl border border-ui-border text-center text-xs text-ui-text-muted animate-pulse">
             <FaHistory size={13} className="mx-auto" />
@@ -149,7 +148,6 @@ export const TimerHistoryWidget: React.FC = () => {
                 size="sm"
                 className="flex items-center justify-between gap-2.5 p-2 rounded-xl group relative transition-all"
               >
-                {/* Left: Mode Icon + Title & Time */}
                 <div className="flex items-center gap-2 min-w-0">
                   <div
                     className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border ${
@@ -192,7 +190,6 @@ export const TimerHistoryWidget: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Right: Duration Pill & Delete Action on Hover */}
                 <div className="flex items-center gap-1.5 shrink-0">
                   <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-ui-surface-overlay border border-ui-border text-ui-text tabular-nums">
                     {formatDuration(item.duration_seconds)}

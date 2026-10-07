@@ -47,14 +47,12 @@ function PeriodSelector() {
 
   return (
     <div className="flex items-center gap-2 shrink-0 flex-wrap">
-      {/* Year / Month Mode Toggle */}
       <SegmentedToggle<PeriodMode>
         options={PERIOD_OPTIONS}
         activeKey={currentMode}
         onChange={handleModeChange}
       />
 
-      {/* Year Dropdown */}
       <Dropdown<number>
         options={YEARS}
         value={period.year}
@@ -62,7 +60,6 @@ function PeriodSelector() {
         className="w-24"
       />
 
-      {/* Month Dropdown (visible in Month mode) */}
       {!isYearView && (
         <Dropdown<number>
           options={MONTHS}

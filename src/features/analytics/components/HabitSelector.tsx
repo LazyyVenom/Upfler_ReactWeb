@@ -7,19 +7,20 @@ import { FaLeaf } from "react-icons/fa";
 function HabitSelector() {
   const user_habits = useUserHabitDataStore((s) => s.user_habits);
   const fetchUserHabit = useUserHabitDataStore((s) => s.fetchUserHabit);
+  const habitsLoaded = useUserHabitDataStore((s) => s.loaded);
   const selectedHabitId = useAnalyticsStore((s) => s.selectedHabitId);
   const selectHabit = useAnalyticsStore((s) => s.selectHabit);
 
   useEffect(() => {
-    fetchUserHabit();
+    void fetchUserHabit();
   }, [fetchUserHabit]);
 
-  // Auto-select first habit on load
   useEffect(() => {
-    if (!selectedHabitId && user_habits.length > 0) {
-      selectHabit(user_habits[0].template_id);
-    }
-  }, [user_habits, selectedHabitId, selectHabit]);
+    if (!habitsLoaded) return;
+    if (user_habits.some((h) => h.template_id === selectedHabitId)) return;
+    if (!selectedHabitId && user_habits.length === 0) return;
+    selectHabit(user_habits[0]?.template_id ?? null);
+  }, [habitsLoaded, user_habits, selectedHabitId, selectHabit]);
 
   const habitOptions: DropdownOption[] = useMemo(() => {
     return user_habits.map((habit) => ({

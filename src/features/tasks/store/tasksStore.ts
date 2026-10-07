@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import api, { endpoints } from "@/core/api/client";
 import { getApiError } from "@/core/api/errors";
+import { fetchAllPages } from "@/core/api/pagination";
 import type { PublishingType } from "@/shared/types/publishing_types";
 import { announceRewardsAndSyncXp } from "@/features/gamification/store/rewardStore";
 import type { RewardSummary } from "@/core/api/types";
@@ -9,7 +10,7 @@ export interface TaskBase {
   title: string;
   completed?: boolean;
   publishing_type?: PublishingType;
-  end_time?: string;
+  end_time?: string | null;
 }
 
 export interface TaskResponse extends TaskBase {
@@ -45,138 +46,142 @@ interface TasksState {
   clearTasks: () => void;
 }
 
-const initialState: Omit<
-  TasksState,
-  | "fetchTasks"
-  | "createTask"
-  | "completeTask"
-  | "clearTasks"
-  | "uncompleteTask"
-  | "deleteTask"
-  | "updateTask"
-> = {
-  tasks: [],
-  loading: false,
-  error: null,
-};
+let epoch = 0;
+let fetchSeq = 0;
+const toggleSeq = new Map<string, number>();
 
-export const useTasksStore = create<TasksState>((set) => ({
-  ...initialState,
+export const useTasksStore = create<TasksState>((set, get) => {
+  const setCompleted = async (task_id: string, completed: boolean) => {
+    const startEpoch = epoch;
+    const seq = (toggleSeq.get(task_id) ?? 0) + 1;
+    toggleSeq.set(task_id, seq);
+    const isLatest = () =>
+      startEpoch === epoch && toggleSeq.get(task_id) === seq;
 
-  fetchTasks: async (params = {}) => {
-    set({ loading: true, error: null });
-    try {
-      const res = await api.get(endpoints.tasks_me, { params });
-      set({ tasks: res.data.items, loading: false });
-    } catch (err) {
-      set({
-        error: getApiError(err, "Failed to load tasks"),
-        loading: false,
-      });
-    }
-  },
-
-  createTask: async (task) => {
-    set({ loading: true, error: null });
-    try {
-      const res = await api.post(endpoints.tasks, task);
-      set((state) => ({
-        tasks: [res.data, ...state.tasks],
-        loading: false,
-      }));
-    } catch (err) {
-      set({
-        error: getApiError(err, "Failed to create task"),
-        loading: false,
-      });
-    }
-  },
-
-  completeTask: async (task_id) => {
     set((state) => ({
       tasks: state.tasks.map((t) =>
-        t.id === task_id ? { ...t, completed: true } : t,
+        t.id === task_id ? { ...t, completed } : t,
       ),
       error: null,
     }));
 
     try {
-      const res = await api.patch(`${endpoints.tasks}/${task_id}`, {
-        completed: true,
+      const res = await api.patch<TaskResponse>(`${endpoints.tasks}/${task_id}`, {
+        completed,
       });
+      if (!isLatest()) return;
       set((state) => ({
         tasks: state.tasks.map((t) => (t.id === res.data.id ? res.data : t)),
       }));
       announceRewardsAndSyncXp(res.data.rewards);
     } catch (err) {
+      if (!isLatest()) return;
       set((state) => ({
-        error: getApiError(err, "Failed to complete task"),
+        error: getApiError(
+          err,
+          completed ? "Failed to complete task" : "Failed to mark task uncompleted",
+        ),
         tasks: state.tasks.map((t) =>
-          t.id === task_id ? { ...t, completed: false } : t,
+          t.id === task_id ? { ...t, completed: !completed } : t,
         ),
       }));
     }
-  },
+  };
 
-  uncompleteTask: async (task_id) => {
-    set((state) => ({
-      tasks: state.tasks.map((t) =>
-        t.id === task_id ? { ...t, completed: false } : t,
-      ),
-      error: null,
-    }));
-    try {
-      const res = await api.patch(`${endpoints.tasks}/${task_id}`, {
-        completed: false,
-      });
-      set((state) => ({
-        tasks: state.tasks.map((t) => (t.id === res.data.id ? res.data : t)),
-      }));
-      announceRewardsAndSyncXp(res.data.rewards);
-    } catch (err) {
-      set((state) => ({
-        error: getApiError(err, "Failed to mark task uncompleted"),
-        tasks: state.tasks.map((t) =>
-          t.id === task_id ? { ...t, completed: true } : t,
-        ),
-      }));
-    }
-  },
+  return {
+    tasks: [],
+    loading: false,
+    error: null,
 
-  deleteTask: async (task_id) => {
-    set((state) => ({
-      tasks: state.tasks.filter((t) => t.id !== task_id),
-      error: null,
-    }));
-    try {
-      const res = await api.delete(`${endpoints.tasks}/${task_id}`, {});
-      if (res.status !== 204) {
+    fetchTasks: async (params = {}) => {
+      const startEpoch = epoch;
+      const seq = ++fetchSeq;
+      set({ loading: true, error: null });
+      try {
+        const tasks = await fetchAllPages<TaskResponse>(endpoints.tasks_me, params);
+        if (startEpoch !== epoch || seq !== fetchSeq) return;
+        set({ tasks, loading: false });
+      } catch (err) {
+        if (startEpoch !== epoch || seq !== fetchSeq) return;
         set({
-          error: "Failed to delete task",
+          error: getApiError(err, "Failed to load tasks"),
+          loading: false,
         });
       }
-    } catch (err) {
-      set({
-        error: getApiError(err, "Failed to delete task"),
-      });
-    }
-  },
+    },
 
-  updateTask: async (task_id, updates) => {
-    set({ loading: true, error: null });
-    try {
-      const res = await api.patch(`${endpoints.tasks}/${task_id}`, updates);
+    createTask: async (task) => {
+      const startEpoch = epoch;
+      set({ loading: true, error: null });
+      try {
+        const res = await api.post<TaskResponse>(endpoints.tasks, task);
+        if (startEpoch !== epoch) return;
+        set((state) => ({
+          tasks: [res.data, ...state.tasks],
+          loading: false,
+        }));
+      } catch (err) {
+        const message = getApiError(err, "Failed to create task");
+        if (startEpoch === epoch) set({ error: message, loading: false });
+        throw new Error(message);
+      }
+    },
+
+    completeTask: (task_id) => setCompleted(task_id, true),
+
+    uncompleteTask: (task_id) => setCompleted(task_id, false),
+
+    deleteTask: async (task_id) => {
+      const startEpoch = epoch;
+      const index = get().tasks.findIndex((t) => t.id === task_id);
+      const removed = index >= 0 ? get().tasks[index] : null;
       set((state) => ({
-        tasks: state.tasks.map((t) => (t.id === res.data.id ? res.data : t)),
-        loading: false,
+        tasks: state.tasks.filter((t) => t.id !== task_id),
+        error: null,
       }));
-    } catch (err) {
-      set({
-        error: getApiError(err, "Failed to update task"),
-        loading: false,
-      });
-    }
-  },
+      const restore = (message: string) => {
+        if (startEpoch !== epoch) return;
+        set((state) => {
+          if (!removed || state.tasks.some((t) => t.id === task_id)) {
+            return { error: message };
+          }
+          const tasks = [...state.tasks];
+          tasks.splice(Math.min(index, tasks.length), 0, removed);
+          return { tasks, error: message };
+        });
+      };
+      try {
+        const res = await api.delete(`${endpoints.tasks}/${task_id}`);
+        if (res.status !== 204) restore("Failed to delete task");
+      } catch (err) {
+        restore(getApiError(err, "Failed to delete task"));
+      }
+    },
 
-  clearTasks: () => set({ ...initialState }),
-}));
+    updateTask: async (task_id, updates) => {
+      const startEpoch = epoch;
+      set({ loading: true, error: null });
+      try {
+        const res = await api.patch<TaskResponse>(
+          `${endpoints.tasks}/${task_id}`,
+          updates,
+        );
+        if (startEpoch !== epoch) return;
+        set((state) => ({
+          tasks: state.tasks.map((t) => (t.id === res.data.id ? res.data : t)),
+          loading: false,
+        }));
+      } catch (err) {
+        const message = getApiError(err, "Failed to update task");
+        if (startEpoch === epoch) set({ error: message, loading: false });
+        throw new Error(message);
+      }
+    },
+
+    clearTasks: () => {
+      epoch++;
+      toggleSeq.clear();
+      set({ tasks: [], loading: false, error: null });
+    },
+  };
+});

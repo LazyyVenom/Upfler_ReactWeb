@@ -18,80 +18,80 @@ export const HABIT_PALETTE: HabitColorTheme[] = [
   {
     id: "indigo",
     name: "Indigo",
-    color: "#5f6cd6",
-    fillClass: "bg-[#5f6cd6]",
-    bgLightClass: "bg-[#5f6cd6]/12",
-    textClass: "text-[#505dc2] dark:text-[#808ce6]",
-    borderClass: "border-[#5f6cd6]/25",
+    color: "var(--ui-series-indigo)",
+    fillClass: "bg-ui-series-indigo",
+    bgLightClass: "bg-ui-series-indigo/12",
+    textClass: "text-ui-series-indigo-text",
+    borderClass: "border-ui-series-indigo/25",
   },
   {
     id: "emerald",
     name: "Emerald",
-    color: "#2db077",
-    fillClass: "bg-[#2db077]",
-    bgLightClass: "bg-[#2db077]/12",
-    textClass: "text-[#238c5e] dark:text-[#3fc78c]",
-    borderClass: "border-[#2db077]/25",
+    color: "var(--ui-series-emerald)",
+    fillClass: "bg-ui-series-emerald",
+    bgLightClass: "bg-ui-series-emerald/12",
+    textClass: "text-ui-series-emerald-text",
+    borderClass: "border-ui-series-emerald/25",
   },
   {
     id: "amber",
     name: "Amber",
-    color: "#d68d29",
-    fillClass: "bg-[#d68d29]",
-    bgLightClass: "bg-[#d68d29]/12",
-    textClass: "text-[#ad6e1a] dark:text-[#e8a548]",
-    borderClass: "border-[#d68d29]/25",
+    color: "var(--ui-series-amber)",
+    fillClass: "bg-ui-series-amber",
+    bgLightClass: "bg-ui-series-amber/12",
+    textClass: "text-ui-series-amber-text",
+    borderClass: "border-ui-series-amber/25",
   },
   {
     id: "cyan",
     name: "Cyan",
-    color: "#27a0bb",
-    fillClass: "bg-[#27a0bb]",
-    bgLightClass: "bg-[#27a0bb]/12",
-    textClass: "text-[#1b7e94] dark:text-[#45b7cf]",
-    borderClass: "border-[#27a0bb]/25",
+    color: "var(--ui-series-cyan)",
+    fillClass: "bg-ui-series-cyan",
+    bgLightClass: "bg-ui-series-cyan/12",
+    textClass: "text-ui-series-cyan-text",
+    borderClass: "border-ui-series-cyan/25",
   },
   {
     id: "rose",
     name: "Rose",
-    color: "#cf4c6d",
-    fillClass: "bg-[#cf4c6d]",
-    bgLightClass: "bg-[#cf4c6d]/12",
-    textClass: "text-[#a83350] dark:text-[#e06b87]",
-    borderClass: "border-[#cf4c6d]/25",
+    color: "var(--ui-series-rose)",
+    fillClass: "bg-ui-series-rose",
+    bgLightClass: "bg-ui-series-rose/12",
+    textClass: "text-ui-series-rose-text",
+    borderClass: "border-ui-series-rose/25",
   },
   {
     id: "violet",
     name: "Violet",
-    color: "#8a5ec9",
-    fillClass: "bg-[#8a5ec9]",
-    bgLightClass: "bg-[#8a5ec9]/12",
-    textClass: "text-[#6c43a8] dark:text-[#a882e3]",
-    borderClass: "border-[#8a5ec9]/25",
+    color: "var(--ui-series-violet)",
+    fillClass: "bg-ui-series-violet",
+    bgLightClass: "bg-ui-series-violet/12",
+    textClass: "text-ui-series-violet-text",
+    borderClass: "border-ui-series-violet/25",
   },
   {
     id: "teal",
     name: "Teal",
-    color: "#22998a",
-    fillClass: "bg-[#22998a]",
-    bgLightClass: "bg-[#22998a]/12",
-    textClass: "text-[#18786c] dark:text-[#41b7a7]",
-    borderClass: "border-[#22998a]/25",
+    color: "var(--ui-series-teal)",
+    fillClass: "bg-ui-series-teal",
+    bgLightClass: "bg-ui-series-teal/12",
+    textClass: "text-ui-series-teal-text",
+    borderClass: "border-ui-series-teal/25",
   },
   {
     id: "coral",
     name: "Coral",
-    color: "#cf6834",
-    fillClass: "bg-[#cf6834]",
-    bgLightClass: "bg-[#cf6834]/12",
-    textClass: "text-[#a64e22] dark:text-[#e38554]",
-    borderClass: "border-[#cf6834]/25",
+    color: "var(--ui-series-coral)",
+    fillClass: "bg-ui-series-coral",
+    bgLightClass: "bg-ui-series-coral/12",
+    textClass: "text-ui-series-coral-text",
+    borderClass: "border-ui-series-coral/25",
   },
 ];
 
 export interface HabitDayLog {
-  date: string; // YYYY-MM-DD
-  dayLabel: string; // "Mon 14"
+  date: string;
+  dayLabel: string;
   value: number;
   target: number;
   percentage: number;
@@ -103,7 +103,7 @@ export interface MultiHabitRow {
   habit: UserHabitProgress;
   theme: HabitColorTheme;
   streak: number;
-  consistencyRate: number; // 0-100%
+  consistencyRate: number;
   totalLogs: number;
   days: HabitDayLog[];
 }
@@ -114,14 +114,14 @@ export interface DailySynergySummary {
   dayOfWeek: string;
   completedCount: number;
   totalHabits: number;
-  percentage: number; // 0-100%
-  isPerfectDay: boolean; // all habits completed
+  percentage: number;
+  isPerfectDay: boolean;
 }
 
 export interface MultiHabitAnalyticsData {
   rows: MultiHabitRow[];
   dailySynergy: DailySynergySummary[];
-  overallTodayRate: number; // e.g. 80%
+  overallTodayRate: number;
   todayCompletedCount: number;
   totalHabitsCount: number;
   totalStreakDays: number;
@@ -130,16 +130,12 @@ export interface MultiHabitAnalyticsData {
   dateRangeLabels: string[];
 }
 
-export type MatrixWindow = "10";
+const OVERVIEW_DAYS = 10;
 
 interface MultiHabitAnalyticsState {
   overview: HabitOverviewResponse | null;
   loading: boolean;
   error: string | null;
-  activeWindow: MatrixWindow;
-  hiddenHabitIds: Set<string>;
-  setActiveWindow: (window: MatrixWindow) => void;
-  toggleHabitVisibility: (habitId: string) => void;
   fetchOverview: () => Promise<void>;
   clearOverview: () => void;
   computeAnalyticsData: (
@@ -163,45 +159,22 @@ function parseKey(key: string): Date {
   return new Date(`${key}T00:00:00`);
 }
 
-export const useMultiHabitAnalyticsStore = create<MultiHabitAnalyticsState>((set, get) => ({
+let requestSeq = 0;
+
+export const useMultiHabitAnalyticsStore = create<MultiHabitAnalyticsState>((set) => ({
   overview: null,
   loading: false,
   error: null,
-  activeWindow: "10",
-  hiddenHabitIds: new Set<string>(),
-
-  clearOverview: () =>
-    set({
-      overview: null,
-      loading: false,
-      error: null,
-      activeWindow: "10",
-      hiddenHabitIds: new Set<string>(),
-    }),
-
-  setActiveWindow: (activeWindow) => {
-    set({ activeWindow });
-    get().fetchOverview();
-  },
-
-  toggleHabitVisibility: (habitId) => {
-    set((state) => {
-      const next = new Set(state.hiddenHabitIds);
-      if (next.has(habitId)) {
-        next.delete(habitId);
-      } else {
-        next.add(habitId);
-      }
-      return { hiddenHabitIds: next };
-    });
-  },
 
   fetchOverview: async () => {
+    const seq = ++requestSeq;
     set({ loading: true, error: null });
     try {
-      const overview = await fetchHabitsOverview(Number(get().activeWindow));
+      const overview = await fetchHabitsOverview(OVERVIEW_DAYS);
+      if (seq !== requestSeq) return;
       set({ overview, loading: false });
     } catch (err) {
+      if (seq !== requestSeq) return;
       set({
         error: getApiError(err, "Failed to load habit analytics"),
         loading: false,
@@ -306,5 +279,10 @@ export const useMultiHabitAnalyticsStore = create<MultiHabitAnalyticsState>((set
         parseKey(s.date).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
       ),
     };
+  },
+
+  clearOverview: () => {
+    requestSeq++;
+    set({ overview: null, loading: false, error: null });
   },
 }));

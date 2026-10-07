@@ -9,7 +9,6 @@ export interface OdometerDigitProps {
 export const OdometerDigit: React.FC<OdometerDigitProps> = memo(({ digit }) => {
   return (
     <div className="relative w-14 sm:w-20 md:w-24 h-20 sm:h-28 md:h-36 rounded-2xl bg-ui-surface border border-ui-border flex items-center justify-center overflow-hidden shadow-2xs select-none">
-      {/* Digit Reel */}
       <div
         className="absolute top-0 left-0 right-0 flex flex-col items-center transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
         style={{
@@ -27,7 +26,6 @@ export const OdometerDigit: React.FC<OdometerDigitProps> = memo(({ digit }) => {
         ))}
       </div>
 
-      {/* Subtle Card Split / Sheen Line */}
       <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-px bg-ui-border/80 pointer-events-none z-10" />
     </div>
   );

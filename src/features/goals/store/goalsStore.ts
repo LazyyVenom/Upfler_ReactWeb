@@ -1,6 +1,7 @@
 import { create } from "zustand";
-import api, { endpoints } from "@/core/api/client";
+import { endpoints } from "@/core/api/client";
 import { getApiError } from "@/core/api/errors";
+import { fetchAllPages } from "@/core/api/pagination";
 import type { PublishingType } from "@/shared/types/publishing_types";
 
 export interface GoalBase {
@@ -15,35 +16,30 @@ export interface GoalResponse extends GoalBase {
   created_at: string;
 }
 
-export type GoalCreationRequest = GoalBase;
-
 interface GoalsState {
   goals: GoalResponse[];
   loading: boolean;
   error: string | null;
   fetchGoals: () => Promise<void>;
-  createGoal: (goal: GoalCreationRequest) => Promise<void>;
   clearGoals: () => void;
 }
 
-const initialState: Omit<
-  GoalsState,
-  "fetchGoals" | "createGoal" | "clearGoals"
-> = {
+let epoch = 0;
+
+export const useGoalsStore = create<GoalsState>((set) => ({
   goals: [],
   loading: false,
   error: null,
-};
-
-export const useGoalsStore = create<GoalsState>((set) => ({
-  ...initialState,
 
   fetchGoals: async () => {
+    const startEpoch = ++epoch;
     set({ loading: true, error: null });
     try {
-      const res = await api.get(endpoints.goals_me);
-      set({ goals: res.data.items, loading: false });
+      const goals = await fetchAllPages<GoalResponse>(endpoints.goals_me);
+      if (startEpoch !== epoch) return;
+      set({ goals, loading: false });
     } catch (err) {
+      if (startEpoch !== epoch) return;
       set({
         error: getApiError(err, "Failed to load goals"),
         loading: false,
@@ -51,21 +47,8 @@ export const useGoalsStore = create<GoalsState>((set) => ({
     }
   },
 
-  createGoal: async (goal) => {
-    set({ loading: true, error: null });
-    try {
-      const res = await api.post(endpoints.goals, goal);
-      set((state) => ({
-        goals: [res.data, ...state.goals],
-        loading: false,
-      }));
-    } catch (err) {
-      set({
-        error: getApiError(err, "Failed to create goal"),
-        loading: false,
-      });
-    }
+  clearGoals: () => {
+    epoch++;
+    set({ goals: [], loading: false, error: null });
   },
-
-  clearGoals: () => set({ ...initialState }),
 }));

@@ -56,7 +56,6 @@ export const TaskItem: React.FC<TaskItemProps> = ({
       onClick={handleToggle}
       className="flex items-center justify-between gap-3 group transition-all duration-200 cursor-pointer select-none"
     >
-      {/* Left: Checkbox + Title */}
       <div className="flex items-center gap-3 min-w-0 flex-1">
         <div onClick={(e) => e.stopPropagation()}>
           <MicroCheckbox
@@ -79,9 +78,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
         </span>
       </div>
 
-      {/* Right: Due Date + Simple Visibility Icon + Delete Action */}
       <div className="flex items-center gap-2 shrink-0">
-        {/* Due Date Chip */}
         {dueStatus && (
           <div
             className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg border text-xs tabular-nums select-none ${dueStatus.statusClass}`}
@@ -91,7 +88,6 @@ export const TaskItem: React.FC<TaskItemProps> = ({
           </div>
         )}
 
-        {/* Simple Neutral Visibility Icon */}
         {task.publishing_type === PublishingType.PUBLIC ? (
           <span
             className="text-ui-text-muted hover:text-ui-text p-1 transition-colors cursor-default"
@@ -115,7 +111,6 @@ export const TaskItem: React.FC<TaskItemProps> = ({
           </span>
         )}
 
-        {/* 3-dots Menu for Edit & Delete */}
         <div
           className="relative"
           ref={menuRef}
@@ -171,7 +166,6 @@ export const TaskItem: React.FC<TaskItemProps> = ({
         </div>
       </div>
 
-      {/* Edit Task Modal */}
       {isEditOpen && (
         <div onClick={(e) => e.stopPropagation()}>
           <CreateTaskModal
