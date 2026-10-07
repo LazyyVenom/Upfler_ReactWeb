@@ -10,6 +10,7 @@ import {
   toggleReactionApi,
   deletePostApi,
 } from "../services/socialApi";
+import { addBookmark, removeBookmark } from "../services/bookmarksApi";
 import { getApiError } from "@/core/api/errors";
 
 export type FeedFilterType = "all" | "interests" | "following" | "my_logs";
@@ -24,6 +25,7 @@ interface SocialFeedState {
   addPost: (data: CreatePostData) => Promise<void>;
   toggleReaction: (postId: string, reaction: ReactionType) => Promise<void>;
   deletePost: (postId: string) => Promise<void>;
+  toggleBookmark: (postId: string) => Promise<void>;
 }
 
 export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
@@ -126,6 +128,26 @@ export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
     } catch (err) {
       console.error("Failed to delete post:", err);
       get().fetchFeed();
+    }
+  },
+
+  toggleBookmark: async (postId) => {
+    const target = get().posts.find((p) => p.id === postId);
+    if (!target) return;
+    const next = !target.isBookmarked;
+    const apply = (value: boolean) =>
+      set((state) => ({
+        posts: state.posts.map((p) =>
+          p.id === postId ? { ...p, isBookmarked: value } : p,
+        ),
+      }));
+    apply(next);
+    try {
+      if (next) await addBookmark("POST", postId);
+      else await removeBookmark("POST", postId);
+    } catch (err) {
+      console.error("Failed to toggle bookmark:", err);
+      apply(!next);
     }
   },
 }));
