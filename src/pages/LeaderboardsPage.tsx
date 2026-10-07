@@ -133,11 +133,11 @@ function LeaderboardsMainSection() {
 
   const items = data?.items ?? [];
   const podium = items.filter((r) => r.rank <= 3).slice(0, 3);
-  const rest = items.filter((r) => r.rank > 3);
   const first = podium.find((r) => r.rank === 1);
   const second = podium.find((r) => r.rank === 2);
   const third = podium.find((r) => r.rank === 3);
-  const listRows = first && second && third ? rest : items;
+  const shown = first && second && third ? [first, second, third] : [];
+  const listRows = items.filter((r) => !shown.includes(r));
   const hasMore = data ? items.length < data.total : false;
 
   return (

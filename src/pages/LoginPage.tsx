@@ -1,7 +1,7 @@
 import InputComponents from "@/features/auth/components/InputComponents";
 import AuthPageGen from "@/features/auth/components/AuthSection";
 import { useState, useEffect } from "react";
-import type { ChangeEvent } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { validateLoginField } from "@/features/auth/validation/authSchemas";
 import { Button } from "@/shared/components/Button";
@@ -19,7 +19,8 @@ function LoginInputFields() {
     clearError();
   }, [clearError]);
 
-  function performLogin() {
+  function performLogin(e: FormEvent) {
+    e.preventDefault();
     const invalid =
       validateLoginField("identifier", userId) ??
       validateLoginField("password", password);
@@ -29,7 +30,7 @@ function LoginInputFields() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <form onSubmit={performLogin} className="flex flex-col gap-4">
       {(fieldError || error) && (
         <div className="bg-ui-danger/10 border border-ui-danger/30 text-ui-danger px-3.5 py-2.5 rounded-xl text-xs sm:text-sm">
           {fieldError ?? error}
@@ -56,12 +57,12 @@ function LoginInputFields() {
         fullWidth
         size="md"
         className="mt-1"
-        onClick={performLogin}
+        type="submit"
         isLoading={loading}
       >
         Log In
       </Button>
-    </div>
+    </form>
   );
 }
 

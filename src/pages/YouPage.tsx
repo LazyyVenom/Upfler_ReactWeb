@@ -547,10 +547,19 @@ function YouRightSection() {
     }
     setBusy(true);
     try {
-      await changePassword({
+      const tokens = await changePassword({
         current_password: hasPassword ? current : null,
         new_password: next,
       });
+      if (!tokens?.access_token || !tokens.refresh_token) {
+        useAuthStore
+          .getState()
+          .expireSession("Password updated. Please sign in again.");
+        return;
+      }
+      useAuthStore
+        .getState()
+        .applyTokens(tokens.access_token, tokens.refresh_token);
       setCurrent("");
       setNext("");
       setConfirm("");

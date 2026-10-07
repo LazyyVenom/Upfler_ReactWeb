@@ -22,6 +22,7 @@ function LearningsMainSection() {
   const [isCreating, setIsCreating] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     fetchLearnings();
@@ -29,8 +30,9 @@ function LearningsMainSection() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !takeaway.trim()) return;
+    if (submitting || !title.trim() || !takeaway.trim()) return;
     setSubmitError(null);
+    setSubmitting(true);
     try {
       await addLearning({
         title: title.trim(),
@@ -40,6 +42,8 @@ function LearningsMainSection() {
     } catch (err) {
       setSubmitError(getApiError(err, "Failed to save learning"));
       return;
+    } finally {
+      setSubmitting(false);
     }
     setTitle("");
     setTakeaway("");
@@ -51,10 +55,14 @@ function LearningsMainSection() {
     new Set(learnings.map((l) => l.category).filter(Boolean)),
   ) as string[];
 
+  const activeCategory = categories.includes(selectedCategory)
+    ? selectedCategory
+    : "all";
+
   const filteredLearnings =
-    selectedCategory === "all"
+    activeCategory === "all"
       ? learnings
-      : learnings.filter((l) => l.category === selectedCategory);
+      : learnings.filter((l) => l.category === activeCategory);
 
   const categoryTabs: TabItem<string>[] = [
     { key: "all", label: "All Learnings", count: learnings.length },
@@ -126,7 +134,7 @@ function LearningsMainSection() {
             >
               Cancel
             </Button>
-            <Button type="submit" size="sm">
+            <Button type="submit" size="sm" isLoading={submitting}>
               Save Learning
             </Button>
           </div>
@@ -136,7 +144,7 @@ function LearningsMainSection() {
       {categories.length > 0 && (
         <UnderlineTabs<string>
           tabs={categoryTabs}
-          activeKey={selectedCategory}
+          activeKey={activeCategory}
           onChange={setSelectedCategory}
           size="sm"
         />

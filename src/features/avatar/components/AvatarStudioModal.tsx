@@ -158,6 +158,8 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
     if (isOpen && initialConfig) {
       setConfig({ ...initialConfig });
     }
+    setSaveError(null);
+    setLockNotice(null);
   }
 
   useEffect(() => {
@@ -202,9 +204,6 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
     } else if (item.tier === "STREAK") {
       badge = `${item.required_value}d`;
       desc = `Unlocks with a ${item.required_value}-day habit streak.`;
-    } else if (item.tier === "ACHIEVEMENT") {
-      badge = "Reward";
-      desc = "Complete milestone achievements to unlock.";
     }
 
     return { isUnlocked: false, badge, desc };
@@ -266,6 +265,23 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
   };
 
   const handleSave = async () => {
+    const lockedSlots = (
+      Object.keys(config) as (keyof PixelAvatarConfig)[]
+    ).filter(
+      (slot) =>
+        manifest?.items_by_slot[slot] &&
+        !checkUnlock(slot, String(config[slot])).isUnlocked,
+    );
+    if (lockedSlots.length > 0) {
+      setConfig((prev) => ({
+        ...prev,
+        ...Object.fromEntries(
+          lockedSlots.map((slot) => [slot, DEFAULT_AVATAR_CONFIG[slot]]),
+        ),
+      }));
+      setSaveError(`Locked items reset: ${lockedSlots.join(", ")}`);
+      return;
+    }
     const dataUri = pixelAvatarToDataUri(config);
     setSaving(true);
     setSaveError(null);

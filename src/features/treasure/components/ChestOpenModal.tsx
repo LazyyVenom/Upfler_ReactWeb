@@ -227,7 +227,6 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
                       onFlip={() => handleFlipCard(idx)}
                       onClick={isCurrent ? handleCardClick : undefined}
                       size="md"
-                      showProgress={true}
                     />
                   </div>
                 );

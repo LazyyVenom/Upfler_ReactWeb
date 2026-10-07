@@ -9,7 +9,7 @@ import CollectibleCardView from "./CollectibleCardView";
 import CardInspectModal from "./CardInspectModal";
 import { FaMagnifyingGlass, FaFilter, FaPaw, FaUserTie } from "react-icons/fa6";
 
-type MainFilter = "all" | "skin" | "pet" | "unlocked" | "in_progress" | "locked";
+type MainFilter = "all" | "skin" | "pet" | "unlocked" | "in_progress";
 
 export const CardAlbumView: React.FC = () => {
   const cardCounts = useTreasureStore((s) => s.cardCounts);
@@ -30,7 +30,6 @@ export const CardAlbumView: React.FC = () => {
       if (mainFilter === "pet" && card.category !== "pet") return false;
       if (mainFilter === "unlocked" && !isUnlocked) return false;
       if (mainFilter === "in_progress" && (count === 0 || isUnlocked)) return false;
-      if (mainFilter === "locked" && count > 0) return false;
 
       if (selectedSlot !== "all" && card.category === "skin" && card.slot !== selectedSlot) {
         return false;
@@ -189,7 +188,6 @@ export const CardAlbumView: React.FC = () => {
                   isInteractive={true}
                   onClick={() => setInspectCard(card)}
                   size="sm"
-                  showProgress={true}
                 />
               </div>
             );

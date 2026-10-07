@@ -120,6 +120,9 @@ function FollowListPage({ mode }: FollowListPageProps) {
         </div>
       ) : (
         <ul className="flex flex-col gap-2">
+          {error && (
+            <li className="text-xs text-ui-danger text-center">{error}</li>
+          )}
           {items.map((item) => (
             <CardItem
               key={item.username}
