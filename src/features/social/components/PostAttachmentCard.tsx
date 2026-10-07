@@ -51,7 +51,6 @@ export const PostAttachmentCard: React.FC<PostAttachmentCardProps> = ({
           )}
         </div>
 
-        {/* Progress bar + counts */}
         <div className="flex items-center gap-2.5">
           <div className="flex-1">
             <ProgressCapsule value={val} max={tgt} size="sm" />

@@ -34,8 +34,6 @@ export const endpoints = {
   categories: "/categories",
   user_interests: "/users/interests",
   user_interests_me: "/users/interests/me",
-  followers_me: "/users/me/followers",
-  following_me: "/users/me/following",
   bookmarks: "/bookmarks",
   progress_trackers: "/progress-trackers",
   tracker_units: "/tracker-units",

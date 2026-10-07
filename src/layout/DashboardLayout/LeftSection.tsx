@@ -11,6 +11,7 @@ import {
   FaTasks,
   FaUser,
   FaClock,
+  FaLightbulb,
 } from "react-icons/fa";
 import SideBarElement from "@/layout/DashboardLayout/SideBarElement";
 import { useThemeStore } from "@/shared/store/themeStore";
@@ -92,6 +93,11 @@ function LeftSection() {
           title="Timer"
           link="/timer"
           icon={<FaClock />}
+        />
+        <SideBarElement
+          title="Learnings"
+          link="/learnings"
+          icon={<FaLightbulb />}
         />
         <SideBarElement title="You" link="/you" icon={<FaUser />} />
       </nav>

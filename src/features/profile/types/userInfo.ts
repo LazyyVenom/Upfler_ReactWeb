@@ -21,16 +21,16 @@ export type UserGoal = {
 export type UserTask = {
   title: string;
   completed: boolean;
-  end_time: string;
+  end_time: string | null;
   publishing_type?: PublishingType;
 };
 
 export type UserInfo = {
   name: string;
   username: string;
-  bio: string;
-  avatar_url: string;
-  country_code: string;
+  bio: string | null;
+  avatar_url: string | null;
+  country_code: string | null;
   mine?: boolean;
   follows_you?: boolean;
   you_follow?: boolean;

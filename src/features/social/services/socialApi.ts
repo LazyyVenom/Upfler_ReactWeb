@@ -122,7 +122,7 @@ export async function toggleReactionApi(
   reactionType: ReactionType
 ): Promise<{
   post_id: string;
-  reaction_type: ReactionType;
+  reaction_type: "FIRE" | "CLAP" | "ROCKET" | "INSPIRED";
   is_active: boolean;
   reactions: { fire: number; clap: number; rocket: number; inspired: number };
   user_reactions: { fire: boolean; clap: boolean; rocket: boolean; inspired: boolean };

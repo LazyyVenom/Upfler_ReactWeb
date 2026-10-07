@@ -17,10 +17,11 @@ import type {
 
 const PAGE_SIZE = 20;
 
+type PreferenceKey = keyof NotificationPreferences;
+
 interface NotificationsState {
   notifications: NotificationResponse[];
-  page: number;
-  pages: number;
+  hasMore: boolean;
   unreadCount: number;
   filter: NotificationFilter;
   preferences: NotificationPreferences | null;
@@ -34,47 +35,80 @@ interface NotificationsState {
   remove: (id: string) => Promise<void>;
   fetchPreferences: () => Promise<void>;
   updatePreferences: (patch: Partial<NotificationPreferences>) => Promise<void>;
+  clearNotifications: () => void;
+}
+
+let requestId = 0;
+let countRequestId = 0;
+let preferencesRequestId = 0;
+let mutationSeq = 0;
+let preferenceSeq = 0;
+const preferenceKeySeq: Partial<Record<PreferenceKey, number>> = {};
+
+function pickPreferences(
+  source: NotificationPreferences,
+  keys: PreferenceKey[],
+  seq: number,
+): Partial<NotificationPreferences> {
+  const picked: Partial<NotificationPreferences> = {};
+  keys.forEach((key) => {
+    if (preferenceKeySeq[key] === seq) picked[key] = source[key];
+  });
+  return picked;
 }
 
 export const useNotificationsStore = create<NotificationsState>((set, get) => ({
   notifications: [],
-  page: 0,
-  pages: 0,
+  hasMore: false,
   unreadCount: 0,
   filter: "all",
   preferences: null,
   loading: false,
   error: null,
 
-  setFilter: (filter) => set({ filter }),
+  setFilter: (filter) => set({ filter, notifications: [], hasMore: false }),
 
   fetchPage: async (reset = false) => {
-    const { filter, page, pages } = get();
-    const next = reset ? 1 : page + 1;
-    if (!reset && page >= pages && page !== 0) return;
+    const { filter, notifications, hasMore, loading } = get();
+    if (!reset && (!hasMore || loading)) return;
+    const id = ++requestId;
+    const offset = reset
+      ? 0
+      : filter === "unread"
+        ? notifications.filter((n) => !n.read).length
+        : notifications.length;
     set({ loading: true, error: null });
     try {
       const res = await fetchNotificationsApi({
-        page: next,
+        page: Math.floor(offset / PAGE_SIZE) + 1,
         size: PAGE_SIZE,
         unread_only: filter === "unread" ? true : undefined,
         category: filter === "all" || filter === "unread" ? undefined : filter,
       });
-      if (get().filter !== filter) return;
-      set((s) => ({
-        notifications: reset ? res.items : [...s.notifications, ...res.items],
-        page: res.page,
-        pages: res.pages,
-        loading: false,
-      }));
+      if (id !== requestId || get().filter !== filter) return;
+      set((s) => {
+        const base = reset ? [] : s.notifications;
+        const seen = new Set(base.map((n) => n.id));
+        return {
+          notifications: [...base, ...res.items.filter((n) => !seen.has(n.id))],
+          hasMore: res.page < res.pages,
+          loading: false,
+          error: null,
+        };
+      });
     } catch (err: unknown) {
+      if (id !== requestId) return;
       set({ loading: false, error: getApiError(err, "Failed to load notifications") });
     }
   },
 
   fetchUnreadCount: async () => {
+    const id = ++countRequestId;
+    const seq = mutationSeq;
     try {
-      set({ unreadCount: await fetchUnreadCountApi() });
+      const count = await fetchUnreadCountApi();
+      if (id !== countRequestId || seq !== mutationSeq) return;
+      set({ unreadCount: count });
     } catch {
       return;
     }
@@ -83,6 +117,7 @@ export const useNotificationsStore = create<NotificationsState>((set, get) => ({
   markRead: async (id, read) => {
     const target = get().notifications.find((n) => n.id === id);
     if (!target || target.read === read) return;
+    mutationSeq++;
     const delta = read ? -1 : 1;
     set((s) => ({
       notifications: s.notifications.map((n) => (n.id === id ? { ...n, read } : n)),
@@ -101,20 +136,32 @@ export const useNotificationsStore = create<NotificationsState>((set, get) => ({
   },
 
   markAllRead: async () => {
-    const prev = get().notifications;
+    mutationSeq++;
+    const unreadIds = new Set(
+      get().notifications.filter((n) => !n.read).map((n) => n.id),
+    );
     const prevCount = get().unreadCount;
-    set({ notifications: prev.map((n) => ({ ...n, read: true })), unreadCount: 0 });
+    set((s) => ({
+      notifications: s.notifications.map((n) => (n.read ? n : { ...n, read: true })),
+      unreadCount: 0,
+    }));
     try {
       await markAllReadApi();
     } catch {
-      set({ notifications: prev, unreadCount: prevCount });
+      set((s) => ({
+        notifications: s.notifications.map((n) =>
+          unreadIds.has(n.id) ? { ...n, read: false } : n,
+        ),
+        unreadCount: s.unreadCount + prevCount,
+      }));
     }
   },
 
   remove: async (id) => {
-    const prev = get().notifications;
-    const target = prev.find((n) => n.id === id);
-    if (!target) return;
+    const index = get().notifications.findIndex((n) => n.id === id);
+    if (index === -1) return;
+    const target = get().notifications[index];
+    mutationSeq++;
     set((s) => ({
       notifications: s.notifications.filter((n) => n.id !== id),
       unreadCount: target.read ? s.unreadCount : Math.max(0, s.unreadCount - 1),
@@ -122,16 +169,24 @@ export const useNotificationsStore = create<NotificationsState>((set, get) => ({
     try {
       await deleteNotificationApi(id);
     } catch {
-      set((s) => ({
-        notifications: prev,
-        unreadCount: target.read ? s.unreadCount : s.unreadCount + 1,
-      }));
+      set((s) => {
+        if (s.notifications.some((n) => n.id === id)) return s;
+        const notifications = [...s.notifications];
+        notifications.splice(Math.min(index, notifications.length), 0, target);
+        return {
+          notifications,
+          unreadCount: target.read ? s.unreadCount : s.unreadCount + 1,
+        };
+      });
     }
   },
 
   fetchPreferences: async () => {
+    const id = ++preferencesRequestId;
     try {
-      set({ preferences: await fetchPreferencesApi() });
+      const preferences = await fetchPreferencesApi();
+      if (id !== preferencesRequestId) return;
+      set({ preferences });
     } catch {
       return;
     }
@@ -140,11 +195,42 @@ export const useNotificationsStore = create<NotificationsState>((set, get) => ({
   updatePreferences: async (patch) => {
     const prev = get().preferences;
     if (!prev) return;
+    preferencesRequestId++;
+    const seq = ++preferenceSeq;
+    const keys = Object.keys(patch) as PreferenceKey[];
+    keys.forEach((key) => {
+      preferenceKeySeq[key] = seq;
+    });
     set({ preferences: { ...prev, ...patch } });
     try {
-      set({ preferences: await updatePreferencesApi(patch) });
+      const res = await updatePreferencesApi(patch);
+      set((s) =>
+        s.preferences
+          ? { preferences: { ...s.preferences, ...pickPreferences(res, keys, seq) } }
+          : s,
+      );
     } catch {
-      set({ preferences: prev });
+      set((s) =>
+        s.preferences
+          ? { preferences: { ...s.preferences, ...pickPreferences(prev, keys, seq) } }
+          : s,
+      );
     }
+  },
+
+  clearNotifications: () => {
+    requestId++;
+    countRequestId++;
+    preferencesRequestId++;
+    mutationSeq++;
+    set({
+      notifications: [],
+      hasMore: false,
+      unreadCount: 0,
+      filter: "all",
+      preferences: null,
+      loading: false,
+      error: null,
+    });
   },
 }));

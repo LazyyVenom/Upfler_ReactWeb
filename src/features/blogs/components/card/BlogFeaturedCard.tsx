@@ -13,7 +13,6 @@ export const BlogFeaturedCard: React.FC<BlogFeaturedCardProps> = ({ post }) => {
     <div className="relative group overflow-hidden rounded-2xl border border-ui-border bg-ui-surface p-6 sm:p-8 transition-all duration-200 hover:border-ui-border-bold mb-10">
       <div className="relative z-10 flex flex-col justify-between h-full">
         <div>
-          {/* Featured Pill & Category */}
           <div className="flex flex-wrap items-center gap-2 mb-4">
             <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-ui-bold text-ui-text-inverse uppercase tracking-wider">
               Featured Story
@@ -27,19 +26,16 @@ export const BlogFeaturedCard: React.FC<BlogFeaturedCardProps> = ({ post }) => {
             </div>
           </div>
 
-          {/* Title */}
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ui-text group-hover:text-ui-text-secondary transition-colors leading-tight mb-3">
             <Link to={`/blogs/${post.slug}`}>
               {post.title}
             </Link>
           </h2>
 
-          {/* Subtitle / Excerpt */}
           <p className="text-sm sm:text-base text-ui-text-secondary leading-relaxed mb-6 max-w-3xl">
             {post.subtitle || post.excerpt}
           </p>
 
-          {/* Tag pills */}
           <div className="flex flex-wrap gap-2 mb-6">
             {post.tags.map((tag) => (
               <span
@@ -52,7 +48,6 @@ export const BlogFeaturedCard: React.FC<BlogFeaturedCardProps> = ({ post }) => {
           </div>
         </div>
 
-        {/* Action Row */}
         <div className="pt-5 border-t border-ui-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <UserAvatar

@@ -24,7 +24,7 @@ export interface BlogSeo {
 export interface TableOfContentItem {
   id: string;
   title: string;
-  level: number; // 2 for h2, 3 for h3
+  level: number;
 }
 
 export interface BlogPost {
@@ -33,11 +33,11 @@ export interface BlogPost {
   title: string;
   subtitle: string;
   excerpt: string;
-  content: string; // Markdown formatted
+  content: string;
   category: BlogCategory;
   tags: string[];
   author: BlogAuthor;
-  publishedAt: string; // e.g. "2026-08-15"
+  publishedAt: string;
   updatedAt?: string;
   readingTimeMinutes: number;
   featured?: boolean;

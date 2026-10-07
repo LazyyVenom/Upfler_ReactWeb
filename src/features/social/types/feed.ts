@@ -24,7 +24,6 @@ export interface GoalSnapshot {
   title?: string;
   target_date?: string;
   xp_points?: number;
-  completed?: boolean;
 }
 
 export interface TaskSnapshot {

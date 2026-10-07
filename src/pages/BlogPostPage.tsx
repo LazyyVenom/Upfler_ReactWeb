@@ -57,18 +57,13 @@ export function BlogPostPage() {
 
   return (
     <div className="min-h-screen w-full flex flex-col justify-between bg-ui-base text-ui-text transition-colors duration-200">
-      {/* Top Reading Progress Bar */}
       <BlogReadingProgress />
 
-      {/* SEO Engine / JSON-LD / Meta Tags */}
       <BlogSeoHelmet post={post} />
 
-      {/* Top Navigation */}
       <LandingNavBar />
 
-      {/* Main Content Area */}
       <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-28 pb-16">
-        {/* Breadcrumb Navigation */}
         <nav className="flex items-center gap-1.5 text-xs text-ui-text-muted mb-6 overflow-x-auto whitespace-nowrap py-1">
           <Link to="/" className="hover:text-ui-text transition-colors">
             Home
@@ -83,7 +78,6 @@ export function BlogPostPage() {
           <span className="text-ui-text-muted truncate max-w-xs">{post.title}</span>
         </nav>
 
-        {/* Article Header */}
         <header className="max-w-3xl mb-8">
           <div className="flex flex-wrap items-center gap-2.5 mb-3.5">
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-ui-surface-overlay text-ui-text border border-ui-border-subtle uppercase tracking-wider">
@@ -114,7 +108,6 @@ export function BlogPostPage() {
             {post.subtitle}
           </p>
 
-          {/* Author info pill */}
           <div className="flex items-center gap-3 pt-3.5 border-t border-ui-border-subtle">
             <UserAvatar
               src={post.author.avatarUrl}
@@ -128,16 +121,12 @@ export function BlogPostPage() {
           </div>
         </header>
 
-        {/* Main 2-Column Grid (Content + Sticky Sidebar) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-4 border-t border-ui-border-subtle items-start">
-          {/* Main Article Content */}
           <article className="lg:col-span-8 min-w-0">
             <BlogMarkdownRenderer content={post.content} />
 
-            {/* Social Share Bar */}
             <BlogShareBar title={post.title} />
 
-            {/* Tags footer */}
             <div className="flex flex-wrap items-center gap-1.5 my-6">
               <span className="text-xs font-semibold text-ui-text-muted mr-1">Tags:</span>
               {post.tags.map((tag) => (
@@ -150,19 +139,14 @@ export function BlogPostPage() {
               ))}
             </div>
 
-            {/* Author Bio Box */}
             <BlogAuthorBio author={post.author} />
 
-            {/* In-Article Conversion Banner */}
             <BlogCtaBanner />
           </article>
 
-          {/* Sticky Sidebar on Desktop */}
           <aside className="hidden lg:block lg:col-span-4 sticky top-24 self-start space-y-5">
-            {/* Table of Contents */}
             <BlogTableOfContents items={post.tableOfContents} />
 
-              {/* Sidebar Quick CTA Card */}
               <div className="p-4 rounded-2xl border border-ui-border bg-ui-surface text-center">
                 <h4 className="text-xs sm:text-sm font-bold text-ui-text mb-1">
                   Ready to build consistent habits?
@@ -180,11 +164,9 @@ export function BlogPostPage() {
           </aside>
         </div>
 
-        {/* Related Posts Section */}
         <BlogRelatedPosts posts={relatedPosts} />
       </main>
 
-      {/* Minimal Footer */}
       <footer className="w-full py-5 text-center text-xs text-ui-text-faded border-t border-ui-border-subtle relative z-10 bg-ui-surface">
         <div className="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <span>© {new Date().getFullYear()} UpFler.</span>

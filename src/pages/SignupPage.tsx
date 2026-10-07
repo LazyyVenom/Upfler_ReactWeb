@@ -79,7 +79,6 @@ function SignupInputFields() {
 
   return (
     <div className="flex flex-col gap-3.5">
-      {/* 2-Step Progress Indicator */}
       <div className="flex flex-col gap-1.5 pb-1">
         <div className="flex items-center justify-between text-xs font-mono text-ui-text-muted">
           <span>
@@ -109,7 +108,6 @@ function SignupInputFields() {
         </div>
       )}
 
-      {/* Step 1: Email, Password, Confirm Password */}
       {step === 1 && (
         <div className="flex flex-col gap-3">
           <InputComponents
@@ -154,7 +152,6 @@ function SignupInputFields() {
         </div>
       )}
 
-      {/* Step 2: Username, First Name, Last Name */}
       {step === 2 && (
         <div className="flex flex-col gap-3">
           <InputComponents
