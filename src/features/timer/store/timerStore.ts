@@ -1,8 +1,10 @@
 import { create } from "zustand";
 import type { SessionCelebration } from "../types/focus";
 import { buildCelebration } from "../utils/celebration";
+import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import {
   DEFAULT_FOCUS_SETTINGS,
+  ownedHabitId,
   useFocusSessionsStore,
 } from "./focusSessionsStore";
 
@@ -242,6 +244,7 @@ export const useTimerStore = create<TimerState>((set, get) => ({
   },
 
   setCustomMinutes: (minutes) => {
+    if (get().sessionStartedAt) return;
     const mins = Math.max(1, Math.min(180, minutes));
     set({
       mode: "FOCUS",
@@ -277,7 +280,12 @@ useTimerStore.subscribe((state, prev) => {
     if (state.isRunning) startTicker();
     else stopTicker();
   }
-  if (state.isRunning || state.clientSessionId || state.mode !== "FOCUS") {
+  if (
+    state.isRunning ||
+    state.clientSessionId ||
+    state.mode !== "FOCUS" ||
+    state.sessionsCompleted > 0
+  ) {
     persistTimer(state);
   } else if (lastPersisted !== null) {
     removePersisted();
@@ -295,7 +303,7 @@ useFocusSessionsStore.subscribe((state, prev) => {
   const timer = useTimerStore.getState();
   const patch: Partial<TimerState> = {
     autoLogOnComplete: settings.auto_log,
-    selectedHabitId: settings.default_template_id,
+    selectedHabitId: ownedHabitId(settings.default_template_id),
   };
   if (!timer.isRunning && timer.mode === "FOCUS") {
     patch.durationMinutes = settings.focus_minutes;
@@ -304,4 +312,10 @@ useFocusSessionsStore.subscribe((state, prev) => {
     }
   }
   useTimerStore.setState(patch);
+});
+
+useUserHabitDataStore.subscribe((state, prev) => {
+  if (state.user_habits === prev.user_habits) return;
+  const { selectedHabitId, selectHabit } = useTimerStore.getState();
+  if (selectedHabitId && !ownedHabitId(selectedHabitId)) selectHabit(null);
 });
