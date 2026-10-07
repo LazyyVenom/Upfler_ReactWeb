@@ -1,43 +1,53 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useTreasureStore } from "../store/treasureStore";
 import { CHEST_CONFIGS } from "../data/treasureCatalog";
-import type { ChestTier } from "../types/treasure";
+import type { ChestTierApi } from "../types/treasure";
 import ChestSvg from "./ChestSvg";
 import ChestOpenModal from "./ChestOpenModal";
 import CardAlbumView from "./CardAlbumView";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
 import { Button } from "@/shared/components/Button";
 import { SegmentedToggle } from "@/shared/components/Tabs";
-import { FaBoxesPacking, FaLightbulb } from "react-icons/fa6";
+import { FaGift, FaLightbulb } from "react-icons/fa6";
 
 type ActiveTab = "chests" | "album";
 
 export const TreasureMainSection: React.FC = () => {
   const chestCounts = useTreasureStore((s) => s.chestCounts);
-  const refillTestChests = useTreasureStore((s) => s.refillTestChests);
+  const canClaimDaily = useTreasureStore((s) => s.canClaimDaily);
+  const claimDailyChest = useTreasureStore((s) => s.claimDailyChest);
+  const fetchTreasure = useTreasureStore((s) => s.fetchTreasure);
+  const error = useTreasureStore((s) => s.error);
+  const loading = useTreasureStore((s) => s.loading);
 
   const [activeTab, setActiveTab] = useState<ActiveTab>("chests");
-  const [openingTier, setOpeningTier] = useState<ChestTier | null>(null);
+  const [openingTier, setOpeningTier] = useState<ChestTierApi | null>(null);
+
+  useEffect(() => {
+    void fetchTreasure();
+  }, [fetchTreasure]);
 
   return (
     <div className="flex flex-col gap-5 w-full text-left">
-      {/* Clean Page Header */}
       <PageHeader
         title="Treasures"
         actions={
           <Button
             variant="outline"
             size="sm"
-            icon={<FaBoxesPacking size={13} />}
-            onClick={refillTestChests}
-            title="Add test chests"
+            icon={<FaGift size={13} />}
+            onClick={() => void claimDailyChest()}
+            disabled={!canClaimDaily || loading}
           >
-            + Refill
+            Daily Chest
           </Button>
         }
       />
 
-      {/* Tabs */}
+      {error && !openingTier && (
+        <p className="text-xs text-ui-danger">{error}</p>
+      )}
+
       <SegmentedToggle
         options={[
           { key: "chests", label: "Open Chests" },
@@ -53,7 +63,7 @@ export const TreasureMainSection: React.FC = () => {
         <div className="flex flex-col gap-5">
           {/* 3 Chests Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {(["wooden", "iron", "gold"] as const).map((tier) => {
+            {(["WOODEN", "IRON", "GOLD"] as const).map((tier) => {
               const cfg = CHEST_CONFIGS[tier];
               const count = chestCounts[tier] || 0;
 

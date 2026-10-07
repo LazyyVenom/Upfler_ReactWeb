@@ -1,57 +1,47 @@
 import type {
   CollectibleCard,
-  ChestTier,
+  ChestTierApi,
   ChestTierConfig,
-  DrawnCard,
 } from "../types/treasure";
 
-/**
- * Required number of cards to unlock any cosmetic or pet
- */
 export const REQUIRED_CARDS_PER_UNLOCK = 4;
 
-/**
- * 3 Chest Tier Configurations
- */
-export const CHEST_CONFIGS: Record<ChestTier, ChestTierConfig> = {
-  wooden: {
-    tier: "wooden",
+export const CHEST_CONFIGS: Record<ChestTierApi, ChestTierConfig> = {
+  WOODEN: {
+    tier: "WOODEN",
     name: "Wooden Chest",
     subtitle: "Wooden",
     description: "Contains 2 collectible cards.",
     skinCardsCount: 1,
     petCardsCount: 1,
     totalCards: 2,
-    accentColor: "#d97706", // Amber / Warm Wood
+    accentColor: "#d97706",
     bgGlowColor: "rgba(217, 119, 6, 0.25)",
   },
-  iron: {
-    tier: "iron",
+  IRON: {
+    tier: "IRON",
     name: "Iron Chest",
     subtitle: "Iron",
     description: "Contains 4 collectible cards.",
     skinCardsCount: 2,
     petCardsCount: 2,
     totalCards: 4,
-    accentColor: "#06b6d4", // Cyan / Electric Steel
+    accentColor: "#06b6d4",
     bgGlowColor: "rgba(6, 182, 212, 0.25)",
   },
-  gold: {
-    tier: "gold",
+  GOLD: {
+    tier: "GOLD",
     name: "Gold Chest",
     subtitle: "Gold",
     description: "Contains 6 collectible cards.",
     skinCardsCount: 3,
     petCardsCount: 3,
     totalCards: 6,
-    accentColor: "#eab308", // Golden Yellow
+    accentColor: "#eab308",
     bgGlowColor: "rgba(234, 179, 8, 0.35)",
   },
 };
 
-/**
- * 5 Collectible Pet Cards
- */
 export const PET_CARDS: CollectibleCard[] = [
   {
     id: "pet_dragon",
@@ -110,13 +100,9 @@ export const PET_CARDS: CollectibleCard[] = [
   },
 ];
 
-/**
- * 27 Collectible User Skin Cards (Cosmetics)
- */
 export const USER_SKIN_CARDS: CollectibleCard[] = [
-  // --- Auras & Accessories ---
   {
-    id: "skin_aura_sparkles",
+    id: "aura:sparkles",
     name: "Astral Sparkles Aura",
     category: "skin",
     slot: "aura",
@@ -128,7 +114,7 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     avatarPreviewConfig: { aura: "sparkles" },
   },
   {
-    id: "skin_accessory_blush",
+    id: "accessory:blush",
     name: "Rosy Anime Blush",
     category: "skin",
     slot: "accessory",
@@ -139,7 +125,7 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     avatarPreviewConfig: { accessory: "blush" },
   },
   {
-    id: "skin_accessory_earring",
+    id: "accessory:earring",
     name: "Cyber Gold Earring",
     category: "skin",
     slot: "accessory",
@@ -150,7 +136,7 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     avatarPreviewConfig: { accessory: "earring" },
   },
   {
-    id: "skin_facialhair_lightBeard",
+    id: "facialHair:lightBeard",
     name: "Designer Trim Light Beard",
     category: "skin",
     slot: "facialHair",
@@ -160,10 +146,8 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     colorAccent: "#06b6d4",
     avatarPreviewConfig: { facialHair: "lightBeard" },
   },
-
-  // --- Glasses & Cyber Visors ---
   {
-    id: "skin_glasses_vrVisor",
+    id: "glasses:vrVisor",
     name: "Holo-Matrix VR Visor",
     category: "skin",
     slot: "glasses",
@@ -174,7 +158,7 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     avatarPreviewConfig: { glasses: "vrVisor", glassesColor: "neonCyan" },
   },
   {
-    id: "skin_glasses_retroRound",
+    id: "glasses:retroRound",
     name: "Steampunk Round Specs",
     category: "skin",
     slot: "glasses",
@@ -185,7 +169,7 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     avatarPreviewConfig: { glasses: "retroRound", glassesColor: "gold" },
   },
   {
-    id: "skin_glasses_pixelShades",
+    id: "glasses:pixelShades",
     name: "Thug 8-Bit Pixel Shades",
     category: "skin",
     slot: "glasses",
@@ -195,10 +179,8 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     colorAccent: "#06b6d4",
     avatarPreviewConfig: { glasses: "pixelShades", glassesColor: "black" },
   },
-
-  // --- Headwear ---
   {
-    id: "skin_headwear_headphones",
+    id: "headwear:headphones",
     name: "DJ Studio Beats Headphones",
     category: "skin",
     slot: "headwear",
@@ -209,7 +191,7 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     avatarPreviewConfig: { headwear: "headphones", headwearColor: "emerald" },
   },
   {
-    id: "skin_headwear_bandana",
+    id: "headwear:bandana",
     name: "Shinobi Forehead Bandana",
     category: "skin",
     slot: "headwear",
@@ -220,7 +202,7 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     avatarPreviewConfig: { headwear: "bandana", headwearColor: "red" },
   },
   {
-    id: "skin_headwear_beanie",
+    id: "headwear:beanie",
     name: "Slouchy Urban Beanie",
     category: "skin",
     slot: "headwear",
@@ -231,7 +213,7 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     avatarPreviewConfig: { headwear: "beanie", headwearColor: "blue" },
   },
   {
-    id: "skin_headwear_trainerCap",
+    id: "headwear:trainerCap",
     name: "Championship Trainer Cap",
     category: "skin",
     slot: "headwear",
@@ -241,10 +223,8 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     colorAccent: "#06b6d4",
     avatarPreviewConfig: { headwear: "trainerCap", headwearColor: "red" },
   },
-
-  // --- Hair Styles ---
   {
-    id: "skin_hair_spiky",
+    id: "hairStyle:spiky",
     name: "Cyber Spiky Hair",
     category: "skin",
     slot: "hairStyle",
@@ -255,7 +235,7 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     avatarPreviewConfig: { hairStyle: "spiky" },
   },
   {
-    id: "skin_hair_messy",
+    id: "hairStyle:messy",
     name: "Windblown Anime Messy Hair",
     category: "skin",
     slot: "hairStyle",
@@ -266,7 +246,7 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     avatarPreviewConfig: { hairStyle: "messy" },
   },
   {
-    id: "skin_hair_sidePart",
+    id: "hairStyle:sidePart",
     name: "Executive Side Part Hair",
     category: "skin",
     slot: "hairStyle",
@@ -277,7 +257,7 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     avatarPreviewConfig: { hairStyle: "sidePart" },
   },
   {
-    id: "skin_hair_curly",
+    id: "hairStyle:curly",
     name: "Retro Afro Curls",
     category: "skin",
     slot: "hairStyle",
@@ -288,7 +268,7 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     avatarPreviewConfig: { hairStyle: "curly" },
   },
   {
-    id: "skin_hair_buzz",
+    id: "hairStyle:buzz",
     name: "Tactical Buzz Cut",
     category: "skin",
     slot: "hairStyle",
@@ -298,10 +278,8 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     colorAccent: "#06b6d4",
     avatarPreviewConfig: { hairStyle: "buzz" },
   },
-
-  // --- Hair Colors ---
   {
-    id: "skin_haircolor_silver",
+    id: "hairColor:silver",
     name: "Platinum Silver Dye",
     category: "skin",
     slot: "hairColor",
@@ -312,7 +290,7 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     avatarPreviewConfig: { hairColor: "silver" },
   },
   {
-    id: "skin_haircolor_fireRed",
+    id: "hairColor:fireRed",
     name: "Crimson Fire Dye",
     category: "skin",
     slot: "hairColor",
@@ -323,7 +301,7 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     avatarPreviewConfig: { hairColor: "fireRed" },
   },
   {
-    id: "skin_haircolor_emerald",
+    id: "hairColor:emerald",
     name: "Emerald Matrix Dye",
     category: "skin",
     slot: "hairColor",
@@ -334,7 +312,7 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     avatarPreviewConfig: { hairColor: "emerald" },
   },
   {
-    id: "skin_haircolor_golden",
+    id: "hairColor:golden",
     name: "Electric Gold Dye",
     category: "skin",
     slot: "hairColor",
@@ -345,7 +323,7 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     avatarPreviewConfig: { hairColor: "golden" },
   },
   {
-    id: "skin_haircolor_black",
+    id: "hairColor:black",
     name: "Obsidian Black Dye",
     category: "skin",
     slot: "hairColor",
@@ -355,10 +333,8 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     colorAccent: "#06b6d4",
     avatarPreviewConfig: { hairColor: "black" },
   },
-
-  // --- Eyes & Expressions ---
   {
-    id: "skin_eyes_wink",
+    id: "eyes:wink",
     name: "Playful Starlight Wink",
     category: "skin",
     slot: "eyes",
@@ -369,7 +345,7 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     avatarPreviewConfig: { eyes: "wink" },
   },
   {
-    id: "skin_eyes_focused",
+    id: "eyes:focused",
     name: "Deep Focus Eyes",
     category: "skin",
     slot: "eyes",
@@ -380,7 +356,7 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     avatarPreviewConfig: { eyes: "focused" },
   },
   {
-    id: "skin_eyes_cool",
+    id: "eyes:cool",
     name: "Lidded Chill Eyes",
     category: "skin",
     slot: "eyes",
@@ -390,10 +366,8 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     colorAccent: "#06b6d4",
     avatarPreviewConfig: { eyes: "cool" },
   },
-
-  // --- Eye Colors ---
   {
-    id: "skin_eyecolor_crimson",
+    id: "eyeColor:crimson",
     name: "Ruby Crimson Iris",
     category: "skin",
     slot: "eyeColor",
@@ -404,7 +378,7 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     avatarPreviewConfig: { eyeColor: "crimson" },
   },
   {
-    id: "skin_eyecolor_emerald",
+    id: "eyeColor:emerald",
     name: "Jade Emerald Iris",
     category: "skin",
     slot: "eyeColor",
@@ -415,7 +389,7 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     avatarPreviewConfig: { eyeColor: "emerald" },
   },
   {
-    id: "skin_eyecolor_amber",
+    id: "eyeColor:amber",
     name: "Dragon Amber Iris",
     category: "skin",
     slot: "eyeColor",
@@ -425,10 +399,8 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     colorAccent: "#06b6d4",
     avatarPreviewConfig: { eyeColor: "amber" },
   },
-
-  // --- Facial Hair ---
   {
-    id: "skin_facialhair_beard",
+    id: "facialHair:beard",
     name: "Grand Sage Beard",
     category: "skin",
     slot: "facialHair",
@@ -439,7 +411,7 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     avatarPreviewConfig: { facialHair: "beard" },
   },
   {
-    id: "skin_facialhair_mustache",
+    id: "facialHair:mustache",
     name: "Vintage Gentleman Stache",
     category: "skin",
     slot: "facialHair",
@@ -449,10 +421,8 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     colorAccent: "#06b6d4",
     avatarPreviewConfig: { facialHair: "mustache" },
   },
-
-  // --- Skin Tone & Backdrops ---
   {
-    id: "skin_skintone_deepBronze",
+    id: "skinTone:deepBronze",
     name: "Radiant Deep Bronze Tone",
     category: "skin",
     slot: "skinTone",
@@ -463,7 +433,7 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     avatarPreviewConfig: { skinTone: "deepBronze" },
   },
   {
-    id: "skin_bg_purple",
+    id: "background:purple",
     name: "Royal Nebula Cosmic Backdrop",
     category: "skin",
     slot: "background",
@@ -474,7 +444,7 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
     avatarPreviewConfig: { background: "purple", bgColor: "#581c87" },
   },
   {
-    id: "skin_bg_sunset",
+    id: "background:sunset",
     name: "Cyberpunk Sunset Backdrop",
     category: "skin",
     slot: "background",
@@ -486,9 +456,6 @@ export const USER_SKIN_CARDS: CollectibleCard[] = [
   },
 ];
 
-/**
- * Master catalog map indexed by card ID
- */
 export const MASTER_CARD_CATALOG: Record<string, CollectibleCard> = [
   ...PET_CARDS,
   ...USER_SKIN_CARDS,
@@ -504,69 +471,3 @@ export const ALL_COLLECTIBLE_CARDS: CollectibleCard[] = [
   ...PET_CARDS,
   ...USER_SKIN_CARDS,
 ];
-
-/**
- * Random draw from card pool
- */
-function rollRandomCard(cardPool: CollectibleCard[]): CollectibleCard {
-  const index = Math.floor(Math.random() * cardPool.length);
-  return cardPool[index] || cardPool[0];
-}
-
-/**
- * Generate exact loot drops for a given chest tier
- * - Wooden: 1 User Skin Card + 1 Pet Card (Total 2)
- * - Iron: 2 User Skin Cards + 2 Pet Cards (Total 4)
- * - Gold: 3 User Skin Cards + 3 Pet Cards (Total 6)
- */
-export function generateChestLoot(
-  tier: ChestTier,
-  currentCardCounts: Record<string, number>
-): {
-  skinDrawn: DrawnCard[];
-  petDrawn: DrawnCard[];
-  allDrawn: DrawnCard[];
-} {
-  const config = CHEST_CONFIGS[tier];
-  const simCounts = { ...currentCardCounts };
-
-  const processCardDraw = (card: CollectibleCard): DrawnCard => {
-    const prev = simCounts[card.id] || 0;
-    const next = prev + 1;
-    simCounts[card.id] = next;
-    const isNewUnlock = prev < REQUIRED_CARDS_PER_UNLOCK && next >= REQUIRED_CARDS_PER_UNLOCK;
-
-    return {
-      card,
-      isNewUnlock,
-      previousCount: prev,
-      newCount: next,
-    };
-  };
-
-  const skinDrawn: DrawnCard[] = [];
-  for (let i = 0; i < config.skinCardsCount; i++) {
-    const pickedCard = rollRandomCard(USER_SKIN_CARDS);
-    skinDrawn.push(processCardDraw(pickedCard));
-  }
-
-  const petDrawn: DrawnCard[] = [];
-  for (let i = 0; i < config.petCardsCount; i++) {
-    const pickedCard = rollRandomCard(PET_CARDS);
-    petDrawn.push(processCardDraw(pickedCard));
-  }
-
-  // Interleave cards: skin, pet, skin, pet...
-  const allDrawn: DrawnCard[] = [];
-  const maxPairs = Math.max(skinDrawn.length, petDrawn.length);
-  for (let i = 0; i < maxPairs; i++) {
-    if (skinDrawn[i]) allDrawn.push(skinDrawn[i]);
-    if (petDrawn[i]) allDrawn.push(petDrawn[i]);
-  }
-
-  return {
-    skinDrawn,
-    petDrawn,
-    allDrawn,
-  };
-}

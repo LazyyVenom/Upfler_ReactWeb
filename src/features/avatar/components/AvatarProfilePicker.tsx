@@ -71,15 +71,13 @@ export const AvatarProfilePicker: React.FC<AvatarProfilePickerProps> = ({
       });
   }, [username, onAvatarChange]);
 
-  const handleSaveFromStudio = (
+  const handleSaveFromStudio = async (
     newConfig: PixelAvatarConfig,
     dataUri: string,
   ) => {
+    await saveMyAvatar(newConfig, dataUri);
     setConfig(newConfig);
     saveStoredAvatarConfig(newConfig);
-    saveMyAvatar(newConfig, dataUri).catch(() => {
-      // Offline fallback
-    });
     onAvatarChange(dataUri, newConfig);
   };
 

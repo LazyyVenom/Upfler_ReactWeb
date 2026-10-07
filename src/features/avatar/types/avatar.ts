@@ -124,7 +124,7 @@ export interface AvatarManifestItem {
   slug: string;
   slot: string;
   name: string;
-  tier: "FREE" | "PREMIUM" | "STREAK" | "LEVEL" | "ACHIEVEMENT";
+  tier: "FREE" | "PREMIUM" | "STREAK" | "LEVEL" | "ACHIEVEMENT" | "CARD";
   required_value: number;
   color_channel?: string | null;
   is_unlocked: boolean;

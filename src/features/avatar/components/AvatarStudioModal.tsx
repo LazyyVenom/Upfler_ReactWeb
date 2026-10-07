@@ -51,13 +51,14 @@ import {
 } from "react-icons/fa";
 import { Button } from "@/shared/components/Button";
 import UnderlineTabs from "@/shared/components/Tabs/UnderlineTabs";
-import { useTreasureStore, ALL_COLLECTIBLE_CARDS } from "@/features/treasure";
+import { useTreasureStore } from "@/features/treasure";
+import { getApiError } from "@/core/api/errors";
 
 interface AvatarStudioModalProps {
   initialConfig: PixelAvatarConfig;
   isOpen: boolean;
   onClose: () => void;
-  onSave: (config: PixelAvatarConfig, dataUri: string) => void;
+  onSave: (config: PixelAvatarConfig, dataUri: string) => void | Promise<void>;
 }
 
 type StudioTab =
@@ -134,6 +135,10 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
   const [isRolling, setIsRolling] = useState(false);
   const [manifest, setManifest] = useState<AvatarManifestResponse | null>(null);
   const [lockNotice, setLockNotice] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const cardCounts = useTreasureStore((s) => s.cardCounts);
+  const fetchTreasure = useTreasureStore((s) => s.fetchTreasure);
 
   // Synchronize config with currently selected avatar whenever modal opens
   const [prevOpen, setPrevOpen] = useState(isOpen);
@@ -147,13 +152,12 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
   // Fetch live asset manifest with unlock criteria
   useEffect(() => {
     if (isOpen) {
+      void fetchTreasure();
       fetchAvatarManifest()
         .then((data) => setManifest(data))
-        .catch(() => {
-          // Graceful fallback to all unlocked if offline
-        });
+        .catch(() => undefined);
     }
-  }, [isOpen]);
+  }, [isOpen, fetchTreasure]);
 
   if (!isOpen) return null;
 
@@ -161,50 +165,13 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
     slot: string,
     slug: string,
   ): { isUnlocked: boolean; badge?: string; desc?: string } => {
-    // 1. Check Treasure Cards Collection (4 cards unlock condition)
-    const treasureStore = useTreasureStore.getState();
-    const treasureCard = ALL_COLLECTIBLE_CARDS.find(
-      (c) => c.category === "skin" && c.slot === slot && c.targetValue === slug
-    );
-
-    if (treasureCard) {
-      const cardCount = treasureStore.cardCounts[treasureCard.id] || 0;
-      if (cardCount >= 4) {
-        return { isUnlocked: true };
-      }
-    }
-
-    if (!manifest || !manifest.items_by_slot[slot]) {
-      // If item is in treasure catalog and still locked
-      if (treasureCard) {
-        const cardCount = treasureStore.cardCounts[treasureCard.id] || 0;
-        return {
-          isUnlocked: false,
-          badge: `${cardCount}/4`,
-          desc: `Collect 4 cards from Treasure Chests to unlock (${cardCount}/4 collected).`,
-        };
-      }
-      return { isUnlocked: true };
-    }
-    const item = manifest.items_by_slot[slot].find((i) => i.slug === slug);
-    if (!item) {
-      if (treasureCard) {
-        const cardCount = treasureStore.cardCounts[treasureCard.id] || 0;
-        return {
-          isUnlocked: false,
-          badge: `${cardCount}/4`,
-          desc: `Collect 4 cards from Treasure Chests to unlock (${cardCount}/4 collected).`,
-        };
-      }
-      return { isUnlocked: true };
-    }
-
-    if (item.is_unlocked) return { isUnlocked: true };
+    const item = manifest?.items_by_slot[slot]?.find((i) => i.slug === slug);
+    if (!item || item.is_unlocked) return { isUnlocked: true };
 
     let badge = "Locked";
     let desc = "This item is currently locked.";
-    if (treasureCard) {
-      const cardCount = treasureStore.cardCounts[treasureCard.id] || 0;
+    if (item.tier === "CARD") {
+      const cardCount = cardCounts[`${slot}:${slug}`] ?? 0;
       badge = `${cardCount}/4`;
       desc = `Collect 4 cards from Treasure Chests to unlock (${cardCount}/4 collected).`;
     } else if (item.tier === "PREMIUM") {
@@ -274,11 +241,23 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
     }
   };
 
-  const handleSave = () => {
-    saveStoredAvatarConfig(config);
+  const handleSave = async () => {
     const dataUri = pixelAvatarToDataUri(config);
-    onSave(config, dataUri);
-    onClose();
+    setSaving(true);
+    setSaveError(null);
+    try {
+      await onSave(config, dataUri);
+      saveStoredAvatarConfig(config);
+      onClose();
+    } catch (err) {
+      setSaveError(getApiError(err, "Could not save avatar"));
+      void fetchTreasure();
+      fetchAvatarManifest()
+        .then((data) => setManifest(data))
+        .catch(() => undefined);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleDownload = () => {
@@ -1236,14 +1215,18 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
 
         {/* Modal Footer Bar */}
         <div className="flex items-center justify-between px-5 py-3 border-t border-ui-border bg-ui-surface shrink-0">
-          <span className="text-[11px] text-ui-text-muted hidden sm:inline">
-            Saved avatar applies across your public profile, posts, and leaderboard
-          </span>
+          {saveError ? (
+            <span className="text-[11px] text-ui-danger truncate">{saveError}</span>
+          ) : (
+            <span className="text-[11px] text-ui-text-muted hidden sm:inline">
+              Saved avatar applies across your public profile, posts, and leaderboard
+            </span>
+          )}
           <div className="flex items-center gap-2 ml-auto">
             <Button variant="outline" size="sm" onClick={onClose}>
               Cancel
             </Button>
-            <Button size="sm" onClick={handleSave}>
+            <Button size="sm" onClick={() => void handleSave()} disabled={saving}>
               Save Avatar
             </Button>
           </div>
