@@ -3,7 +3,6 @@ import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import Modal from "@/shared/components/Modal/Modal";
 import { Badge } from "@/shared/components/Badge";
 import { useTasksStore } from "../store/tasksStore";
-import { usePetStore } from "@/features/pets";
 import { FaLayerGroup } from "react-icons/fa6";
 import { FaArchive } from "react-icons/fa";
 
@@ -55,18 +54,6 @@ const TaskJarWidget: React.FC = () => {
           setDisplayTotal(totalCompleted);
           setIsSealingPause(false);
           setIsCollectionHighlighted(true);
-
-          // Award 10 Pet Treats & 100 Active Pet XP on 50-task jar milestone
-          try {
-            const petStore = usePetStore.getState();
-            const primaryPet = petStore.getPrimaryPet();
-            petStore.addTreats(10);
-            if (primaryPet) {
-              petStore.addPetXp(primaryPet.id, 100);
-            }
-          } catch {
-            // safe fallback
-          }
         }, 750);
 
         const tHighlightEnd = setTimeout(() => {
