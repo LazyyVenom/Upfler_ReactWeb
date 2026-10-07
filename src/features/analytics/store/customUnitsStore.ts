@@ -39,7 +39,10 @@ interface CustomUnitsState {
     position?: "prefix" | "suffix";
   }) => Promise<UnitItem | null>;
   removeCustomUnit: (id: string) => Promise<void>;
+  clearUnits: () => void;
 }
+
+let epoch = 0;
 
 export const useCustomUnitsStore = create<CustomUnitsState>((set) => ({
   standardUnits: [],
@@ -48,15 +51,18 @@ export const useCustomUnitsStore = create<CustomUnitsState>((set) => ({
   error: null,
 
   fetchUnits: async () => {
+    const startEpoch = ++epoch;
     set({ loading: true, error: null });
     try {
       const units = (await getUnits()).map(toUnit);
+      if (startEpoch !== epoch) return;
       set({
         standardUnits: units.filter((u) => u.isSystem),
         customUnits: units.filter((u) => !u.isSystem),
         loading: false,
       });
     } catch (err) {
+      if (startEpoch !== epoch) return;
       set({ loading: false, error: getApiError(err, "Failed to load units") });
     }
   },
@@ -86,5 +92,10 @@ export const useCustomUnitsStore = create<CustomUnitsState>((set) => ({
     } catch (err) {
       set({ error: getApiError(err, "Failed to remove unit") });
     }
+  },
+
+  clearUnits: () => {
+    epoch++;
+    set({ standardUnits: [], customUnits: [], loading: false, error: null });
   },
 }));

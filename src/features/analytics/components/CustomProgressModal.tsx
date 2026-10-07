@@ -72,7 +72,8 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
     }
 
     const numCurrent = parseFloat(currentValue) || 0;
-    const numStep = parseFloat(step) || 1;
+    const parsedStep = parseFloat(step);
+    const numStep = parsedStep > 0 ? parsedStep : 1;
 
     setSubmitting(true);
     let ok: boolean;
@@ -83,7 +84,7 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
         currentValue: Math.max(0, numCurrent),
         unit: unit.trim(),
         unitPosition,
-        step: Math.max(1, numStep),
+        step: numStep,
         colorTheme,
       });
     } else {
@@ -93,7 +94,7 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
         currentValue: Math.max(0, numCurrent),
         unit: unit.trim(),
         unitPosition,
-        step: Math.max(1, numStep),
+        step: numStep,
         colorTheme,
       }));
     }
@@ -103,7 +104,6 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
     else setError(useCustomProgressStore.getState().error ?? "Failed to save tracker");
   };
 
-  // Live preview numbers
   const previewCurrent = parseFloat(currentValue) || 0;
   const previewTarget = parseFloat(targetValue) || 100;
   const previewPct = Math.min(
@@ -145,7 +145,6 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
           </div>
         )}
 
-        {/* Live Preview Card */}
         <div className="flex flex-col gap-1.5">
           <label className="text-xs font-semibold text-ui-text-muted">
             Card Preview
@@ -187,7 +186,6 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
           </div>
         </div>
 
-        {/* Title */}
         <div className="flex flex-col gap-1">
           <label className="text-xs font-semibold text-ui-text">
             Tracker Name <span className="text-ui-accent">*</span>
@@ -202,7 +200,6 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
           />
         </div>
 
-        {/* Target & Current Values */}
         <div className="grid grid-cols-2 gap-3">
           <div className="flex flex-col gap-1">
             <label className="text-xs font-semibold text-ui-text">
@@ -234,7 +231,6 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
           </div>
         </div>
 
-        {/* Custom Units Picker */}
         <CustomUnitsPicker
           selectedUnit={unit}
           selectedPosition={unitPosition}
@@ -244,7 +240,6 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
           }}
         />
 
-        {/* Increment Step Size */}
         <div className="flex flex-col gap-1">
           <label className="text-xs font-semibold text-ui-text">
             Default Increment Step
@@ -263,7 +258,6 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
           </span>
         </div>
 
-        {/* Color Theme Selector */}
         <div className="flex flex-col gap-1.5">
           <label className="text-xs font-semibold text-ui-text">
             Card Theme
@@ -299,7 +293,6 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
           </div>
         </div>
 
-        {/* Actions */}
         <div className="flex items-center justify-end gap-2 pt-3 border-t border-ui-border mt-1">
           <Button type="button" variant="outline" size="sm" onClick={onClose}>
             Cancel

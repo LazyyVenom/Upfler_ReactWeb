@@ -65,6 +65,23 @@ body,
   --ui-warning: #eab308;
   --ui-danger: #ef4444;
   --ui-info: #3b82f6;
+
+  --ui-series-indigo: #5f6cd6;
+  --ui-series-indigo-text: #505dc2;
+  --ui-series-emerald: #2db077;
+  --ui-series-emerald-text: #238c5e;
+  --ui-series-amber: #d68d29;
+  --ui-series-amber-text: #ad6e1a;
+  --ui-series-cyan: #27a0bb;
+  --ui-series-cyan-text: #1b7e94;
+  --ui-series-rose: #cf4c6d;
+  --ui-series-rose-text: #a83350;
+  --ui-series-violet: #8a5ec9;
+  --ui-series-violet-text: #6c43a8;
+  --ui-series-teal: #22998a;
+  --ui-series-teal-text: #18786c;
+  --ui-series-coral: #cf6834;
+  --ui-series-coral-text: #a64e22;
 }
 
 /* ─── Dark theme tokens ────────────────────────── */
@@ -97,6 +114,15 @@ body,
   --ui-warning: #facc15;
   --ui-danger: #f87171;
   --ui-info: #60a5fa;
+
+  --ui-series-indigo-text: #808ce6;
+  --ui-series-emerald-text: #3fc78c;
+  --ui-series-amber-text: #e8a548;
+  --ui-series-cyan-text: #45b7cf;
+  --ui-series-rose-text: #e06b87;
+  --ui-series-violet-text: #a882e3;
+  --ui-series-teal-text: #41b7a7;
+  --ui-series-coral-text: #e38554;
 }
 
 /* ─── Hide Scrollbar ────────────────────────────── */
@@ -143,6 +169,23 @@ body,
   --color-ui-warning: var(--ui-warning);
   --color-ui-danger: var(--ui-danger);
   --color-ui-info: var(--ui-info);
+
+  --color-ui-series-indigo: var(--ui-series-indigo);
+  --color-ui-series-indigo-text: var(--ui-series-indigo-text);
+  --color-ui-series-emerald: var(--ui-series-emerald);
+  --color-ui-series-emerald-text: var(--ui-series-emerald-text);
+  --color-ui-series-amber: var(--ui-series-amber);
+  --color-ui-series-amber-text: var(--ui-series-amber-text);
+  --color-ui-series-cyan: var(--ui-series-cyan);
+  --color-ui-series-cyan-text: var(--ui-series-cyan-text);
+  --color-ui-series-rose: var(--ui-series-rose);
+  --color-ui-series-rose-text: var(--ui-series-rose-text);
+  --color-ui-series-violet: var(--ui-series-violet);
+  --color-ui-series-violet-text: var(--ui-series-violet-text);
+  --color-ui-series-teal: var(--ui-series-teal);
+  --color-ui-series-teal-text: var(--ui-series-teal-text);
+  --color-ui-series-coral: var(--ui-series-coral);
+  --color-ui-series-coral-text: var(--ui-series-coral-text);
 }
 
 /* ─── Task Jar Drop Animations ─────────────────── */

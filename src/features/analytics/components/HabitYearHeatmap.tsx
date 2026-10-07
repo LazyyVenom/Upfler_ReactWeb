@@ -190,7 +190,6 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
 
   return (
     <div className="w-full flex flex-col gap-2.5">
-      {/* Year Header Banner */}
       <div className="flex items-center justify-between flex-wrap gap-2 pb-1 border-b border-ui-border">
         <div className="flex items-center gap-2">
           <span className="text-sm sm:text-base font-bold text-ui-text-heading">
@@ -201,7 +200,6 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
           </span>
         </div>
 
-        {/* Quick Year Metrics */}
         <div className="flex items-center gap-3 text-xs text-ui-text-muted">
           {totalSum > 0 && (
             <span className="flex items-center gap-1 text-[11px]">
@@ -224,10 +222,8 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
         </div>
       </div>
 
-      {/* Heatmap Grid */}
       <div className="overflow-x-auto pb-1">
         <div style={{ position: "relative", minWidth: Math.max(svgWidth + LABEL_LEFT + 8, 280) }}>
-          {/* Day labels (Mon, Wed, Fri) */}
           <svg
             width={LABEL_LEFT}
             height={svgHeight + LABEL_TOP}
@@ -251,7 +247,6 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
             ))}
           </svg>
 
-          {/* Main Grid */}
           <svg
             width={svgWidth + 4}
             height={svgHeight + LABEL_TOP}
@@ -327,7 +322,6 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
         </div>
       </div>
 
-      {/* Footer Metrics & Legend */}
       <div className="flex items-center justify-between text-xs text-ui-text-muted pt-1.5 border-t border-ui-border flex-wrap gap-2">
         <div className="flex items-center gap-1.5 shrink-0">
           <span className="text-[11px] mr-0.5">Intensity: Less</span>
@@ -375,7 +369,6 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
         </div>
       </div>
 
-      {/* Floating Hover Tooltip */}
       {tooltip && (
         <div
           className="fixed z-50 px-3 py-2 rounded-xl bg-ui-surface border border-ui-border shadow-xl text-xs text-ui-text pointer-events-none whitespace-nowrap flex flex-col gap-0.5"

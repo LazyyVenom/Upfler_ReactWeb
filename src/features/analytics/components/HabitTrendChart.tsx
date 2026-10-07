@@ -63,7 +63,6 @@ function HabitTrendChart({ stats, unitAbbreviation = "" }: Props) {
     );
   }
 
-  // Sample down for large datasets (show every Nth point for readability on year view)
   const maxPoints = 60;
   const displayData =
     chartData.length > maxPoints

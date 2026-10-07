@@ -101,7 +101,6 @@ export function ProgressBarsWidget() {
               </div>
             </div>
           ) : (
-            /* Slim, theme-integrated progress cards */
             <div className="flex flex-col gap-1.5 w-full">
               {items.map((item) => {
                 const themeDef =
@@ -117,7 +116,6 @@ export function ProgressBarsWidget() {
                     onClick={() => setActiveLogItem(item)}
                     className="relative w-full rounded-xl border border-ui-border bg-ui-surface hover:border-ui-border-bold p-2.5 sm:px-3 sm:py-2.5 flex flex-col gap-1.5 transition-all cursor-pointer group shadow-2xs overflow-hidden"
                   >
-                    {/* Row 1: Title & Color Dot on left, % & Quick Add on right */}
                     <div className="relative z-10 flex items-center justify-between gap-2 min-w-0">
                       <div className="flex items-center gap-2 min-w-0 flex-1">
                         <span
@@ -142,7 +140,6 @@ export function ProgressBarsWidget() {
                           {percentageDisplay}
                         </span>
 
-                        {/* Quick 1-click increment pill */}
                         <button
                           type="button"
                           onClick={(e) => handleQuickIncrement(e, item)}
@@ -162,7 +159,6 @@ export function ProgressBarsWidget() {
                       </div>
                     </div>
 
-                    {/* Row 2: Slim Progress Capsule Bar + Numbers */}
                     <div className="relative z-10 flex items-center gap-2.5">
                       <div className="flex-1 bg-ui-surface-overlay/80 rounded-full h-1.5 overflow-hidden">
                         <div
@@ -184,7 +180,6 @@ export function ProgressBarsWidget() {
         </div>
       </RightSideWrapper>
 
-      {/* Log Progress Modal */}
       {activeLogItem && (
         <LogCustomProgressModal
           item={activeLogItem}
@@ -193,7 +188,6 @@ export function ProgressBarsWidget() {
         />
       )}
 
-      {/* Create / Edit Custom Progress Modal */}
       {isCreateOpen && (
         <CustomProgressModal
           isOpen={isCreateOpen}

@@ -14,7 +14,7 @@ export async function fetchHabitStats(
   if (month !== undefined) params.month = month;
 
   const res = await api.get<HabitStatsResponse>(
-    `${endpoints.habits_stats_me}/${habitId}/stats`,
+    `${endpoints.habits_me}/${habitId}/stats`,
     { params },
   );
   return res.data;

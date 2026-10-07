@@ -7,7 +7,6 @@ import { Link } from "react-router-dom";
 
 interface MultiHabitRoutineCardsProps {
   data: MultiHabitAnalyticsData;
-  onSelectHabitForDeepDive?: (habitId: string) => void;
 }
 
 export const MultiHabitRoutineCards: React.FC<MultiHabitRoutineCardsProps> = ({
@@ -19,7 +18,6 @@ export const MultiHabitRoutineCards: React.FC<MultiHabitRoutineCardsProps> = ({
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Section Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <h2 className="text-sm sm:text-base font-bold text-ui-text-heading">
@@ -31,7 +29,6 @@ export const MultiHabitRoutineCards: React.FC<MultiHabitRoutineCardsProps> = ({
         </div>
       </div>
 
-      {/* Routine Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
         {rows.map((row) => {
           const { habit, theme, streak, days } = row;
@@ -42,7 +39,6 @@ export const MultiHabitRoutineCards: React.FC<MultiHabitRoutineCardsProps> = ({
           const unit = habit.unit_abbreviation || habit.unit_name || "";
           const HabitIcon = getHabitIconComponent(habit.name);
 
-          // Last 7 days for micro activity sparkline
           const last7Days = days.slice(-7);
 
           return (
@@ -51,13 +47,12 @@ export const MultiHabitRoutineCards: React.FC<MultiHabitRoutineCardsProps> = ({
               to={`/h/${habit.template_id}`}
               className="group relative rounded-2xl border border-ui-border bg-ui-surface hover:border-ui-border-bold p-3.5 sm:p-4 flex flex-col justify-between gap-3 transition-all shadow-2xs hover:shadow-xs"
             >
-              {/* Row 1: Habit Icon + Name & Streak Badge */}
               <div className="flex items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
                   <div
                     className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"
                     style={{
-                      backgroundColor: `${theme.color}18`,
+                      backgroundColor: `color-mix(in srgb, ${theme.color} 9%, transparent)`,
                       color: theme.color,
                     }}
                   >
@@ -79,7 +74,6 @@ export const MultiHabitRoutineCards: React.FC<MultiHabitRoutineCardsProps> = ({
                 )}
               </div>
 
-              {/* Row 2: Capsule Progress Bar + Clean Numerical Metric */}
               <div className="flex items-center gap-2.5">
                 <div className="flex-1 bg-ui-surface-overlay/80 rounded-full h-1.5 overflow-hidden">
                   <div
@@ -101,9 +95,7 @@ export const MultiHabitRoutineCards: React.FC<MultiHabitRoutineCardsProps> = ({
                 </div>
               </div>
 
-              {/* Row 3: 7-Day Micro Strip & Subtle Link Indicator */}
               <div className="flex items-center justify-between pt-2 border-t border-ui-border/60">
-                {/* 7-Day Activity Equalizer */}
                 <div className="flex items-center gap-1">
                   {last7Days.map((d, i) => (
                     <div
@@ -112,16 +104,15 @@ export const MultiHabitRoutineCards: React.FC<MultiHabitRoutineCardsProps> = ({
                       className="w-1.5 h-3 rounded-full transition-all"
                       style={{
                         backgroundColor: d.isCompleted
-                          ? `${theme.color}cc`
+                          ? `color-mix(in srgb, ${theme.color} 80%, transparent)`
                           : d.hasLog
-                          ? `${theme.color}40`
+                          ? `color-mix(in srgb, ${theme.color} 25%, transparent)`
                           : "var(--ui-surface-overlay)",
                       }}
                     />
                   ))}
                 </div>
 
-                {/* Subtle Navigation Arrow */}
                 <FaArrowRight
                   size={9}
                   className="text-ui-text-muted/60 group-hover:text-ui-accent group-hover:translate-x-0.5 transition-all shrink-0"

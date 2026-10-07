@@ -14,13 +14,15 @@ interface AnalyticsState {
   period: AnalyticsPeriod;
   loading: boolean;
   error: string | null;
-  fetchStats: (habitId: string, year?: number, month?: number) => Promise<void>;
-  selectHabit: (habitId: string) => void;
+  fetchStats: () => Promise<void>;
+  selectHabit: (habitId: string | null) => void;
   setPeriod: (period: AnalyticsPeriod) => void;
   clearStats: () => void;
 }
 
 const currentYear = new Date().getFullYear();
+
+let requestSeq = 0;
 
 export const useAnalyticsStore = create<AnalyticsState>((set, get) => ({
   selectedHabitId: null,
@@ -29,12 +31,24 @@ export const useAnalyticsStore = create<AnalyticsState>((set, get) => ({
   loading: false,
   error: null,
 
-  fetchStats: async (habitId, year, month) => {
+  fetchStats: async () => {
+    const { selectedHabitId, period } = get();
+    const seq = ++requestSeq;
+    if (!selectedHabitId) {
+      set({ stats: null, loading: false, error: null });
+      return;
+    }
     set({ loading: true, error: null });
     try {
-      const stats = await fetchHabitStats(habitId, year, month);
+      const stats = await fetchHabitStats(
+        selectedHabitId,
+        period.year,
+        period.month ?? undefined,
+      );
+      if (seq !== requestSeq) return;
       set({ stats, loading: false });
     } catch (err) {
+      if (seq !== requestSeq) return;
       set({
         error: getApiError(err, "Failed to load habit stats"),
         loading: false,
@@ -44,32 +58,22 @@ export const useAnalyticsStore = create<AnalyticsState>((set, get) => ({
 
   selectHabit: (habitId) => {
     set({ selectedHabitId: habitId, stats: null });
-    const { period } = get();
-    get().fetchStats(
-      habitId,
-      period.year,
-      period.month ?? undefined,
-    );
+    void get().fetchStats();
   },
 
   setPeriod: (period) => {
     set({ period });
-    const { selectedHabitId } = get();
-    if (selectedHabitId) {
-      get().fetchStats(
-        selectedHabitId,
-        period.year,
-        period.month ?? undefined,
-      );
-    }
+    void get().fetchStats();
   },
 
-  clearStats: () =>
+  clearStats: () => {
+    requestSeq++;
     set({
       selectedHabitId: null,
       stats: null,
       period: { year: currentYear, month: null },
       loading: false,
       error: null,
-    }),
+    });
+  },
 }));

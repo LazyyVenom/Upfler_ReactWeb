@@ -52,53 +52,53 @@ export interface ColorThemeDefinition {
 export const COLOR_THEMES: Record<ColorThemeKey, ColorThemeDefinition> = {
   emerald: {
     name: "Emerald",
-    barColor: "bg-[#2eb87b]",
-    dotColor: "bg-[#2eb87b]",
-    textColor: "text-[#1f945f] dark:text-[#42cf89]",
-    bgTint: "bg-[#2eb87b]/12",
-    badgeBg: "bg-[#2eb87b]/10 text-[#1f945f] dark:text-[#42cf89] border border-[#2eb87b]/25",
-    accentBorder: "border-[#2eb87b]/40",
-    hex: "#2eb87b",
+    barColor: "bg-ui-series-emerald",
+    dotColor: "bg-ui-series-emerald",
+    textColor: "text-ui-series-emerald-text",
+    bgTint: "bg-ui-series-emerald/12",
+    badgeBg: "bg-ui-series-emerald/10 text-ui-series-emerald-text border border-ui-series-emerald/25",
+    accentBorder: "border-ui-series-emerald/40",
+    hex: "var(--ui-series-emerald)",
   },
   amber: {
     name: "Amber",
-    barColor: "bg-[#e0962d]",
-    dotColor: "bg-[#e0962d]",
-    textColor: "text-[#b86f0d] dark:text-[#f3b255]",
-    bgTint: "bg-[#e0962d]/12",
-    badgeBg: "bg-[#e0962d]/10 text-[#b86f0d] dark:text-[#f3b255] border border-[#e0962d]/25",
-    accentBorder: "border-[#e0962d]/40",
-    hex: "#e0962d",
+    barColor: "bg-ui-series-amber",
+    dotColor: "bg-ui-series-amber",
+    textColor: "text-ui-series-amber-text",
+    bgTint: "bg-ui-series-amber/12",
+    badgeBg: "bg-ui-series-amber/10 text-ui-series-amber-text border border-ui-series-amber/25",
+    accentBorder: "border-ui-series-amber/40",
+    hex: "var(--ui-series-amber)",
   },
   rose: {
     name: "Rose",
-    barColor: "bg-[#de486c]",
-    dotColor: "bg-[#de486c]",
-    textColor: "text-[#b8274a] dark:text-[#ed6f8d]",
-    bgTint: "bg-[#de486c]/12",
-    badgeBg: "bg-[#de486c]/10 text-[#b8274a] dark:text-[#ed6f8d] border border-[#de486c]/25",
-    accentBorder: "border-[#de486c]/40",
-    hex: "#de486c",
+    barColor: "bg-ui-series-rose",
+    dotColor: "bg-ui-series-rose",
+    textColor: "text-ui-series-rose-text",
+    bgTint: "bg-ui-series-rose/12",
+    badgeBg: "bg-ui-series-rose/10 text-ui-series-rose-text border border-ui-series-rose/25",
+    accentBorder: "border-ui-series-rose/40",
+    hex: "var(--ui-series-rose)",
   },
   indigo: {
     name: "Indigo",
-    barColor: "bg-[#6674de]",
-    dotColor: "bg-[#6674de]",
-    textColor: "text-[#4a57c4] dark:text-[#8a96ed]",
-    bgTint: "bg-[#6674de]/12",
-    badgeBg: "bg-[#6674de]/10 text-[#4a57c4] dark:text-[#8a96ed] border border-[#6674de]/25",
-    accentBorder: "border-[#6674de]/40",
-    hex: "#6674de",
+    barColor: "bg-ui-series-indigo",
+    dotColor: "bg-ui-series-indigo",
+    textColor: "text-ui-series-indigo-text",
+    bgTint: "bg-ui-series-indigo/12",
+    badgeBg: "bg-ui-series-indigo/10 text-ui-series-indigo-text border border-ui-series-indigo/25",
+    accentBorder: "border-ui-series-indigo/40",
+    hex: "var(--ui-series-indigo)",
   },
   cyan: {
     name: "Cyan",
-    barColor: "bg-[#26aac7]",
-    dotColor: "bg-[#26aac7]",
-    textColor: "text-[#147e96] dark:text-[#48c4e0]",
-    bgTint: "bg-[#26aac7]/12",
-    badgeBg: "bg-[#26aac7]/10 text-[#147e96] dark:text-[#48c4e0] border border-[#26aac7]/25",
-    accentBorder: "border-[#26aac7]/40",
-    hex: "#26aac7",
+    barColor: "bg-ui-series-cyan",
+    dotColor: "bg-ui-series-cyan",
+    textColor: "text-ui-series-cyan-text",
+    bgTint: "bg-ui-series-cyan/12",
+    badgeBg: "bg-ui-series-cyan/10 text-ui-series-cyan-text border border-ui-series-cyan/25",
+    accentBorder: "border-ui-series-cyan/40",
+    hex: "var(--ui-series-cyan)",
   },
 };
 
@@ -169,6 +169,23 @@ interface CustomProgressState {
   ) => Promise<boolean>;
   deleteItem: (id: string) => Promise<boolean>;
   deleteLog: (itemId: string, logId: string) => Promise<boolean>;
+  clearProgress: () => void;
+}
+
+const POSITIVE_MIN = 0.01;
+
+let epoch = 0;
+const writeSeq = new Map<string, number>();
+
+function nextWrite(id: string): number {
+  const seq = (writeSeq.get(id) ?? 0) + 1;
+  writeSeq.set(id, seq);
+  return seq;
+}
+
+function positive(value: unknown, fallback: number): number {
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? Math.max(POSITIVE_MIN, n) : fallback;
 }
 
 export const useCustomProgressStore = create<CustomProgressState>((set, get) => {
@@ -191,12 +208,15 @@ export const useCustomProgressStore = create<CustomProgressState>((set, get) => 
     clearError: () => set({ error: null }),
 
     fetchItems: async () => {
+      const startEpoch = epoch;
       set({ loading: true, error: null });
       try {
         const trackers = await getTrackers();
+        if (startEpoch !== epoch) return false;
         set({ items: trackers.map(toItem), loading: false });
         return true;
       } catch (err) {
+        if (startEpoch !== epoch) return false;
         set({
           loading: false,
           error: getApiError(err, "Failed to load trackers"),
@@ -221,10 +241,10 @@ export const useCustomProgressStore = create<CustomProgressState>((set, get) => 
       try {
         const created = await postTracker({
           title: data.title.trim(),
-          target_value: Math.max(1, Number(data.targetValue) || 100),
+          target_value: positive(data.targetValue, 100),
           unit_label: data.unit?.trim() || null,
           unit_position: data.unitPosition ?? "suffix",
-          step: Math.max(1, Number(data.step) || 1),
+          step: positive(data.step, 1),
           color_theme: data.colorTheme ?? "emerald",
         });
         let item = toItem(created);
@@ -250,9 +270,10 @@ export const useCustomProgressStore = create<CustomProgressState>((set, get) => 
     addProgress: async (id, amount, note) => {
       if (amount === 0) return false;
       set({ error: null });
+      const seq = nextWrite(id);
       try {
         const tracker = await postEntry(id, amount, note?.trim());
-        replaceItem(tracker);
+        if (writeSeq.get(id) === seq) replaceItem(tracker);
         if (get().entriesById[id]) await get().fetchEntries(id);
         return true;
       } catch (err) {
@@ -262,9 +283,10 @@ export const useCustomProgressStore = create<CustomProgressState>((set, get) => 
 
     setCurrentValue: async (id, value, note) => {
       set({ error: null });
+      const seq = nextWrite(id);
       try {
         const tracker = await putValue(id, value, note?.trim());
-        replaceItem(tracker);
+        if (writeSeq.get(id) === seq) replaceItem(tracker);
         if (get().entriesById[id]) await get().fetchEntries(id);
         return true;
       } catch (err) {
@@ -320,6 +342,12 @@ export const useCustomProgressStore = create<CustomProgressState>((set, get) => 
       } catch (err) {
         return failed(err, "Failed to delete entry");
       }
+    },
+
+    clearProgress: () => {
+      epoch++;
+      writeSeq.clear();
+      set({ items: [], entriesById: {}, loading: false, error: null });
     },
   };
 });
