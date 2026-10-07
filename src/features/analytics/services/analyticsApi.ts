@@ -1,5 +1,8 @@
 import api, { endpoints } from "@/core/api/client";
-import type { HabitStatsResponse } from "@/features/analytics/types/analytics";
+import type {
+  HabitOverviewResponse,
+  HabitStatsResponse,
+} from "@/features/analytics/types/analytics";
 
 export async function fetchHabitStats(
   habitId: string,
@@ -14,5 +17,14 @@ export async function fetchHabitStats(
     `${endpoints.habits_stats_me}/${habitId}/stats`,
     { params },
   );
+  return res.data;
+}
+
+export async function fetchHabitsOverview(
+  days: number,
+): Promise<HabitOverviewResponse> {
+  const res = await api.get<HabitOverviewResponse>(endpoints.habits_overview, {
+    params: { days },
+  });
   return res.data;
 }

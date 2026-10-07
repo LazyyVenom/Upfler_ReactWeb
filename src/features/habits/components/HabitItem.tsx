@@ -12,7 +12,8 @@ import { ProgressCapsule } from "@/shared/components/Progress";
 import { StoryProgressRing } from "./StoryProgressRing";
 import { getHabitIconComponent } from "../utils/habitIconHelper";
 import { getApiError } from "@/core/api/errors";
-import { usePetStore } from "@/features/pets";
+import { localDateKey } from "@/shared/utils/date";
+import { announceRewardsAndSyncXp } from "@/features/gamification/store/rewardStore";
 
 interface HabitItemProps {
   habit: UserHabitProgress;
@@ -36,6 +37,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
   const [showRemoveModal, setShowRemoveModal] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
   const removeHabit = useUserHabitDataStore((s) => s.removeHabit);
+  const fetchUserHabit = useUserHabitDataStore((s) => s.fetchUserHabit);
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -60,6 +62,11 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
     }
   }, [menuOpen]);
 
+  function openLogModal() {
+    setLogValue(String(habit.value));
+    setShowModal(true);
+  }
+
   async function handleLogHabit() {
     const numValue = parseFloat(logValue);
     if (isNaN(numValue)) {
@@ -69,26 +76,15 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
     setError(null);
     setSubmitting(true);
     try {
-      const today = new Date().toISOString().split("T")[0];
-      await postHabitLog({
+      const res = await postHabitLog({
         template_id: habit.template_id,
         value: numValue,
-        date: today,
-        log_note: logNote,
+        date: localDateKey(),
+        log_note: logNote || null,
+        mode: "SET",
       });
-
-      // Award 2 Pet Treats & Active Pet XP & Spirit
-      try {
-        const petStore = usePetStore.getState();
-        const primaryPet = petStore.getPrimaryPet();
-        petStore.addTreats(2);
-        if (primaryPet) {
-          petStore.addPetXp(primaryPet.id, 25);
-          petStore.updatePetAttributes(primaryPet.id, { spirit: 1 });
-        }
-      } catch {
-        // safe fallback
-      }
+      announceRewardsAndSyncXp(res.rewards);
+      void fetchUserHabit();
 
       setShowModal(false);
       setLogValue("");
@@ -230,7 +226,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
             percent={percent}
             size="md"
             isComplete={isComplete}
-            onClick={() => setShowModal(true)}
+            onClick={openLogModal}
             title="Click to log habit progress"
             icon={
               <HabitIcon
@@ -293,7 +289,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
           <Button
             size="xs"
             variant="secondary"
-            onClick={() => setShowModal(true)}
+            onClick={openLogModal}
             className="font-medium text-xs px-3 py-1.5"
           >
             Log

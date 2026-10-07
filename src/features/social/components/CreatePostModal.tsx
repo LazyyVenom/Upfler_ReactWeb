@@ -153,7 +153,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
       {
         log,
         habit,
-        label: `${habit.name} · ${log.value} ${habit.unit_abbreviation} · ${log.date}`,
+        label: `${habit.name} · ${log.value} ${habit.unit_abbreviation ?? ""} · ${log.date}`,
       },
     ];
   });
@@ -172,7 +172,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
           habit_name: habit.name,
           logged_value: log.value,
           target_value: habit.target_value,
-          unit: habit.unit_abbreviation,
+          unit: habit.unit_abbreviation ?? undefined,
           streak_days: habit.streak,
         },
       },
