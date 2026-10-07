@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
 import type { HabitStatsResponse } from "@/features/analytics/types/analytics";
+import { resolveDayCell } from "@/features/analytics/utils/heatmap";
+import { localDateKey } from "@/shared/utils/date";
 import { FaCheck, FaChartLine } from "react-icons/fa";
 
 interface Props {
@@ -15,7 +17,16 @@ const MONTH_NAMES = [
 
 const CELL = 13;
 
-function getIntensityStyle(level: 0 | 1 | 2 | 3 | 4) {
+function getIntensityStyle(level: 0 | 1 | 2 | 3 | 4, skipped = false) {
+  if (skipped) {
+    return {
+      fill: "var(--ui-surface-inset)",
+      stroke: "var(--ui-border)",
+      strokeWidth: 1,
+      bgClass: "bg-ui-surface-inset border-ui-border hover:border-ui-border-bold",
+      textClass: "text-ui-text-muted",
+    };
+  }
   switch (level) {
     case 0:
       return {
@@ -60,22 +71,15 @@ function getIntensityStyle(level: 0 | 1 | 2 | 3 | 4) {
   }
 }
 
-function getOpacityLevel(value: number, maxValue: number): 0 | 1 | 2 | 3 | 4 {
-  if (value <= 0 || maxValue <= 0) return 0;
-  const ratio = value / maxValue;
-  if (ratio <= 0.25) return 1;
-  if (ratio <= 0.5) return 2;
-  if (ratio <= 0.75) return 3;
-  return 4;
-}
-
 function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
   const [tooltip, setTooltip] = useState<{
     x: number;
     y: number;
     formattedDate: string;
     value: number;
+    skipped: boolean;
   } | null>(null);
+  const unit = stats.unit_abbreviation ?? unitAbbreviation;
 
   const monthData = useMemo(() => {
     const startDate = new Date(stats.start_date + "T00:00:00");
@@ -86,11 +90,7 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const prevMonthDays = new Date(year, month, 0).getDate();
 
-    const dataMap = new Map<string, number>(
-      Object.entries(stats.data).map(([d, v]) => [d, v]),
-    );
-
-    const todayStr = new Date().toISOString().split("T")[0];
+    const todayStr = localDateKey();
 
     const days: Array<{
       dayNum: number;
@@ -100,21 +100,21 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
       isToday: boolean;
       isFuture: boolean;
       isCompleted: boolean;
+      skipped: boolean;
       level: 0 | 1 | 2 | 3 | 4;
     }> = [];
 
     let totalSum = 0;
     let completedCount = 0;
-    const values = Object.values(stats.data);
-    const maxValue = Math.max(1, ...values);
 
     for (let day = 1; day <= daysInMonth; day++) {
       const monthPadded = String(month + 1).padStart(2, "0");
       const dayPadded = String(day).padStart(2, "0");
       const dateKey = `${year}-${monthPadded}-${dayPadded}`;
-      const value = dataMap.get(dateKey) ?? 0;
+      const dayStat = stats.days[dateKey];
+      const value = dayStat?.value ?? stats.data[dateKey] ?? 0;
       const isCompleted = value > 0;
-      const level = getOpacityLevel(value, maxValue);
+      const { level, skipped } = resolveDayCell(dayStat, stats.target_value);
 
       if (isCompleted) {
         completedCount++;
@@ -137,6 +137,7 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
         isToday: dateKey === todayStr,
         isFuture: dateKey > todayStr,
         isCompleted,
+        skipped,
         level,
       });
     }
@@ -162,7 +163,6 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
       completedCount,
       completionRate,
       activeAverage,
-      maxValue,
     };
   }, [stats]);
 
@@ -186,7 +186,7 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
               <FaChartLine className="text-ui-accent" />
               <span>Total:</span>
               <strong className="text-ui-text font-bold">
-                {monthData.totalSum.toLocaleString()} {unitAbbreviation}
+                {monthData.totalSum.toLocaleString()} {unit}
               </strong>
             </span>
           )}
@@ -224,7 +224,7 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
 
         {/* Active Month days */}
         {monthData.days.map((d) => {
-          const style = getIntensityStyle(d.level);
+          const style = getIntensityStyle(d.level, d.skipped);
 
           return (
             <div
@@ -236,6 +236,7 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
                   y: rect.top,
                   formattedDate: d.formattedDate,
                   value: d.value,
+                  skipped: d.skipped,
                 });
               }}
               onMouseLeave={() => setTooltip(null)}
@@ -314,7 +315,7 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
           <span className="text-ui-text-faded text-[11px]">
             Avg on active days:{" "}
             <strong className="text-ui-text font-bold">
-              {monthData.activeAverage.toLocaleString()} {unitAbbreviation}
+              {monthData.activeAverage.toLocaleString()} {unit}
             </strong>
           </span>
         )}
@@ -339,11 +340,7 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
                 <span className="font-bold text-ui-accent">
                   {tooltip.value.toLocaleString()}
                 </span>
-                <FaCheck
-                  size={10}
-                  className="text-ui-success shrink-0 ml-0.5"
-                  title="Completed"
-                />
+                <span>{unit}</span>
               </>
             ) : (
               <span className="text-ui-text-faded">No activity logged</span>

@@ -11,6 +11,9 @@ import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgress
 import { useGoalsStore } from "@/features/goals/store/goalsStore";
 import { useTasksStore } from "@/features/tasks/store/tasksStore";
 import { useLearningsStore } from "@/features/learnings/store/learningsStore";
+import { listHabitLogs, type HabitLogListItem } from "@/features/habits/services/habitLogsApi";
+import { getApiError } from "@/core/api/errors";
+import { addDays, localDateKey } from "@/shared/utils/date";
 import { IoFlame } from "react-icons/io5";
 import {
   FaBookOpen,
@@ -45,6 +48,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
   );
   const [tabMode, setTabMode] = useState<"write" | "preview">("write");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   // Attachments state
   const [attachments, setAttachments] = useState<CreateAttachmentInput[]>([]);
@@ -64,8 +68,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
 
   // Form states for pickers
   const [selectedHabitId, setSelectedHabitId] = useState("");
-  const [habitValue, setHabitValue] = useState("");
-  const [habitStreak, setHabitStreak] = useState("1");
+  const [habitLogs, setHabitLogs] = useState<HabitLogListItem[]>([]);
 
   const [learningMode, setLearningMode] = useState<"existing" | "new">("new");
   const [selectedLearningId, setSelectedLearningId] = useState("");
@@ -75,6 +78,24 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
 
   const [selectedGoalId, setSelectedGoalId] = useState("");
   const [selectedTaskId, setSelectedTaskId] = useState("");
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let cancelled = false;
+    listHabitLogs({
+      from_date: localDateKey(addDays(new Date(), -6)),
+      to_date: localDateKey(),
+    })
+      .then((logs) => {
+        if (!cancelled) setHabitLogs(logs);
+      })
+      .catch(() => {
+        if (!cancelled) setHabitLogs([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (isOpen) {
@@ -91,9 +112,8 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
     setAttachments([]);
     setActivePicker(null);
     setTabMode("write");
+    setSubmitError(null);
     setSelectedHabitId("");
-    setHabitValue("");
-    setHabitStreak("1");
     setSelectedLearningId("");
     setNewLearningTitle("");
     setNewLearningTakeaway("");
@@ -126,26 +146,38 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
     }, 0);
   };
 
-  // Add Habit Attachment
-  const handleAddHabitAttachment = () => {
-    const habit = userHabits.find((h) => h.template_id === selectedHabitId);
-    if (!habit) return;
-    const newAttachment: CreateAttachmentInput = {
-      attachment_type: "HABIT_LOG",
-      habit_log_id: habit.template_id,
-      snapshot_data: {
-        habit_id: habit.template_id,
-        habit_name: habit.name,
-        logged_value: Number(habitValue) || habit.target_value,
-        target_value: habit.target_value,
-        unit: habit.unit_abbreviation,
-        streak_days: Number(habitStreak) || 1,
+  const habitLogOptions = habitLogs.flatMap((log) => {
+    const habit = userHabits.find((h) => h.template_id === log.template_id);
+    if (!habit) return [];
+    return [
+      {
+        log,
+        habit,
+        label: `${habit.name} · ${log.value} ${habit.unit_abbreviation ?? ""} · ${log.date}`,
       },
-    };
-    setAttachments([...attachments, newAttachment]);
+    ];
+  });
+
+  const handleAddHabitAttachment = () => {
+    const option = habitLogOptions.find((o) => o.log.id === selectedHabitId);
+    if (!option) return;
+    const { log, habit } = option;
+    setAttachments([
+      ...attachments,
+      {
+        attachment_type: "HABIT_LOG",
+        habit_log_id: log.id,
+        snapshot_data: {
+          habit_id: log.template_id,
+          habit_name: habit.name,
+          logged_value: log.value,
+          target_value: habit.target_value,
+          unit: habit.unit_abbreviation ?? undefined,
+          streak_days: habit.streak,
+        },
+      },
+    ]);
     setSelectedHabitId("");
-    setHabitValue("");
-    setHabitStreak("1");
     setActivePicker(null);
   };
 
@@ -241,6 +273,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
     if (!content.trim()) return;
 
     setIsSubmitting(true);
+    setSubmitError(null);
     try {
       await addPost({
         title: title.trim() || undefined,
@@ -250,7 +283,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
       });
       handleClose();
     } catch (err) {
-      console.error(err);
+      setSubmitError(getApiError(err, "Failed to publish post"));
     } finally {
       setIsSubmitting(false);
     }
@@ -461,41 +494,19 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                   <IoFlame size={13} className="text-ui-warning" />
                   <span>Attach Habit Check-in</span>
                 </span>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <select
-                    value={selectedHabitId}
-                    onChange={(e) => {
-                      setSelectedHabitId(e.target.value);
-                      const h = userHabits.find(
-                        (item) => item.template_id === e.target.value,
-                      );
-                      if (h) setHabitValue(String(h.target_value));
-                    }}
-                    className="sm:col-span-1 px-3.5 py-2 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent"
-                  >
-                    <option value="">Select habit...</option>
-                    {userHabits.map((h) => (
-                      <option key={h.template_id} value={h.template_id}>
-                        {h.name}
-                      </option>
-                    ))}
-                  </select>
-                  <input
-                    type="number"
-                    placeholder="Logged Value"
-                    value={habitValue}
-                    onChange={(e) => setHabitValue(e.target.value)}
-                    className="px-3.5 py-2 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent"
-                  />
-                  <input
-                    type="number"
-                    min="1"
-                    placeholder="Streak Days"
-                    value={habitStreak}
-                    onChange={(e) => setHabitStreak(e.target.value)}
-                    className="px-3.5 py-2 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent"
-                  />
-                </div>
+                <select
+                  value={selectedHabitId}
+                  onChange={(e) => setSelectedHabitId(e.target.value)}
+                  disabled={habitLogOptions.length === 0}
+                  className="px-3.5 py-2 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent disabled:opacity-60"
+                >
+                  <option value="">Select log...</option>
+                  {habitLogOptions.map((o) => (
+                    <option key={o.log.id} value={o.log.id}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
                 <div className="flex justify-end gap-2 pt-1">
                   <Button
                     type="button"
@@ -769,6 +780,11 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
 
             {/* Action Buttons */}
             <div className="flex items-center gap-2 justify-end">
+              {submitError && (
+                <span className="mr-auto text-xs text-ui-danger">
+                  {submitError}
+                </span>
+              )}
               <Button type="button" variant="outline" size="sm" onClick={handleClose}>
                 Cancel
               </Button>

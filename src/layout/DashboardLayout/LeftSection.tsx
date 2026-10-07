@@ -14,6 +14,9 @@ import {
 } from "react-icons/fa";
 import SideBarElement from "@/layout/DashboardLayout/SideBarElement";
 import { useThemeStore } from "@/shared/store/themeStore";
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
+import { useNotificationsStore } from "@/features/notifications/store/notificationsStore";
 import ProfileElement from "@/layout/DashboardLayout/ProfileElement";
 
 function LogoTitle() {
@@ -52,6 +55,14 @@ function SearchInspiration() {
 }
 
 function LeftSection() {
+  const unreadCount = useNotificationsStore((s) => s.unreadCount);
+  const fetchUnreadCount = useNotificationsStore((s) => s.fetchUnreadCount);
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    fetchUnreadCount();
+  }, [fetchUnreadCount, pathname]);
+
   return (
     <div className="h-full w-68 xl:w-74 shrink-0 flex flex-col rounded-2xl border border-ui-border bg-ui-surface shadow-2xs overflow-hidden">
       <LogoTitle />
@@ -64,6 +75,7 @@ function LeftSection() {
           title="Notifications"
           link="/notifications"
           icon={<FaBell />}
+          count={unreadCount}
         />
         <SideBarElement
           title="Leaderboards"

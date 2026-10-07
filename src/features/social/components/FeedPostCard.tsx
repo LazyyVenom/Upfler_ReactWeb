@@ -51,7 +51,8 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
   const deletePost = useSocialFeedStore((s) => s.deletePost);
   const myUsername = useUserDataStore((s) => s.username);
 
-  const [saved, setSaved] = useState(false);
+  const toggleBookmark = useSocialFeedStore((s) => s.toggleBookmark);
+  const saved = post.isBookmarked;
   const [copied, setCopied] = useState(false);
 
   const isAuthor =
@@ -223,7 +224,7 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
           </button>
           <button
             type="button"
-            onClick={() => setSaved(!saved)}
+            onClick={() => toggleBookmark(post.id)}
             title={saved ? "Saved" : "Save post"}
             className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
               saved

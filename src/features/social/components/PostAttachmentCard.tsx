@@ -21,13 +21,13 @@ interface PostAttachmentCardProps {
 export const PostAttachmentCard: React.FC<PostAttachmentCardProps> = ({
   attachment,
 }) => {
-  const { attachment_type, snapshot_data, habit_log_id } = attachment;
+  const { attachment_type, snapshot_data } = attachment;
 
   if (attachment_type === "HABIT_LOG") {
     const val = snapshot_data?.logged_value || 0;
     const tgt = snapshot_data?.target_value || 0;
     const isComplete = tgt > 0 && val >= tgt;
-    const habitId = habit_log_id || snapshot_data?.habit_id;
+    const habitId = snapshot_data?.habit_id;
 
     return (
       <CardItem

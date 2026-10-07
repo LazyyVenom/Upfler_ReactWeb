@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
 import type { HabitStatsResponse } from "@/features/analytics/types/analytics";
+import { resolveDayCell, type DayCell } from "@/features/analytics/utils/heatmap";
+import { localDateKey } from "@/shared/utils/date";
 import { FaChartLine, FaTrophy } from "react-icons/fa";
 
 interface Props {
@@ -17,7 +19,14 @@ const CELL = 13;
 const GAP = 3;
 const STEP = CELL + GAP;
 
-function getIntensityStyle(level: 0 | 1 | 2 | 3 | 4) {
+function getIntensityStyle(level: 0 | 1 | 2 | 3 | 4, skipped = false) {
+  if (skipped) {
+    return {
+      fill: "var(--ui-surface-inset)",
+      stroke: "var(--ui-border)",
+      strokeWidth: 1,
+    };
+  }
   switch (level) {
     case 0:
       return {
@@ -52,21 +61,14 @@ function getIntensityStyle(level: 0 | 1 | 2 | 3 | 4) {
   }
 }
 
-function getOpacityLevel(value: number, maxValue: number): 0 | 1 | 2 | 3 | 4 {
-  if (value <= 0 || maxValue <= 0) return 0;
-  const ratio = value / maxValue;
-  if (ratio <= 0.25) return 1;
-  if (ratio <= 0.5) return 2;
-  if (ratio <= 0.75) return 3;
-  return 4;
-}
-
 function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
+  const unit = stats.unit_abbreviation ?? unitAbbreviation;
   const [tooltip, setTooltip] = useState<{
     x: number;
     y: number;
     formattedDate: string;
     value: number;
+    skipped: boolean;
   } | null>(null);
   const [hoveredDate, setHoveredDate] = useState<string | null>(null);
 
@@ -85,10 +87,6 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
     const startDate = new Date(stats.start_date + "T00:00:00");
     const endDate = new Date(stats.end_date + "T00:00:00");
 
-    const dataMap = new Map<string, number>(
-      Object.entries(stats.data).map(([d, v]) => [d, v]),
-    );
-
     const paddedStart = new Date(startDate);
     paddedStart.setDate(paddedStart.getDate() - paddedStart.getDay());
 
@@ -101,12 +99,14 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
     let completedDays = 0;
     let totalDaysInRange = 0;
 
-    const allDays: { date: string; value: number; inRange: boolean }[] = [];
+    const allDays: ({ date: string; value: number; inRange: boolean } & DayCell)[] = [];
     const cur = new Date(paddedStart);
     while (cur <= paddedEnd) {
-      const key = cur.toISOString().split("T")[0];
+      const key = localDateKey(cur);
       const inRange = cur >= startDate && cur <= endDate;
-      const value = inRange ? (dataMap.get(key) ?? 0) : 0;
+      const dayStat = inRange ? stats.days[key] : undefined;
+      const value = inRange ? (dayStat?.value ?? stats.data[key] ?? 0) : 0;
+      const cell = resolveDayCell(dayStat, stats.target_value);
 
       if (inRange) {
         totalDaysInRange++;
@@ -120,6 +120,7 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
         date: key,
         value,
         inRange,
+        ...cell,
       });
       cur.setDate(cur.getDate() + 1);
     }
@@ -155,7 +156,7 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
       }
     });
 
-    const maxValue = Math.max(1, ...Object.values(stats.data));
+    const maxValue = Math.max(1, ...allDays.map((d) => d.value));
     const completionRate =
       totalDaysInRange > 0 ? Math.round((completedDays / totalDaysInRange) * 100) : 0;
     const activeAverage =
@@ -207,7 +208,7 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
               <FaChartLine className="text-ui-accent" />
               <span>Total:</span>
               <strong className="text-ui-text font-bold">
-                {totalSum.toLocaleString()} {unitAbbreviation}
+                {totalSum.toLocaleString()} {unit}
               </strong>
             </span>
           )}
@@ -216,7 +217,7 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
               <FaTrophy className="text-ui-accent" />
               <span>Peak day:</span>
               <strong className="text-ui-text font-bold">
-                {maxValue.toLocaleString()} {unitAbbreviation}
+                {maxValue.toLocaleString()} {unit}
               </strong>
             </span>
           )}
@@ -277,8 +278,7 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
               week.map((day, di) => {
                 if (!day.inRange) return null;
 
-                const level = getOpacityLevel(day.value, maxValue);
-                const cellStyle = getIntensityStyle(level);
+                const cellStyle = getIntensityStyle(day.level, day.skipped);
                 const isHovered = hoveredDate === day.date;
 
                 return (
@@ -312,6 +312,7 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
                         y: rect.top,
                         formattedDate,
                         value: day.value,
+                        skipped: day.skipped,
                       });
                     }}
                     onMouseLeave={() => {
@@ -358,7 +359,7 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
             <span>
               Avg on active days:{" "}
               <strong className="text-ui-text font-bold">
-                {activeAverage.toLocaleString()} {unitAbbreviation}
+                {activeAverage.toLocaleString()} {unit}
               </strong>
             </span>
           )}
@@ -366,7 +367,7 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
             <span>
               (Daily avg:{" "}
               <strong className="text-ui-text font-semibold">
-                {overallAverage.toLocaleString()} {unitAbbreviation}
+                {overallAverage.toLocaleString()} {unit}
               </strong>
               )
             </span>
@@ -393,7 +394,7 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
                 <span className="font-bold text-ui-accent">
                   {tooltip.value.toLocaleString()}
                 </span>
-                <span>{unitAbbreviation || "completed"}</span>
+                <span>{unit}</span>
               </>
             ) : (
               <span className="text-ui-text-faded">No activity logged</span>

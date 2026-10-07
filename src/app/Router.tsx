@@ -23,7 +23,6 @@ const DashboardPage = lazy(() => import("@/pages/DashboardPage"));
 const HabitTemplatePage = lazy(() => import("@/pages/HabitTemplatePage"));
 const TasksPage = lazy(() => import("@/pages/TasksPage"));
 const NotificationsPage = lazy(() => import("@/pages/NotificationsPage"));
-const UpgradePage = lazy(() => import("@/pages/UpgradePage"));
 const LeaderboardsPage = lazy(() => import("@/pages/LeaderboardsPage"));
 const SavedPage = lazy(() => import("@/pages/SavedPage"));
 const ProgressPage = lazy(() => import("@/pages/ProgressPage"));
@@ -33,6 +32,7 @@ const PetsPage = lazy(() => import("@/pages/PetsPage"));
 const TreasurePage = lazy(() => import("@/pages/TreasurePage"));
 const YouPage = lazy(() => import("@/pages/YouPage"));
 const UserPage = lazy(() => import("@/pages/UserPage"));
+const FollowListPage = lazy(() => import("@/pages/FollowListPage"));
 const HabitDetailPage = lazy(() => import("@/pages/HabitDetailPage"));
 const BlogListPage = lazy(() => import("@/pages/BlogListPage"));
 const BlogPostPage = lazy(() => import("@/pages/BlogPostPage"));
@@ -82,7 +82,6 @@ export function Router() {
                   element={<Navigate to="/home" replace />}
                 />
                 <Route path="/notifications" element={<NotificationsPage />} />
-                <Route path="/upgrade" element={<UpgradePage />} />
                 <Route path="/leaderboards" element={<LeaderboardsPage />} />
                 <Route path="/saved" element={<SavedPage />} />
                 <Route path="/progress" element={<ProgressPage />} />
@@ -108,6 +107,14 @@ export function Router() {
             </Route>
             <Route element={<OtherPageLayout />}>
               <Route path="/u/:username" element={<UserPage />} />
+              <Route
+                path="/u/:username/followers"
+                element={<FollowListPage mode="followers" />}
+              />
+              <Route
+                path="/u/:username/following"
+                element={<FollowListPage mode="following" />}
+              />
               <Route path="/h/:habit_id" element={<HabitDetailPage />} />
             </Route>
             <Route path="*" element={<NotFoundPage />} />
