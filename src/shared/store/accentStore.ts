@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import api, { endpoints } from "@/core/api/client";
+import { useToastStore } from "@/shared/store/toastStore";
 import {
   ACCENTS,
   DEFAULT_ACCENT,
@@ -57,14 +58,19 @@ export const useAccentStore = create<AccentState>((set, get) => ({
   accent: initialAccent,
 
   setAccent: async (accent) => {
-    if (accent === get().accent) return;
+    const previous = get().accent;
+    if (accent === previous) return;
     applyAccent(accent);
     set({ accent });
     writeStoredAccent(accent);
     try {
       await api.patch(endpoints.me, { accent_color: accent });
     } catch {
-      return;
+      if (get().accent !== accent) return;
+      applyAccent(previous);
+      set({ accent: previous });
+      writeStoredAccent(previous);
+      useToastStore.getState().push({ text: "Could not save accent color" });
     }
   },
 

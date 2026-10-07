@@ -17,6 +17,7 @@ import type {
   TrackerUpdate,
 } from "@/features/analytics/types/trackers";
 import { formatAmount } from "@/shared/utils/number";
+import { registerUserScopedReset } from "@/core/session/userScope";
 
 export type ColorThemeKey = "emerald" | "amber" | "rose" | "indigo" | "cyan";
 
@@ -176,6 +177,7 @@ interface CustomProgressState {
 const POSITIVE_MIN = 0.01;
 
 let epoch = 0;
+let fetchSeq = 0;
 const writeSeq = new Map<string, number>();
 
 function nextWrite(id: string): number {
@@ -210,14 +212,16 @@ export const useCustomProgressStore = create<CustomProgressState>((set, get) => 
 
     fetchItems: async () => {
       const startEpoch = epoch;
+      const seq = ++fetchSeq;
       set({ loading: true, error: null });
       try {
         const trackers = await getTrackers();
         if (startEpoch !== epoch) return false;
+        if (seq !== fetchSeq) return true;
         set({ items: trackers.map(toItem), loading: false });
         return true;
       } catch (err) {
-        if (startEpoch !== epoch) return false;
+        if (startEpoch !== epoch || seq !== fetchSeq) return false;
         set({
           loading: false,
           error: getApiError(err, "Failed to load trackers"),
@@ -403,3 +407,5 @@ export function formatProgressDisplay(item: CustomProgressItem): {
     percentageDisplay,
   };
 }
+
+registerUserScopedReset(() => useCustomProgressStore.getState().clearProgress());

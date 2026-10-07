@@ -5,7 +5,9 @@ import { fetchAllPages } from "@/core/api/pagination";
 import type { PublishingType } from "@/shared/types/publishing_types";
 import { announceRewardsAndSyncXp } from "@/features/gamification/store/rewardStore";
 import { useXpDataStore } from "@/features/gamification/store/userXpStore";
+import { usePetStore } from "@/features/pets/store/petStore";
 import type { RewardSummary } from "@/core/api/types";
+import { registerUserScopedReset } from "@/core/session/userScope";
 
 interface TaskBase {
   title: string;
@@ -92,6 +94,7 @@ export const useTasksStore = create<TasksState>((set, get) => {
         tasks: state.tasks.map((t) => (t.id === res.data.id ? res.data : t)),
       }));
       announceRewardsAndSyncXp(res.data.rewards);
+      if (!completed) void usePetStore.getState().fetchWallet();
       void get().fetchTaskStats();
     } catch (err) {
       if (!isLatest()) return;
@@ -207,6 +210,7 @@ export const useTasksStore = create<TasksState>((set, get) => {
         }
         if (removed?.completed && startEpoch === epoch) {
           void useXpDataStore.getState().fetchXpData();
+          void usePetStore.getState().fetchWallet();
         }
       } catch (err) {
         restore(getApiError(err, "Failed to delete task"));
@@ -251,3 +255,5 @@ export const useTasksStore = create<TasksState>((set, get) => {
     },
   };
 });
+
+registerUserScopedReset(() => useTasksStore.getState().clearTasks());

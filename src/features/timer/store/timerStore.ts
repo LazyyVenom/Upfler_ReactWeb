@@ -7,6 +7,7 @@ import {
   ownedHabitId,
   useFocusSessionsStore,
 } from "./focusSessionsStore";
+import { registerUserScopedReset } from "@/core/session/userScope";
 
 type TimerMode = "FOCUS" | "SHORT_BREAK" | "LONG_BREAK";
 export type { SessionCelebration };
@@ -297,6 +298,18 @@ if (useTimerStore.getState().isRunning) {
   useTimerStore.getState().tick();
 }
 
+window.addEventListener("storage", (event) => {
+  if (event.key !== STORAGE_KEY) return;
+  if (event.newValue === null) {
+    lastPersisted = null;
+    useTimerStore.setState({ ...focusReset(), sessionsCompleted: 0 });
+    return;
+  }
+  lastPersisted = event.newValue;
+  useTimerStore.setState(loadTimer());
+  useTimerStore.getState().tick();
+});
+
 useFocusSessionsStore.subscribe((state, prev) => {
   const settings = state.settings;
   if (!settings || settings === prev.settings) return;
@@ -320,3 +333,5 @@ useUserHabitDataStore.subscribe((state, prev) => {
   const { selectedHabitId, selectHabit } = useTimerStore.getState();
   if (selectedHabitId && !ownedHabitId(selectedHabitId)) selectHabit(null);
 });
+
+registerUserScopedReset(() => useTimerStore.getState().clearTimer());
