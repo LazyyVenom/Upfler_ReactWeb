@@ -4,14 +4,14 @@ import { getApiError } from "@/core/api/errors";
 import { fetchAllPages } from "@/core/api/pagination";
 import type { PublishingType } from "@/shared/types/publishing_types";
 
-export interface GoalBase {
+interface GoalBase {
   title: string;
   description?: string;
   quote?: string;
   publishing_type: PublishingType;
 }
 
-export interface GoalResponse extends GoalBase {
+interface GoalResponse extends GoalBase {
   id: string;
   created_at: string;
 }

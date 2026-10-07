@@ -10,7 +10,7 @@ export type AccentId =
   | "emerald"
   | "amber"
   | "rose";
-export type ThemeMode = "light" | "dark" | "system";
+type ThemeMode = "light" | "dark" | "system";
 export type SocialPlatform = "GITHUB" | "TWITTER" | "LINKEDIN" | "WEBSITE";
 
 export interface SocialProfileItem {
@@ -51,12 +51,12 @@ export interface UserPatch {
   timezone?: string;
 }
 
-export interface PasswordChange {
+interface PasswordChange {
   current_password?: string | null;
   new_password: string;
 }
 
-export interface AccountDelete {
+interface AccountDelete {
   password?: string | null;
 }
 

@@ -15,7 +15,6 @@ export const HabitTemplateSchema = v.object({
   unit_id: required("Unit"),
 });
 
-export type HabitTemplateInput = v.InferOutput<typeof HabitTemplateSchema>;
 
 export function validateHabitTemplate(
   input: Record<string, string>,

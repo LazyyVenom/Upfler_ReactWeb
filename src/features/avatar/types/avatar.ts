@@ -75,7 +75,7 @@ export type FaceAccessory =
   | "blush"
   | "earring";
 
-export type AvatarDisplayMode = "standalone" | "framed";
+type AvatarDisplayMode = "standalone" | "framed";
 
 export type BackgroundPattern =
   | "none"
@@ -120,7 +120,7 @@ export interface PixelAvatarConfig {
   displayMode?: AvatarDisplayMode;
 }
 
-export interface AvatarManifestItem {
+interface AvatarManifestItem {
   slug: string;
   slot: string;
   name: string;

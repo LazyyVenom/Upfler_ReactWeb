@@ -6,7 +6,7 @@ import {
   useFocusSessionsStore,
 } from "./focusSessionsStore";
 
-export type TimerMode = "FOCUS" | "SHORT_BREAK" | "LONG_BREAK";
+type TimerMode = "FOCUS" | "SHORT_BREAK" | "LONG_BREAK";
 export type { SessionCelebration };
 
 interface PersistedTimer {
