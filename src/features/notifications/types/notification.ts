@@ -5,7 +5,7 @@ export type NotificationFilter = "all" | "unread" | NotificationCategory;
 interface NotificationActor {
   username: string;
   name: string;
-  avatar_url: string;
+  avatar_url: string | null;
 }
 
 export interface NotificationResponse {

@@ -3,7 +3,7 @@ import * as v from "valibot";
 const required = (label: string) =>
   v.pipe(v.string(), v.trim(), v.minLength(1, `${label} is required`));
 
-export const HabitTemplateSchema = v.object({
+const HabitTemplateSchema = v.object({
   name: v.pipe(
     v.string(),
     v.trim(),

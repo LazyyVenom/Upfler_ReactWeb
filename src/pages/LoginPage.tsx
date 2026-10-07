@@ -13,6 +13,7 @@ function LoginInputFields() {
   const login = useAuthStore((state) => state.login);
   const loading = useAuthStore((state) => state.loading);
   const error = useAuthStore((state) => state.error);
+  const notice = useAuthStore((state) => state.notice);
   const clearError = useAuthStore((state) => state.clearError);
 
   useEffect(() => {
@@ -34,6 +35,11 @@ function LoginInputFields() {
       {(fieldError || error) && (
         <div className="bg-ui-danger/10 border border-ui-danger/30 text-ui-danger px-3.5 py-2.5 rounded-xl text-xs sm:text-sm">
           {fieldError ?? error}
+        </div>
+      )}
+      {!fieldError && !error && notice && (
+        <div className="bg-ui-surface-inset border border-ui-border text-ui-text-secondary px-3.5 py-2.5 rounded-xl text-xs sm:text-sm">
+          {notice}
         </div>
       )}
       <InputComponents
