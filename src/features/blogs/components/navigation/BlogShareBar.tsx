@@ -20,7 +20,7 @@ export const BlogShareBar: React.FC<BlogShareBarProps> = ({ title, url }) => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // fallback
+      setCopied(false);
     }
   };
 
