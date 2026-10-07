@@ -7,6 +7,7 @@ import {
   deleteLearningApi,
 } from "../services/learningsApi";
 import { getApiError } from "@/core/api/errors";
+import { announceRewardsAndSyncXp } from "@/features/gamification/store/rewardStore";
 
 interface LearningsState {
   learnings: LearningItem[];
@@ -43,6 +44,7 @@ export const useLearningsStore = create<LearningsState>((set, get) => ({
 
   addLearning: async (data) => {
     const created = await createLearningApi(data);
+    announceRewardsAndSyncXp(created.rewards);
     set((state) => ({ learnings: [created, ...state.learnings] }));
     if (get().loading) void get().fetchLearnings();
     return created;

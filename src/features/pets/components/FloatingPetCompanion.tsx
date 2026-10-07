@@ -6,7 +6,7 @@ import {
   getStageFromLevel,
   getRequiredXpForLevel,
   calculatePetMood,
-  PET_SPECIES_CATALOG,
+  bondCooldownMinutes,
 } from "../data/petSpecies";
 import PixelPetSvg from "./PixelPetSvg";
 import { Badge } from "@/shared/components/Badge";
@@ -23,6 +23,7 @@ import { IoSparkles } from "react-icons/io5";
 export const FloatingPetCompanion: React.FC = () => {
   const userPets = usePetStore((s) => s.userPets);
   const treatsCount = usePetStore((s) => s.treatsCount);
+  const species = usePetStore((s) => s.species);
   const { feed, interact } = usePetActions();
   useDailyPetVisit();
 
@@ -48,8 +49,8 @@ export const FloatingPetCompanion: React.FC = () => {
 
   if (!primaryPet) return null;
 
-  const speciesConfig =
-    PET_SPECIES_CATALOG[primaryPet.speciesId] || PET_SPECIES_CATALOG.fox;
+  const speciesTitle = species.find((sp) => sp.id === primaryPet.speciesId)?.title;
+  const cooldown = bondCooldownMinutes(primaryPet);
   const stage = getStageFromLevel(primaryPet.level);
   const requiredXp = getRequiredXpForLevel(primaryPet.level);
   const moodStatus = calculatePetMood(primaryPet);
@@ -133,7 +134,7 @@ export const FloatingPetCompanion: React.FC = () => {
                 {moodStatus.label}
               </span>
               <span className="text-[10px] text-ui-text-faded">
-                {speciesConfig.title}
+                {speciesTitle}
               </span>
             </div>
 
@@ -152,7 +153,8 @@ export const FloatingPetCompanion: React.FC = () => {
                 />
               </button>
               <span className="text-[10px] text-ui-text-faded mt-1 flex items-center gap-1">
-                <FaPaw size={9} /> Tap to bond (+5 Bond)
+                <FaPaw size={9} />{" "}
+                {cooldown > 0 ? `Bond again in ${cooldown}m` : "Tap to bond (+5 Bond)"}
               </span>
             </div>
 

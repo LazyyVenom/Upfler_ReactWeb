@@ -20,14 +20,18 @@ export function getRequiredXpForLevel(level: number): number {
   return 100 + (level - 1) * 60;
 }
 
+const INTERACT_COOLDOWN_MS = 60 * 60 * 1000;
+
+export function bondCooldownMinutes(pet: UserPet): number {
+  if (!pet.lastInteractedAt) return 0;
+  const remaining =
+    new Date(pet.lastInteractedAt).getTime() + INTERACT_COOLDOWN_MS - Date.now();
+  return remaining > 0 ? Math.ceil(remaining / 60000) : 0;
+}
+
 export const PET_SPECIES_CATALOG: Record<PetSpeciesId, PetSpeciesConfig> = {
   fox: {
     id: "fox",
-    name: "Kitsune Fox",
-    title: "The Focus Spark",
-    description: "A nimble flame-tailed fox that thrives on task momentum and deep concentration.",
-    perk: "+15% Active Task XP & momentum boosts",
-    starterAvailable: true,
     palette: {
       primary: "#f97316",
       secondary: "#ea580c",
@@ -40,11 +44,6 @@ export const PET_SPECIES_CATALOG: Record<PetSpeciesId, PetSpeciesConfig> = {
   },
   kitty: {
     id: "kitty",
-    name: "Cyber Kitty",
-    title: "The Streak Sentinel",
-    description: "A sharp, cybernetic feline obsessed with daily routine and habit completion.",
-    perk: "+20% Habit Streak defense & bonus treats",
-    starterAvailable: true,
     palette: {
       primary: "#8b5cf6",
       secondary: "#6d28d9",
@@ -57,11 +56,6 @@ export const PET_SPECIES_CATALOG: Record<PetSpeciesId, PetSpeciesConfig> = {
   },
   shiba: {
     id: "shiba",
-    name: "Pixel Shiba",
-    title: "The Loyal Guardian",
-    description: "A cheerful, resolute pup whose loyalty protects your streaks and spirits.",
-    perk: "+10% Bond gains & daily check-in gifts",
-    starterAvailable: true,
     palette: {
       primary: "#eab308",
       secondary: "#ca8a04",
@@ -74,11 +68,6 @@ export const PET_SPECIES_CATALOG: Record<PetSpeciesId, PetSpeciesConfig> = {
   },
   owl: {
     id: "owl",
-    name: "Astral Owl",
-    title: "The Cosmic Scholar",
-    description: "A wise nocturnal companion that loves daily reflections and deep learning.",
-    perk: "+25% Learnings XP & night focus bonus",
-    starterAvailable: false,
     palette: {
       primary: "#0284c7",
       secondary: "#0369a1",
@@ -91,11 +80,6 @@ export const PET_SPECIES_CATALOG: Record<PetSpeciesId, PetSpeciesConfig> = {
   },
   dragon: {
     id: "dragon",
-    name: "Shenron Dragon",
-    title: "The Divine Wish Dragon",
-    description: "An ancient serpentine dragon summoned through unwavering discipline, granting immense momentum and soaring vitality.",
-    perk: "+30% All XP & 7 Dragon Balls celestial aura",
-    starterAvailable: false,
     palette: {
       primary: "#16a34a",
       secondary: "#15803d",

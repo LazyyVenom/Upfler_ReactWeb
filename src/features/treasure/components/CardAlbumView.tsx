@@ -1,9 +1,5 @@
 import React, { useState, useMemo } from "react";
 import type { CollectibleCard } from "../types/treasure";
-import {
-  ALL_COLLECTIBLE_CARDS,
-  REQUIRED_CARDS_PER_UNLOCK,
-} from "../data/treasureCatalog";
 import { useTreasureStore } from "../store/treasureStore";
 import CollectibleCardView from "./CollectibleCardView";
 import CardInspectModal from "./CardInspectModal";
@@ -15,6 +11,8 @@ export const CardAlbumView: React.FC = () => {
   const cardCounts = useTreasureStore((s) => s.cardCounts);
   const loaded = useTreasureStore((s) => s.loaded);
   const unlockedCardIds = useTreasureStore((s) => s.unlockedCardIds);
+  const cards = useTreasureStore((s) => s.cards);
+  const catalogLoaded = useTreasureStore((s) => s.catalogLoaded);
 
   const [mainFilter, setMainFilter] = useState<MainFilter>("all");
   const [selectedSlot, setSelectedSlot] = useState<string>("all");
@@ -22,7 +20,7 @@ export const CardAlbumView: React.FC = () => {
   const [inspectCard, setInspectCard] = useState<CollectibleCard | null>(null);
 
   const filteredCards = useMemo(() => {
-    return ALL_COLLECTIBLE_CARDS.filter((card) => {
+    return cards.filter((card) => {
       const count = cardCounts[card.id] || 0;
       const isUnlocked = unlockedCardIds.includes(card.id);
 
@@ -45,15 +43,20 @@ export const CardAlbumView: React.FC = () => {
 
       return true;
     });
-  }, [cardCounts, unlockedCardIds, mainFilter, selectedSlot, searchQuery]);
+  }, [cards, cardCounts, unlockedCardIds, mainFilter, selectedSlot, searchQuery]);
 
-  const totalCards = ALL_COLLECTIBLE_CARDS.length;
-  const unlockedCount = ALL_COLLECTIBLE_CARDS.filter((c) =>
+  const totalCards = cards.length;
+  const unlockedCount = cards.filter((c) =>
     unlockedCardIds.includes(c.id),
   ).length;
-  const completionPercentage = Math.round((unlockedCount / totalCards) * 100);
+  const completionPercentage =
+    totalCards > 0 ? Math.round((unlockedCount / totalCards) * 100) : 0;
+  const requiredCount =
+    totalCards > 0 && cards.every((c) => c.requiredCount === cards[0].requiredCount)
+      ? cards[0].requiredCount
+      : null;
 
-  if (!loaded) {
+  if (!loaded || !catalogLoaded) {
     return <p className="text-xs text-ui-text-muted">Loading...</p>;
   }
 
@@ -69,9 +72,11 @@ export const CardAlbumView: React.FC = () => {
               {unlockedCount} / {totalCards} Unlocked ({completionPercentage}%)
             </span>
           </div>
-          <p className="text-xs text-ui-text-muted">
-            Collect {REQUIRED_CARDS_PER_UNLOCK} cards of any skin or pet to unlock them permanently for your avatar and sanctuary.
-          </p>
+          {requiredCount !== null && (
+            <p className="text-xs text-ui-text-muted">
+              Collect {requiredCount} cards of any skin or pet to unlock them permanently for your avatar and sanctuary.
+            </p>
+          )}
         </div>
 
         <div className="w-full md:w-56 flex flex-col gap-1.5 shrink-0">
@@ -96,20 +101,20 @@ export const CardAlbumView: React.FC = () => {
               {
                 id: "skin",
                 label: "User Skins",
-                count: ALL_COLLECTIBLE_CARDS.filter((c) => c.category === "skin").length,
+                count: cards.filter((c) => c.category === "skin").length,
                 icon: <FaUserTie size={10} className="text-ui-accent" />,
               },
               {
                 id: "pet",
                 label: "Pet Cards",
-                count: ALL_COLLECTIBLE_CARDS.filter((c) => c.category === "pet").length,
+                count: cards.filter((c) => c.category === "pet").length,
                 icon: <FaPaw size={10} className="text-ui-accent" />,
               },
               { id: "unlocked", label: "Unlocked", count: unlockedCount, icon: null },
               {
                 id: "in_progress",
                 label: "In Progress",
-                count: ALL_COLLECTIBLE_CARDS.filter((c) => {
+                count: cards.filter((c) => {
                   const cnt = cardCounts[c.id] || 0;
                   return cnt > 0 && !unlockedCardIds.includes(c.id);
                 }).length,

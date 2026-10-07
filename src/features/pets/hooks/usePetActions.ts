@@ -42,7 +42,10 @@ export function usePetActions() {
         notifyError();
         return;
       }
-      if (!res.rewarded) return;
+      if (!res.rewarded) {
+        useToastStore.getState().push({ text: "Resting, try again later" });
+        return;
+      }
       notify("+5 Bond", FaHeart);
       if (res.treats > before) notify("+1 treat", FaCoins);
       notifyLevel(res);
@@ -55,7 +58,12 @@ export function usePetActions() {
 
 export function useDailyPetVisit() {
   const fetchPets = usePetStore((s) => s.fetchPets);
+  const fetchSpecies = usePetStore((s) => s.fetchSpecies);
   const recordDailyVisit = usePetStore((s) => s.recordDailyVisit);
+
+  useEffect(() => {
+    void fetchSpecies();
+  }, [fetchSpecies]);
 
   useEffect(() => {
     void (async () => {

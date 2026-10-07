@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { useSearchParams } from "react-router-dom";
 import UserAvatar from "./UserAvatar";
 import AvatarStudioModal from "./AvatarStudioModal";
 import type { PixelAvatarConfig } from "../types/avatar";
@@ -41,7 +42,10 @@ export const AvatarProfilePicker: React.FC<AvatarProfilePickerProps> = ({
   const [config, setConfig] = useState<PixelAvatarConfig>(() =>
     fallbackConfig(username),
   );
-  const [isStudioOpen, setIsStudioOpen] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [isStudioOpen, setIsStudioOpen] = useState(
+    () => searchParams.get("studio") === "1",
+  );
   const [isRandomizing, setIsRandomizing] = useState(false);
   const onAvatarChangeRef = useRef(onAvatarChange);
   const changedLocallyRef = useRef(false);
@@ -168,7 +172,14 @@ export const AvatarProfilePicker: React.FC<AvatarProfilePickerProps> = ({
       <AvatarStudioModal
         initialConfig={config}
         isOpen={isStudioOpen}
-        onClose={() => setIsStudioOpen(false)}
+        onClose={() => {
+          setIsStudioOpen(false);
+          if (searchParams.has("studio")) {
+            const next = new URLSearchParams(searchParams);
+            next.delete("studio");
+            setSearchParams(next, { replace: true });
+          }
+        }}
         onSave={handleSaveFromStudio}
       />
     </div>
