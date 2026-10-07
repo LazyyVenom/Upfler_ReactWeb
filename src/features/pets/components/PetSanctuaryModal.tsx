@@ -186,10 +186,11 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
                 const config = PET_SPECIES_CATALOG[speciesId];
                 const meta = species.find((sp) => sp.id === speciesId);
                 const cardCount = cardCounts[`pet_${speciesId}`] || 0;
-                const isCardsUnlocked = meta?.is_unlocked ?? false;
+                const isStarter = meta?.starter_available ?? config.starterAvailable;
+                const isCardsUnlocked =
+                  !isStarter && (meta?.is_unlocked ?? false);
                 const canAdoptWithTreats =
-                  treatsCount >= 3 &&
-                  (meta?.starter_available ?? config.starterAvailable);
+                  treatsCount >= 3 && isStarter;
 
                 return (
                   <div

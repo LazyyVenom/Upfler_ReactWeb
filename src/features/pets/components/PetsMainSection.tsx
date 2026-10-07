@@ -32,6 +32,8 @@ export const PetsMainSection: React.FC = () => {
   const userPets = usePetStore((s) => s.userPets);
   const treatsCount = usePetStore((s) => s.treatsCount);
   const setPrimaryPet = usePetStore((s) => s.setPrimaryPet);
+  const error = usePetStore((s) => s.error);
+  const fetchPets = usePetStore((s) => s.fetchPets);
   const species = usePetStore((s) => s.species);
   const fetchSpecies = usePetStore((s) => s.fetchSpecies);
   const adoptPet = usePetStore((s) => s.adoptPet);
@@ -47,7 +49,24 @@ export const PetsMainSection: React.FC = () => {
 
   const primaryPet = userPets.find((p) => p.isPrimary) || userPets[0];
 
-  if (!primaryPet) return null;
+  if (!primaryPet) {
+    return (
+      <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
+        <span className="text-xs text-ui-text-muted">
+          {error ?? "Loading companions"}
+        </span>
+        {error && (
+          <button
+            type="button"
+            onClick={() => void fetchPets()}
+            className="px-3 py-1.5 text-xs font-semibold rounded-xl border border-ui-border bg-ui-surface hover:bg-ui-hover text-ui-text cursor-pointer"
+          >
+            Retry
+          </button>
+        )}
+      </div>
+    );
+  }
 
   const speciesConfig =
     PET_SPECIES_CATALOG[primaryPet.speciesId] || PET_SPECIES_CATALOG.fox;
@@ -355,10 +374,10 @@ export const PetsMainSection: React.FC = () => {
             .map((speciesId) => {
               const config = PET_SPECIES_CATALOG[speciesId];
               const meta = species.find((sp) => sp.id === speciesId);
-              const unlocked = meta?.is_unlocked ?? false;
-              const canAdoptWithTreats =
-                treatsCount >= 3 &&
-                (meta?.starter_available ?? config.starterAvailable);
+              const isStarter =
+                meta?.starter_available ?? config.starterAvailable;
+              const unlocked = !isStarter && (meta?.is_unlocked ?? false);
+              const canAdoptWithTreats = treatsCount >= 3 && isStarter;
               const cardCount = cardCounts[`pet_${speciesId}`] || 0;
               return (
                 <div
@@ -404,9 +423,11 @@ export const PetsMainSection: React.FC = () => {
                         <span>Summon</span>
                       </button>
                     ) : (
-                      <span className="text-[10px] text-ui-text-muted text-center">
-                        {cardCount}/4 Cards
-                      </span>
+                      !isStarter && (
+                        <span className="text-[10px] text-ui-text-muted text-center">
+                          {cardCount}/4 Cards
+                        </span>
+                      )
                     )}
                     <button
                       type="button"
