@@ -35,18 +35,6 @@ export interface CollectibleCard {
   petSpeciesPreview?: PetSpeciesId;
 }
 
-export interface ChestTierConfig {
-  tier: ChestTierApi;
-  name: string;
-  subtitle: string;
-  description: string;
-  skinCardsCount: number;
-  petCardsCount: number;
-  totalCards: number;
-  accentColor: string;
-  bgGlowColor: string;
-}
-
 export interface DrawnCard {
   card: CollectibleCard;
   isNewUnlock: boolean;
@@ -83,6 +71,20 @@ export interface TreasureMeResponse {
   unlocked_card_ids: string[];
   stats: { total_chests_opened: number; total_cards_collected: number };
   can_claim_daily: boolean;
+}
+
+export interface CatalogCardResponse {
+  id: string;
+  name: string;
+  category: "SKIN" | "PET";
+  slot: string | null;
+  target_value: string | null;
+  required_count: number;
+}
+
+export interface CatalogResponse {
+  chests: { tier: ChestTierApi; skin_cards: number; pet_cards: number }[];
+  cards: CatalogCardResponse[];
 }
 
 export interface DailyClaimResponse {
