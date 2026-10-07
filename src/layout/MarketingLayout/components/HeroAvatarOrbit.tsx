@@ -12,9 +12,7 @@ const AVATAR_SEEDS = [
   "chloe_art",
 ];
 
-// Connection edges across avatars (pairs of indices)
 const CONNECTIONS: [number, number][] = [
-  // Perimeter links
   [0, 1],
   [1, 2],
   [2, 3],
@@ -23,7 +21,6 @@ const CONNECTIONS: [number, number][] = [
   [5, 6],
   [6, 7],
   [7, 0],
-  // Cross-network links connecting avatars across the orbit
   [0, 3],
   [1, 4],
   [2, 5],
@@ -36,7 +33,6 @@ const CONNECTIONS: [number, number][] = [
   [3, 5],
 ];
 
-// Subset of cross-connections with animated data packets traveling along them
 const ACTIVE_PULSE_CONNECTIONS = [
   [0, 3],
   [1, 4],
@@ -47,12 +43,10 @@ const ACTIVE_PULSE_CONNECTIONS = [
 ];
 
 export const HeroAvatarOrbit: React.FC = () => {
-  // Semicircle geometry (1.5X scale: RADIUS 280px, AVATAR_SIZE 108px)
   const RADIUS = 280;
   const AVATAR_SIZE = 108;
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
-  // Precompute avatar positions relative to the orbit center (RADIUS, RADIUS)
   const nodePositions = useMemo(() => {
     return AVATAR_SEEDS.map((_, index) => {
       const angle = (index * 360) / AVATAR_SEEDS.length;
@@ -94,13 +88,11 @@ export const HeroAvatarOrbit: React.FC = () => {
         }
       `}</style>
 
-      {/* ─── Semicircle Arc Guide Line ─── */}
       <div
         style={{ width: `${RADIUS}px`, height: `${RADIUS * 2}px` }}
         className="absolute right-0 top-0 rounded-l-full border-l-2 border-t-2 border-b-2 border-ui-border-bold/50 pointer-events-none"
       />
 
-      {/* ─── Orbiting Network Graph Container (Center anchored on right edge) ─── */}
       <div
         style={{
           width: `${RADIUS * 2}px`,
@@ -112,12 +104,10 @@ export const HeroAvatarOrbit: React.FC = () => {
         }}
         className="animate-hero-orbit"
       >
-        {/* ─── SVG Connections Across Avatars (Graph Edges & Pulses) ─── */}
         <svg
           className="absolute inset-0 w-full h-full pointer-events-none"
           xmlns="http://www.w3.org/2000/svg"
         >
-          {/* Connection Lines (Noticeable at rest, highlighting on hover) */}
           {CONNECTIONS.map(([a, b], idx) => {
             const posA = nodePositions[a];
             const posB = nodePositions[b];
@@ -160,7 +150,6 @@ export const HeroAvatarOrbit: React.FC = () => {
             );
           })}
 
-          {/* Dynamic Traveling Data Pulses Across Connections */}
           {ACTIVE_PULSE_CONNECTIONS.map(([a, b], idx) => {
             const posA = nodePositions[a];
             const posB = nodePositions[b];
@@ -183,7 +172,6 @@ export const HeroAvatarOrbit: React.FC = () => {
           })}
         </svg>
 
-        {/* ─── 1.5X Avatars (Clean Nodes) ─── */}
         {AVATAR_SEEDS.map((seed, index) => {
           const pos = nodePositions[index];
 
@@ -200,9 +188,7 @@ export const HeroAvatarOrbit: React.FC = () => {
               onMouseEnter={() => setHoveredIndex(index)}
               onMouseLeave={() => setHoveredIndex(null)}
             >
-              {/* Counter-rotating container keeps avatar upright */}
               <div className="animate-hero-counter-orbit relative transition-transform duration-300 hover:scale-108 cursor-pointer">
-                {/* 1.5X User Avatar */}
                 <UserAvatar
                   username={seed}
                   size={AVATAR_SIZE}

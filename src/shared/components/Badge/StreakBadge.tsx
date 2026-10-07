@@ -1,6 +1,6 @@
 import { IoFlame } from "react-icons/io5";
 
-export interface StreakBadgeProps {
+interface StreakBadgeProps {
   streak?: number | null;
   className?: string;
   size?: "xs" | "sm" | "md" | "lg";
@@ -38,13 +38,13 @@ export function StreakBadge({
   return (
     <span
       title={`${streak} Day Streak`}
-      className={`inline-flex items-center font-medium tabular-nums text-amber-500 dark:text-amber-400 shrink-0 leading-none ${
+      className={`inline-flex items-center font-medium tabular-nums text-ui-warning shrink-0 leading-none ${
         variant === "pill"
-          ? "bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 rounded-md"
+          ? "bg-ui-warning/10 border border-ui-warning/20 px-1.5 py-0.5 rounded-md"
           : ""
       } ${sizeClasses[size]} ${className}`}
     >
-      <IoFlame size={iconSizes[size]} className="shrink-0 text-amber-500 dark:text-amber-400" />
+      <IoFlame size={iconSizes[size]} className="shrink-0 text-ui-warning" />
       <span>
         {streak}
         {suffix}

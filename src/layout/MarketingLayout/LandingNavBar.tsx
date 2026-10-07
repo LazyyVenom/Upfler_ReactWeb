@@ -12,7 +12,6 @@ export default function LandingNavBar() {
     <header className="w-full fixed top-0 left-0 right-0 z-50 px-4 sm:px-6 pt-4">
       <div className="max-w-6xl mx-auto">
         <div className="flex items-center justify-between px-4 sm:px-6 py-2.5 rounded-2xl bg-ui-surface border border-ui-border transition-colors duration-200">
-          {/* Brand Logo */}
           <Link
             to="/"
             className="flex items-center gap-2.5 text-ui-text font-bold tracking-tight text-lg"
@@ -27,11 +26,9 @@ export default function LandingNavBar() {
             <span>UpFler</span>
           </Link>
 
-          {/* Right Controls */}
           <div className="flex items-center gap-2 sm:gap-3">
             <ThemeToggle />
 
-            {/* Log In Link */}
             <Link
               to="/login"
               className="text-xs sm:text-sm font-medium px-3 py-1.5 text-ui-text-secondary hover:text-ui-text transition-colors"
@@ -39,7 +36,6 @@ export default function LandingNavBar() {
               Log In
             </Link>
 
-            {/* Join CTA */}
             <Link
               to="/signup"
               className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-ui-bold text-ui-text-inverse hover:opacity-90 transition-all shadow-sm active:scale-95"

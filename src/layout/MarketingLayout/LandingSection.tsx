@@ -26,7 +26,6 @@ export default function LandingSection() {
   return (
     <LazyMotion features={domAnimation}>
       <div className="w-full relative min-h-[calc(100vh-140px)] flex flex-col justify-center items-center overflow-hidden py-6 sm:py-8">
-        {/* ─── Left Side: Overlapping Graphs (Flush Touching Left Edge) ─── */}
         <m.div
           initial={{ opacity: 0, x: -40 }}
           animate={{ opacity: 1, x: 0 }}
@@ -36,9 +35,7 @@ export default function LandingSection() {
           <HeroOverlappingGraphs />
         </m.div>
 
-        {/* ─── Center Hero: Prominent & Cleanly Centered ─── */}
         <div className="flex-1 flex flex-col items-center justify-center text-center px-4 max-w-xl mx-auto relative z-20">
-          {/* Centered Logo */}
           <m.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -54,7 +51,6 @@ export default function LandingSection() {
             </div>
           </m.div>
 
-          {/* Main Title */}
           <m.h1
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -64,7 +60,6 @@ export default function LandingSection() {
             UpFler
           </m.h1>
 
-          {/* Tagline / Value proposition */}
           <m.p
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -75,7 +70,6 @@ export default function LandingSection() {
             other. No brainrot, no doomscrolling, only progress.
           </m.p>
 
-          {/* Enterable Username Form: u/{username} leading to signup */}
           <m.form
             onSubmit={handleClaim}
             initial={{ opacity: 0, y: 10 }}
@@ -110,7 +104,6 @@ export default function LandingSection() {
           </m.form>
         </div>
 
-        {/* ─── Right Side: Semicircle Avatar Orbit (Diameter Connected to Right Edge) ─── */}
         <m.div
           initial={{ opacity: 0, x: 40 }}
           animate={{ opacity: 1, x: 0 }}
@@ -120,7 +113,6 @@ export default function LandingSection() {
           <HeroAvatarOrbit />
         </m.div>
 
-        {/* ─── Mobile / Tablet View (< lg): Stacked below CTAs ─── */}
         <div className="flex lg:hidden flex-col items-center justify-center gap-10 mt-12 w-full max-w-2xl mx-auto px-4 overflow-hidden">
           <div className="w-full max-w-[480px]">
             <HeroOverlappingGraphs />

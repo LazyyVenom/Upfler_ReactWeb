@@ -1,7 +1,7 @@
 import { FaSearch } from "react-icons/fa";
 import React from "react";
 
-export interface SearchInputProps {
+interface SearchInputProps {
   value: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   placeholder?: string;

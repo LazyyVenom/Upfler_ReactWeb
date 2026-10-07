@@ -37,7 +37,6 @@ function Dropdown<T extends string | number = string>({
 
   const selectedOption = options.find((opt) => opt.value === value);
 
-  // Close on outside click
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (
@@ -75,7 +74,6 @@ function Dropdown<T extends string | number = string>({
       ref={containerRef}
       className={`relative inline-block text-left ${className}`}
     >
-      {/* Trigger Button */}
       <button
         type="button"
         disabled={disabled}
@@ -105,7 +103,6 @@ function Dropdown<T extends string | number = string>({
         />
       </button>
 
-      {/* Dropdown Menu Popover */}
       {isOpen && (
         <ul
           role="listbox"

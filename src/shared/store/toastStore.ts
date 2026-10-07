@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { create } from "zustand";
 
-export interface ToastItem {
+interface ToastItem {
   id: string;
   icon?: ReactNode;
   text: string;
