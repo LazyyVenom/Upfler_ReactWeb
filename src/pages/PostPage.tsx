@@ -6,6 +6,7 @@ import { useThemeStore } from "@/shared/store/themeStore";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import { FeedPostCard } from "@/features/social/components/FeedPostCard";
+import { MoreFromUser } from "@/features/social/components/MoreFromUser";
 import { useSocialFeedStore } from "@/features/social/store/socialFeedStore";
 import { Button } from "@/shared/components/Button";
 import { FaArrowLeft } from "react-icons/fa";
@@ -73,6 +74,9 @@ function PostView({ postId }: { postId: string }) {
         <div className="py-12 text-center text-xs text-ui-text-muted">
           Loading...
         </div>
+      )}
+      {current && (
+        <MoreFromUser username={current.user.username} postId={postId} />
       )}
     </>
   );

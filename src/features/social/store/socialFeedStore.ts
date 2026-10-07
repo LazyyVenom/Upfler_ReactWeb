@@ -6,6 +6,7 @@ import type {
 } from "../types/feed";
 import {
   fetchFeedApi,
+  fetchUserPostsApi,
   fetchPostApi,
   createPostApi,
   toggleReactionApi,
@@ -25,6 +26,11 @@ interface SocialFeedState {
   posts: FeedPost[];
   currentPost: FeedPost | null;
   currentPostError: string | null;
+  userPosts: FeedPost[];
+  userPostsKey: string;
+  userPostsTotal: number;
+  userPostsLoading: boolean;
+  userPostsError: string | null;
   filter: FeedFilterType;
   total: number;
   loading: boolean;
@@ -33,6 +39,12 @@ interface SocialFeedState {
   fetchFeed: (filterOverride?: FeedFilterType) => Promise<void>;
   loadMore: () => Promise<void>;
   fetchPost: (postId: string) => Promise<void>;
+  fetchUserPosts: (
+    username: string,
+    size: number,
+    excludePostId?: string,
+  ) => Promise<void>;
+  loadMoreUserPosts: () => Promise<void>;
   addPost: (data: CreatePostData) => Promise<void>;
   toggleReaction: (postId: string, reaction: ReactionType) => Promise<void>;
   deletePost: (postId: string) => Promise<boolean>;
@@ -42,6 +54,9 @@ interface SocialFeedState {
 
 let requestId = 0;
 let postRequestId = 0;
+let userPostsRequestId = 0;
+let userPostsSize = 0;
+let userPostsExclude: string | undefined;
 const reactingPosts = new Set<string>();
 
 function notifyError(text: string) {
@@ -49,12 +64,13 @@ function notifyError(text: string) {
 }
 
 function mapPost(
-  state: Pick<SocialFeedState, "posts" | "currentPost">,
+  state: Pick<SocialFeedState, "posts" | "currentPost" | "userPosts">,
   postId: string,
   update: (post: FeedPost) => FeedPost,
-): Pick<SocialFeedState, "posts" | "currentPost"> {
+): Pick<SocialFeedState, "posts" | "currentPost" | "userPosts"> {
   return {
     posts: state.posts.map((p) => (p.id === postId ? update(p) : p)),
+    userPosts: state.userPosts.map((p) => (p.id === postId ? update(p) : p)),
     currentPost:
       state.currentPost?.id === postId
         ? update(state.currentPost)
@@ -63,11 +79,14 @@ function mapPost(
 }
 
 function findPost(
-  state: Pick<SocialFeedState, "posts" | "currentPost">,
+  state: Pick<SocialFeedState, "posts" | "currentPost" | "userPosts">,
   postId: string,
 ): FeedPost | undefined {
   if (state.currentPost?.id === postId) return state.currentPost;
-  return state.posts.find((p) => p.id === postId);
+  return (
+    state.posts.find((p) => p.id === postId) ??
+    state.userPosts.find((p) => p.id === postId)
+  );
 }
 
 function applyReaction(post: FeedPost, reaction: ReactionType): FeedPost {
@@ -95,6 +114,11 @@ export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
   posts: [],
   currentPost: null,
   currentPostError: null,
+  userPosts: [],
+  userPostsKey: "",
+  userPostsTotal: 0,
+  userPostsLoading: false,
+  userPostsError: null,
   filter: "all",
   total: 0,
   loading: false,
@@ -170,6 +194,69 @@ export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
     }
   },
 
+  fetchUserPosts: async (username, size, excludePostId) => {
+    const id = ++userPostsRequestId;
+    userPostsSize = size;
+    userPostsExclude = excludePostId;
+    set({
+      userPosts: [],
+      userPostsKey: username,
+      userPostsTotal: 0,
+      userPostsLoading: true,
+      userPostsError: null,
+    });
+    try {
+      const { items, total } = await fetchUserPostsApi(
+        username,
+        1,
+        size,
+        excludePostId,
+      );
+      if (id !== userPostsRequestId) return;
+      set({ userPosts: items, userPostsTotal: total, userPostsLoading: false });
+    } catch (err: unknown) {
+      if (id !== userPostsRequestId) return;
+      set({
+        userPostsLoading: false,
+        userPostsError: getApiError(err, "Failed to load posts"),
+      });
+    }
+  },
+
+  loadMoreUserPosts: async () => {
+    const { userPostsKey, userPosts, userPostsTotal, userPostsLoading } = get();
+    if (userPostsLoading || userPosts.length >= userPostsTotal) return;
+    const id = ++userPostsRequestId;
+    set({ userPostsLoading: true, userPostsError: null });
+    try {
+      const page = Math.floor(userPosts.length / userPostsSize) + 1;
+      const res = await fetchUserPostsApi(
+        userPostsKey,
+        page,
+        userPostsSize,
+        userPostsExclude,
+      );
+      if (id !== userPostsRequestId) return;
+      set((state) => {
+        const seen = new Set(state.userPosts.map((p) => p.id));
+        return {
+          userPosts: [
+            ...state.userPosts,
+            ...res.items.filter((p) => !seen.has(p.id)),
+          ],
+          userPostsTotal: res.total,
+          userPostsLoading: false,
+        };
+      });
+    } catch (err: unknown) {
+      if (id !== userPostsRequestId) return;
+      set({
+        userPostsLoading: false,
+        userPostsError: getApiError(err, "Failed to load posts"),
+      });
+    }
+  },
+
   addPost: async (data) => {
     const newPost = await createPostApi(data);
     set((state) => ({
@@ -225,9 +312,10 @@ export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
     }
     try {
       await deletePostApi(postId);
-      set((state) =>
-        state.currentPost?.id === postId ? { currentPost: null } : state,
-      );
+      set((state) => ({
+        currentPost: state.currentPost?.id === postId ? null : state.currentPost,
+        userPosts: state.userPosts.filter((p) => p.id !== postId),
+      }));
       if (get().loading) void get().fetchFeed();
       return true;
     } catch (err: unknown) {
@@ -265,11 +353,17 @@ export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
   clearFeed: () => {
     requestId++;
     postRequestId++;
+    userPostsRequestId++;
     reactingPosts.clear();
     set({
       posts: [],
       currentPost: null,
       currentPostError: null,
+      userPosts: [],
+      userPostsKey: "",
+      userPostsTotal: 0,
+      userPostsLoading: false,
+      userPostsError: null,
       filter: "all",
       total: 0,
       loading: false,
