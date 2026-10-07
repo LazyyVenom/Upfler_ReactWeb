@@ -39,7 +39,6 @@ function TrendChartTooltip({ active, payload }: CustomTooltipProps) {
 export const HeroOverlappingGraphs: React.FC = () => {
   return (
     <div className="relative w-full max-w-[460px] sm:max-w-[520px] lg:ml-0 mx-auto select-none py-6">
-      {/* ─── Card 1: Top / Background Offset Card (Habit Targets) ─── */}
       <div className="relative transform -rotate-2 -translate-y-2 sm:-translate-x-4 transition-transform duration-300 hover:rotate-0 hover:translate-x-0 z-0">
         <div className="rounded-2xl bg-ui-surface border border-ui-border-subtle p-5 sm:p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
@@ -60,7 +59,6 @@ export const HeroOverlappingGraphs: React.FC = () => {
           </div>
 
           <div className="space-y-3.5">
-            {/* Habit row 1 */}
             <div>
               <div className="flex items-center justify-between text-sm mb-1.5">
                 <span className="text-ui-text font-medium flex items-center gap-2">
@@ -76,7 +74,6 @@ export const HeroOverlappingGraphs: React.FC = () => {
               </div>
             </div>
 
-            {/* Habit row 2 */}
             <div>
               <div className="flex items-center justify-between text-sm mb-1.5">
                 <span className="text-ui-text font-medium flex items-center gap-2">
@@ -95,10 +92,8 @@ export const HeroOverlappingGraphs: React.FC = () => {
         </div>
       </div>
 
-      {/* ─── Card 2: Primary / Foreground Graph Card (Consistency Trend) ─── */}
       <div className="relative -mt-8 sm:-mt-10 ml-4 sm:ml-8 z-10 transform transition-transform duration-300 hover:scale-[1.02]">
         <div className="rounded-2xl bg-ui-surface border border-ui-border p-5 sm:p-7 shadow-lg">
-          {/* Card Header */}
           <div className="flex items-start justify-between mb-4">
             <div>
               <div className="flex items-center gap-2 text-xs sm:text-sm text-ui-text-muted font-medium mb-1">
@@ -117,7 +112,6 @@ export const HeroOverlappingGraphs: React.FC = () => {
             </Badge>
           </div>
 
-          {/* Mini Area Chart - 1.5X Taller */}
           <div className="w-full h-36 sm:h-44 -ml-2">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={TREND_DATA} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
@@ -150,7 +144,6 @@ export const HeroOverlappingGraphs: React.FC = () => {
         </div>
       </div>
 
-      {/* ─── Card 3: Floating XP & Momentum Overlap Card ─── */}
       <div className="relative -mt-6 sm:-mt-8 ml-auto mr-3 sm:mr-1 w-56 sm:w-68 z-20 transform transition-transform duration-300 hover:scale-105">
         <div className="rounded-xl bg-ui-surface-raised border border-ui-border-bold/30 p-4 shadow-md">
           <div className="flex items-center justify-between gap-2 mb-2">

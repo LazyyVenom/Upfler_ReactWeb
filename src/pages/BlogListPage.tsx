@@ -9,7 +9,6 @@ import { BlogFeaturedCard } from "@/features/blogs/components/card/BlogFeaturedC
 import { BlogCategoryFilter } from "@/features/blogs/components/filter/BlogCategoryFilter";
 import { BlogSearchBar } from "@/features/blogs/components/filter/BlogSearchBar";
 import { BlogCtaBanner } from "@/features/blogs/components/banner/BlogCtaBanner";
-import { BlogNewsletterBanner } from "@/features/blogs/components/banner/BlogNewsletterBanner";
 import { Button } from "@/shared/components/Button";
 
 export function BlogListPage() {
@@ -44,12 +43,9 @@ export function BlogListPage() {
         ]}
       />
 
-      {/* Top Floating Navigation */}
       <LandingNavBar />
 
-      {/* Main Blog Container */}
       <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-28 pb-16">
-        {/* Hero Header */}
         <header className="text-center max-w-2xl mx-auto mb-10">
           <div className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-ui-surface-overlay text-ui-text border border-ui-border-subtle mb-3">
             <span>UpFler Knowledge & Strategy</span>
@@ -64,7 +60,6 @@ export function BlogListPage() {
           </p>
         </header>
 
-        {/* Search & Category Filter Controls */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-3 mb-8 pb-6 border-b border-ui-border-subtle">
           <div className="w-full md:w-72">
             <BlogSearchBar value={searchQuery} onChange={setSearchQuery} />
@@ -79,7 +74,6 @@ export function BlogListPage() {
           </div>
         </div>
 
-        {/* Dynamic Content View */}
         {isFiltering ? (
           <div>
             <div className="flex items-center justify-between mb-6">
@@ -129,10 +123,8 @@ export function BlogListPage() {
           </div>
         ) : (
           <div>
-            {/* Featured Post Spotlight */}
             {featuredPost && <BlogFeaturedCard post={featuredPost} />}
 
-            {/* Latest Articles Section */}
             <section>
               <div className="flex items-center justify-between mb-5">
                 <div>
@@ -154,14 +146,9 @@ export function BlogListPage() {
           </div>
         )}
 
-        {/* Newsletter Subscription Bar */}
-        <BlogNewsletterBanner />
-
-        {/* Conversion CTA */}
         <BlogCtaBanner />
       </main>
 
-      {/* Minimal Footer */}
       <footer className="w-full py-5 text-center text-xs text-ui-text-faded border-t border-ui-border-subtle relative z-10 bg-ui-surface">
         <div className="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <span>© {new Date().getFullYear()} UpFler.</span>

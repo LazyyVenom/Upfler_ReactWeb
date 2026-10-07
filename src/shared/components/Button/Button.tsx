@@ -15,27 +15,16 @@ export type ButtonSize = "xs" | "sm" | "md" | "lg";
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
-  /** Primary icon to render (positioned via iconPosition, default "left") */
   icon?: ReactNode;
-  /** Explicit left icon */
   leftIcon?: ReactNode;
-  /** Explicit right icon */
   rightIcon?: ReactNode;
-  /** Position of the `icon` prop: "left" | "right" (default: "left") */
   iconPosition?: "left" | "right";
-  /** Optional custom CSS classes for the icon container */
   iconClassName?: string;
-  /** Square button optimized for icon-only usage */
   iconOnly?: boolean;
-  /** Shows loading spinner and disables interactions */
   isLoading?: boolean;
-  /** Alias for isLoading */
   loading?: boolean;
-  /** Text to show during loading state */
   loadingText?: string;
-  /** Highlights the button with an active indicator ring */
   isActive?: boolean;
-  /** Full width 100% block button */
   fullWidth?: boolean;
   children?: ReactNode;
   className?: string;
@@ -53,7 +42,7 @@ const variantStyles: Record<ButtonVariant, string> = {
   ghost:
     "bg-transparent text-ui-text-muted hover:text-ui-text hover:bg-ui-hover active:scale-[0.98]",
   danger:
-    "bg-ui-danger text-white hover:opacity-90 active:scale-[0.98]",
+    "bg-ui-danger text-ui-danger-contrast hover:opacity-90 active:scale-[0.98]",
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
@@ -97,7 +86,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const isSpinnerActive = isLoading || loading;
     const isDisabled = disabled || isSpinnerActive;
 
-    // Resolve changeable icons
     const effectiveLeftIcon =
       leftIcon ?? (iconPosition === "left" ? icon : undefined);
     const effectiveRightIcon =

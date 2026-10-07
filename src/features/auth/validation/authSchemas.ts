@@ -9,7 +9,7 @@ const personName = (label: string) =>
     v.minLength(2, `${label} must be at least 2 characters`),
   );
 
-export const signupFieldSchemas = {
+const signupFieldSchemas = {
   firstName: personName("First name"),
   lastName: personName("Last name"),
   username: v.pipe(
@@ -56,7 +56,7 @@ export function validateSignupField(
   return result.success ? null : result.issues[0].message;
 }
 
-export const loginFieldSchemas = {
+const loginFieldSchemas = {
   identifier: v.pipe(
     v.string(),
     v.trim(),
@@ -65,7 +65,7 @@ export const loginFieldSchemas = {
   password: v.pipe(v.string(), v.minLength(1, "Password is required")),
 };
 
-export type LoginField = keyof typeof loginFieldSchemas;
+type LoginField = keyof typeof loginFieldSchemas;
 
 export function validateLoginField(
   field: LoginField,

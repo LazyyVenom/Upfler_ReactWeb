@@ -26,13 +26,11 @@ export const HeroBackground: React.FC = () => {
       }}
       className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none z-0 select-none text-ui-text"
     >
-      {/* ─── 1. Ambient Technical Grid ─── */}
       <svg
         className="absolute inset-0 w-full h-full"
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
-          {/* Base Grid: Distinct, crisp monochrome lines & intersection dots visible at all times */}
           <pattern
             id="hero-tech-grid-base"
             width="40"
@@ -55,7 +53,6 @@ export const HeroBackground: React.FC = () => {
             />
           </pattern>
 
-          {/* Mouse Spotlight Grid: Illuminated nodes and lines around cursor */}
           <pattern
             id="hero-tech-grid-spotlight"
             width="40"
@@ -82,19 +79,9 @@ export const HeroBackground: React.FC = () => {
         <rect width="100%" height="100%" fill="url(#hero-tech-grid-base)" />
       </svg>
 
-      {/* ─── 2. Soft Ambient Luminescence Following Cursor ─── */}
       <div
         style={{
-          background: `radial-gradient(340px circle at var(--mouse-x) var(--mouse-y), currentColor, transparent 75%)`,
-        }}
-        className="absolute inset-0 w-full h-full opacity-[0.055]"
-      />
-
-      {/* ─── 3. Interactive Spotlight Follower (Reveals brightened grid around cursor) ─── */}
-      <div
-        style={{
-          maskImage: `radial-gradient(340px circle at var(--mouse-x) var(--mouse-y), black 0%, transparent 75%)`,
-          WebkitMaskImage: `radial-gradient(340px circle at var(--mouse-x) var(--mouse-y), black 0%, transparent 75%)`,
+          clipPath: "circle(240px at var(--mouse-x) var(--mouse-y))",
         }}
         className="absolute inset-0 w-full h-full"
       >
@@ -111,4 +98,3 @@ export const HeroBackground: React.FC = () => {
 };
 
 export default HeroBackground;
-

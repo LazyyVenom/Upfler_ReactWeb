@@ -51,48 +51,59 @@ export const BlogSeoHelmet: React.FC<BlogSeoHelmetProps> = ({
     : `${siteUrl}/blogs`;
 
   useEffect(() => {
-    // 1. Update Document Title
+    const restorers: (() => void)[] = [];
+    const previousTitle = document.title;
     document.title = pageTitle;
+    restorers.push(() => {
+      if (document.title === pageTitle) document.title = previousTitle;
+    });
 
-    // Helper to create or update meta tag
+    const trackAttribute = (element: Element, attr: string, created: boolean) => {
+      const previous = element.getAttribute(attr);
+      restorers.push(() => {
+        if (created) element.remove();
+        else if (previous === null) element.removeAttribute(attr);
+        else element.setAttribute(attr, previous);
+      });
+    };
+
     const setMetaTag = (attrName: "name" | "property", attrValue: string, content: string) => {
-      let element = document.querySelector(`meta[${attrName}="${attrValue}"]`) as HTMLMetaElement;
+      let element = document.querySelector<HTMLMetaElement>(`meta[${attrName}="${attrValue}"]`);
+      const created = !element;
       if (!element) {
         element = document.createElement("meta");
         element.setAttribute(attrName, attrValue);
         document.head.appendChild(element);
       }
+      trackAttribute(element, "content", created);
       element.setAttribute("content", content);
     };
 
-    // 2. Standard Meta
     setMetaTag("name", "description", pageDescription);
     setMetaTag("name", "keywords", pageKeywords);
     setMetaTag("name", "author", post?.author.name || "UpFler");
 
-    // 3. Canonical Link
-    let canonicalLink = document.querySelector('link[rel="canonical"]') as HTMLLinkElement;
+    let canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    const canonicalCreated = !canonicalLink;
     if (!canonicalLink) {
       canonicalLink = document.createElement("link");
       canonicalLink.setAttribute("rel", "canonical");
       document.head.appendChild(canonicalLink);
     }
+    trackAttribute(canonicalLink, "href", canonicalCreated);
     canonicalLink.setAttribute("href", canonicalUrl);
 
-    // 4. OpenGraph Tags
     setMetaTag("property", "og:title", pageTitle);
     setMetaTag("property", "og:description", pageDescription);
     setMetaTag("property", "og:type", type);
     setMetaTag("property", "og:url", canonicalUrl);
     setMetaTag("property", "og:site_name", "UpFler");
 
-    // 5. Twitter Card Tags
     setMetaTag("name", "twitter:card", "summary_large_image");
     setMetaTag("name", "twitter:title", pageTitle);
     setMetaTag("name", "twitter:description", pageDescription);
     setMetaTag("name", "twitter:site", "@upfler");
 
-    // 6. JSON-LD Structured Data Schema (for Google Rich Snippets & AI Answer Engines / AEO)
     const jsonLdId = "upfler-blog-jsonld";
     let scriptTag = document.getElementById(jsonLdId) as HTMLScriptElement;
     if (!scriptTag) {
@@ -185,9 +196,9 @@ export const BlogSeoHelmet: React.FC<BlogSeoHelmetProps> = ({
     }
 
     return () => {
-      // Clean up JSON-LD on unmount if needed
       const tag = document.getElementById(jsonLdId);
       if (tag) tag.remove();
+      restorers.reverse().forEach((restore) => restore());
     };
   }, [pageTitle, pageDescription, pageKeywords, canonicalUrl, post, type, siteUrl]);
 

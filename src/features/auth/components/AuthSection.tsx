@@ -24,7 +24,6 @@ function AuthPageGen({ Inputs, isLogin }: InputFieldsSetType) {
 
   return (
     <div className="min-h-screen w-full flex flex-col justify-between items-center px-4 py-8 bg-ui-base text-ui-text transition-colors duration-200">
-      {/* Top Header Bar */}
       <header className="w-full max-w-md flex items-center justify-between py-2">
         <Link
           to="/"
@@ -37,10 +36,8 @@ function AuthPageGen({ Inputs, isLogin }: InputFieldsSetType) {
         <ThemeToggle />
       </header>
 
-      {/* Main Centered Auth Card */}
       <main className="w-full max-w-md my-auto">
         <div className="p-6 sm:p-8 rounded-2xl bg-ui-surface border border-ui-border transition-colors">
-          {/* Card Header & Brand Logo */}
           <div className="flex flex-col items-center text-center gap-2 mb-6">
             <div className="w-10 h-10 rounded-xl overflow-hidden mb-1 flex items-center justify-center">
               <img
@@ -60,7 +57,6 @@ function AuthPageGen({ Inputs, isLogin }: InputFieldsSetType) {
           </div>
 
           <div className="flex flex-col gap-5">
-            {/* Google OAuth Button */}
             <Button
               type="button"
               variant="outline"
@@ -73,7 +69,6 @@ function AuthPageGen({ Inputs, isLogin }: InputFieldsSetType) {
               {isLogin ? "Log In with Google" : "Sign Up with Google"}
             </Button>
 
-            {/* Divider */}
             <div className="flex items-center gap-3">
               <div className="h-px flex-1 bg-ui-active" />
               <span className="text-xs font-semibold tracking-wider text-ui-text-faded uppercase">
@@ -82,10 +77,8 @@ function AuthPageGen({ Inputs, isLogin }: InputFieldsSetType) {
               <div className="h-px flex-1 bg-ui-active" />
             </div>
 
-            {/* Form Inputs (Login / Signup) */}
             {Inputs}
 
-            {/* Switch Mode Link */}
             <div className="pt-2 text-center text-xs sm:text-sm text-ui-text-secondary">
               {isLogin
                 ? "Don't have an account? "
@@ -101,7 +94,6 @@ function AuthPageGen({ Inputs, isLogin }: InputFieldsSetType) {
         </div>
       </main>
 
-      {/* Minimal Footer */}
       <footer className="w-full max-w-md text-center text-xs text-ui-text-faded py-2">
         © {new Date().getFullYear()} UpFler. Distraction-free habit growth.
       </footer>

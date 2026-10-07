@@ -26,12 +26,10 @@ function normalizeAvatarSrc(src?: string | null): string | null {
   const trimmed = src.trim();
   if (!trimmed) return null;
 
-  // If raw SVG markup: <svg ...
   if (trimmed.startsWith("<svg") || trimmed.startsWith("<?xml")) {
     return `data:image/svg+xml;utf8,${encodeURIComponent(trimmed)}`;
   }
 
-  // If data URI containing unencoded characters (e.g. #, <, >)
   if (trimmed.startsWith("data:image/svg+xml")) {
     const rawData = trimmed.replace(/^data:image\/svg\+xml(?:;utf8)?,/, "");
     if (rawData.includes("<") || rawData.includes(">") || (rawData.includes("#") && !rawData.includes("%23"))) {
@@ -62,10 +60,6 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
   const pixelSize = typeof size === "number" ? size : SIZE_MAP[size] || 40;
   const shapeClass = shape === "squircle" ? "rounded-2xl" : "rounded-full";
 
-  // Resolve the best avatar source:
-  // 1. Explicit normalized src
-  // 2. Explicit config loadout
-  // 3. Deterministic generated avatar based on username / name
   const avatarSrc = useMemo(() => {
     if (src && src.trim()) {
       return normalizeAvatarSrc(src);

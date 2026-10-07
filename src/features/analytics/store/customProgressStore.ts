@@ -150,6 +150,7 @@ interface CustomProgressState {
   loading: boolean;
   error: string | null;
   clearError: () => void;
+  clearProgress: () => void;
   fetchItems: () => Promise<boolean>;
   fetchEntries: (id: string) => Promise<void>;
   addItem: (item: {
@@ -169,7 +170,6 @@ interface CustomProgressState {
   ) => Promise<boolean>;
   deleteItem: (id: string) => Promise<boolean>;
   deleteLog: (itemId: string, logId: string) => Promise<boolean>;
-  clearProgress: () => void;
 }
 
 const POSITIVE_MIN = 0.01;

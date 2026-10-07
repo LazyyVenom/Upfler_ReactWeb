@@ -118,7 +118,7 @@ async function submitSession(
     }
     return res;
   } catch (err) {
-    if (startEpoch !== epoch) return null;
+    if (startEpoch !== epoch || axios.isCancel(err)) return null;
     const drop = isPermanentFailure(err) || isExpired(input);
     store.setState((state) => {
       const rest = state.pending.filter(

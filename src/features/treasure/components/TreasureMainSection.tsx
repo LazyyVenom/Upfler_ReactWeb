@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { useTreasureStore } from "../store/treasureStore";
-import { CHEST_CONFIGS } from "../data/treasureCatalog";
+import {
+  CHEST_CONFIGS,
+  REQUIRED_CARDS_PER_UNLOCK,
+} from "../data/treasureCatalog";
 import type { ChestTierApi } from "../types/treasure";
 import ChestSvg from "./ChestSvg";
 import ChestOpenModal from "./ChestOpenModal";
@@ -19,6 +22,7 @@ export const TreasureMainSection: React.FC = () => {
   const fetchTreasure = useTreasureStore((s) => s.fetchTreasure);
   const error = useTreasureStore((s) => s.error);
   const loading = useTreasureStore((s) => s.loading);
+  const claiming = useTreasureStore((s) => s.claiming);
 
   const [activeTab, setActiveTab] = useState<ActiveTab>("chests");
   const [openingTier, setOpeningTier] = useState<ChestTierApi | null>(null);
@@ -37,7 +41,7 @@ export const TreasureMainSection: React.FC = () => {
             size="sm"
             icon={<FaGift size={13} />}
             onClick={() => void claimDailyChest()}
-            disabled={!canClaimDaily || loading}
+            disabled={!canClaimDaily || loading || claiming}
           >
             Daily Chest
           </Button>
@@ -45,7 +49,17 @@ export const TreasureMainSection: React.FC = () => {
       />
 
       {error && !openingTier && (
-        <p className="text-xs text-ui-danger">{error}</p>
+        <div className="flex items-center gap-3">
+          <p className="text-xs text-ui-danger">{error}</p>
+          <button
+            type="button"
+            onClick={() => void fetchTreasure()}
+            disabled={loading}
+            className="text-xs font-semibold text-ui-text-muted hover:text-ui-text cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
       )}
 
       <SegmentedToggle
@@ -58,10 +72,8 @@ export const TreasureMainSection: React.FC = () => {
         size="sm"
       />
 
-      {/* ================= TAB 1: CHESTS ================= */}
       {activeTab === "chests" && (
         <div className="flex flex-col gap-5">
-          {/* 3 Chests Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {(["WOODEN", "IRON", "GOLD"] as const).map((tier) => {
               const cfg = CHEST_CONFIGS[tier];
@@ -73,7 +85,6 @@ export const TreasureMainSection: React.FC = () => {
                   onClick={() => setOpeningTier(tier)}
                   className="flex flex-col justify-between p-5 rounded-2xl border border-ui-border bg-ui-surface hover:border-ui-border-bold hover:bg-ui-surface-raised transition-all text-left cursor-pointer group select-none shadow-2xs"
                 >
-                  {/* Top Bar: Title & Count Badge */}
                   <div className="flex items-center justify-between gap-2 min-w-0">
                     <h3 className="text-sm font-bold text-ui-text-heading whitespace-nowrap group-hover:text-ui-accent transition-colors">
                       {cfg.name}
@@ -89,7 +100,6 @@ export const TreasureMainSection: React.FC = () => {
                     </span>
                   </div>
 
-                  {/* Center Interactive Chest Display */}
                   <div className="flex items-center justify-center py-8 group-hover:scale-105 transition-transform duration-300">
                     <ChestSvg tier={tier} state="closed" size={128} />
                   </div>
@@ -98,12 +108,11 @@ export const TreasureMainSection: React.FC = () => {
             })}
           </div>
 
-          {/* Quick info note */}
           <div className="p-4 rounded-xl border border-ui-border bg-ui-surface-raised flex items-center justify-between text-xs text-ui-text-muted">
             <span className="flex items-center gap-1.5">
               <FaLightbulb size={12} className="text-ui-accent shrink-0" />
               <span>
-                <strong>Tip:</strong> Collect <strong>4 cards</strong> of any skin or pet to unlock it permanently.
+                <strong>Tip:</strong> Collect <strong>{REQUIRED_CARDS_PER_UNLOCK} cards</strong> of any skin or pet to unlock it permanently.
               </span>
             </span>
             <button
@@ -117,10 +126,8 @@ export const TreasureMainSection: React.FC = () => {
         </div>
       )}
 
-      {/* ================= TAB 2: CARD ALBUM ================= */}
       {activeTab === "album" && <CardAlbumView />}
 
-      {/* Opening Modal */}
       <ChestOpenModal
         tier={openingTier}
         isOpen={!!openingTier}

@@ -1,4 +1,4 @@
-import api, { endpoints, getApiUrl } from "@/core/api/client";
+import api, { endpoints } from "@/core/api/client";
 import type {
   AvatarManifestResponse,
   PixelAvatarConfig,
@@ -26,8 +26,4 @@ export async function saveMyAvatar(
     svg_data: svgData,
   });
   return response.data;
-}
-
-export function getPublicAvatarUrl(username: string, version = 1): string {
-  return `${getApiUrl("/avatars")}/${encodeURIComponent(username)}.svg?v=${version}`;
 }

@@ -12,6 +12,7 @@ import upflerIconLight from "@/assets/icons/upfler-icon-light.svg";
 interface CollectibleCardViewProps {
   card: CollectibleCard;
   currentCount?: number;
+  isUnlocked?: boolean;
   isFlipped?: boolean;
   isInteractive?: boolean;
   onFlip?: () => void;
@@ -24,6 +25,7 @@ interface CollectibleCardViewProps {
 export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
   card,
   currentCount = 0,
+  isUnlocked: isUnlockedProp,
   isFlipped = true,
   isInteractive = false,
   onFlip,
@@ -35,10 +37,9 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
   const theme = useThemeStore((s) => s.theme);
   const logoSrc = theme === "dark" ? upflerIconLight : upflerIconDark;
 
-  const isUnlocked = currentCount >= card.requiredCount;
+  const isUnlocked = isUnlockedProp ?? currentCount >= card.requiredCount;
   const isPet = card.category === "pet";
 
-  // Card dimensions based on size
   const sizeClasses = {
     sm: "w-[185px] h-[265px] text-xs",
     md: "w-[220px] h-[310px] text-sm",
@@ -60,7 +61,6 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
     fluid: 64,
   }[size];
 
-  // Composed avatar config for item cards (strictly transparent background)
   const composedAvatarConfig = {
     ...DEFAULT_AVATAR_CONFIG,
     ...(card.avatarPreviewConfig || {}),
@@ -95,7 +95,6 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
           transform: isFlipped ? "rotateY(0deg)" : "rotateY(180deg)",
         }}
       >
-        {/* ================= BACK OF CARD (Face Down) ================= */}
         <div
           className={`absolute inset-0 backface-hidden rounded-2xl border-2 border-ui-border bg-ui-surface-raised flex items-center justify-center shadow-xl overflow-hidden ${
             !isFlipped ? "" : "pointer-events-none"
@@ -116,7 +115,6 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
           </div>
         </div>
 
-        {/* ================= FRONT OF CARD (Face Up / Revealed) ================= */}
         <div
           className={`absolute inset-0 backface-hidden rounded-2xl border ${
             isUnlocked
@@ -125,7 +123,6 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
           } bg-ui-surface-raised p-2.5 sm:p-3 flex flex-col justify-between shadow-lg overflow-hidden text-ui-text min-w-0`}
           style={{ backfaceVisibility: "hidden" }}
         >
-          {/* Card Header: Category Tag */}
           <div className="flex items-center justify-between gap-1 z-10 w-full min-w-0">
             <div className="flex items-center gap-1.5 text-[9.5px] sm:text-[10px] font-semibold px-2 py-0.5 rounded-md min-w-0 truncate bg-ui-surface border border-ui-border text-ui-text-secondary">
               {isPet ? (
@@ -148,9 +145,7 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
             )}
           </div>
 
-          {/* Card Visual Artwork Window */}
           <div className="relative my-1 flex-1 min-h-[85px] rounded-xl bg-ui-surface-inset border border-ui-border flex items-center justify-center overflow-hidden p-1 shadow-inner group-hover:bg-ui-hover transition-colors w-full">
-            {/* Live SVG Render: Pet or Avatar Item */}
             <div className="relative z-10 transform transition-transform duration-300 group-hover:scale-105">
               {isPet ? (
                 <PixelPetSvg
@@ -168,7 +163,6 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
             </div>
           </div>
 
-          {/* Card Info: Name & Flavor Lore */}
           <div className="flex flex-col gap-0.5 z-10 px-0.5 text-center w-full min-w-0">
             <h4 className="text-xs font-bold leading-snug text-ui-text truncate w-full">
               {card.name}
@@ -178,7 +172,6 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
             </p>
           </div>
 
-          {/* Card Footer: 4-Card Progress Segmented Gauge */}
           {showProgress && (
             <div className="mt-1 pt-1.5 border-t border-ui-border flex flex-col gap-1 z-10 w-full min-w-0">
               <div className="flex items-center justify-between text-[9.5px] sm:text-[10px] w-full min-w-0">
@@ -200,18 +193,17 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
                       : "text-ui-accent font-semibold"
                   }`}
                 >
-                  {currentCount}/4
+                  {currentCount}/{card.requiredCount}
                 </span>
               </div>
 
-              {/* 4-Step Segmented Bar */}
-              <div className="grid grid-cols-4 gap-1 w-full h-1.5">
-                {[0, 1, 2, 3].map((step) => {
+              <div className="flex gap-1 w-full h-1.5">
+                {Array.from({ length: card.requiredCount }, (_, step) => {
                   const isFilled = currentCount > step;
                   return (
                     <div
                       key={step}
-                      className={`rounded-full transition-all duration-300 ${
+                      className={`flex-1 rounded-full transition-all duration-300 ${
                         isFilled
                           ? isUnlocked
                             ? "bg-ui-success"

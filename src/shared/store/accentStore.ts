@@ -11,12 +11,10 @@ const STORAGE_KEY = "accent";
 
 interface AccentState {
   accent: AccentId;
-  /** User picked it here — persist locally and push to their account. */
   setAccent: (accent: AccentId) => Promise<void>;
-  /** Server told us what it is — apply without echoing it back. */
   hydrateAccent: (accent: string | null | undefined) => void;
-  /** Re-apply accent whenever the theme toggles between light and dark */
   reapplyAccent: (themeMode?: "light" | "dark") => void;
+  resetAccent: () => void;
 }
 
 function readStoredAccent(): AccentId {
@@ -28,11 +26,20 @@ function readStoredAccent(): AccentId {
   }
 }
 
+function writeStoredAccent(accent: AccentId | null) {
+  try {
+    if (accent) localStorage.setItem(STORAGE_KEY, accent);
+    else localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    return;
+  }
+}
+
 function getCurrentTheme(): "light" | "dark" {
   return document.documentElement.classList.contains("dark") ? "dark" : "light";
 }
 
-export function applyAccent(accent: AccentId, themeMode?: "light" | "dark") {
+function applyAccent(accent: AccentId, themeMode?: "light" | "dark") {
   const mode = themeMode ?? getCurrentTheme();
   const { value, contrast } = ACCENTS[accent][mode];
   const root = document.documentElement;
@@ -42,7 +49,6 @@ export function applyAccent(accent: AccentId, themeMode?: "light" | "dark") {
 
 const initialAccent = readStoredAccent();
 
-/** Called once from main.tsx, before render, so the accent paints without a flash. */
 export function initAccent() {
   applyAccent(initialAccent);
 }
@@ -54,16 +60,11 @@ export const useAccentStore = create<AccentState>((set, get) => ({
     if (accent === get().accent) return;
     applyAccent(accent);
     set({ accent });
-    try {
-      localStorage.setItem(STORAGE_KEY, accent);
-    } catch {
-      // private mode — the accent still applies for this session
-    }
+    writeStoredAccent(accent);
     try {
       await api.patch(endpoints.me, { accent_color: accent });
     } catch {
-      // the choice is already applied and stored locally; a failed sync
-      // must not revert what the user just picked
+      return;
     }
   },
 
@@ -71,14 +72,16 @@ export const useAccentStore = create<AccentState>((set, get) => ({
     if (!isAccentId(accent) || accent === get().accent) return;
     applyAccent(accent);
     set({ accent });
-    try {
-      localStorage.setItem(STORAGE_KEY, accent);
-    } catch {
-      // ignore
-    }
+    writeStoredAccent(accent);
   },
 
   reapplyAccent: (themeMode) => {
     applyAccent(get().accent, themeMode);
+  },
+
+  resetAccent: () => {
+    applyAccent(DEFAULT_ACCENT);
+    set({ accent: DEFAULT_ACCENT });
+    writeStoredAccent(null);
   },
 }));

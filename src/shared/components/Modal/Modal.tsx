@@ -65,7 +65,7 @@ function Modal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ui-scrim p-4 sm:p-6 overflow-y-auto"
       onClick={handleOverlayClick}
     >
       <div

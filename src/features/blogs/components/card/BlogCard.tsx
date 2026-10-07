@@ -15,7 +15,6 @@ export const BlogCard: React.FC<BlogCardProps> = ({ post }) => {
       className="group flex flex-col justify-between rounded-2xl border border-ui-border bg-ui-surface p-5 sm:p-6 transition-all duration-200 hover:border-ui-border-bold hover:bg-ui-surface-raised relative text-left"
     >
       <div className="flex-1 flex flex-col">
-        {/* Category & Read Time */}
         <div className="flex items-center justify-between gap-2 mb-3">
           <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-ui-surface-overlay text-ui-text border border-ui-border-subtle">
             {post.category}
@@ -26,17 +25,14 @@ export const BlogCard: React.FC<BlogCardProps> = ({ post }) => {
           </div>
         </div>
 
-        {/* Title */}
         <h3 className="text-lg sm:text-xl font-bold tracking-tight text-ui-text group-hover:text-ui-text-secondary transition-colors line-clamp-2 mb-2">
           {post.title}
         </h3>
 
-        {/* Excerpt */}
         <p className="text-xs sm:text-sm text-ui-text-secondary line-clamp-3 leading-relaxed mb-5 flex-1">
           {post.excerpt}
         </p>
 
-        {/* Tags */}
         <div className="flex flex-wrap gap-1.5 mb-5">
           {post.tags.slice(0, 3).map((tag) => (
             <span
@@ -49,7 +45,6 @@ export const BlogCard: React.FC<BlogCardProps> = ({ post }) => {
         </div>
       </div>
 
-      {/* Footer / Author & Date */}
       <div className="pt-4 border-t border-ui-border-subtle flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <UserAvatar

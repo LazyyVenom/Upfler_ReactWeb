@@ -1,26 +1,18 @@
 import { create } from "zustand";
 import type {
   ChestTierApi,
-  ChestOpeningResponse,
   ChestOpeningResult,
   DrawnCard,
-  CardProgressInfo,
   TreasureStats,
 } from "../types/treasure";
+import { MASTER_CARD_CATALOG } from "../data/treasureCatalog";
 import {
-  MASTER_CARD_CATALOG,
-  ALL_COLLECTIBLE_CARDS,
-  REQUIRED_CARDS_PER_UNLOCK,
-} from "../data/treasureCatalog";
-import {
-  getTreasureHistory,
   getTreasureMe,
   postDailyClaim,
   postOpenChest,
 } from "../services/treasureApi";
 import { getApiError } from "@/core/api/errors";
 import { subscribeRewards } from "@/features/gamification/store/rewardStore";
-import type { PetSpeciesId } from "@/features/pets/types/pet";
 
 interface TreasureState {
   chestCounts: Record<string, number>;
@@ -28,73 +20,45 @@ interface TreasureState {
   unlockedCardIds: string[];
   stats: TreasureStats;
   canClaimDaily: boolean;
-  history: ChestOpeningResponse[];
+  claiming: boolean;
   loading: boolean;
   loaded: boolean;
   error: string | null;
 
   clearTreasure: () => void;
   fetchTreasure: () => Promise<void>;
-  fetchHistory: () => Promise<void>;
   openChest: (tier: ChestTierApi) => Promise<ChestOpeningResult | null>;
   claimDailyChest: () => Promise<ChestTierApi | null>;
-
-  isItemUnlocked: (cardId: string) => boolean;
-  isAvatarItemUnlocked: (slot: string, value: string) => boolean;
-  isPetSpeciesUnlocked: (speciesId: PetSpeciesId) => boolean;
-  getCardProgress: (cardId: string) => CardProgressInfo;
-  getAllCardsProgress: () => CardProgressInfo[];
-  getTotalUnlockedCount: () => number;
 }
 
-function progressFor(
-  cardId: string,
-  counts: Record<string, number>,
-  unlocked: string[],
-): CardProgressInfo {
-  const card = MASTER_CARD_CATALOG[cardId];
-  const currentCount = counts[cardId] || 0;
-  const requiredCount = card?.requiredCount || REQUIRED_CARDS_PER_UNLOCK;
-  return {
-    card,
-    currentCount,
-    requiredCount,
-    isUnlocked: unlocked.includes(cardId),
-    progressPercentage: Math.min(
-      100,
-      Math.round((currentCount / requiredCount) * 100),
-    ),
-  };
-}
-
-export const useTreasureStore = create<TreasureState>((set, get) => ({
+const initialState = {
   chestCounts: {},
   cardCounts: {},
   unlockedCardIds: [],
   stats: { totalChestsOpened: 0, totalCardsCollected: 0 },
   canClaimDaily: false,
-  history: [],
+  claiming: false,
   loading: false,
   loaded: false,
   error: null,
+};
 
-  clearTreasure: () =>
-    set({
-      chestCounts: {},
-      cardCounts: {},
-      unlockedCardIds: [],
-      stats: { totalChestsOpened: 0, totalCardsCollected: 0 },
-      canClaimDaily: false,
-      history: [],
-      loading: false,
-      loaded: false,
-      error: null,
-    }),
+let fetchSeq = 0;
+
+export const useTreasureStore = create<TreasureState>((set, get) => ({
+  ...initialState,
+
+  clearTreasure: () => {
+    fetchSeq += 1;
+    set(initialState);
+  },
 
   fetchTreasure: async () => {
+    const seq = ++fetchSeq;
     set({ loading: true });
     try {
       const data = await getTreasureMe();
+      if (seq !== fetchSeq) return;
       set({
         chestCounts: data.chest_counts,
         cardCounts: data.card_counts,
@@ -109,44 +73,35 @@ export const useTreasureStore = create<TreasureState>((set, get) => ({
         error: null,
       });
     } catch (err) {
+      if (seq !== fetchSeq) return;
       set({
         loading: false,
+        loaded: true,
         error: getApiError(err, "Could not load treasure"),
       });
     }
   },
 
-  fetchHistory: async () => {
-    try {
-      const history = await getTreasureHistory(20);
-      set({ history });
-    } catch (err) {
-      set({ error: getApiError(err, "Could not load history") });
-    }
-  },
-
   openChest: async (tier) => {
-    let opening: ChestOpeningResponse;
     set({ error: null });
+    let opening;
     try {
       opening = await postOpenChest(tier);
     } catch (err) {
       set({ error: getApiError(err, "Could not open chest") });
       return null;
     }
-    await get().fetchTreasure();
-    const counts = get().cardCounts;
+    void get().fetchTreasure();
 
     const allDrawn: DrawnCard[] = [];
     for (const drop of opening.drops) {
       const card = MASTER_CARD_CATALOG[drop.card_id];
       if (!card) continue;
-      const newCount = counts[drop.card_id] || 0;
       allDrawn.push({
         card,
         isNewUnlock: drop.is_new_unlock,
-        previousCount: Math.max(0, newCount - drop.count),
-        newCount,
+        previousCount: Math.max(0, drop.count - 1),
+        newCount: drop.count,
       });
     }
 
@@ -162,37 +117,19 @@ export const useTreasureStore = create<TreasureState>((set, get) => ({
   },
 
   claimDailyChest: async () => {
+    if (get().claiming) return null;
+    set({ claiming: true });
     try {
       const res = await postDailyClaim();
-      set({ error: null });
-      await get().fetchTreasure();
+      set({ error: null, canClaimDaily: false });
       return res.tier;
     } catch (err) {
       set({ error: getApiError(err, "Could not claim daily chest") });
       return null;
+    } finally {
+      set({ claiming: false });
+      void get().fetchTreasure();
     }
-  },
-
-  isItemUnlocked: (cardId) => get().unlockedCardIds.includes(cardId),
-
-  isAvatarItemUnlocked: (slot, value) =>
-    get().isItemUnlocked(`${slot}:${value}`),
-
-  isPetSpeciesUnlocked: (speciesId) => get().isItemUnlocked(`pet_${speciesId}`),
-
-  getCardProgress: (cardId) =>
-    progressFor(cardId, get().cardCounts, get().unlockedCardIds),
-
-  getAllCardsProgress: () => {
-    const { cardCounts, unlockedCardIds } = get();
-    return ALL_COLLECTIBLE_CARDS.map((c) =>
-      progressFor(c.id, cardCounts, unlockedCardIds),
-    );
-  },
-
-  getTotalUnlockedCount: () => {
-    const ids = get().unlockedCardIds;
-    return ALL_COLLECTIBLE_CARDS.filter((c) => ids.includes(c.id)).length;
   },
 }));
 

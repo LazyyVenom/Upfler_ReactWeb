@@ -28,7 +28,6 @@ function applyTheme(theme: Theme) {
     document.documentElement.classList.remove("dark");
   }
 
-  // Dynamically update favicon based on theme
   const faviconSvg = document.getElementById(
     "favicon-svg",
   ) as HTMLLinkElement | null;
@@ -37,19 +36,19 @@ function applyTheme(theme: Theme) {
       theme === "dark" ? "/upfler-icon-light.svg" : "/upfler-icon.svg";
   }
 
-  // Dynamically update theme-color meta for browser chrome and overscroll areas
   const themeMeta = document.getElementById(
     "theme-color-meta",
   ) as HTMLMetaElement | null;
-  if (themeMeta) {
-    themeMeta.content = theme === "dark" ? "#09090b" : "#f4f4f5";
+  const base = getComputedStyle(document.documentElement)
+    .getPropertyValue("--ui-base")
+    .trim();
+  if (themeMeta && base) {
+    themeMeta.content = base;
   }
 }
 
 const initialTheme = getInitialTheme();
 
-/** Called once from main.tsx, before render, so the favicon and browser chrome
- *  match the stored theme regardless of which route loads first. */
 export function initTheme() {
   applyTheme(initialTheme);
 }

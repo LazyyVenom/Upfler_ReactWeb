@@ -137,10 +137,10 @@ interface MultiHabitAnalyticsState {
   loading: boolean;
   error: string | null;
   fetchOverview: () => Promise<void>;
+  clearOverview: () => void;
   computeAnalyticsData: (
     overview: HabitOverviewResponse | null,
   ) => MultiHabitAnalyticsData;
-  clearOverview: () => void;
 }
 
 const EMPTY_DATA: MultiHabitAnalyticsData = {

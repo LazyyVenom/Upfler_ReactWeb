@@ -7,8 +7,7 @@ import UserPageMainSection from "@/features/profile/components/ProfileMainSectio
 import UserPageRightSection from "@/features/profile/components/ProfileRightSection";
 import { followUser, unfollowUser } from "@/features/social/services/socialApi";
 
-function UserPage() {
-  const { username } = useParams<{ username: string }>();
+function UserProfile({ username }: { username: string }) {
   const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
   const [youFollow, setYouFollow] = useState(false);
   const [followsYou, setFollowsYou] = useState(false);
@@ -16,7 +15,6 @@ function UserPage() {
 
   useEffect(() => {
     let isCancelled = false;
-    if (!username) return;
 
     fetchUserInfo(username)
       .then((data) => {
@@ -40,7 +38,6 @@ function UserPage() {
   }, [username]);
 
   const handleFollow = useCallback(async () => {
-    if (!username) return;
     setYouFollow(true);
     setUserInfo((prev) =>
       prev ? { ...prev, followers: prev.followers + 1 } : prev,
@@ -56,7 +53,6 @@ function UserPage() {
   }, [username]);
 
   const handleUnfollow = useCallback(async () => {
-    if (!username) return;
     setYouFollow(false);
     setUserInfo((prev) =>
       prev ? { ...prev, followers: Math.max(0, prev.followers - 1) } : prev,
@@ -113,6 +109,11 @@ function UserPage() {
       />
     </>
   );
+}
+
+function UserPage() {
+  const { username = "" } = useParams<{ username: string }>();
+  return <UserProfile key={username} username={username} />;
 }
 
 export default UserPage;

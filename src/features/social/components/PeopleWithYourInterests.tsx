@@ -5,67 +5,62 @@ import { CardItem } from "@/shared/components";
 import api, { endpoints } from "@/core/api/client";
 import { followUser, unfollowUser } from "../services/socialApi";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
+import { useSocialFeedStore } from "../store/socialFeedStore";
 import { UserAvatar } from "@/features/avatar";
 import { FollowButton } from "@/shared/components/Button";
 import { FaUserCheck } from "react-icons/fa";
 
 interface SuggestedUser {
-  id?: string;
   username: string;
   name: string;
-  bio?: string | null;
   avatar_url?: string | null;
-  isFollowing?: boolean;
+  isFollowing: boolean;
+}
+
+interface SuggestedUserResponse {
+  username: string;
+  name?: string | null;
+  avatar_url?: string | null;
 }
 
 const PeopleWithYourInterestsChild: React.FC = () => {
   const [users, setUsers] = useState<SuggestedUser[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const myUsername = useUserDataStore((s) => s.username);
 
   useEffect(() => {
     let isMounted = true;
-    const fetchUsers = async () => {
-      try {
-        setLoading(true);
-        const res = await api.get(endpoints.suggested_users);
-        if (res.data?.items && Array.isArray(res.data.items)) {
-          const apiUsers: SuggestedUser[] = res.data.items
-            .filter(
-              (u: { username: string }) =>
-                u.username.toLowerCase() !== myUsername?.toLowerCase(),
-            )
-            .slice(0, 5)
-            .map((u: { id?: string; username: string; name?: string; avatar_url?: string; bio?: string }) => ({
-              id: u.id,
-              username: u.username,
-              name: u.name || `@${u.username}`,
-              avatar_url: u.avatar_url,
-              bio: u.bio,
-              isFollowing: false,
-            }));
-
-          if (isMounted) {
-            setUsers(apiUsers);
-          }
-        }
-      } catch {
-        if (isMounted) {
-          setUsers([]);
-        }
-      } finally {
+    api
+      .get<{ items?: SuggestedUserResponse[] }>(endpoints.suggested_users)
+      .then((res) => {
+        if (!isMounted) return;
+        const items = Array.isArray(res.data?.items) ? res.data.items : [];
+        setUsers(
+          items.map((u) => ({
+            username: u.username,
+            name: u.name || `@${u.username}`,
+            avatar_url: u.avatar_url,
+            isFollowing: false,
+          })),
+        );
+      })
+      .catch(() => {
+        if (isMounted) setFailed(true);
+      })
+      .finally(() => {
         if (isMounted) setLoading(false);
-      }
-    };
-
-    fetchUsers();
+      });
     return () => {
       isMounted = false;
     };
-  }, [myUsername]);
+  }, []);
+
+  const visibleUsers = users
+    .filter((u) => u.username.toLowerCase() !== myUsername?.toLowerCase())
+    .slice(0, 5);
 
   const handleToggleFollow = async (username: string, currentlyFollowing: boolean) => {
-    // Optimistic update
     setUsers((prev) =>
       prev.map((u) =>
         u.username === username ? { ...u, isFollowing: !currentlyFollowing } : u,
@@ -78,8 +73,9 @@ const PeopleWithYourInterestsChild: React.FC = () => {
       } else {
         await followUser(username);
       }
+      const feed = useSocialFeedStore.getState();
+      if (feed.filter === "following") void feed.fetchFeed();
     } catch {
-      // Revert on error
       setUsers((prev) =>
         prev.map((u) =>
           u.username === username ? { ...u, isFollowing: currentlyFollowing } : u,
@@ -90,10 +86,13 @@ const PeopleWithYourInterestsChild: React.FC = () => {
 
   return (
     <ul className="text-ui-text-secondary w-full flex flex-col gap-1.5">
-      {loading && users.length === 0 && (
+      {loading && (
         <li className="text-xs text-ui-text-faded py-3 text-center">Finding members...</li>
       )}
-      {!loading && users.length === 0 && (
+      {!loading && failed && (
+        <li className="text-xs text-ui-text-faded py-3 text-center">Could not load members</li>
+      )}
+      {!loading && !failed && visibleUsers.length === 0 && (
         <li className="flex flex-col items-center justify-center p-4 text-center gap-2 rounded-xl border border-dashed border-ui-border/70 bg-ui-surface/40">
           <div className="w-8 h-8 rounded-lg bg-ui-accent/10 border border-ui-accent/20 flex items-center justify-center text-ui-accent shadow-2xs">
             <FaUserCheck size={13} />
@@ -108,7 +107,7 @@ const PeopleWithYourInterestsChild: React.FC = () => {
           </div>
         </li>
       )}
-      {users.map((person) => (
+      {visibleUsers.map((person) => (
         <CardItem
           key={person.username}
           as="li"

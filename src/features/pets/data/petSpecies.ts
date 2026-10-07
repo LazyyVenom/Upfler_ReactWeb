@@ -10,25 +10,16 @@ import type {
 export const STAGE_1_MAX_LEVEL = 9;
 export const STAGE_2_MAX_LEVEL = 24;
 
-/**
- * Deduce a pet's visual physical stage directly from its level
- */
 export function getStageFromLevel(level: number): PetStage {
   if (level < 10) return "baby";
   if (level < 25) return "companion";
   return "awakened";
 }
 
-/**
- * Required XP to advance from current level to next level
- */
 export function getRequiredXpForLevel(level: number): number {
   return 100 + (level - 1) * 60;
 }
 
-/**
- * Master catalog of 5 Neo-Retro Pixel Pet Species
- */
 export const PET_SPECIES_CATALOG: Record<PetSpeciesId, PetSpeciesConfig> = {
   fox: {
     id: "fox",
@@ -38,19 +29,13 @@ export const PET_SPECIES_CATALOG: Record<PetSpeciesId, PetSpeciesConfig> = {
     perk: "+15% Active Task XP & momentum boosts",
     starterAvailable: true,
     palette: {
-      primary: "#f97316",    // Vibrant orange
-      secondary: "#ea580c",  // Deep rust
-      accent: "#fdba74",     // Peach highlight
-      dark: "#0c0805",       // Crisp pixel outline
-      light: "#ffffff",      // White muzzle/tail tip
-      eye: "#38bdf8",        // Bright celestial blue eyes
-      aura: "#38bdf8",       // Spirit cyan flames
-    },
-    dialogue: {
-      sleepy: ["Resting quietly", "Recharging energy"],
-      hungry: ["Needs feeding", "Awaiting a treat"],
-      content: ["Focused and ready", "Keeping momentum"],
-      ecstatic: ["Energized and thriving", "Peak focus"],
+      primary: "#f97316",
+      secondary: "#ea580c",
+      accent: "#fdba74",
+      dark: "#0c0805",
+      light: "#ffffff",
+      eye: "#38bdf8",
+      aura: "#38bdf8",
     },
   },
   kitty: {
@@ -61,19 +46,13 @@ export const PET_SPECIES_CATALOG: Record<PetSpeciesId, PetSpeciesConfig> = {
     perk: "+20% Habit Streak defense & bonus treats",
     starterAvailable: true,
     palette: {
-      primary: "#8b5cf6",    // Neon purple
-      secondary: "#6d28d9",  // Deep violet
-      accent: "#c4b5fd",     // Lavender highlight
-      dark: "#09090b",       // Dark pixel outline
-      light: "#f5f3ff",      // White paws
-      eye: "#22c55e",        // Emerald laser eyes
-      aura: "#a855f7",       // Holographic pulse
-    },
-    dialogue: {
-      sleepy: ["Power save mode", "Recharging battery"],
-      hungry: ["Power low", "Needs recharge treat"],
-      content: ["Streak locked in", "Routines aligned"],
-      ecstatic: ["Maximum efficiency", "Peak streak power"],
+      primary: "#8b5cf6",
+      secondary: "#6d28d9",
+      accent: "#c4b5fd",
+      dark: "#09090b",
+      light: "#f5f3ff",
+      eye: "#22c55e",
+      aura: "#a855f7",
     },
   },
   shiba: {
@@ -84,19 +63,13 @@ export const PET_SPECIES_CATALOG: Record<PetSpeciesId, PetSpeciesConfig> = {
     perk: "+10% Bond gains & daily check-in gifts",
     starterAvailable: true,
     palette: {
-      primary: "#eab308",    // Golden tan
-      secondary: "#ca8a04",  // Amber shadow
-      accent: "#fef08a",     // Cream highlight
-      dark: "#0c0805",       // Outline
-      light: "#ffffff",      // White chest & brows
-      eye: "#713f12",        // Warm brown eyes
-      aura: "#fbbf24",       // Golden heroic glow
-    },
-    dialogue: {
-      sleepy: ["Resting by your side", "Quiet nap time"],
-      hungry: ["Ready for snack time", "Looking for kibble"],
-      content: ["Loyal and alert", "Ready for today"],
-      ecstatic: ["High spirits", "Celebrating your progress"],
+      primary: "#eab308",
+      secondary: "#ca8a04",
+      accent: "#fef08a",
+      dark: "#0c0805",
+      light: "#ffffff",
+      eye: "#713f12",
+      aura: "#fbbf24",
     },
   },
   owl: {
@@ -107,19 +80,13 @@ export const PET_SPECIES_CATALOG: Record<PetSpeciesId, PetSpeciesConfig> = {
     perk: "+25% Learnings XP & night focus bonus",
     starterAvailable: false,
     palette: {
-      primary: "#0284c7",    // Deep astral blue
-      secondary: "#0369a1",  // Cosmic navy
-      accent: "#7dd3fc",     // Starlight cyan
-      dark: "#030712",       // Dark night outline
-      light: "#f0f9ff",      // Starlight feathers
-      eye: "#fbbf24",        // Golden glowing eyes
-      aura: "#67e8f9",       // Orbiting stardust
-    },
-    dialogue: {
-      sleepy: ["Observing the night", "Resting the mind"],
-      hungry: ["Seeking sustenance", "Awaiting a treat"],
-      content: ["Knowledge deepening", "Sharp contemplation"],
-      ecstatic: ["Mastery in motion", "Wisdom flourishing"],
+      primary: "#0284c7",
+      secondary: "#0369a1",
+      accent: "#7dd3fc",
+      dark: "#030712",
+      light: "#f0f9ff",
+      eye: "#fbbf24",
+      aura: "#67e8f9",
     },
   },
   dragon: {
@@ -130,30 +97,18 @@ export const PET_SPECIES_CATALOG: Record<PetSpeciesId, PetSpeciesConfig> = {
     perk: "+30% All XP & 7 Dragon Balls celestial aura",
     starterAvailable: false,
     palette: {
-      primary: "#16a34a",    // Vibrant Shenron Green
-      secondary: "#15803d",  // Deep Jade Shadow
-      accent: "#4ade80",     // Lime Green Highlight
-      dark: "#052e16",       // Dark Emerald Outline
-      light: "#fef08a",      // Cream/Yellow Underbelly Scales
-      eye: "#ef4444",        // Iconic DBZ Ruby Red Dragon Eyes
-      aura: "#fbbf24",       // Golden Dragon Ball Star Aura
-    },
-    dialogue: {
-      sleepy: ["Coiled in quiet slumber", "Resting energy"],
-      hungry: ["Needs vitality treat", "Flame recharging"],
-      content: ["Channeling discipline", "Steady momentum"],
-      ecstatic: ["Full dragon vitality", "Majestic energy"],
+      primary: "#16a34a",
+      secondary: "#15803d",
+      accent: "#4ade80",
+      dark: "#052e16",
+      light: "#fef08a",
+      eye: "#ef4444",
+      aura: "#fbbf24",
     },
   },
 };
 
-/**
- * Deterministically compute mood and speech status based on pet state & visit recency
- */
 export function calculatePetMood(pet: UserPet): PetMoodStatus {
-  const config = PET_SPECIES_CATALOG[pet.speciesId] || PET_SPECIES_CATALOG.fox;
-
-  // 1. Check visit recency (> 18h since last interaction or creation = sleepy)
   const lastActive = pet.lastInteractedAt || pet.unlockedAt;
   const hoursSinceActive = (Date.now() - new Date(lastActive).getTime()) / (1000 * 60 * 60);
 
@@ -168,11 +123,6 @@ export function calculatePetMood(pet: UserPet): PetMoodStatus {
   } else {
     mood = "content";
   }
-
-  const quotes = config.dialogue[mood] || config.dialogue.content;
-  // Use day of year to pick consistent quote per day
-  const dayOfYear = Math.floor(Date.now() / (1000 * 60 * 60 * 24));
-  const quote = quotes[dayOfYear % quotes.length];
 
   const moodMeta: Record<PetMood, { label: string; badgeClass: string }> = {
     sleepy: {
@@ -196,7 +146,6 @@ export function calculatePetMood(pet: UserPet): PetMoodStatus {
   return {
     mood,
     label: moodMeta[mood].label,
-    quote,
     badgeClass: moodMeta[mood].badgeClass,
   };
 }
