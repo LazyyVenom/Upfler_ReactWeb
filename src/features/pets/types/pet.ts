@@ -1,4 +1,4 @@
-export type PetSpeciesId = "fox" | "kitty" | "shiba" | "owl" | "dragon";
+export type PetSpeciesId = string;
 
 export type PetStage = "baby" | "companion" | "awakened";
 
@@ -22,11 +22,6 @@ export interface UserPet {
 
 export interface PetSpeciesConfig {
   id: PetSpeciesId;
-  name: string;
-  title: string;
-  description: string;
-  perk: string;
-  starterAvailable: boolean;
   palette: {
     primary: string;
     secondary: string;
