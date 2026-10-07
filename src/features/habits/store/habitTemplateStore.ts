@@ -9,7 +9,6 @@ export type HabitType = "POSITIVE" | "NEGATIVE" | "NEUTRAL";
 interface CreateTemplatePayload {
   category_id: string;
   name: string;
-  icon_id?: string | null;
   habit_type: HabitType;
   unit_id: string;
 }

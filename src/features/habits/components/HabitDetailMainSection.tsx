@@ -4,11 +4,10 @@ import { useUserHabitDataStore } from "../store/userHabitProgressStore";
 import { Button } from "@/shared/components/Button";
 import Modal from "@/shared/components/Modal/Modal";
 import { PublishingType } from "@/shared/types/publishing_types";
-import type { TargetTypeApi } from "@/core/api/types";
-import { getApiError } from "@/core/api/errors";
 import { StreakBadge, Badge } from "@/shared/components/Badge";
 import { ProgressCapsule } from "@/shared/components/Progress";
-import { SegmentedToggle } from "@/shared/components/Tabs";
+import HabitTargetForm, { type HabitTargetValues } from "./HabitTargetForm";
+import HabitLogList from "./HabitLogList";
 import {
   FaLeaf,
   FaCheck,
@@ -21,6 +20,8 @@ import {
   FaArrowRight,
   FaTrash,
   FaChartBar,
+  FaEdit,
+  FaHistory,
 } from "react-icons/fa";
 import { fetchHabitStats } from "@/features/analytics/services/analyticsApi";
 import type { HabitStatsResponse } from "@/features/analytics/types/analytics";
@@ -30,29 +31,20 @@ import { formatAmount } from "@/shared/utils/number";
 interface HabitDetailMainSectionProps {
   template: HabitTemplateDetails;
   canAdopt: boolean;
-  onAdopt: (
-    targetValue: number,
-    targetType: TargetTypeApi,
-    publishingType: PublishingType,
-  ) => Promise<void>;
 }
 
 export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
   template,
   canAdopt,
-  onAdopt,
 }) => {
   const userHabits = useUserHabitDataStore((s) => s.user_habits);
   const removeHabitFromStore = useUserHabitDataStore((s) => s.removeHabit);
+  const saveHabit = useUserHabitDataStore((s) => s.saveHabit);
   const activeUserHabit = userHabits.find((h) => h.template_id === template.id);
   const unitSuffix = template.unit_abbreviation ? ` (${template.unit_abbreviation})` : "";
 
-  const [targetValue, setTargetValue] = useState<string>("30");
-  const [targetType, setTargetType] = useState<TargetTypeApi>("DAILY");
-  const [publishingType, setPublishingType] = useState<PublishingType>(PublishingType.PUBLIC);
-  const [isAdopting, setIsAdopting] = useState(false);
   const [adoptSuccess, setAdoptSuccess] = useState(false);
-  const [adoptError, setAdoptError] = useState<string | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
 
   const [showRemoveModal, setShowRemoveModal] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
@@ -75,20 +67,22 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
     };
   }, [activeUserHabit, template.id]);
 
-  const handleAdoptSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const value = Number(targetValue);
-    if (!(value > 0) || isAdopting) return;
-    try {
-      setIsAdopting(true);
-      setAdoptError(null);
-      await onAdopt(value, targetType, publishingType);
-      setAdoptSuccess(true);
-    } catch (err) {
-      setAdoptError(getApiError(err, "Failed to add habit"));
-    } finally {
-      setIsAdopting(false);
-    }
+  const submitTarget = (values: HabitTargetValues) =>
+    saveHabit({
+      template_id: template.id,
+      target_value: values.targetValue,
+      target_type: values.targetType,
+      publishing_type: values.publishingType,
+    });
+
+  const handleAdopt = async (values: HabitTargetValues) => {
+    await submitTarget(values);
+    setAdoptSuccess(true);
+  };
+
+  const handleEdit = async (values: HabitTargetValues) => {
+    await submitTarget(values);
+    setIsEditing(false);
   };
 
   const handleRemoveHabit = async () => {
@@ -201,6 +195,16 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
               </Badge>
               <Button
                 type="button"
+                variant="outline"
+                size="xs"
+                leftIcon={<FaEdit size={11} />}
+                onClick={() => setIsEditing((v) => !v)}
+                isActive={isEditing}
+              >
+                Edit
+              </Button>
+              <Button
+                type="button"
                 variant="danger"
                 size="xs"
                 leftIcon={<FaTrash size={11} />}
@@ -251,6 +255,40 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
         </div>
       )}
 
+      {activeUserHabit && isEditing && (
+        <div className="flex flex-col gap-4 p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
+          <h2 className="text-base font-semibold text-ui-text-heading flex items-center gap-2">
+            <FaEdit className="text-ui-accent text-sm" />
+            <span>Edit Habit</span>
+          </h2>
+          <HabitTargetForm
+            initial={{
+              targetValue: activeUserHabit.target_value,
+              targetType: activeUserHabit.target_type,
+              publishingType: activeUserHabit.publishing_type ?? PublishingType.PRIVATE,
+            }}
+            unitSuffix={unitSuffix}
+            submitLabel="Save"
+            onSubmit={handleEdit}
+            onCancel={() => setIsEditing(false)}
+          />
+        </div>
+      )}
+
+      {activeUserHabit && (
+        <div className="flex flex-col gap-3 p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
+          <h2 className="text-base font-semibold text-ui-text-heading flex items-center gap-2">
+            <FaHistory className="text-ui-accent text-base" />
+            <span>Recent Logs</span>
+          </h2>
+          <HabitLogList
+            templateId={template.id}
+            unitAbbreviation={template.unit_abbreviation}
+            days={30}
+          />
+        </div>
+      )}
+
       {activeUserHabit && habitStats && (
         <div className="flex flex-col gap-3 p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
           <div className="flex items-center justify-between">
@@ -284,71 +322,12 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
               <span>Habit successfully added to your active routine!</span>
             </div>
           ) : (
-            <form onSubmit={handleAdoptSubmit} className="flex flex-col gap-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-sm font-semibold text-ui-text-heading">
-                    Target Goal{unitSuffix}
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    min="0"
-                    step="any"
-                    value={targetValue}
-                    onChange={(e) => setTargetValue(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-sm font-semibold text-ui-text-heading">
-                    Cadence / Frequency
-                  </label>
-                  <select
-                    value={targetType}
-                    onChange={(e) => setTargetType(e.target.value as TargetTypeApi)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
-                  >
-                    <option value="DAILY">Daily Routine</option>
-                    <option value="WEEKLY">Weekly Target</option>
-                    <option value="MONTHLY">Monthly Goal</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-semibold text-ui-text-heading">
-                  Privacy & Visibility
-                </label>
-                <SegmentedToggle
-                  options={[
-                    { key: PublishingType.PUBLIC, label: "Public" },
-                    { key: PublishingType.FRIENDS, label: "Friends Only" },
-                    { key: PublishingType.PRIVATE, label: "Private" },
-                  ]}
-                  activeKey={publishingType}
-                  onChange={setPublishingType}
-                  size="sm"
-                />
-              </div>
-
-              {adoptError && (
-                <p className="text-xs text-ui-danger">{adoptError}</p>
-              )}
-
-              <div className="pt-2">
-                <Button
-                  type="submit"
-                  disabled={!(Number(targetValue) > 0)}
-                  fullWidth
-                  isLoading={isAdopting}
-                  rightIcon={<FaArrowRight size={12} />}
-                >
-                  Add to My Habits
-                </Button>
-              </div>
-            </form>
+            <HabitTargetForm
+              unitSuffix={unitSuffix}
+              submitLabel="Add to My Habits"
+              submitIcon={<FaArrowRight size={12} />}
+              onSubmit={handleAdopt}
+            />
           )}
         </div>
       )}

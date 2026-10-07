@@ -2,6 +2,8 @@ import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import { useTemplateDataStore } from "@/features/habits/store/habitTemplateStore";
 import React from "react";
 import SearchInput from "@/shared/components/Input/SearchInput";
+import Dropdown, { type DropdownOption } from "@/shared/components/Dropdown/Dropdown";
+import { fetchCategories } from "@/features/profile/services/categoriesApi";
 import { Link } from "react-router-dom";
 import { FaLeaf, FaPlus, FaCompass } from "react-icons/fa";
 
@@ -91,16 +93,36 @@ function YourHabitTemplates() {
 
 function HabitTemplatesYouTaken() {
   const [search, setSearch] = React.useState("");
+  const [categoryId, setCategoryId] = React.useState("");
+  const [categoryOptions, setCategoryOptions] = React.useState<DropdownOption[]>([]);
   const templates = useTemplateDataStore((s) => s.templates);
   const error = useTemplateDataStore((s) => s.error);
   const fetchTemplates = useTemplateDataStore((s) => s.fetchTemplates);
 
   React.useEffect(() => {
+    let active = true;
+    fetchCategories()
+      .then((categories) => {
+        if (!active) return;
+        setCategoryOptions([
+          { value: "", label: "All categories" },
+          ...categories.map((c) => ({ value: c.id, label: c.name })),
+        ]);
+      })
+      .catch(() => {
+        if (active) setCategoryOptions([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  React.useEffect(() => {
     const handle = setTimeout(() => {
-      void fetchTemplates(undefined, search);
+      void fetchTemplates(categoryId || undefined, search);
     }, SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(handle);
-  }, [search, fetchTemplates]);
+  }, [search, categoryId, fetchTemplates]);
 
   return (
     <div className="flex flex-col w-full gap-2">
@@ -112,6 +134,16 @@ function HabitTemplatesYouTaken() {
           placeholder="Search habits..."
         />
       </div>
+
+      {categoryOptions.length > 0 && (
+        <Dropdown
+          options={categoryOptions}
+          value={categoryId}
+          onChange={setCategoryId}
+          size="sm"
+          className="w-full"
+        />
+      )}
 
       {error && <div className="text-ui-danger text-xs">{error}</div>}
 
