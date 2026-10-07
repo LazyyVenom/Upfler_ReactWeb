@@ -25,27 +25,41 @@ function Profile({ name, avatar_url, username }: ProfileProps) {
     navigate("/login", { replace: true });
   }
 
-  return (
-    <div className="flex flex-row justify-between w-full items-center gap-2">
-      <Link
-        to={`/u/${username}`}
-        className="flex flex-row items-center gap-2.5 min-w-0 flex-1 group"
-      >
-        <UserAvatar
-          src={avatar_url}
-          name={name}
-          username={username}
-          size={32}
-        />
-        <div className="flex flex-col min-w-0">
-          <span className="text-sm font-semibold text-ui-text group-hover:text-ui-accent transition-colors truncate">
-            {name || `@${username}`}
-          </span>
+  const identity = (
+    <>
+      <UserAvatar
+        src={avatar_url}
+        name={name}
+        username={username}
+        size={32}
+      />
+      <div className="flex flex-col min-w-0">
+        <span className="text-sm font-semibold text-ui-text group-hover:text-ui-accent transition-colors truncate">
+          {name || (username ? `@${username}` : "")}
+        </span>
+        {username && (
           <span className="text-xs text-ui-text-muted truncate leading-tight">
             @{username}
           </span>
+        )}
+      </div>
+    </>
+  );
+
+  return (
+    <div className="flex flex-row justify-between w-full items-center gap-2">
+      {username ? (
+        <Link
+          to={`/u/${username}`}
+          className="flex flex-row items-center gap-2.5 min-w-0 flex-1 group"
+        >
+          {identity}
+        </Link>
+      ) : (
+        <div className="flex flex-row items-center gap-2.5 min-w-0 flex-1">
+          {identity}
         </div>
-      </Link>
+      )}
       <button
         onClick={handleLogout}
         title="Sign out"
@@ -87,7 +101,7 @@ function ProfileElement() {
       <Profile
         name={[first_name, last_name].filter(Boolean).join(" ")}
         avatar_url={avatar_url}
-        username={username || "user"}
+        username={username}
       />
       <div className="w-full pt-2 border-t border-ui-border flex flex-col gap-2">
         <XpBar

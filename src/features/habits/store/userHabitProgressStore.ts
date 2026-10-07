@@ -6,6 +6,7 @@ import {
   takeHabitTemplate,
   type TakeHabitPayload,
 } from "@/features/habits/services/habitsApi";
+import { registerUserScopedReset } from "@/core/session/userScope";
 
 interface UserHabitProgressState {
   user_habits: UserHabitProgress[];
@@ -73,3 +74,5 @@ export const useUserHabitDataStore = create<UserHabitProgressState>((set, get) =
     });
   },
 }));
+
+registerUserScopedReset(() => useUserHabitDataStore.getState().clearUserHabit());

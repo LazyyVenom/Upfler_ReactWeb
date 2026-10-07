@@ -19,6 +19,7 @@ import type {
 import { getApiError } from "@/core/api/errors";
 import { getWallet } from "@/features/gamification/services/rewardsApi";
 import { subscribeRewards } from "@/features/gamification/store/rewardStore";
+import { registerUserScopedReset } from "@/core/session/userScope";
 
 interface PetState {
   userPets: UserPet[];
@@ -247,3 +248,5 @@ export const usePetStore = create<PetState>((set, get) => {
 subscribeRewards((r) => {
   if (r.pet_xp || r.treats) void usePetStore.getState().fetchPets();
 });
+
+registerUserScopedReset(() => usePetStore.getState().clearPets());

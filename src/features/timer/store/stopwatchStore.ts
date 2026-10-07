@@ -3,6 +3,7 @@ import type { SessionCelebration } from "../types/focus";
 import { buildCelebration } from "../utils/celebration";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import { ownedHabitId, useFocusSessionsStore } from "./focusSessionsStore";
+import { registerUserScopedReset } from "@/core/session/userScope";
 
 interface PersistedStopwatch {
   elapsedMs: number;
@@ -220,10 +221,21 @@ useStopwatchStore.subscribe((state, prev) => {
 
 if (useStopwatchStore.getState().isRunning) startTicker();
 
+window.addEventListener("storage", (event) => {
+  if (event.key !== STORAGE_KEY) return;
+  if (event.newValue === null) {
+    useStopwatchStore.setState({ ...cleared });
+    return;
+  }
+  useStopwatchStore.setState(loadStopwatch());
+});
+
 useUserHabitDataStore.subscribe((state, prev) => {
   if (state.user_habits === prev.user_habits) return;
   const { selectedHabitId, selectHabit } = useStopwatchStore.getState();
   if (selectedHabitId && !ownedHabitId(selectedHabitId)) selectHabit(null);
 });
+
+registerUserScopedReset(() => useStopwatchStore.getState().clearStopwatch());
 
 export default useStopwatchStore;

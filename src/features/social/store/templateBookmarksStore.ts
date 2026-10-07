@@ -6,6 +6,7 @@ import {
 } from "../services/bookmarksApi";
 import { getApiError } from "@/core/api/errors";
 import { useToastStore } from "@/shared/store/toastStore";
+import { registerUserScopedReset } from "@/core/session/userScope";
 
 const PAGE_SIZE = 100;
 
@@ -20,6 +21,7 @@ interface TemplateBookmarksState {
 let loadPromise: Promise<void> | null = null;
 let epoch = 0;
 const pending = new Set<string>();
+const touchedDuringLoad = new Map<string, boolean>();
 
 async function fetchAllIds(): Promise<Set<string>> {
   const ids = new Set<string>();
@@ -47,9 +49,17 @@ export const useTemplateBookmarksStore = create<TemplateBookmarksState>(
       if (get().loaded) return;
       if (!loadPromise) {
         const current = epoch;
+        touchedDuringLoad.clear();
+        pending.forEach((id) => touchedDuringLoad.set(id, get().ids.has(id)));
         loadPromise = fetchAllIds()
           .then((ids) => {
-            if (current === epoch) set({ ids, loaded: true });
+            if (current !== epoch) return;
+            touchedDuringLoad.forEach((saved, id) => {
+              if (saved) ids.add(id);
+              else ids.delete(id);
+            });
+            touchedDuringLoad.clear();
+            set({ ids, loaded: true });
           })
           .catch(() => undefined)
           .finally(() => {
@@ -63,24 +73,28 @@ export const useTemplateBookmarksStore = create<TemplateBookmarksState>(
       if (pending.has(templateId)) return;
       pending.add(templateId);
       const wasSaved = get().ids.has(templateId);
-      const apply = (saved: boolean) =>
+      const startEpoch = epoch;
+      const apply = (saved: boolean) => {
+        if (loadPromise) touchedDuringLoad.set(templateId, saved);
         set((state) => {
           const ids = new Set(state.ids);
           if (saved) ids.add(templateId);
           else ids.delete(templateId);
           return { ids };
         });
+      };
       apply(!wasSaved);
       try {
         if (wasSaved) await removeBookmark("HABIT_TEMPLATE", templateId);
         else await addBookmark("HABIT_TEMPLATE", templateId);
       } catch (err: unknown) {
+        if (startEpoch !== epoch) return;
         apply(wasSaved);
         useToastStore
           .getState()
           .push({ text: getApiError(err, "Could not update bookmark") });
       } finally {
-        pending.delete(templateId);
+        if (startEpoch === epoch) pending.delete(templateId);
       }
     },
 
@@ -88,7 +102,10 @@ export const useTemplateBookmarksStore = create<TemplateBookmarksState>(
       epoch++;
       loadPromise = null;
       pending.clear();
+      touchedDuringLoad.clear();
       set({ ids: new Set(), loaded: false });
     },
   }),
 );
+
+registerUserScopedReset(() => useTemplateBookmarksStore.getState().clear());

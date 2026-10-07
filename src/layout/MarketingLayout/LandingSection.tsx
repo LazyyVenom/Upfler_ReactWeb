@@ -92,7 +92,7 @@ export default function LandingSection() {
                   )
                 }
                 placeholder="username"
-                maxLength={24}
+                maxLength={25}
                 className="w-full bg-transparent px-1.5 py-2 text-sm sm:text-base font-medium text-ui-text placeholder:text-ui-text-faded outline-none"
               />
               <button

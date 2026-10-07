@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "@/features/auth/store/authStore";
+import { takeGoogleReturnPath } from "@/features/auth/utils/googleReturn";
 
 const GoogleCallbackPage = () => {
   const navigate = useNavigate();
@@ -17,11 +18,13 @@ const GoogleCallbackPage = () => {
       window.location.pathname + window.location.search,
     );
 
+    const returnPath = takeGoogleReturnPath();
+
     if (access_token && refresh_token) {
       localStorage.setItem("access_token", access_token);
       localStorage.setItem("refresh_token", refresh_token);
       syncFromStorage();
-      navigate("/home", { replace: true });
+      navigate(returnPath ?? "/home", { replace: true });
     } else {
       navigate("/login", { replace: true });
     }

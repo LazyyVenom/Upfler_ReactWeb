@@ -7,6 +7,7 @@ import type {
   LeaderboardResponse,
   LeaderboardScope,
 } from "../types/leaderboard";
+import { registerUserScopedReset } from "@/core/session/userScope";
 
 const PAGE_SIZE = 20;
 
@@ -113,3 +114,5 @@ export const useLeaderboardStore = create<LeaderboardState>((set, get) => ({
     });
   },
 }));
+
+registerUserScopedReset(() => useLeaderboardStore.getState().clearLeaderboard());

@@ -10,6 +10,7 @@ import {
 import { getApiError } from "@/core/api/errors";
 import { useToastStore } from "@/shared/store/toastStore";
 import { announceRewardsAndSyncXp } from "@/features/gamification/store/rewardStore";
+import { registerUserScopedReset } from "@/core/session/userScope";
 
 interface LearningsState {
   learnings: LearningItem[];
@@ -26,6 +27,7 @@ interface LearningsState {
 }
 
 let requestId = 0;
+let epoch = 0;
 
 export const useLearningsStore = create<LearningsState>((set, get) => ({
   learnings: [],
@@ -49,7 +51,9 @@ export const useLearningsStore = create<LearningsState>((set, get) => ({
   },
 
   addLearning: async (data) => {
+    const startEpoch = epoch;
     const created = await createLearningApi(data);
+    if (startEpoch !== epoch) return created;
     announceRewardsAndSyncXp(created.rewards);
     set((state) => ({ learnings: [created, ...state.learnings] }));
     if (get().loading) void get().fetchLearnings();
@@ -57,7 +61,9 @@ export const useLearningsStore = create<LearningsState>((set, get) => ({
   },
 
   updateLearning: async (id, data) => {
+    const startEpoch = epoch;
     const updated = await updateLearningApi(id, data);
+    if (startEpoch !== epoch) return updated;
     set((state) => ({
       learnings: state.learnings.map((item) =>
         item.id === id ? updated : item,
@@ -70,14 +76,17 @@ export const useLearningsStore = create<LearningsState>((set, get) => ({
     const index = get().learnings.findIndex((item) => item.id === id);
     if (index === -1) return false;
     const target = get().learnings[index];
+    const startEpoch = epoch;
     set((state) => ({
       learnings: state.learnings.filter((item) => item.id !== id),
     }));
     try {
       await deleteLearningApi(id);
+      if (startEpoch !== epoch) return true;
       if (get().loading) void get().fetchLearnings();
       return true;
     } catch (err: unknown) {
+      if (startEpoch !== epoch) return false;
       set((state) => {
         if (state.learnings.some((item) => item.id === id)) return state;
         const learnings = [...state.learnings];
@@ -93,6 +102,9 @@ export const useLearningsStore = create<LearningsState>((set, get) => ({
 
   clearLearnings: () => {
     requestId++;
+    epoch++;
     set({ learnings: [], loading: false, error: null });
   },
 }));
+
+registerUserScopedReset(() => useLearningsStore.getState().clearLearnings());

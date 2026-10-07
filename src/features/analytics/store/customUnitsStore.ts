@@ -6,6 +6,7 @@ import {
   removeUnit,
 } from "@/features/analytics/services/trackersApi";
 import type { UnitResponse } from "@/features/analytics/types/trackers";
+import { registerUserScopedReset } from "@/core/session/userScope";
 
 interface UnitItem {
   id: string;
@@ -106,3 +107,5 @@ export const useCustomUnitsStore = create<CustomUnitsState>((set) => ({
     set({ standardUnits: [], customUnits: [], loading: false, error: null });
   },
 }));
+
+registerUserScopedReset(() => useCustomUnitsStore.getState().clearUnits());

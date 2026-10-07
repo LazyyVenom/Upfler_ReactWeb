@@ -10,7 +10,7 @@ export interface RewardEvent {
   created_at: string;
 }
 
-export interface XpHistoryPoint {
+interface XpHistoryPoint {
   date: string;
   xp: number;
 }
