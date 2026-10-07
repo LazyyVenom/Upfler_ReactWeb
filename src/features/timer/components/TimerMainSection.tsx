@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { SegmentedToggle, type SegmentedToggleOption } from "@/shared/components/Tabs";
 import { FaClock, FaStopwatch } from "react-icons/fa";
-import { useTimerStore } from "../store/timerStore";
 import { useFocusSessionsStore } from "../store/focusSessionsStore";
 import FocusStage from "./FocusStage";
 import StopwatchStage from "./StopwatchStage";
+import { localDateKey } from "@/shared/utils/date";
 
 type TimerTab = "timer" | "stopwatch";
 
@@ -15,8 +15,10 @@ const TIMER_OPTIONS: SegmentedToggleOption<TimerTab>[] = [
 
 export const TimerMainSection: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TimerTab>("timer");
-  const sessionsCompleted = useTimerStore((s) => s.sessionsCompleted);
   const fetchSettings = useFocusSessionsStore((s) => s.fetchSettings);
+  const sessionsToday = useFocusSessionsStore(
+    (s) => s.stats?.by_day.find((d) => d.date === localDateKey())?.sessions ?? 0,
+  );
 
   useEffect(() => {
     void fetchSettings();
@@ -32,8 +34,8 @@ export const TimerMainSection: React.FC = () => {
         />
 
         <span className="text-xs text-ui-text-muted">
-          {sessionsCompleted > 0
-            ? `${sessionsCompleted} ${sessionsCompleted === 1 ? "Session" : "Sessions"} Completed`
+          {sessionsToday > 0
+            ? `${sessionsToday} ${sessionsToday === 1 ? "Session" : "Sessions"} Today`
             : "Focus & Flow"}
         </span>
       </div>
