@@ -98,6 +98,22 @@ export async function fetchFeedApi(
   };
 }
 
+export async function fetchUserPostsApi(
+  username: string,
+  page: number,
+  size: number,
+  excludePostId?: string
+): Promise<{ items: FeedPost[]; total: number }> {
+  const res = await api.get(
+    `${endpoints.social_users}/${encodeURIComponent(username)}/posts`,
+    { params: { page, size, exclude_post_id: excludePostId } }
+  );
+  return {
+    items: (res.data?.items || []).map(mapRawPostToFeedPost),
+    total: res.data?.total || 0,
+  };
+}
+
 export async function fetchPostApi(postId: string): Promise<FeedPost> {
   const res = await api.get(`${endpoints.social_posts}/${postId}`);
   return mapRawPostToFeedPost(res.data);

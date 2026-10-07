@@ -4,6 +4,7 @@ import XpBar from "@/features/gamification/components/XpBar";
 import InterestChips from "@/features/profile/components/InterestsChips";
 import { UserAvatar } from "@/features/avatar";
 import type { UserGoal, UserInfo } from "@/features/profile/types/userInfo";
+import { UserPostsList } from "@/features/social/components/UserPostsList";
 import { Link } from "react-router-dom";
 import PublishingTypeBadge from "@/shared/components/Badge/PublishingTypeBadge";
 import { FaCheckCircle, FaBullseye, FaQuoteLeft, FaGem } from "react-icons/fa";
@@ -197,6 +198,8 @@ function UserPageMainSection({
             <UserGoals goals={goals} is_owner={is_owner} />
           </div>
         )}
+
+        <UserPostsList username={userInfo.username} />
       </div>
     </div>
   );
