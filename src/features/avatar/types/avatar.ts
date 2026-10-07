@@ -58,8 +58,8 @@ export type Headwear =
 export type HeadwearColor =
   | "red"
   | "blue"
-  | "charcoal"
-  | "emerald"
+  | "black"
+  | "white"
   | "gold";
 
 export type Glasses =
@@ -68,7 +68,7 @@ export type Glasses =
   | "retroRound"
   | "vrVisor";
 
-export type GlassesColor = "black" | "gold" | "neonCyan" | "silver";
+export type GlassesColor = "black" | "gold" | "neon" | "silver";
 
 export type FaceAccessory =
   | "none"
