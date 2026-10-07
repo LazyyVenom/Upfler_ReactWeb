@@ -34,6 +34,7 @@ interface NotificationsState {
   remove: (id: string) => Promise<void>;
   fetchPreferences: () => Promise<void>;
   updatePreferences: (patch: Partial<NotificationPreferences>) => Promise<void>;
+  clearNotifications: () => void;
 }
 
 export const useNotificationsStore = create<NotificationsState>((set, get) => ({
@@ -45,6 +46,18 @@ export const useNotificationsStore = create<NotificationsState>((set, get) => ({
   preferences: null,
   loading: false,
   error: null,
+
+  clearNotifications: () =>
+    set({
+      notifications: [],
+      page: 0,
+      pages: 0,
+      unreadCount: 0,
+      filter: "all",
+      preferences: null,
+      loading: false,
+      error: null,
+    }),
 
   setFilter: (filter) => set({ filter }),
 

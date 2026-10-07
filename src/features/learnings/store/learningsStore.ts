@@ -15,12 +15,15 @@ interface LearningsState {
   fetchLearnings: () => Promise<void>;
   addLearning: (data: CreateLearningData) => Promise<LearningItem>;
   deleteLearning: (id: string) => Promise<void>;
+  clearLearnings: () => void;
 }
 
 export const useLearningsStore = create<LearningsState>((set, get) => ({
   learnings: [],
   loading: false,
   error: null,
+
+  clearLearnings: () => set({ learnings: [], loading: false, error: null }),
 
   fetchLearnings: async () => {
     set({ loading: true, error: null });

@@ -39,6 +39,7 @@ interface CustomUnitsState {
     position?: "prefix" | "suffix";
   }) => Promise<UnitItem | null>;
   removeCustomUnit: (id: string) => Promise<void>;
+  clearUnits: () => void;
 }
 
 export const useCustomUnitsStore = create<CustomUnitsState>((set) => ({
@@ -46,6 +47,9 @@ export const useCustomUnitsStore = create<CustomUnitsState>((set) => ({
   customUnits: [],
   loading: false,
   error: null,
+
+  clearUnits: () =>
+    set({ standardUnits: [], customUnits: [], loading: false, error: null }),
 
   fetchUnits: async () => {
     set({ loading: true, error: null });

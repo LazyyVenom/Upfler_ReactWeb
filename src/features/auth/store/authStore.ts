@@ -1,6 +1,7 @@
 import { create } from "zustand";
-import api, { endpoints } from "@/core/api/client";
+import api, { endpoints, resetAuthState } from "@/core/api/client";
 import { getApiError } from "@/core/api/errors";
+import { useAccentStore } from "@/shared/store/accentStore";
 import { useTasksStore } from "@/features/tasks/store/tasksStore";
 import { useGoalsStore } from "@/features/goals/store/goalsStore";
 import { useTemplateDataStore } from "@/features/habits/store/habitTemplateStore";
@@ -9,10 +10,21 @@ import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgress
 import { useTreasureStore } from "@/features/treasure/store/treasureStore";
 import { useXpDataStore } from "@/features/gamification/store/userXpStore";
 import { usePetStore } from "@/features/pets/store/petStore";
+import { useSocialFeedStore } from "@/features/social/store/socialFeedStore";
+import { useNotificationsStore } from "@/features/notifications/store/notificationsStore";
+import { useLearningsStore } from "@/features/learnings/store/learningsStore";
+import { useLeaderboardStore } from "@/features/leaderboards/store/leaderboardStore";
+import { useAnalyticsStore } from "@/features/analytics/store/analyticsStore";
+import { useMultiHabitAnalyticsStore } from "@/features/analytics/store/multiHabitAnalyticsStore";
+import { useCustomProgressStore } from "@/features/analytics/store/customProgressStore";
+import { useCustomUnitsStore } from "@/features/analytics/store/customUnitsStore";
+import { useFocusSessionsStore } from "@/features/timer/store/focusSessionsStore";
+import { useTimerStore } from "@/features/timer/store/timerStore";
+import { useStopwatchStore } from "@/features/timer/store/stopwatchStore";
+import { clearStoredAvatarConfig } from "@/features/avatar/utils/avatarUtils";
 
 interface AuthState {
   accessToken: string | null;
-  refreshToken: string | null;
   loading: boolean;
   error: string | null;
   login: (identifier: string, password: string) => Promise<void>;
@@ -20,7 +32,7 @@ interface AuthState {
   logout: () => void;
   clearError: () => void;
   setAccessToken: (token: string) => void;
-  setRefreshToken: (token: string) => void;
+  syncFromStorage: () => void;
 }
 
 interface RegisterData {
@@ -31,8 +43,6 @@ interface RegisterData {
   password: string;
 }
 
-/** Wipes every store holding data scoped to the signed-in user. Theme is client
- *  state and deliberately survives logout. */
 function clearUserScopedStores() {
   useTasksStore.getState().clearTasks();
   useGoalsStore.getState().clearGoals();
@@ -42,11 +52,43 @@ function clearUserScopedStores() {
   useXpDataStore.getState().clearXpData();
   useTreasureStore.getState().clearTreasure();
   usePetStore.getState().clearPets();
+  useSocialFeedStore.getState().clearFeed();
+  useNotificationsStore.getState().clearNotifications();
+  useLearningsStore.getState().clearLearnings();
+  useLeaderboardStore.getState().clearLeaderboard();
+  useAnalyticsStore.getState().clearStats();
+  useMultiHabitAnalyticsStore.getState().clearOverview();
+  useCustomProgressStore.getState().clearProgress();
+  useCustomUnitsStore.getState().clearUnits();
+  useFocusSessionsStore.getState().clearFocusSessions();
+  useTimerStore.getState().clearTimer();
+  useStopwatchStore.getState().clearStopwatch();
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
+function clearDeviceUserState() {
+  useAccentStore.getState().resetAccent();
+  clearStoredAvatarConfig();
+}
+
+function tokenUserId(token: string | null): string | null {
+  if (!token) return null;
+  try {
+    const payload = token.split(".")[1];
+    const json = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
+    const id = (JSON.parse(json) as { id?: unknown }).id;
+    return typeof id === "string" ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+function storeTokens(accessToken: string, refreshToken: string) {
+  localStorage.setItem("access_token", accessToken);
+  localStorage.setItem("refresh_token", refreshToken);
+}
+
+export const useAuthStore = create<AuthState>((set, get) => ({
   accessToken: localStorage.getItem("access_token"),
-  refreshToken: localStorage.getItem("refresh_token"),
   loading: false,
   error: null,
 
@@ -57,13 +99,8 @@ export const useAuthStore = create<AuthState>((set) => ({
         identifier,
         password,
       });
-      set({
-        accessToken: res.data.access_token,
-        refreshToken: res.data.refresh_token,
-        error: null,
-      });
-      localStorage.setItem("access_token", res.data.access_token);
-      localStorage.setItem("refresh_token", res.data.refresh_token);
+      storeTokens(res.data.access_token, res.data.refresh_token);
+      set({ accessToken: res.data.access_token, error: null });
     } catch (err) {
       set({
         error: getApiError(err, "Login failed"),
@@ -77,13 +114,8 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ loading: true, error: null });
     try {
       const res = await api.post(endpoints.register, data);
-      set({
-        accessToken: res.data.access_token,
-        refreshToken: res.data.refresh_token,
-        error: null,
-      });
-      localStorage.setItem("access_token", res.data.access_token);
-      localStorage.setItem("refresh_token", res.data.refresh_token);
+      storeTokens(res.data.access_token, res.data.refresh_token);
+      set({ accessToken: res.data.access_token, error: null });
     } catch (err) {
       set({
         error: getApiError(err, "Registration failed"),
@@ -98,8 +130,10 @@ export const useAuthStore = create<AuthState>((set) => ({
   logout: () => {
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
-    set({ accessToken: null, refreshToken: null, error: null });
+    resetAuthState();
+    set({ accessToken: null, error: null });
     clearUserScopedStores();
+    clearDeviceUserState();
   },
 
   clearError: () => set({ error: null }),
@@ -107,7 +141,20 @@ export const useAuthStore = create<AuthState>((set) => ({
   setAccessToken: (token: string) => {
     set({ accessToken: token });
   },
-  setRefreshToken: (token: string) => {
-    set({ refreshToken: token });
+
+  syncFromStorage: () => {
+    const stored = localStorage.getItem("access_token");
+    const current = get().accessToken;
+    if (stored === current) return;
+    const sameUser =
+      stored !== null &&
+      current !== null &&
+      tokenUserId(stored) !== null &&
+      tokenUserId(stored) === tokenUserId(current);
+    if (!sameUser) {
+      resetAuthState();
+      clearUserScopedStores();
+    }
+    set({ accessToken: stored, error: null });
   },
 }));

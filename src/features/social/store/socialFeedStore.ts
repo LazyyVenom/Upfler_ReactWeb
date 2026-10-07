@@ -26,6 +26,7 @@ interface SocialFeedState {
   toggleReaction: (postId: string, reaction: ReactionType) => Promise<void>;
   deletePost: (postId: string) => Promise<void>;
   toggleBookmark: (postId: string) => Promise<void>;
+  clearFeed: () => void;
 }
 
 export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
@@ -33,6 +34,9 @@ export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
   filter: "all",
   loading: false,
   error: null,
+
+  clearFeed: () =>
+    set({ posts: [], filter: "all", loading: false, error: null }),
 
   setFilter: (filter) => {
     set({ filter });
