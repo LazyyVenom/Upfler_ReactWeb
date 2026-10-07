@@ -1,19 +1,34 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import * as v from "valibot";
 import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
 import AccentPicker from "@/shared/components/AccentPicker/AccentPicker";
 import ThemeToggle from "@/shared/components/ThemeToggle/ThemeToggle";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import Modal from "@/shared/components/Modal/Modal";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
+import { useAuthStore } from "@/features/auth/store/authStore";
 import AvatarProfilePicker from "@/features/avatar/components/AvatarProfilePicker";
 import { Button } from "@/shared/components/Button";
-import { Badge } from "@/shared/components/Badge";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
+import {
+  apiDetail,
+  changePassword,
+  deleteAccount,
+  putSocialProfiles,
+  type SocialPlatform,
+  type SocialProfileItem,
+} from "@/features/profile/services/accountApi";
+import {
+  addInterest,
+  fetchCategories,
+  fetchMyInterests,
+  removeInterest,
+  type CategoryResponse,
+} from "@/features/profile/services/categoriesApi";
 import {
   FaPalette,
   FaUser,
-  FaBell,
   FaShieldAlt,
   FaTags,
   FaGlobe,
@@ -21,79 +36,181 @@ import {
   FaTwitter,
   FaLinkedin,
   FaCheck,
-  FaPlus,
-  FaTimes,
   FaExclamationTriangle,
-  FaCrown,
-  FaBolt,
 } from "react-icons/fa";
 
-const PRESET_INTERESTS = [
-  "Productivity",
-  "Software Engineering",
-  "Health & Fitness",
-  "Mindfulness",
-  "Deep Work",
-  "Reading & Writing",
-  "System Architecture",
-  "Data Science & AI",
-  "Running & Cardio",
-  "Philosophy",
-  "Morning Routines",
-  "Habit Building",
-];
+const inputClass =
+  "px-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors";
+
+const UrlSchema = v.pipe(
+  v.string(),
+  v.url("Enter a full URL starting with http:// or https://"),
+  v.regex(/^https?:\/\//i, "Enter a full URL starting with http:// or https://"),
+);
+
+function handleToUrl(raw: string, base: string): string {
+  const value = raw.trim();
+  if (/^https?:\/\//i.test(value)) return value;
+  if (/[./]/.test(value)) return `https://${value}`;
+  return `${base}${value.replace(/^@/, "")}`;
+}
+
+function urlToHandle(url: string, base: string): string {
+  return url.startsWith(base) ? url.slice(base.length) : url;
+}
+
+function buildSocialItems(fields: {
+  github: string;
+  twitter: string;
+  linkedin: string;
+  website: string;
+}): { items: SocialProfileItem[]; error: string | null } {
+  const entries: [SocialPlatform, string, string][] = [
+    ["GITHUB", fields.github.trim() && handleToUrl(fields.github, "https://github.com/"), "GitHub"],
+    ["TWITTER", fields.twitter.trim() && handleToUrl(fields.twitter, "https://x.com/"), "Twitter"],
+    ["LINKEDIN", fields.linkedin.trim(), "LinkedIn"],
+    ["WEBSITE", fields.website.trim(), "Website"],
+  ];
+  const items: SocialProfileItem[] = [];
+  for (const [platform, url, label] of entries) {
+    if (!url) continue;
+    const parsed = v.safeParse(UrlSchema, url);
+    if (!parsed.success) return { items: [], error: `${label}: ${parsed.issues[0].message}` };
+    items.push({ platform, url });
+  }
+  return { items, error: null };
+}
+
+const PasswordSchema = v.pipe(
+  v.string(),
+  v.minLength(8, "New password must be at least 8 characters"),
+);
 
 function YouMainSection() {
+  const navigate = useNavigate();
   const firstName = useUserDataStore((s) => s.first_name);
   const lastName = useUserDataStore((s) => s.last_name);
   const username = useUserDataStore((s) => s.username);
   const bio = useUserDataStore((s) => s.bio);
+  const hasPassword = useUserDataStore((s) => s.has_password);
+  const socialProfiles = useUserDataStore((s) => s.social_profiles);
   const avatarUrl = useUserDataStore((s) => s.avatar_url);
   const setAvatarUrl = useUserDataStore((s) => s.setAvatarUrl);
+  const updateProfile = useUserDataStore((s) => s.updateProfile);
+  const setSocialProfiles = useUserDataStore((s) => s.setSocialProfiles);
+  const logout = useAuthStore((s) => s.logout);
 
-  const [formName, setFormName] = useState(`${firstName} ${lastName}`.trim() || "");
-  const [formBio, setFormBio] = useState(
-    bio || "Full-stack developer passionate about building scalable apps and consistent daily habits.",
+  const [formName, setFormName] = useState(
+    [firstName, lastName].filter(Boolean).join(" "),
   );
-  const [selectedInterests, setSelectedInterests] = useState<string[]>([
-    "Productivity",
-    "Software Engineering",
-    "Deep Work",
-    "Reading & Writing",
-  ]);
-  const [customInterestInput, setCustomInterestInput] = useState("");
-  const [githubHandle, setGithubHandle] = useState("anubhavchoubey");
+  const [formBio, setFormBio] = useState(bio ?? "");
+  const [categories, setCategories] = useState<CategoryResponse[]>([]);
+  const [initialInterests, setInitialInterests] = useState<string[]>([]);
+  const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
+  const [githubHandle, setGithubHandle] = useState("");
   const [twitterHandle, setTwitterHandle] = useState("");
   const [linkedinUrl, setLinkedinUrl] = useState("");
   const [personalSite, setPersonalSite] = useState("");
 
-  const [streakReminders, setStreakReminders] = useState(true);
-  const [socialAlerts, setSocialAlerts] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
-  const toggleInterest = (tag: string) => {
+  useEffect(() => {
+    setFormName([firstName, lastName].filter(Boolean).join(" "));
+    setFormBio(bio ?? "");
+  }, [firstName, lastName, bio]);
+
+  useEffect(() => {
+    const find = (platform: string) =>
+      socialProfiles.find((p) => p.platform === platform)?.url ?? "";
+    setGithubHandle(urlToHandle(find("GITHUB"), "https://github.com/"));
+    setTwitterHandle(urlToHandle(find("TWITTER"), "https://x.com/"));
+    setLinkedinUrl(find("LINKEDIN"));
+    setPersonalSite(find("WEBSITE"));
+  }, [socialProfiles]);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([fetchCategories(), fetchMyInterests()])
+      .then(([all, mine]) => {
+        if (!active) return;
+        const ids = mine.map((c) => c.id);
+        setCategories(all);
+        setInitialInterests(ids);
+        setSelectedInterests(ids);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const toggleInterest = (id: string) => {
     setSelectedInterests((prev) =>
-      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag],
+      prev.includes(id) ? prev.filter((t) => t !== id) : [...prev, id],
     );
   };
 
-  const handleAddCustomInterest = (e: React.FormEvent) => {
-    e.preventDefault();
-    const tag = customInterestInput.trim();
-    if (tag && !selectedInterests.includes(tag)) {
-      setSelectedInterests((prev) => [...prev, tag]);
-      setCustomInterestInput("");
+  const handleSave = async () => {
+    if (saving) return;
+    setSaveError(null);
+    setSavedSuccess(false);
+    const { items, error } = buildSocialItems({
+      github: githubHandle,
+      twitter: twitterHandle,
+      linkedin: linkedinUrl,
+      website: personalSite,
+    });
+    if (error) {
+      setSaveError(error);
+      return;
+    }
+    const [first, ...rest] = formName.trim().split(/\s+/);
+    if (!first) {
+      setSaveError("Name is required");
+      return;
+    }
+    setSaving(true);
+    try {
+      await updateProfile({
+        first_name: first,
+        last_name: rest.join(" ") || null,
+        bio: formBio.trim() || null,
+      });
+      const saved = await putSocialProfiles(items);
+      setSocialProfiles(saved);
+      const added = selectedInterests.filter((id) => !initialInterests.includes(id));
+      const removed = initialInterests.filter((id) => !selectedInterests.includes(id));
+      await Promise.all([
+        ...added.map(addInterest),
+        ...removed.map(removeInterest),
+      ]);
+      setInitialInterests(selectedInterests);
+      setSavedSuccess(true);
+      setTimeout(() => setSavedSuccess(false), 3000);
+    } catch (err) {
+      setSaveError(apiDetail(err, "Could not save changes"));
+    } finally {
+      setSaving(false);
     }
   };
 
-  const handleRemoveInterest = (tag: string) => {
-    setSelectedInterests((prev) => prev.filter((t) => t !== tag));
-  };
-
-  const handleSave = () => {
-    setSavedSuccess(true);
-    setTimeout(() => setSavedSuccess(false), 3000);
+  const handleDelete = async () => {
+    setDeleteError(null);
+    setDeleting(true);
+    try {
+      await deleteAccount({ password: deletePassword || null });
+      logout();
+      navigate("/");
+    } catch (err) {
+      setDeleteError(apiDetail(err, "Could not delete account"));
+      setDeleting(false);
+    }
   };
 
   return (
@@ -105,12 +222,15 @@ function YouMainSection() {
           <Button
             size="sm"
             icon={savedSuccess ? <FaCheck className="text-ui-success" /> : undefined}
+            isLoading={saving}
             onClick={handleSave}
           >
-            {savedSuccess ? "Saved!" : "Save Changes"}
+            {savedSuccess ? "Saved" : "Save Changes"}
           </Button>
         }
       />
+
+      {saveError && <div className="text-ui-danger text-sm">{saveError}</div>}
 
       {/* Profile & Bio Section */}
       <div className="p-5 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-4 shadow-2xs">
@@ -136,8 +256,8 @@ function YouMainSection() {
               type="text"
               value={formName}
               onChange={(e) => setFormName(e.target.value)}
-              placeholder="e.g. Anubhav Choubey"
-              className="px-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
+              placeholder="Full name"
+              className={inputClass}
             />
           </div>
 
@@ -151,7 +271,7 @@ function YouMainSection() {
               </span>
               <input
                 type="text"
-                value={username || "user"}
+                value={username}
                 disabled
                 className="w-full pl-7 pr-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface-inset text-ui-text-muted cursor-not-allowed select-none"
               />
@@ -187,19 +307,14 @@ function YouMainSection() {
           </span>
         </div>
 
-        <p className="text-sm text-ui-text-muted">
-          Select tags that reflect your habits, learning paths, and topics you want to explore in the community.
-        </p>
-
-        {/* Selected / Preset Interest Chips */}
         <div className="flex flex-wrap gap-2 pt-1">
-          {PRESET_INTERESTS.map((tag) => {
-            const isSelected = selectedInterests.includes(tag);
+          {categories.map((category) => {
+            const isSelected = selectedInterests.includes(category.id);
             return (
               <button
-                key={tag}
+                key={category.id}
                 type="button"
-                onClick={() => toggleInterest(tag)}
+                onClick={() => toggleInterest(category.id)}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer flex items-center gap-1.5 ${
                   isSelected
                     ? "bg-ui-accent text-ui-accent-contrast border-ui-accent shadow-2xs font-semibold"
@@ -207,50 +322,11 @@ function YouMainSection() {
                 }`}
               >
                 {isSelected && <FaCheck size={9} />}
-                <span>{tag}</span>
+                <span>{category.name}</span>
               </button>
             );
           })}
-
-          {/* Any custom selected tags not in presets */}
-          {selectedInterests
-            .filter((tag) => !PRESET_INTERESTS.includes(tag))
-            .map((tag) => (
-              <span
-                key={tag}
-                className="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-ui-accent text-ui-accent-contrast border border-ui-accent shadow-2xs flex items-center gap-1.5"
-              >
-                <span>{tag}</span>
-                <button
-                  type="button"
-                  onClick={() => handleRemoveInterest(tag)}
-                  className="hover:opacity-75 cursor-pointer ml-0.5"
-                >
-                  <FaTimes size={10} />
-                </button>
-              </span>
-            ))}
         </div>
-
-        {/* Custom Interest Input */}
-        <form onSubmit={handleAddCustomInterest} className="flex items-center gap-2 pt-2">
-          <input
-            type="text"
-            placeholder="Add custom interest tag..."
-            value={customInterestInput}
-            onChange={(e) => setCustomInterestInput(e.target.value)}
-            className="px-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors flex-1"
-          />
-          <Button
-            type="submit"
-            variant="secondary"
-            size="md"
-            leftIcon={<FaPlus size={11} />}
-            disabled={!customInterestInput.trim()}
-          >
-            Add
-          </Button>
-        </form>
       </div>
 
       {/* Social Links Section */}
@@ -272,7 +348,7 @@ function YouMainSection() {
               placeholder="e.g. username"
               value={githubHandle}
               onChange={(e) => setGithubHandle(e.target.value)}
-              className="px-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
+              className={inputClass}
             />
           </div>
 
@@ -285,7 +361,7 @@ function YouMainSection() {
               placeholder="e.g. @username"
               value={twitterHandle}
               onChange={(e) => setTwitterHandle(e.target.value)}
-              className="px-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
+              className={inputClass}
             />
           </div>
 
@@ -298,7 +374,7 @@ function YouMainSection() {
               placeholder="https://linkedin.com/in/..."
               value={linkedinUrl}
               onChange={(e) => setLinkedinUrl(e.target.value)}
-              className="px-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
+              className={inputClass}
             />
           </div>
 
@@ -311,7 +387,7 @@ function YouMainSection() {
               placeholder="https://yourwebsite.com"
               value={personalSite}
               onChange={(e) => setPersonalSite(e.target.value)}
-              className="px-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
+              className={inputClass}
             />
           </div>
         </div>
@@ -351,68 +427,6 @@ function YouMainSection() {
         </div>
       </div>
 
-      {/* Notifications Preferences */}
-      <div className="p-5 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-4 shadow-2xs">
-        <div className="flex items-center gap-2 border-b border-ui-border pb-3">
-          <FaBell className="text-ui-accent text-base" />
-          <h2 className="text-base font-semibold text-ui-text-heading">
-            Notifications & Alerts
-          </h2>
-        </div>
-
-        <div
-          className="flex items-center justify-between cursor-pointer"
-          onClick={() => setStreakReminders(!streakReminders)}
-        >
-          <div>
-            <span className="text-sm font-semibold text-ui-text block">
-              Streak Reminders
-            </span>
-            <span className="text-xs text-ui-text-muted">
-              Receive reminder before habit streaks expire
-            </span>
-          </div>
-          <button
-            type="button"
-            className={`w-11 h-6 flex items-center rounded-full p-1 transition-colors ${
-              streakReminders ? "bg-ui-accent" : "bg-ui-surface border border-ui-border"
-            }`}
-          >
-            <div
-              className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform ${
-                streakReminders ? "translate-x-5" : "translate-x-0 bg-ui-text-muted"
-              }`}
-            />
-          </button>
-        </div>
-
-        <div
-          className="flex items-center justify-between pt-1 cursor-pointer"
-          onClick={() => setSocialAlerts(!socialAlerts)}
-        >
-          <div>
-            <span className="text-sm font-semibold text-ui-text block">
-              Social Mentions & Reactions
-            </span>
-            <span className="text-xs text-ui-text-muted">
-              Notifications when followers interact with your logs
-            </span>
-          </div>
-          <button
-            type="button"
-            className={`w-11 h-6 flex items-center rounded-full p-1 transition-colors ${
-              socialAlerts ? "bg-ui-accent" : "bg-ui-surface border border-ui-border"
-            }`}
-          >
-            <div
-              className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform ${
-                socialAlerts ? "translate-x-5" : "translate-x-0 bg-ui-text-muted"
-              }`}
-            />
-          </button>
-        </div>
-      </div>
-
       {/* Danger Zone: Delete Account */}
       <div className="p-5 rounded-2xl border border-ui-danger/30 bg-ui-danger/5 flex flex-col gap-4 shadow-2xs">
         <div className="flex items-center gap-2 border-b border-ui-danger/20 pb-3">
@@ -436,7 +450,12 @@ function YouMainSection() {
             type="button"
             variant="danger"
             size="md"
-            onClick={() => setShowDeleteModal(true)}
+            onClick={() => {
+              setDeletePassword("");
+              setDeleteError(null);
+              setDeleting(false);
+              setShowDeleteModal(true);
+            }}
             className="shrink-0"
           >
             Delete Account
@@ -470,6 +489,21 @@ function YouMainSection() {
               Are you sure you want to delete your account? All your habits, streaks, XP achievements, and posted logs will be permanently wiped.
             </p>
 
+            {hasPassword && (
+              <input
+                type="password"
+                value={deletePassword}
+                onChange={(e) => setDeletePassword(e.target.value)}
+                placeholder="Password"
+                autoComplete="current-password"
+                className={`w-full ${inputClass}`}
+              />
+            )}
+
+            {deleteError && (
+              <div className="text-ui-danger text-sm">{deleteError}</div>
+            )}
+
             <div className="flex items-center justify-end gap-2 pt-3 border-t border-ui-border">
               <Button
                 type="button"
@@ -483,9 +517,9 @@ function YouMainSection() {
                 type="button"
                 variant="danger"
                 size="sm"
-                onClick={() => {
-                  setShowDeleteModal(false);
-                }}
+                isLoading={deleting}
+                disabled={hasPassword && !deletePassword}
+                onClick={handleDelete}
               >
                 Permanently Delete
               </Button>
@@ -498,122 +532,88 @@ function YouMainSection() {
 }
 
 function YouRightSection() {
-  const navigate = useNavigate();
+  const hasPassword = useUserDataStore((s) => s.has_password);
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setDone(false);
+    const parsed = v.safeParse(PasswordSchema, next);
+    if (!parsed.success) {
+      setError(parsed.issues[0].message);
+      return;
+    }
+    if (next !== confirm) {
+      setError("Passwords do not match");
+      return;
+    }
+    setBusy(true);
+    try {
+      await changePassword({
+        current_password: hasPassword ? current : null,
+        new_password: next,
+      });
+      setCurrent("");
+      setNext("");
+      setConfirm("");
+      setDone(true);
+    } catch (err) {
+      setError(apiDetail(err, "Could not update password"));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <div className="flex flex-col gap-4 w-full">
-      {/* Current Plan & Membership */}
-      <RightSideWrapper heading="Plan & Membership" maxHeight="none">
-        <div className="flex flex-col gap-3 text-xs w-full">
-          <div className="p-3.5 rounded-xl border border-ui-border bg-ui-surface-raised flex items-center justify-between">
-            <div className="flex flex-col">
-              <span className="text-[10px] text-ui-text-muted font-semibold uppercase tracking-wider">
-                Current Plan
-              </span>
-              <span className="font-bold text-sm text-ui-text">Free Explorer</span>
-            </div>
-            <Badge variant="default" pill size="sm">
-              Active
-            </Badge>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <div className="flex justify-between text-[11px] font-semibold">
-              <span className="text-ui-text-muted">Habits Limit</span>
-              <span className="text-ui-text">4 / 5 Habits</span>
-            </div>
-            <div className="w-full bg-ui-surface border border-ui-border rounded-full h-2 overflow-hidden">
-              <div
-                className="bg-ui-accent h-full rounded-full transition-all"
-                style={{ width: "80%" }}
-              />
-            </div>
-            <span className="text-[10px] text-ui-text-faded">
-              Upgrade to unlock unlimited habits, streak shields & AI breakdown.
-            </span>
-          </div>
-        </div>
-      </RightSideWrapper>
-
-      {/* Upgrade to Pro Showcase Card */}
-      <div className="p-4 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-3.5 shadow-2xs">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-ui-accent/15 text-ui-accent">
-              <FaCrown className="text-base" />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-sm font-bold text-ui-text-heading">
-                UpFler Pro
-              </span>
-              <span className="text-[10px] text-ui-text-muted font-medium">
-                Unlock full potential
-              </span>
-            </div>
-          </div>
-          <Badge variant="warning" size="xs">
-            POPULAR
-          </Badge>
-        </div>
-
-        <ul className="flex flex-col gap-2 pt-1 text-xs text-ui-text">
-          <li className="flex items-center gap-2">
-            <FaCheck className="text-ui-accent text-[11px] shrink-0" />
-            <span>Unlimited habits & task checklist</span>
-          </li>
-          <li className="flex items-center gap-2">
-            <FaCheck className="text-ui-accent text-[11px] shrink-0" />
-            <span>AI Habit breakdown & smart milestones</span>
-          </li>
-          <li className="flex items-center gap-2">
-            <FaCheck className="text-ui-accent text-[11px] shrink-0" />
-            <span>3 Monthly streak freeze shields</span>
-          </li>
-          <li className="flex items-center gap-2">
-            <FaCheck className="text-ui-accent text-[11px] shrink-0" />
-            <span>Exclusive pixel avatar skins & auras</span>
-          </li>
-        </ul>
-
-        <div className="pt-2 border-t border-ui-border/70 flex flex-col gap-2.5">
-          <div className="flex items-baseline justify-between">
-            <span className="text-xs text-ui-text-muted">Starting at</span>
-            <span className="text-sm font-bold text-ui-text">
-              $6<span className="text-[10px] font-normal text-ui-text-muted">/month</span>
-            </span>
-          </div>
-
+      <RightSideWrapper heading="Password" maxHeight="none">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3 w-full">
+          {hasPassword && (
+            <input
+              type="password"
+              value={current}
+              onChange={(e) => setCurrent(e.target.value)}
+              placeholder="Current password"
+              autoComplete="current-password"
+              required
+              className={inputClass}
+            />
+          )}
+          <input
+            type="password"
+            value={next}
+            onChange={(e) => setNext(e.target.value)}
+            placeholder="New password"
+            autoComplete="new-password"
+            required
+            className={inputClass}
+          />
+          <input
+            type="password"
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+            placeholder="Confirm new password"
+            autoComplete="new-password"
+            required
+            className={inputClass}
+          />
+          {error && <div className="text-ui-danger text-xs">{error}</div>}
           <Button
+            type="submit"
             size="sm"
             fullWidth
-            leftIcon={<FaBolt />}
-            onClick={() => navigate("/upgrade")}
+            isLoading={busy}
+            icon={done ? <FaShieldAlt className="text-ui-success" /> : undefined}
           >
-            Upgrade to Pro
+            {done ? "Updated" : "Update Password"}
           </Button>
-        </div>
-      </div>
-
-      {/* Account & Security Card */}
-      <RightSideWrapper heading="Account & Security" maxHeight="none">
-        <div className="flex flex-col gap-3 text-xs w-full">
-          <div className="p-3 rounded-xl border border-ui-border bg-ui-surface-raised flex items-center gap-2.5">
-            <FaShieldAlt className="text-ui-success shrink-0 text-base" />
-            <div className="flex flex-col">
-              <span className="font-semibold text-xs text-ui-text">Data Encryption</span>
-              <span className="text-[11px] text-ui-text-muted">
-                End-to-end encrypted session & credentials.
-              </span>
-            </div>
-          </div>
-
-          <div className="p-3 rounded-xl border border-ui-border bg-ui-surface-raised flex flex-col gap-1">
-            <span className="font-semibold text-xs text-ui-text">UpFler Cloud Sync</span>
-            <span className="text-[11px] text-ui-text-muted">
-              All daily progress, streaks, and preferences are automatically synced.
-            </span>
-          </div>
-        </div>
+        </form>
       </RightSideWrapper>
     </div>
   );
