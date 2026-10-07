@@ -16,6 +16,7 @@ import type {
   TrackerResponse,
   TrackerUpdate,
 } from "@/features/analytics/types/trackers";
+import { formatAmount } from "@/shared/utils/number";
 
 export type ColorThemeKey = "emerald" | "amber" | "rose" | "indigo" | "cyan";
 
@@ -384,13 +385,13 @@ export function formatProgressDisplay(item: CustomProgressItem): {
     });
     valueDisplay = `$${currStr} / $${targetStr}`;
   } else if (unit.toUpperCase() === "K") {
-    valueDisplay = `${currentValue.toLocaleString()} / ${targetValue.toLocaleString()} K`;
+    valueDisplay = `${formatAmount(currentValue)} / ${formatAmount(targetValue)} K`;
   } else if (unitPosition === "prefix" && unit) {
-    valueDisplay = `${unit}${currentValue.toLocaleString()} / ${unit}${targetValue.toLocaleString()}`;
+    valueDisplay = `${unit}${formatAmount(currentValue)} / ${unit}${formatAmount(targetValue)}`;
   } else if (unit) {
-    valueDisplay = `${currentValue.toLocaleString()} / ${targetValue.toLocaleString()} ${unit}`;
+    valueDisplay = `${formatAmount(currentValue)} / ${formatAmount(targetValue)} ${unit}`;
   } else {
-    valueDisplay = `${currentValue.toLocaleString()} / ${targetValue.toLocaleString()}`;
+    valueDisplay = `${formatAmount(currentValue)} / ${formatAmount(targetValue)}`;
   }
 
   const percentageDisplay =

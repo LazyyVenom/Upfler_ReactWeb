@@ -1,6 +1,7 @@
 import { IoFlame } from "react-icons/io5";
 import { FaCheckCircle, FaChartPie } from "react-icons/fa";
 import type { HabitStatsResponse } from "@/features/analytics/types/analytics";
+import { formatAmount } from "@/shared/utils/number";
 
 interface Props {
   stats: HabitStatsResponse;
@@ -13,7 +14,7 @@ function StatSummaryCards({ stats }: Props) {
     {
       icon: <IoFlame className="text-ui-warning" />,
       label: "Longest Streak",
-      value: `${stats.longest_streak}`,
+      value: formatAmount(stats.longest_streak),
       suffix: "days",
       accent: "text-ui-warning",
       bg: "bg-ui-warning/10 border-ui-warning/20",
@@ -21,7 +22,7 @@ function StatSummaryCards({ stats }: Props) {
     {
       icon: <FaCheckCircle className="text-ui-success" />,
       label: "Total Completions",
-      value: `${stats.total_count}`,
+      value: formatAmount(stats.total_count),
       suffix: "days logged",
       accent: "text-ui-success",
       bg: "bg-ui-success/10 border-ui-success/20",

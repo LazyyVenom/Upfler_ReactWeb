@@ -7,6 +7,7 @@ import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import { CardItem } from "@/shared/components/Card";
 import { ProgressCapsule } from "@/shared/components/Progress";
 import { FaCheck, FaClock } from "react-icons/fa";
+import { formatAmount } from "@/shared/utils/number";
 
 export const DetectedHabitsWidget: React.FC = () => {
   const userHabits = useUserHabitDataStore((s) => s.user_habits);
@@ -90,10 +91,10 @@ export const DetectedHabitsWidget: React.FC = () => {
 
                   <div className="flex items-center gap-1 shrink-0 text-[11px] font-medium tabular-nums leading-none text-ui-text-muted">
                     <span className="font-semibold text-ui-text text-xs">
-                      {habit.value}
+                      {formatAmount(habit.value)}
                     </span>
                     <span>
-                      /{habit.target_value} {habit.unit_abbreviation || "m"}
+                      /{formatAmount(habit.target_value)} {habit.unit_abbreviation || "m"}
                     </span>
                     {isCompleted && (
                       <FaCheck size={8} className="text-ui-accent ml-0.5" />
