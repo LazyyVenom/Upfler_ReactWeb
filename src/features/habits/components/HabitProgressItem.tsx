@@ -1,4 +1,4 @@
-import type { FC } from "react";
+import { createElement, type FC } from "react";
 import type { PublishingType } from "@/shared/types/publishing_types";
 import { StreakBadge, PublishingTypeBadge } from "@/shared/components/Badge";
 import { CardItem } from "@/shared/components/Card";
@@ -34,7 +34,6 @@ export const HabitProgressItem: FC<HabitProgressItemProps> = ({
       ? Math.min(Math.round((value / target_value) * 100), 100)
       : 0;
   const isCompleted = percent >= 100;
-  const Icon = getHabitIconComponent(name);
 
   return (
     <CardItem
@@ -45,12 +44,12 @@ export const HabitProgressItem: FC<HabitProgressItemProps> = ({
       {/* Top Row: Habit Name (maximally expanded) & Badges */}
       <div className="flex items-center justify-between gap-2 min-w-0">
         <div className="flex items-center gap-1.5 min-w-0">
-          {showIcon && (
-            <Icon
-              size={12}
-              className="shrink-0 text-ui-text-muted group-hover:text-ui-accent transition-colors"
-            />
-          )}
+          {showIcon &&
+            createElement(getHabitIconComponent(name), {
+              size: 12,
+              className:
+                "shrink-0 text-ui-text-muted group-hover:text-ui-accent transition-colors",
+            })}
           <span
             className="text-xs font-semibold truncate transition-colors text-ui-text group-hover:text-ui-accent"
             title={name}

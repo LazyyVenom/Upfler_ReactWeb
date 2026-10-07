@@ -15,6 +15,15 @@ interface LogCustomProgressModalProps {
   onEditItem?: (item: CustomProgressItem) => void;
 }
 
+function formatTimeAgo(iso: string, now: number) {
+  const d = new Date(iso);
+  const diffSec = Math.floor((now - d.getTime()) / 1000);
+  if (diffSec < 60) return "Just now";
+  if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+  if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
 export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
   item: itemProp,
   onClose,
@@ -43,6 +52,7 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
   const [note, setNote] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [now] = useState(() => Date.now());
 
   useEffect(() => {
     clearError();
@@ -91,15 +101,6 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
   // Compute 4 quick-step chips
   const step = item.step || 1;
   const quickChips = [step, step * 2, step * 5, step * 10];
-
-  const formatTimeAgo = (iso: string) => {
-    const d = new Date(iso);
-    const diffSec = Math.floor((Date.now() - d.getTime()) / 1000);
-    if (diffSec < 60) return "Just now";
-    if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
-    if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
-    return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
-  };
 
   return (
     <Modal
@@ -375,7 +376,7 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
                         +{log.amount.toLocaleString()} {item.unit}
                       </span>
                       <span className="text-[10px] text-ui-text-muted">
-                        &middot; {formatTimeAgo(log.timestamp)}
+                        &middot; {formatTimeAgo(log.timestamp, now)}
                       </span>
                     </div>
                     {log.note && (

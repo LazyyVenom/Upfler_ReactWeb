@@ -21,6 +21,12 @@ import { UserAvatar } from "@/features/avatar";
 import PublishingTypeBadge from "@/shared/components/Badge/PublishingTypeBadge";
 import { PostAttachmentCard } from "./PostAttachmentCard";
 
+function withoutNode<T extends { node?: unknown }>(props: T): Omit<T, "node"> {
+  const rest = { ...props };
+  delete rest.node;
+  return rest;
+}
+
 function formatRelativeTime(isoString: string): string {
   try {
     const diffMs = Date.now() - new Date(isoString).getTime();
@@ -129,15 +135,15 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
           components={{
-            input: ({ node, ...props }) => (
+            input: (props) => (
               <input
-                {...props}
+                {...withoutNode(props)}
                 className="accent-ui-accent rounded-xs cursor-default inline-block align-middle mr-1.5"
               />
             ),
-            a: ({ node, children, ...props }) => (
+            a: ({ children, ...props }) => (
               <a
-                {...props}
+                {...withoutNode(props)}
                 className="text-ui-accent hover:underline font-medium transition-colors"
                 target="_blank"
                 rel="noreferrer"
