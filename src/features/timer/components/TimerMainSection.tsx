@@ -17,16 +17,13 @@ export const TimerMainSection: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TimerTab>("timer");
   const sessionsCompleted = useTimerStore((s) => s.sessionsCompleted);
   const fetchSettings = useFocusSessionsStore((s) => s.fetchSettings);
-  const fetchTodayStats = useFocusSessionsStore((s) => s.fetchTodayStats);
 
   useEffect(() => {
     void fetchSettings();
-    void fetchTodayStats();
-  }, [fetchSettings, fetchTodayStats]);
+  }, [fetchSettings]);
 
   return (
     <div className="w-full flex flex-col gap-4">
-      {/* Top Mode Switcher: Timer vs Stopwatch (SegmentedToggle like Habit page) */}
       <div className="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-ui-border">
         <SegmentedToggle<TimerTab>
           options={TIMER_OPTIONS}

@@ -1,6 +1,7 @@
 import { Outlet } from "react-router-dom";
 import LeftSection from "@/layout/DashboardLayout/LeftSection";
 import { FloatingPetCompanion } from "@/features/pets";
+import FocusSessionHost from "@/features/timer/components/FocusSessionHost";
 
 function DashboardLayout() {
   return (
@@ -10,6 +11,7 @@ function DashboardLayout() {
         <Outlet />
       </div>
       <FloatingPetCompanion />
+      <FocusSessionHost />
     </div>
   );
 }

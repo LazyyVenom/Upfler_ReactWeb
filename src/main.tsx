@@ -7,6 +7,12 @@ import { initAccent } from "@/shared/store/accentStore";
 
 initTheme();
 initAccent();
+[
+  "upfler-custom-progress-trackers",
+  "upfler-custom-units",
+  "upfler_timer_history",
+  "upfler-timer-settings",
+].forEach((key) => localStorage.removeItem(key));
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

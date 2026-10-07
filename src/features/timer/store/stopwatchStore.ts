@@ -3,91 +3,145 @@ import type { SessionCelebration } from "../types/focus";
 import { buildCelebration } from "../utils/celebration";
 import { useFocusSessionsStore } from "./focusSessionsStore";
 
-interface StopwatchState {
-  elapsedSeconds: number;
+interface PersistedStopwatch {
+  elapsedMs: number;
   isRunning: boolean;
   startTime: number | null;
   selectedHabitId: string | null;
-  lastCelebration: SessionCelebration | null;
-  sessionStartedAt: string | null;
   clientSessionId: string | null;
+}
+
+interface StopwatchState extends PersistedStopwatch {
+  elapsedSeconds: number;
+  lastCelebration: SessionCelebration | null;
 
   start: () => void;
   pause: () => void;
-  reset: (recordToHistory?: boolean) => void;
+  reset: () => void;
   tick: () => void;
   selectHabit: (habitId: string | null) => void;
   logAndReset: () => Promise<void>;
   dismissCelebration: () => void;
+  clearStopwatch: () => void;
 }
 
+const STORAGE_KEY = "upfler-focus-stopwatch";
+const TICK_MS = 500;
 const MIN_RECORD_SECONDS = 10;
 
 const cleared = {
+  elapsedMs: 0,
   elapsedSeconds: 0,
   isRunning: false,
   startTime: null,
-  sessionStartedAt: null,
   clientSessionId: null,
 };
 
+function loadStopwatch(): PersistedStopwatch & { elapsedSeconds: number } {
+  const fallback = { ...cleared, selectedHabitId: null };
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return fallback;
+    const parsed = { ...fallback, ...(JSON.parse(raw) as Partial<PersistedStopwatch>) };
+    if (parsed.isRunning && !parsed.startTime) return fallback;
+    const ms = parsed.isRunning && parsed.startTime
+      ? Date.now() - parsed.startTime
+      : parsed.elapsedMs;
+    return { ...parsed, elapsedSeconds: Math.max(0, Math.floor(ms / 1000)) };
+  } catch {
+    return fallback;
+  }
+}
+
+function currentElapsedMs(state: PersistedStopwatch): number {
+  if (state.isRunning && state.startTime) {
+    return Math.max(0, Date.now() - state.startTime);
+  }
+  return state.elapsedMs;
+}
+
+let ticker: ReturnType<typeof setInterval> | null = null;
+
+function startTicker() {
+  if (ticker) return;
+  ticker = setInterval(() => useStopwatchStore.getState().tick(), TICK_MS);
+}
+
+function stopTicker() {
+  if (!ticker) return;
+  clearInterval(ticker);
+  ticker = null;
+}
+
+function takeSession(get: () => StopwatchState) {
+  const state = get();
+  const elapsedSeconds = Math.floor(currentElapsedMs(state) / 1000);
+  return {
+    elapsedSeconds,
+    selectedHabitId: state.selectedHabitId,
+    clientSessionId: state.clientSessionId,
+  };
+}
+
+function recordStopwatch(
+  elapsedSeconds: number,
+  templateId: string | null,
+  clientSessionId: string,
+  logToHabit: boolean,
+) {
+  const endedAt = Date.now();
+  return useFocusSessionsStore.getState().recordSession({
+    kind: "STOPWATCH",
+    mode: "FOCUS",
+    template_id: templateId,
+    duration_seconds: elapsedSeconds,
+    started_at: new Date(endedAt - elapsedSeconds * 1000).toISOString(),
+    ended_at: new Date(endedAt).toISOString(),
+    completed: true,
+    log_to_habit: logToHabit,
+    client_session_id: clientSessionId,
+  });
+}
+
 export const useStopwatchStore = create<StopwatchState>((set, get) => ({
-  ...cleared,
-  selectedHabitId: null,
+  ...loadStopwatch(),
   lastCelebration: null,
 
   start: () => {
-    const { isRunning, elapsedSeconds, sessionStartedAt } = get();
+    const { isRunning, elapsedMs, clientSessionId } = get();
     if (isRunning) return;
     set({
       isRunning: true,
-      startTime: Date.now() - elapsedSeconds * 1000,
-      ...(sessionStartedAt
-        ? {}
-        : {
-            sessionStartedAt: new Date().toISOString(),
-            clientSessionId: crypto.randomUUID(),
-          }),
+      startTime: Date.now() - elapsedMs,
+      clientSessionId: clientSessionId ?? crypto.randomUUID(),
     });
   },
 
   pause: () => {
-    set({ isRunning: false, startTime: null });
+    const state = get();
+    if (!state.isRunning) return;
+    const elapsedMs = currentElapsedMs(state);
+    set({
+      isRunning: false,
+      startTime: null,
+      elapsedMs,
+      elapsedSeconds: Math.floor(elapsedMs / 1000),
+    });
   },
 
-  reset: (recordToHistory: boolean = true) => {
-    const {
-      elapsedSeconds,
-      selectedHabitId,
-      sessionStartedAt,
-      clientSessionId,
-    } = get();
+  reset: () => {
+    const { elapsedSeconds, selectedHabitId, clientSessionId } = takeSession(get);
     set({ ...cleared });
-    if (
-      recordToHistory &&
-      elapsedSeconds >= MIN_RECORD_SECONDS &&
-      sessionStartedAt &&
-      clientSessionId
-    ) {
-      void useFocusSessionsStore.getState().recordSession({
-        kind: "STOPWATCH",
-        mode: "FOCUS",
-        template_id: selectedHabitId,
-        duration_seconds: elapsedSeconds,
-        started_at: sessionStartedAt,
-        ended_at: new Date().toISOString(),
-        completed: true,
-        log_to_habit: false,
-        client_session_id: clientSessionId,
-      });
+    if (elapsedSeconds >= MIN_RECORD_SECONDS && clientSessionId) {
+      void recordStopwatch(elapsedSeconds, selectedHabitId, clientSessionId, false);
     }
   },
 
   tick: () => {
-    const { isRunning, startTime } = get();
-    if (!isRunning || !startTime) return;
-    const elapsed = Math.max(0, Math.floor((Date.now() - startTime) / 1000));
-    set({ elapsedSeconds: elapsed });
+    const state = get();
+    if (!state.isRunning || !state.startTime) return;
+    const elapsedSeconds = Math.floor(currentElapsedMs(state) / 1000);
+    if (elapsedSeconds !== state.elapsedSeconds) set({ elapsedSeconds });
   },
 
   selectHabit: (habitId: string | null) => {
@@ -95,31 +149,15 @@ export const useStopwatchStore = create<StopwatchState>((set, get) => ({
   },
 
   logAndReset: async () => {
-    const {
-      selectedHabitId,
-      elapsedSeconds,
-      sessionStartedAt,
-      clientSessionId,
-    } = get();
+    const { elapsedSeconds, selectedHabitId, clientSessionId } = takeSession(get);
     set({ ...cleared });
-    if (
-      elapsedSeconds < MIN_RECORD_SECONDS ||
-      !sessionStartedAt ||
-      !clientSessionId
-    ) {
-      return;
-    }
-    const res = await useFocusSessionsStore.getState().recordSession({
-      kind: "STOPWATCH",
-      mode: "FOCUS",
-      template_id: selectedHabitId,
-      duration_seconds: elapsedSeconds,
-      started_at: sessionStartedAt,
-      ended_at: new Date().toISOString(),
-      completed: true,
-      log_to_habit: !!selectedHabitId,
-      client_session_id: clientSessionId,
-    });
+    if (elapsedSeconds < MIN_RECORD_SECONDS || !clientSessionId) return;
+    const res = await recordStopwatch(
+      elapsedSeconds,
+      selectedHabitId,
+      clientSessionId,
+      !!selectedHabitId,
+    );
     if (!res) return;
     const celebration = buildCelebration(res);
     if (celebration) set({ lastCelebration: celebration });
@@ -128,6 +166,49 @@ export const useStopwatchStore = create<StopwatchState>((set, get) => ({
   dismissCelebration: () => {
     set({ lastCelebration: null });
   },
+
+  clearStopwatch: () => {
+    stopTicker();
+    set({ ...cleared, selectedHabitId: null, lastCelebration: null });
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      return;
+    }
+  },
 }));
+
+useStopwatchStore.subscribe((state, prev) => {
+  if (state.isRunning !== prev.isRunning) {
+    if (state.isRunning) startTicker();
+    else stopTicker();
+  }
+  if (
+    state.isRunning === prev.isRunning &&
+    state.elapsedMs === prev.elapsedMs &&
+    state.clientSessionId === prev.clientSessionId &&
+    state.selectedHabitId === prev.selectedHabitId
+  ) {
+    return;
+  }
+  try {
+    if (!state.clientSessionId) {
+      localStorage.removeItem(STORAGE_KEY);
+      return;
+    }
+    const snapshot: PersistedStopwatch = {
+      elapsedMs: state.elapsedMs,
+      isRunning: state.isRunning,
+      startTime: state.startTime,
+      selectedHabitId: state.selectedHabitId,
+      clientSessionId: state.clientSessionId,
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+  } catch {
+    return;
+  }
+});
+
+if (useStopwatchStore.getState().isRunning) startTicker();
 
 export default useStopwatchStore;

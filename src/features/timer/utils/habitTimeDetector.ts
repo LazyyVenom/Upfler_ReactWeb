@@ -25,10 +25,6 @@ const FOCUS_KEYWORDS: { pattern: RegExp; label: string }[] = [
   { pattern: /(workout|gym|exercise|fitness|training|run|running|mobility)/i, label: "Fitness Focus" },
 ];
 
-/**
- * Evaluates whether a habit represents a time-based or focus activity
- * (e.g. coding, study, deep work, or habits measured in minutes/hours).
- */
 export function detectHabitTimeType(habit: UserHabitProgress): HabitDetectionResult {
   const unit = (habit.unit_abbreviation || habit.unit_name || "").trim().toLowerCase();
   const name = habit.name.trim();
@@ -55,7 +51,6 @@ export function detectHabitTimeType(habit: UserHabitProgress): HabitDetectionRes
     unitReason = "Measured in Sessions";
   }
 
-  // Keyword detection from name
   let matchedKeywordLabel: string | null = null;
   for (const { pattern, label } of FOCUS_KEYWORDS) {
     if (pattern.test(name)) {
@@ -87,10 +82,6 @@ export function detectHabitTimeType(habit: UserHabitProgress): HabitDetectionRes
   };
 }
 
-/**
- * Sorts habits so that detected focus/time habits appear first,
- * followed by other habits alphabetically.
- */
 export function sortHabitsByTimeDetection(habits: UserHabitProgress[]): {
   detected: HabitDetectionResult[];
   others: HabitDetectionResult[];
@@ -104,45 +95,5 @@ export function sortHabitsByTimeDetection(habits: UserHabitProgress[]): {
     detected,
     others,
     allRanked: [...detected, ...others],
-  };
-}
-
-/**
- * Calculates how much progress value to log to a habit given completed focus minutes.
- */
-export function calculateLogValueForMinutes(
-  habit: UserHabitProgress,
-  minutes: number
-): { value: number; formattedText: string } {
-  const detection = detectHabitTimeType(habit);
-
-  if (detection.unitCategory === "minutes") {
-    return {
-      value: minutes,
-      formattedText: `+${minutes} ${habit.unit_abbreviation || "mins"}`,
-    };
-  }
-
-  if (detection.unitCategory === "hours") {
-    // E.g. 25 mins => 0.4 hrs, 50 mins => 0.8 hrs
-    const hrs = Math.round((minutes / 60) * 10) / 10;
-    const finalVal = Math.max(0.1, hrs);
-    return {
-      value: finalVal,
-      formattedText: `+${finalVal} ${habit.unit_abbreviation || "hrs"}`,
-    };
-  }
-
-  if (detection.unitCategory === "sessions") {
-    return {
-      value: 1,
-      formattedText: `+1 ${habit.unit_abbreviation || "session"}`,
-    };
-  }
-
-  // Default fallback: 1 unit or proportional
-  return {
-    value: 1,
-    formattedText: `+1 ${habit.unit_abbreviation || habit.unit_name || "log"}`,
   };
 }

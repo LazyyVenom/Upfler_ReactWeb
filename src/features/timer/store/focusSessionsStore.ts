@@ -4,13 +4,15 @@ import { FaExclamationTriangle } from "react-icons/fa";
 import { create } from "zustand";
 import { getApiError } from "@/core/api/errors";
 import { useToastStore } from "@/shared/store/toastStore";
-import { localDateKey } from "@/shared/utils/date";
-import { announceRewards } from "@/features/gamification/store/rewardStore";
+import {
+  announceRewards,
+  announceRewardsAndSyncXp,
+} from "@/features/gamification/store/rewardStore";
+import { useXpDataStore } from "@/features/gamification/store/userXpStore";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import {
   deleteFocusSession,
   getFocusSettings,
-  getFocusStats,
   listFocusSessions,
   postFocusSession,
   putFocusSettings,
@@ -19,19 +21,16 @@ import type {
   FocusSessionCreate,
   FocusSessionResponse,
   FocusSettings,
-  FocusStatsResponse,
 } from "../types/focus";
 
 interface FocusSessionsState {
   sessions: FocusSessionResponse[];
-  todayStats: FocusStatsResponse | null;
   settings: FocusSettings | null;
   pending: FocusSessionCreate[];
   loading: boolean;
   error: string | null;
 
   fetchSessions: () => Promise<void>;
-  fetchTodayStats: () => Promise<void>;
   fetchSettings: () => Promise<void>;
   saveSettings: (partial: Partial<FocusSettings>) => Promise<void>;
   recordSession: (
@@ -39,7 +38,11 @@ interface FocusSessionsState {
   ) => Promise<FocusSessionResponse | null>;
   retryPending: () => Promise<void>;
   deleteSession: (id: string) => Promise<void>;
+  clearFocusSessions: () => void;
 }
+
+const PENDING_KEY = "upfler-focus-pending";
+const MAX_SESSION_AGE_MS = 48 * 60 * 60 * 1000;
 
 function notifyFailure(text: string) {
   useToastStore.getState().push({
@@ -54,6 +57,31 @@ function isPermanentFailure(err: unknown): boolean {
   return status >= 400 && status < 500 && status !== 408 && status !== 429;
 }
 
+function isExpired(input: FocusSessionCreate): boolean {
+  return Date.now() - new Date(input.ended_at).getTime() > MAX_SESSION_AGE_MS;
+}
+
+function loadPending(): FocusSessionCreate[] {
+  try {
+    const raw = localStorage.getItem(PENDING_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed)
+      ? (parsed as FocusSessionCreate[]).filter((p) => !isExpired(p))
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function savePending(pending: FocusSessionCreate[]) {
+  try {
+    if (pending.length === 0) localStorage.removeItem(PENDING_KEY);
+    else localStorage.setItem(PENDING_KEY, JSON.stringify(pending));
+  } catch {
+    return;
+  }
+}
+
 export const DEFAULT_FOCUS_SETTINGS: FocusSettings = {
   focus_minutes: 25,
   short_break_minutes: 5,
@@ -63,21 +91,66 @@ export const DEFAULT_FOCUS_SETTINGS: FocusSettings = {
   default_template_id: null,
 };
 
+let epoch = 0;
+let settingsSeq = 0;
+let retrying = false;
+
+async function submitSession(
+  input: FocusSessionCreate,
+  silent: boolean,
+): Promise<FocusSessionResponse | null> {
+  const startEpoch = epoch;
+  const store = useFocusSessionsStore;
+  try {
+    const res = await postFocusSession(input);
+    if (startEpoch !== epoch) return null;
+    store.setState((state) => ({
+      sessions: [res, ...state.sessions.filter((s) => s.id !== res.id)],
+      pending: state.pending.filter(
+        (p) => p.client_session_id !== input.client_session_id,
+      ),
+    }));
+    if (res.habit_log_id) {
+      announceRewardsAndSyncXp(res.rewards);
+      void useUserHabitDataStore.getState().fetchUserHabit();
+    } else {
+      announceRewards(res.rewards);
+    }
+    return res;
+  } catch (err) {
+    if (startEpoch !== epoch) return null;
+    const drop = isPermanentFailure(err) || isExpired(input);
+    store.setState((state) => {
+      const rest = state.pending.filter(
+        (p) => p.client_session_id !== input.client_session_id,
+      );
+      return {
+        pending: drop ? rest : [...rest, input],
+        error: getApiError(err, "Failed to save session"),
+      };
+    });
+    if (!silent) notifyFailure("Failed to save session");
+    return null;
+  }
+}
+
 export const useFocusSessionsStore = create<FocusSessionsState>((set, get) => ({
   sessions: [],
-  todayStats: null,
   settings: null,
-  pending: [],
+  pending: loadPending(),
   loading: false,
   error: null,
 
   fetchSessions: async () => {
+    const startEpoch = epoch;
     set({ loading: true, error: null });
     await get().retryPending();
     try {
       const sessions = await listFocusSessions({ limit: 100 });
+      if (startEpoch !== epoch) return;
       set({ sessions, loading: false });
     } catch (err) {
+      if (startEpoch !== epoch) return;
       set({
         loading: false,
         error: getApiError(err, "Failed to load sessions"),
@@ -85,41 +158,36 @@ export const useFocusSessionsStore = create<FocusSessionsState>((set, get) => ({
     }
   },
 
-  fetchTodayStats: async () => {
-    try {
-      const today = localDateKey();
-      const todayStats = await getFocusStats({
-        from_date: today,
-        to_date: today,
-      });
-      set({ todayStats });
-    } catch (err) {
-      set({ error: getApiError(err, "Failed to load stats") });
-    }
-  },
-
   fetchSettings: async () => {
+    const startEpoch = epoch;
     try {
       const settings = await getFocusSettings();
+      if (startEpoch !== epoch) return;
       set({ settings });
     } catch (err) {
+      if (startEpoch !== epoch) return;
       set({ error: getApiError(err, "Failed to load settings") });
     }
   },
 
   saveSettings: async (partial) => {
+    const startEpoch = epoch;
     if (!get().settings) await get().fetchSettings();
+    if (startEpoch !== epoch) return;
     const previous = get().settings;
     if (!previous) {
       notifyFailure("Failed to save settings");
       return;
     }
+    const seq = ++settingsSeq;
     const merged: FocusSettings = { ...previous, ...partial };
     set({ settings: merged });
     try {
       const saved = await putFocusSettings(merged);
+      if (startEpoch !== epoch || seq !== settingsSeq) return;
       set({ settings: saved });
     } catch (err) {
+      if (startEpoch !== epoch || seq !== settingsSeq) return;
       set({
         settings: previous,
         error: getApiError(err, "Failed to save settings"),
@@ -128,44 +196,20 @@ export const useFocusSessionsStore = create<FocusSessionsState>((set, get) => ({
     }
   },
 
-  recordSession: async (input) => {
-    try {
-      const res = await postFocusSession(input);
-      set((state) => ({
-        sessions: [
-          res,
-          ...state.sessions.filter((s) => s.id !== res.id),
-        ],
-        pending: state.pending.filter(
-          (p) => p.client_session_id !== input.client_session_id,
-        ),
-      }));
-      void get().fetchTodayStats();
-      announceRewards(res.rewards);
-      if (res.habit_log_id) {
-        void useUserHabitDataStore.getState().fetchUserHabit();
-      }
-      return res;
-    } catch (err) {
-      const permanent = isPermanentFailure(err);
-      set((state) => {
-        const rest = state.pending.filter(
-          (p) => p.client_session_id !== input.client_session_id,
-        );
-        return {
-          pending: permanent ? rest : [...rest, input],
-          error: getApiError(err, "Failed to save session"),
-        };
-      });
-      notifyFailure("Failed to save session");
-      return null;
-    }
-  },
+  recordSession: (input) => submitSession(input, false),
 
   retryPending: async () => {
-    const queue = get().pending;
-    for (const input of queue) {
-      await get().recordSession(input);
+    if (retrying) return;
+    retrying = true;
+    try {
+      const queue = get().pending;
+      const live = queue.filter((p) => !isExpired(p));
+      if (live.length !== queue.length) set({ pending: live });
+      for (const input of live) {
+        await submitSession(input, true);
+      }
+    } finally {
+      retrying = false;
     }
   },
 
@@ -175,13 +219,30 @@ export const useFocusSessionsStore = create<FocusSessionsState>((set, get) => ({
       set((state) => ({
         sessions: state.sessions.filter((s) => s.id !== id),
       }));
-      void get().fetchTodayStats();
       void useUserHabitDataStore.getState().fetchUserHabit();
+      void useXpDataStore.getState().fetchXpData();
     } catch (err) {
       set({ error: getApiError(err, "Failed to delete session") });
       notifyFailure("Failed to delete session");
     }
   },
+
+  clearFocusSessions: () => {
+    epoch++;
+    settingsSeq++;
+    savePending([]);
+    set({
+      sessions: [],
+      settings: null,
+      pending: [],
+      loading: false,
+      error: null,
+    });
+  },
 }));
+
+useFocusSessionsStore.subscribe((state, prev) => {
+  if (state.pending !== prev.pending) savePending(state.pending);
+});
 
 export default useFocusSessionsStore;

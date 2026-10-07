@@ -3,7 +3,6 @@ import type {
   FocusSessionCreate,
   FocusSessionResponse,
   FocusSettings,
-  FocusStatsResponse,
 } from "../types/focus";
 
 export async function postFocusSession(
@@ -35,16 +34,6 @@ export async function deleteFocusSession(
   await api.delete(`${endpoints.focus_sessions}/${id}`, {
     params: { revert_log: revertLog },
   });
-}
-
-export async function getFocusStats(params: {
-  from_date?: string;
-  to_date?: string;
-}): Promise<FocusStatsResponse> {
-  const res = await api.get<FocusStatsResponse>(endpoints.focus_stats, {
-    params,
-  });
-  return res.data;
 }
 
 export async function getFocusSettings(): Promise<FocusSettings> {

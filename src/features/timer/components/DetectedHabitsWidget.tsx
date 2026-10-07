@@ -49,7 +49,6 @@ export const DetectedHabitsWidget: React.FC = () => {
                   isSelected ? "ring-1 ring-ui-accent border-ui-accent bg-ui-accent/[0.04]" : ""
                 }`}
               >
-                {/* Top Row: Icon + Name + Active indicator */}
                 <div className="flex items-center justify-between gap-2 min-w-0 w-full">
                   <div className="flex items-center gap-2 min-w-0">
                     <div
@@ -80,7 +79,6 @@ export const DetectedHabitsWidget: React.FC = () => {
                   )}
                 </div>
 
-                {/* Bottom Row: Progress Capsule + Compact Target */}
                 <div className="flex items-center gap-2.5 w-full">
                   <div className="flex-1">
                     <ProgressCapsule
