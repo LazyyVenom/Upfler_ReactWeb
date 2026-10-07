@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { fetchHabitStats } from "@/features/analytics/services/analyticsApi";
 import type { HabitStatsResponse } from "@/features/analytics/types/analytics";
 import { getApiError } from "@/core/api/errors";
+import { registerUserScopedReset } from "@/core/session/userScope";
 
 interface AnalyticsPeriod {
   year: number;
@@ -77,3 +78,5 @@ export const useAnalyticsStore = create<AnalyticsState>((set, get) => ({
     });
   },
 }));
+
+registerUserScopedReset(() => useAnalyticsStore.getState().clearStats());

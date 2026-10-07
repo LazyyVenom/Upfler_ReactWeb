@@ -10,6 +10,7 @@ import {
   type UserPatch,
   type UserResponse,
 } from "@/features/profile/services/accountApi";
+import { registerUserScopedReset } from "@/core/session/userScope";
 
 interface UserData {
   email: string;
@@ -117,3 +118,5 @@ export const useUserDataStore = create<UserDataState>((set) => ({
   clearUserData: () => set({ ...emptyUser, loading: false, error: null }),
   setAvatarUrl: (url: string) => set({ avatar_url: url }),
 }));
+
+registerUserScopedReset(() => useUserDataStore.getState().clearUserData());

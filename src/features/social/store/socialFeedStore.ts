@@ -17,6 +17,7 @@ import { getApiError } from "@/core/api/errors";
 import { useToastStore } from "@/shared/store/toastStore";
 import { useLearningsStore } from "@/features/learnings/store/learningsStore";
 import { useXpDataStore } from "@/features/gamification/store/userXpStore";
+import { registerUserScopedReset } from "@/core/session/userScope";
 
 export type FeedFilterType = "all" | "interests" | "following" | "my_logs";
 
@@ -371,3 +372,5 @@ export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
     });
   },
 }));
+
+registerUserScopedReset(() => useSocialFeedStore.getState().clearFeed());

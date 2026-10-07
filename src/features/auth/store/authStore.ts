@@ -2,32 +2,13 @@ import { create } from "zustand";
 import api, { endpoints, resetAuthState } from "@/core/api/client";
 import { getApiError } from "@/core/api/errors";
 import { useAccentStore } from "@/shared/store/accentStore";
-import { useTasksStore } from "@/features/tasks/store/tasksStore";
-import { useGoalsStore } from "@/features/goals/store/goalsStore";
-import { useTemplateDataStore } from "@/features/habits/store/habitTemplateStore";
-import { useUserDataStore } from "@/features/profile/store/userDataStore";
-import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
-import { useTreasureStore } from "@/features/treasure/store/treasureStore";
-import { useXpDataStore } from "@/features/gamification/store/userXpStore";
-import { usePetStore } from "@/features/pets/store/petStore";
-import { useSocialFeedStore } from "@/features/social/store/socialFeedStore";
-import { useTemplateBookmarksStore } from "@/features/social/store/templateBookmarksStore";
-import { useNotificationsStore } from "@/features/notifications/store/notificationsStore";
-import { useLearningsStore } from "@/features/learnings/store/learningsStore";
-import { useLeaderboardStore } from "@/features/leaderboards/store/leaderboardStore";
-import { useAnalyticsStore } from "@/features/analytics/store/analyticsStore";
-import { useMultiHabitAnalyticsStore } from "@/features/analytics/store/multiHabitAnalyticsStore";
-import { useCustomProgressStore } from "@/features/analytics/store/customProgressStore";
-import { useCustomUnitsStore } from "@/features/analytics/store/customUnitsStore";
-import { useFocusSessionsStore } from "@/features/timer/store/focusSessionsStore";
-import { useTimerStore } from "@/features/timer/store/timerStore";
-import { useStopwatchStore } from "@/features/timer/store/stopwatchStore";
-import { clearStoredAvatarConfig } from "@/features/avatar/utils/avatarUtils";
+import { resetUserScopedState } from "@/core/session/userScope";
 
 interface AuthState {
   accessToken: string | null;
   loading: boolean;
   error: string | null;
+  notice: string | null;
   login: (identifier: string, password: string) => Promise<void>;
   register: (data: RegisterData) => Promise<void>;
   logout: () => void;
@@ -46,32 +27,8 @@ interface RegisterData {
   password: string;
 }
 
-function clearUserScopedStores() {
-  useTasksStore.getState().clearTasks();
-  useGoalsStore.getState().clearGoals();
-  useTemplateDataStore.getState().clearTemplates();
-  useUserDataStore.getState().clearUserData();
-  useUserHabitDataStore.getState().clearUserHabit();
-  useXpDataStore.getState().clearXpData();
-  useTreasureStore.getState().clearTreasure();
-  usePetStore.getState().clearPets();
-  useSocialFeedStore.getState().clearFeed();
-  useTemplateBookmarksStore.getState().clear();
-  useNotificationsStore.getState().clearNotifications();
-  useLearningsStore.getState().clearLearnings();
-  useLeaderboardStore.getState().clearLeaderboard();
-  useAnalyticsStore.getState().clearStats();
-  useMultiHabitAnalyticsStore.getState().clearOverview();
-  useCustomProgressStore.getState().clearProgress();
-  useCustomUnitsStore.getState().clearUnits();
-  useFocusSessionsStore.getState().clearFocusSessions();
-  useTimerStore.getState().clearTimer();
-  useStopwatchStore.getState().clearStopwatch();
-}
-
 function clearDeviceUserState() {
   useAccentStore.getState().resetAccent();
-  clearStoredAvatarConfig();
 }
 
 function tokenUserId(token: string | null): string | null {
@@ -95,9 +52,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   accessToken: localStorage.getItem("access_token"),
   loading: false,
   error: null,
+  notice: null,
 
   login: async (identifier, password) => {
-    set({ loading: true, error: null });
+    set({ loading: true, error: null, notice: null });
     try {
       const res = await api.post(endpoints.login, {
         identifier,
@@ -135,8 +93,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
     resetAuthState();
-    set({ accessToken: null, error: null });
-    clearUserScopedStores();
+    set({ accessToken: null, error: null, notice: null });
+    resetUserScopedState();
     clearDeviceUserState();
   },
 
@@ -153,7 +111,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   expireSession: (message) => {
     get().logout();
-    set({ error: message });
+    set({ notice: message });
   },
 
   syncFromStorage: () => {
@@ -167,7 +125,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       tokenUserId(stored) === tokenUserId(current);
     if (!sameUser) {
       resetAuthState();
-      clearUserScopedStores();
+      resetUserScopedState();
       clearDeviceUserState();
     }
     set({ accessToken: stored, error: null });
