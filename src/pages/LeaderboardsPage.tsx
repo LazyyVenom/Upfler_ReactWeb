@@ -620,11 +620,12 @@ function LeaderboardsRightSection() {
 
           {/* Shared XpBar */}
           <XpBar
-            xp={2840}
-            required_xp={3500}
             level={18}
             tier="Diamond Tier"
             level_name="Promotion Progress"
+            xp_into_level={2840}
+            xp_for_next_level={3500}
+            is_max_level={false}
             variant="compact"
           />
 

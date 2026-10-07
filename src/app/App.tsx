@@ -1,6 +1,7 @@
 import { setAuthHandlers } from "@/core/api/client";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { Router } from "@/app/Router";
+import { ToastViewport } from "@/shared/components/Toast";
 
 setAuthHandlers({
   onRefresh: (accessToken, refreshToken) => {
@@ -12,7 +13,12 @@ setAuthHandlers({
 });
 
 function App() {
-  return <Router />;
+  return (
+    <>
+      <Router />
+      <ToastViewport />
+    </>
+  );
 }
 
 export default App;

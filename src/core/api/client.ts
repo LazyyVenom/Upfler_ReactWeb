@@ -63,7 +63,11 @@ api.interceptors.response.use(
     }
 
     const originalRequest = error.config as RetriableRequest;
-    if (error.response?.status !== 401 || originalRequest._retry) {
+    if (
+      error.response?.status !== 401 ||
+      originalRequest._retry ||
+      originalRequest.url?.startsWith("/auth/")
+    ) {
       return Promise.reject(error);
     }
 
