@@ -215,7 +215,6 @@ function YouMainSection() {
 
   return (
     <div className="w-full flex flex-col gap-6">
-      {/* Page Header */}
       <PageHeader
         title="You"
         actions={
@@ -232,7 +231,6 @@ function YouMainSection() {
 
       {saveError && <div className="text-ui-danger text-sm">{saveError}</div>}
 
-      {/* Profile & Bio Section */}
       <div className="p-5 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-4 shadow-2xs">
         <div className="flex items-center gap-2 border-b border-ui-border pb-3">
           <FaUser className="text-ui-accent text-base" />
@@ -241,7 +239,6 @@ function YouMainSection() {
           </h2>
         </div>
 
-        {/* Pixel Avatar Customizer */}
         <AvatarProfilePicker
           currentAvatarUrl={avatarUrl}
           onAvatarChange={(dataUri) => setAvatarUrl(dataUri)}
@@ -293,7 +290,6 @@ function YouMainSection() {
         </div>
       </div>
 
-      {/* Interests & Focus Areas */}
       <div className="p-5 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-4 shadow-2xs">
         <div className="flex items-center justify-between border-b border-ui-border pb-3">
           <div className="flex items-center gap-2">
@@ -329,7 +325,6 @@ function YouMainSection() {
         </div>
       </div>
 
-      {/* Social Links Section */}
       <div className="p-5 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-4 shadow-2xs">
         <div className="flex items-center gap-2 border-b border-ui-border pb-3">
           <FaGlobe className="text-ui-accent text-base" />
@@ -393,7 +388,6 @@ function YouMainSection() {
         </div>
       </div>
 
-      {/* Appearance & Theming */}
       <div className="p-5 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-4 shadow-2xs">
         <div className="flex items-center gap-2 border-b border-ui-border pb-3">
           <FaPalette className="text-ui-accent text-base" />
@@ -427,7 +421,6 @@ function YouMainSection() {
         </div>
       </div>
 
-      {/* Danger Zone: Delete Account */}
       <div className="p-5 rounded-2xl border border-ui-danger/30 bg-ui-danger/5 flex flex-col gap-4 shadow-2xs">
         <div className="flex items-center gap-2 border-b border-ui-danger/20 pb-3">
           <FaExclamationTriangle className="text-ui-danger text-base" />
@@ -463,7 +456,6 @@ function YouMainSection() {
         </div>
       </div>
 
-      {/* Delete Confirmation Modal */}
       {showDeleteModal && (
         <Modal
           onClose={() => setShowDeleteModal(false)}
