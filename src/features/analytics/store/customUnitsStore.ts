@@ -1,106 +1,90 @@
 import { create } from "zustand";
+import { getApiError } from "@/core/api/errors";
+import {
+  getUnits,
+  postUnit,
+  removeUnit,
+} from "@/features/analytics/services/trackersApi";
+import type { UnitResponse } from "@/features/analytics/types/trackers";
 
 export interface UnitItem {
   id: string;
   label: string;
   value: string;
   position: "prefix" | "suffix";
-  category?: "reading" | "finance" | "fitness" | "productivity" | "custom";
-  isCustom?: boolean;
+  category: string;
+  isSystem: boolean;
 }
 
-const DEFAULT_UNITS: UnitItem[] = [
-  // Reading & Learning
-  { id: "u-chapters", label: "Chapters", value: "Chapters", position: "suffix", category: "reading" },
-  { id: "u-pages", label: "Pages", value: "Pages", position: "suffix", category: "reading" },
-  { id: "u-modules", label: "Modules", value: "Modules", position: "suffix", category: "reading" },
-  { id: "u-lessons", label: "Lessons", value: "Lessons", position: "suffix", category: "reading" },
-  { id: "u-books", label: "Books", value: "Books", position: "suffix", category: "reading" },
-  { id: "u-articles", label: "Articles", value: "Articles", position: "suffix", category: "reading" },
-  { id: "u-videos", label: "Videos", value: "Videos", position: "suffix", category: "reading" },
-
-  // Finance
-  { id: "u-inr", label: "₹ (INR)", value: "₹", position: "prefix", category: "finance" },
-  { id: "u-usd", label: "$ (USD)", value: "$", position: "prefix", category: "finance" },
-  { id: "u-eur", label: "€ (EUR)", value: "€", position: "prefix", category: "finance" },
-  { id: "u-k", label: "K (Thousands)", value: "K", position: "suffix", category: "finance" },
-
-  // Fitness & Wellness
-  { id: "u-kg", label: "Kg", value: "Kg", position: "suffix", category: "fitness" },
-  { id: "u-km", label: "Km", value: "Km", position: "suffix", category: "fitness" },
-  { id: "u-liters", label: "Liters", value: "L", position: "suffix", category: "fitness" },
-  { id: "u-glasses", label: "Glasses", value: "Glasses", position: "suffix", category: "fitness" },
-  { id: "u-pushups", label: "Pushups", value: "Pushups", position: "suffix", category: "fitness" },
-  { id: "u-reps", label: "Reps", value: "Reps", position: "suffix", category: "fitness" },
-  { id: "u-minutes", label: "Minutes", value: "Mins", position: "suffix", category: "fitness" },
-
-  // Productivity
-  { id: "u-hours", label: "Hours", value: "Hours", position: "suffix", category: "productivity" },
-  { id: "u-tasks", label: "Tasks", value: "Tasks", position: "suffix", category: "productivity" },
-  { id: "u-words", label: "Words", value: "Words", position: "suffix", category: "productivity" },
-  { id: "u-timer-blocks", label: "Timer Blocks", value: "Timer Blocks", position: "suffix", category: "productivity" },
-  { id: "u-commits", label: "Commits", value: "Commits", position: "suffix", category: "productivity" },
-];
-
-const STORAGE_KEY = "upfler-custom-units";
-
-function loadCustomUnits(): UnitItem[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveCustomUnits(units: UnitItem[]): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(units));
-  } catch {
-    // Ignore quota errors
-  }
+function toUnit(u: UnitResponse): UnitItem {
+  return {
+    id: u.id,
+    label: u.label,
+    value: u.value,
+    position: u.position,
+    category: u.category,
+    isSystem: u.is_system,
+  };
 }
 
 interface CustomUnitsState {
   standardUnits: UnitItem[];
   customUnits: UnitItem[];
+  loading: boolean;
+  error: string | null;
+  fetchUnits: () => Promise<void>;
   addCustomUnit: (unit: {
     label: string;
     value?: string;
     position?: "prefix" | "suffix";
-  }) => UnitItem;
-  removeCustomUnit: (id: string) => void;
+  }) => Promise<UnitItem | null>;
+  removeCustomUnit: (id: string) => Promise<void>;
 }
 
-export const useCustomUnitsStore = create<CustomUnitsState>((set, get) => ({
-  standardUnits: DEFAULT_UNITS,
-  customUnits: loadCustomUnits(),
+export const useCustomUnitsStore = create<CustomUnitsState>((set) => ({
+  standardUnits: [],
+  customUnits: [],
+  loading: false,
+  error: null,
 
-  addCustomUnit: (data) => {
-    const cleanLabel = data.label.trim();
-    const cleanValue = data.value?.trim() || cleanLabel;
-    const position = data.position || (cleanValue === "₹" || cleanValue === "$" || cleanValue === "€" || cleanValue === "£" ? "prefix" : "suffix");
-
-    const newUnit: UnitItem = {
-      id: `custom-unit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      label: cleanLabel,
-      value: cleanValue,
-      position,
-      category: "custom",
-      isCustom: true,
-    };
-
-    const next = [newUnit, ...get().customUnits.filter((u) => u.value.toLowerCase() !== cleanValue.toLowerCase())];
-    saveCustomUnits(next);
-    set({ customUnits: next });
-    return newUnit;
+  fetchUnits: async () => {
+    set({ loading: true, error: null });
+    try {
+      const units = (await getUnits()).map(toUnit);
+      set({
+        standardUnits: units.filter((u) => u.isSystem),
+        customUnits: units.filter((u) => !u.isSystem),
+        loading: false,
+      });
+    } catch (err) {
+      set({ loading: false, error: getApiError(err, "Failed to load units") });
+    }
   },
 
-  removeCustomUnit: (id) => {
-    const next = get().customUnits.filter((u) => u.id !== id);
-    saveCustomUnits(next);
-    set({ customUnits: next });
+  addCustomUnit: async (data) => {
+    const label = data.label.trim().slice(0, 40);
+    const value = (data.value?.trim() || label).slice(0, 16);
+    const position =
+      data.position ??
+      (["₹", "$", "€", "£"].includes(value) ? "prefix" : "suffix");
+    set({ error: null });
+    try {
+      const created = toUnit(await postUnit({ label, value, position }));
+      set((s) => ({ customUnits: [created, ...s.customUnits] }));
+      return created;
+    } catch (err) {
+      set({ error: getApiError(err, "Failed to add unit") });
+      return null;
+    }
+  },
+
+  removeCustomUnit: async (id) => {
+    set({ error: null });
+    try {
+      await removeUnit(id);
+      set((s) => ({ customUnits: s.customUnits.filter((u) => u.id !== id) }));
+    } catch (err) {
+      set({ error: getApiError(err, "Failed to remove unit") });
+    }
   },
 }));

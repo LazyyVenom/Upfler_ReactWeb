@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Modal from "@/shared/components/Modal/Modal";
 import { Button } from "@/shared/components/Button";
 import {
@@ -31,6 +31,7 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
 }) => {
   const addItem = useCustomProgressStore((s) => s.addItem);
   const updateItem = useCustomProgressStore((s) => s.updateItem);
+  const clearError = useCustomProgressStore((s) => s.clearError);
 
   const [title, setTitle] = useState(editItem?.title || "");
   const [targetValue, setTargetValue] = useState(
@@ -48,10 +49,15 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
     editItem?.colorTheme || "emerald"
   );
   const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    clearError();
+  }, [clearError]);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanTitle = title.trim();
     if (!cleanTitle) {
@@ -68,8 +74,10 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
     const numCurrent = parseFloat(currentValue) || 0;
     const numStep = parseFloat(step) || 1;
 
+    setSubmitting(true);
+    let ok: boolean;
     if (editItem) {
-      updateItem(editItem.id, {
+      ok = await updateItem(editItem.id, {
         title: cleanTitle,
         targetValue: numTarget,
         currentValue: Math.max(0, numCurrent),
@@ -79,7 +87,7 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
         colorTheme,
       });
     } else {
-      addItem({
+      ok = !!(await addItem({
         title: cleanTitle,
         targetValue: numTarget,
         currentValue: Math.max(0, numCurrent),
@@ -87,10 +95,12 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
         unitPosition,
         step: Math.max(1, numStep),
         colorTheme,
-      });
+      }));
     }
+    setSubmitting(false);
 
-    onClose();
+    if (ok) onClose();
+    else setError(useCustomProgressStore.getState().error ?? "Failed to save tracker");
   };
 
   // Live preview numbers
@@ -294,7 +304,7 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
           <Button type="button" variant="outline" size="sm" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" variant="primary" size="sm">
+          <Button type="submit" variant="primary" size="sm" disabled={submitting}>
             {editItem ? "Save Changes" : "Create Tracker"}
           </Button>
         </div>
