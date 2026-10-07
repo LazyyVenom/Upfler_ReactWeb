@@ -2,18 +2,28 @@ import { create } from "zustand";
 import api, { endpoints } from "@/core/api/client";
 import { getApiError } from "@/core/api/errors";
 import type { PublishingType } from "@/shared/types/publishing_types";
-import { usePetStore } from "@/features/pets";
+import { announceRewardsAndSyncXp } from "@/features/gamification/store/rewardStore";
+import type { RewardSummary } from "@/core/api/types";
 
 export interface TaskBase {
   title: string;
   completed?: boolean;
   publishing_type?: PublishingType;
-  end_time?: string; // ISO string
+  end_time?: string;
 }
 
 export interface TaskResponse extends TaskBase {
   id: string;
   created_at: string;
+  completed_at?: string | null;
+  rewards?: RewardSummary | null;
+}
+
+export interface TaskUpdateRequest {
+  title?: string | null;
+  end_time?: string | null;
+  publishing_type?: PublishingType | null;
+  completed?: boolean | null;
 }
 
 export type TaskCreationRequest = TaskBase;
@@ -31,7 +41,7 @@ interface TasksState {
   completeTask: (task_id: string) => Promise<void>;
   uncompleteTask: (task_id: string) => Promise<void>;
   deleteTask: (task_id: string) => Promise<void>;
-  updateTask: (task_id: string, updates: Partial<TaskBase>) => Promise<void>;
+  updateTask: (task_id: string, updates: TaskUpdateRequest) => Promise<void>;
   clearTasks: () => void;
 }
 
@@ -90,19 +100,6 @@ export const useTasksStore = create<TasksState>((set) => ({
       error: null,
     }));
 
-    // Award Pet Treat & Active Pet XP
-    try {
-      const petStore = usePetStore.getState();
-      const primaryPet = petStore.getPrimaryPet();
-      petStore.addTreats(1);
-      if (primaryPet) {
-        petStore.addPetXp(primaryPet.id, 15);
-        petStore.updatePetAttributes(primaryPet.id, { wisdom: 1 });
-      }
-    } catch {
-      // safe fallback
-    }
-
     try {
       const res = await api.patch(`${endpoints.tasks}/${task_id}`, {
         completed: true,
@@ -110,6 +107,7 @@ export const useTasksStore = create<TasksState>((set) => ({
       set((state) => ({
         tasks: state.tasks.map((t) => (t.id === res.data.id ? res.data : t)),
       }));
+      announceRewardsAndSyncXp(res.data.rewards);
     } catch (err) {
       set((state) => ({
         error: getApiError(err, "Failed to complete task"),
@@ -134,6 +132,7 @@ export const useTasksStore = create<TasksState>((set) => ({
       set((state) => ({
         tasks: state.tasks.map((t) => (t.id === res.data.id ? res.data : t)),
       }));
+      announceRewardsAndSyncXp(res.data.rewards);
     } catch (err) {
       set((state) => ({
         error: getApiError(err, "Failed to mark task uncompleted"),

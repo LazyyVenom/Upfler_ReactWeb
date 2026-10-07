@@ -17,15 +17,15 @@ export function subscribeRewards(listener: RewardListener): () => void {
 
 export function announceRewards(
   rewards: RewardSummary | null | undefined,
-): void {
-  if (!rewards) return;
+): boolean {
+  if (!rewards) return false;
   const empty =
     rewards.xp === 0 &&
     rewards.treats === 0 &&
     rewards.pet_xp === 0 &&
     rewards.chest_tier === null &&
     !rewards.leveled_up;
-  if (empty) return;
+  if (empty) return false;
 
   const push = useToastStore.getState().push;
   if (rewards.xp !== 0) {
@@ -52,4 +52,13 @@ export function announceRewards(
 
   void useXpDataStore.getState().fetchXpData();
   listeners.forEach((listener) => listener(rewards));
+  return true;
+}
+
+export function announceRewardsAndSyncXp(
+  rewards: RewardSummary | null | undefined,
+): void {
+  if (!announceRewards(rewards)) {
+    void useXpDataStore.getState().fetchXpData();
+  }
 }

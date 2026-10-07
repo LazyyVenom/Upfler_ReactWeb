@@ -138,7 +138,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
         habit_name: habit.name,
         logged_value: Number(habitValue) || habit.target_value,
         target_value: habit.target_value,
-        unit: habit.unit_abbreviation,
+        unit: habit.unit_abbreviation ?? undefined,
         streak_days: Number(habitStreak) || 1,
       },
     };

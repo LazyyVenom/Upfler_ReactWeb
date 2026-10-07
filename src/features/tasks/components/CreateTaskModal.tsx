@@ -4,6 +4,7 @@ import { Button } from "@/shared/components/Button";
 import { SegmentedToggle } from "@/shared/components/Tabs";
 import { PublishingType } from "@/shared/types/publishing_types";
 import { useTasksStore, type TaskResponse } from "../store/tasksStore";
+import { localDateKey } from "@/shared/utils/date";
 import { FaGlobeAmericas, FaUserFriends, FaLock } from "react-icons/fa";
 
 interface CreateTaskModalProps {
@@ -20,7 +21,7 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
   const [title, setTitle] = useState(initialTask?.title || "");
   const [dueDate, setDueDate] = useState(
     initialTask?.end_time
-      ? new Date(initialTask.end_time).toISOString().split("T")[0]
+      ? localDateKey(new Date(initialTask.end_time))
       : ""
   );
   const [publishingType, setPublishingType] = useState<PublishingType>(
@@ -37,7 +38,7 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
         setTitle(initialTask.title);
         setDueDate(
           initialTask.end_time
-            ? new Date(initialTask.end_time).toISOString().split("T")[0]
+            ? localDateKey(new Date(initialTask.end_time))
             : ""
         );
         setPublishingType(initialTask.publishing_type || PublishingType.PRIVATE);
@@ -69,13 +70,13 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
       if (initialTask) {
         await updateTask(initialTask.id, {
           title: title.trim(),
-          end_time: dueDate ? new Date(dueDate).toISOString() : undefined,
+          end_time: dueDate ? new Date(`${dueDate}T23:59:59`).toISOString() : undefined,
           publishing_type: publishingType,
         });
       } else {
         await createTask({
           title: title.trim(),
-          end_time: dueDate ? new Date(dueDate).toISOString() : undefined,
+          end_time: dueDate ? new Date(`${dueDate}T23:59:59`).toISOString() : undefined,
           publishing_type: publishingType,
         });
       }
