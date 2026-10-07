@@ -14,9 +14,14 @@ import { useAuthStore } from "@/features/auth/store/authStore";
 
 function HabitDetailPage() {
   const { habit_id } = useParams<{ habit_id: string }>();
-  const [template, setTemplate] = useState<HabitTemplateDetails | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<{
+    id: string;
+    template: HabitTemplateDetails | null;
+    error: string | null;
+  } | null>(null);
+  const loading = !result || result.id !== habit_id;
+  const template = loading ? null : result.template;
+  const error = loading ? null : result.error;
 
   const fetchUserHabit = useUserHabitDataStore((s) => s.fetchUserHabit);
   const habitsLoaded = useUserHabitDataStore((s) => s.loaded);
@@ -33,15 +38,11 @@ function HabitDetailPage() {
 
     fetchHabitTemplate(habit_id)
       .then((data) => {
-        if (!isCancelled) {
-          setTemplate(data);
-          setLoading(false);
-        }
+        if (!isCancelled) setResult({ id: habit_id, template: data, error: null });
       })
       .catch(() => {
         if (!isCancelled) {
-          setError("Habit template not found.");
-          setLoading(false);
+          setResult({ id: habit_id, template: null, error: "Habit template not found." });
         }
       });
 
@@ -85,6 +86,7 @@ function HabitDetailPage() {
     <>
       <title>{`${template.name} \u00b7 UpFler Habits`}</title>
       <HabitDetailMainSection
+        key={template.id}
         template={template}
         canAdopt={!!accessToken && habitsLoaded && !habitsError}
         onAdopt={handleAdopt}

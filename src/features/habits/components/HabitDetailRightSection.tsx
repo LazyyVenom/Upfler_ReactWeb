@@ -1,7 +1,10 @@
 import React from "react";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import { HabitTemplateSmall } from "./HabitsRightSection";
-import { useTemplateDataStore } from "../store/habitTemplateStore";
+import {
+  fetchHabitTemplates,
+  type HabitTemplateDetails,
+} from "../services/habitsApi";
 import { IoFlame } from "react-icons/io5";
 import { FaLightbulb, FaCompass } from "react-icons/fa";
 import { Link } from "react-router-dom";
@@ -15,15 +18,24 @@ export const HabitDetailRightSection: React.FC<HabitDetailRightSectionProps> = (
   currentTemplateId,
   categoryName,
 }) => {
-  const templates = useTemplateDataStore((s) => s.templates);
-  const fetchTemplates = useTemplateDataStore((s) => s.fetchTemplates);
+  const [templates, setTemplates] = React.useState<HabitTemplateDetails[]>([]);
 
   React.useEffect(() => {
-    fetchTemplates();
-  }, [fetchTemplates]);
+    let isCancelled = false;
+    fetchHabitTemplates()
+      .then((data) => {
+        if (!isCancelled) setTemplates(data);
+      })
+      .catch(() => {
+        if (!isCancelled) setTemplates([]);
+      });
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
 
   const relatedTemplates = templates
-    .filter((t) => t.id !== currentTemplateId)
+    .filter((t) => t.id !== currentTemplateId && t.category_name === categoryName)
     .slice(0, 5);
 
   return (

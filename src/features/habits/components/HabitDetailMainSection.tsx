@@ -62,9 +62,17 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
 
   React.useEffect(() => {
     if (!activeUserHabit || !template.id) return;
+    let isCancelled = false;
     fetchHabitStats(template.id)
-      .then((data) => setHabitStats(data))
-      .catch(() => setHabitStats(null));
+      .then((data) => {
+        if (!isCancelled) setHabitStats(data);
+      })
+      .catch(() => {
+        if (!isCancelled) setHabitStats(null);
+      });
+    return () => {
+      isCancelled = true;
+    };
   }, [activeUserHabit, template.id]);
 
   const handleAdoptSubmit = async (e: React.FormEvent) => {

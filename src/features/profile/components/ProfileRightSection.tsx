@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
-import { ProgressItem } from "@/features/habits/components/TodaysProgress";
+import HabitProgressItem from "@/features/habits/components/HabitProgressItem";
 import { HabitTemplateSmall } from "@/features/habits/components/HabitsRightSection";
 import type {
   UserHabitProgress,
@@ -86,7 +86,7 @@ function HabitProgress({
   return (
     <div className="flex flex-col gap-1.5 w-full">
       {user_habits.map((habit: UserHabitProgress) => (
-        <ProgressItem
+        <HabitProgressItem
           key={habit.template_id}
           template_id={habit.template_id}
           name={habit.name}

@@ -28,6 +28,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
       ? Math.min(Math.round((habit.value / habit.target_value) * 100), 100)
       : 0;
   const isComplete = percent >= 100;
+  const isDaily = habit.target_type === "DAILY";
 
   const [showModal, setShowModal] = useState(false);
   const [logValue, setLogValue] = useState("");
@@ -65,7 +66,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
   }, [menuOpen]);
 
   function openLogModal() {
-    setLogValue(String(habit.value));
+    setLogValue(isDaily ? String(habit.value) : "");
     setShowModal(true);
   }
 
@@ -83,7 +84,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
         value: numValue,
         date: localDateKey(),
         log_note: logNote || null,
-        mode: "SET",
+        mode: isDaily ? "SET" : "INCREMENT",
       });
       announceRewardsAndSyncXp(res.rewards);
       void fetchUserHabit();
@@ -182,7 +183,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
           <div className="flex flex-col gap-3 text-left mb-2">
             <div>
               <label className="text-sm font-medium text-ui-text-muted mb-1 block">
-                Value ({habit.unit_abbreviation})
+                {isDaily ? "Value" : "Add"} ({habit.unit_abbreviation})
               </label>
               <input
                 type="number"

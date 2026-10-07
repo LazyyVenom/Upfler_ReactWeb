@@ -91,5 +91,4 @@ export const HabitProgressItem: FC<HabitProgressItemProps> = ({
   );
 };
 
-export const ProgressItem = HabitProgressItem;
 export default HabitProgressItem;
