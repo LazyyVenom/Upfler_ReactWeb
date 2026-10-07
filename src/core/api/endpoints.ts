@@ -8,6 +8,7 @@ export const endpoints = {
   me: "/users/me",
   habits: "/habits",
   habits_me: "/habits/me",
+  habits_units: "/habits/units",
   habits_templates: "/habits/templates",
   habits_templates_me: "/habits/templates/me",
   mine_xp: "/xp/me",
