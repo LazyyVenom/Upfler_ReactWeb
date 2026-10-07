@@ -11,7 +11,7 @@ export const MultiHabitKpiBar: React.FC<MultiHabitKpiBarProps> = ({ data }) => {
     overallTodayRate,
     todayCompletedCount,
     totalHabitsCount,
-    atRiskHabits,
+    pendingCount,
   } = data;
 
   const radius = 14;
@@ -58,7 +58,7 @@ export const MultiHabitKpiBar: React.FC<MultiHabitKpiBarProps> = ({ data }) => {
 
       <div className="flex items-center gap-2.5 p-3 rounded-xl border border-ui-border bg-ui-surface hover:border-ui-border-bold transition-all">
         <div className="w-9 h-9 rounded-lg bg-ui-surface-overlay/80 border border-ui-border flex items-center justify-center text-ui-text-secondary shrink-0">
-          {atRiskHabits.length > 0 ? (
+          {pendingCount > 0 ? (
             <FaExclamationCircle size={14} className="text-ui-warning" />
           ) : (
             <FaCheckCircle size={14} className="text-ui-success" />
@@ -69,8 +69,8 @@ export const MultiHabitKpiBar: React.FC<MultiHabitKpiBarProps> = ({ data }) => {
             Pending Today
           </span>
           <span className="text-sm font-bold text-ui-text tabular-nums truncate">
-            {atRiskHabits.length > 0
-              ? `${atRiskHabits.length} Habits Left`
+            {pendingCount > 0
+              ? `${pendingCount} Habits Left`
               : "All Habits Done"}
           </span>
         </div>

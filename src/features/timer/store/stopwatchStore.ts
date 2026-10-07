@@ -1,7 +1,8 @@
 import { create } from "zustand";
 import type { SessionCelebration } from "../types/focus";
 import { buildCelebration } from "../utils/celebration";
-import { useFocusSessionsStore } from "./focusSessionsStore";
+import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
+import { ownedHabitId, useFocusSessionsStore } from "./focusSessionsStore";
 
 interface PersistedStopwatch {
   elapsedMs: number;
@@ -210,5 +211,11 @@ useStopwatchStore.subscribe((state, prev) => {
 });
 
 if (useStopwatchStore.getState().isRunning) startTicker();
+
+useUserHabitDataStore.subscribe((state, prev) => {
+  if (state.user_habits === prev.user_habits) return;
+  const { selectedHabitId, selectHabit } = useStopwatchStore.getState();
+  if (selectedHabitId && !ownedHabitId(selectedHabitId)) selectHabit(null);
+});
 
 export default useStopwatchStore;

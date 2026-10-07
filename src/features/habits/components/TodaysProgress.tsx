@@ -2,10 +2,8 @@ import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
-import HabitProgressItem, { ProgressItem } from "@/features/habits/components/HabitProgressItem";
+import HabitProgressItem from "@/features/habits/components/HabitProgressItem";
 import { FaPlus, FaBullseye } from "react-icons/fa";
-
-export { HabitProgressItem, ProgressItem };
 
 const TodaysProgressChild: React.FC = () => {
   const user_habits = useUserHabitDataStore((s) => s.user_habits);

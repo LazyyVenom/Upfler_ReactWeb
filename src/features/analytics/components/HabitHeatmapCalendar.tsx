@@ -8,8 +8,6 @@ interface Props {
   unitAbbreviation?: string;
 }
 
-export { HabitMonthCalendar, HabitYearHeatmap };
-
 function HabitHeatmapCalendar({ stats, unitAbbreviation = "" }: Props) {
   const isSingleMonth = useMemo(() => {
     const start = new Date(stats.start_date + "T00:00:00");

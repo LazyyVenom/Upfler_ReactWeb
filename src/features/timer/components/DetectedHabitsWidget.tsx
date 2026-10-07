@@ -29,7 +29,7 @@ export const DetectedHabitsWidget: React.FC = () => {
             <FaClock size={13} className="text-ui-accent" />
             <span>No time-based habits detected.</span>
             <span className="text-[11px]">
-              Add habits with minutes, hours, or focus keywords (study, coding, meditation).
+              Add habits measured in minutes, hours, or seconds.
             </span>
           </div>
         ) : (

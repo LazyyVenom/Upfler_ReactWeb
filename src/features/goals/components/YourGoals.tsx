@@ -1,9 +1,8 @@
 import React, { useEffect } from "react";
-import { Link } from "react-router-dom";
 import { useGoalsStore } from "@/features/goals/store/goalsStore";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import PublishingTypeBadge from "@/shared/components/Badge/PublishingTypeBadge";
-import { FaTrophy, FaPlus } from "react-icons/fa";
+import { FaTrophy } from "react-icons/fa";
 import { CardItem } from "@/shared/components/Card";
 
 export const YourGoalsChild: React.FC = () => {
@@ -33,13 +32,6 @@ export const YourGoalsChild: React.FC = () => {
             No long-term goals set
           </span>
         </div>
-        <Link
-          to="/tasks"
-          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-ui-surface-raised hover:bg-ui-hover border border-ui-border text-ui-text hover:text-ui-accent text-[11px] font-semibold shrink-0 transition-colors shadow-2xs"
-        >
-          <FaPlus size={8} className="text-ui-accent" />
-          <span>Add</span>
-        </Link>
       </div>
     );
   }
@@ -48,7 +40,6 @@ export const YourGoalsChild: React.FC = () => {
     <div className="w-full flex flex-col gap-1.5">
       {goals.map((goal) => (
         <CardItem
-          to="/tasks"
           key={goal.id}
           className="flex items-center justify-between"
         >

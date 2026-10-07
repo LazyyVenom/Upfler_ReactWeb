@@ -23,6 +23,7 @@ export const FocusStage: React.FC = () => {
   const durationMinutes = useTimerStore((s) => s.durationMinutes);
   const timeLeftSeconds = useTimerStore((s) => s.timeLeftSeconds);
   const isRunning = useTimerStore((s) => s.isRunning);
+  const durationLocked = useTimerStore((s) => s.isRunning || s.sessionStartedAt !== null);
   const selectedHabitId = useTimerStore((s) => s.selectedHabitId);
   const lastCelebration = useTimerStore((s) => s.lastCelebration);
   const start = useTimerStore((s) => s.start);
@@ -169,7 +170,7 @@ export const FocusStage: React.FC = () => {
                 <button
                   key={mins}
                   type="button"
-                  disabled={isRunning}
+                  disabled={durationLocked}
                   onClick={() => {
                     setIsCustomOpen(false);
                     setCustomMinutes(mins);
@@ -178,7 +179,7 @@ export const FocusStage: React.FC = () => {
                     isSelected
                       ? "bg-ui-surface-raised text-ui-accent border border-ui-border shadow-xs font-bold"
                       : "text-ui-text-muted hover:text-ui-text"
-                  } ${isRunning ? "opacity-40 cursor-not-allowed" : ""}`}
+                  } ${durationLocked ? "opacity-40 cursor-not-allowed" : ""}`}
                 >
                   {mins}m
                 </button>
@@ -187,7 +188,7 @@ export const FocusStage: React.FC = () => {
 
             <button
               type="button"
-              disabled={isRunning}
+              disabled={durationLocked}
               onClick={() => {
                 setCustomInputValue(String(durationMinutes));
                 setIsCustomOpen(!isCustomOpen);
@@ -199,7 +200,7 @@ export const FocusStage: React.FC = () => {
                   : isCustomOpen
                   ? "bg-ui-surface-raised text-ui-text border border-ui-border shadow-xs font-bold"
                   : "text-ui-text-muted hover:text-ui-text"
-              } ${isRunning ? "opacity-40 cursor-not-allowed" : ""}`}
+              } ${durationLocked ? "opacity-40 cursor-not-allowed" : ""}`}
             >
               {![15, 25, 60].includes(durationMinutes) ? `${durationMinutes}m` : "Custom"}
             </button>
@@ -236,7 +237,7 @@ export const FocusStage: React.FC = () => {
                   <input
                     type="number"
                     min="1"
-                    max="360"
+                    max="180"
                     value={customInputValue}
                     onChange={(e) => setCustomInputValue(e.target.value)}
                     onKeyDown={(e) => {
@@ -261,7 +262,7 @@ export const FocusStage: React.FC = () => {
                   type="button"
                   onClick={() =>
                     setCustomInputValue((prev) =>
-                      String(Math.min(360, (parseInt(prev, 10) || 25) + 5))
+                      String(Math.min(180, (parseInt(prev, 10) || 25) + 5))
                     )
                   }
                   className="w-8 h-8 rounded-xl bg-ui-surface hover:bg-ui-hover border border-ui-border text-ui-text flex items-center justify-center font-bold text-base transition-colors cursor-pointer select-none"

@@ -15,9 +15,12 @@ import { getApiError } from "@/core/api/errors";
 function HabitTemplateModal() {
   const { habit_id } = useParams();
   const navigate = useNavigate();
-  const [habitDetails, setHabitDetails] = useState<HabitTemplateDetails | null>(
-    null,
-  );
+  const [result, setResult] = useState<{
+    id: string;
+    details: HabitTemplateDetails | null;
+  } | null>(null);
+  const loaded = !!result && result.id === habit_id;
+  const habitDetails = loaded ? result.details : null;
   const [publishingType, setPublishingType] = useState<PublishingType>(
     PublishingType.PUBLIC,
   );
@@ -33,9 +36,17 @@ function HabitTemplateModal() {
 
   useEffect(() => {
     if (!habit_id) return;
+    let isCancelled = false;
     fetchHabitTemplate(habit_id)
-      .then(setHabitDetails)
-      .catch(() => setHabitDetails(null));
+      .then((details) => {
+        if (!isCancelled) setResult({ id: habit_id, details });
+      })
+      .catch(() => {
+        if (!isCancelled) setResult({ id: habit_id, details: null });
+      });
+    return () => {
+      isCancelled = true;
+    };
   }, [habit_id]);
 
   const handleTakeHabit = async () => {
@@ -177,7 +188,9 @@ function HabitTemplateModal() {
           </div>
         </>
       ) : (
-        <p className="text-ui-text-muted">Loading habit template details...</p>
+        <p className="text-ui-text-muted">
+          {loaded ? "Habit template not found." : "Loading habit template details..."}
+        </p>
       )}
     </Modal>
   );

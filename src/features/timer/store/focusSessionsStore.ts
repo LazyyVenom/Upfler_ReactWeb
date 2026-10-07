@@ -57,6 +57,24 @@ function isPermanentFailure(err: unknown): boolean {
   return status >= 400 && status < 500 && status !== 408 && status !== 429;
 }
 
+function isNotFound(err: unknown): boolean {
+  return axios.isAxiosError(err) && err.response?.status === 404;
+}
+
+export function ownedHabitId(id: string | null | undefined): string | null {
+  if (!id) return null;
+  const { loaded, error, user_habits } = useUserHabitDataStore.getState();
+  if (loaded && !error && !user_habits.some((h) => h.template_id === id)) {
+    return null;
+  }
+  return id;
+}
+
+function withoutStaleHabit(input: FocusSessionCreate): FocusSessionCreate {
+  if (!input.template_id || ownedHabitId(input.template_id)) return input;
+  return { ...input, template_id: null, log_to_habit: false };
+}
+
 function isExpired(input: FocusSessionCreate): boolean {
   return Date.now() - new Date(input.ended_at).getTime() > MAX_SESSION_AGE_MS;
 }
@@ -96,11 +114,12 @@ let settingsSeq = 0;
 let retrying = false;
 
 async function submitSession(
-  input: FocusSessionCreate,
+  original: FocusSessionCreate,
   silent: boolean,
 ): Promise<FocusSessionResponse | null> {
   const startEpoch = epoch;
   const store = useFocusSessionsStore;
+  const input = withoutStaleHabit(original);
   try {
     const res = await postFocusSession(input);
     if (startEpoch !== epoch) return null;
@@ -119,6 +138,12 @@ async function submitSession(
     return res;
   } catch (err) {
     if (startEpoch !== epoch || axios.isCancel(err)) return null;
+    if (isNotFound(err) && input.template_id) {
+      return submitSession(
+        { ...input, template_id: null, log_to_habit: false },
+        silent,
+      );
+    }
     const drop = isPermanentFailure(err) || isExpired(input);
     store.setState((state) => {
       const rest = state.pending.filter(
@@ -180,10 +205,17 @@ export const useFocusSessionsStore = create<FocusSessionsState>((set, get) => ({
       return;
     }
     const seq = ++settingsSeq;
-    const merged: FocusSettings = { ...previous, ...partial };
+    const next = { ...previous, ...partial };
+    const merged: FocusSettings = {
+      ...next,
+      default_template_id: ownedHabitId(next.default_template_id),
+    };
     set({ settings: merged });
     try {
-      const saved = await putFocusSettings(merged);
+      const saved = await putFocusSettings(merged).catch((err: unknown) => {
+        if (!isNotFound(err) || !merged.default_template_id) throw err;
+        return putFocusSettings({ ...merged, default_template_id: null });
+      });
       if (startEpoch !== epoch || seq !== settingsSeq) return;
       set({ settings: saved });
     } catch (err) {

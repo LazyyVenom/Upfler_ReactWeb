@@ -4,6 +4,7 @@ import { getApiError } from "@/core/api/errors";
 import { fetchAllPages } from "@/core/api/pagination";
 import type { PublishingType } from "@/shared/types/publishing_types";
 import { announceRewardsAndSyncXp } from "@/features/gamification/store/rewardStore";
+import { useXpDataStore } from "@/features/gamification/store/userXpStore";
 import type { RewardSummary } from "@/core/api/types";
 
 interface TaskBase {
@@ -31,6 +32,7 @@ type TaskCreationRequest = TaskBase;
 
 interface TasksState {
   tasks: TaskResponse[];
+  completedTotal: number | null;
   loading: boolean;
   error: string | null;
   fetchTasks: (params?: {
@@ -38,6 +40,7 @@ interface TasksState {
     start_time?: string;
     end_time?: string;
   }) => Promise<void>;
+  fetchCompletedTotal: () => Promise<void>;
   createTask: (task: TaskCreationRequest) => Promise<void>;
   completeTask: (task_id: string) => Promise<void>;
   uncompleteTask: (task_id: string) => Promise<void>;
@@ -48,6 +51,12 @@ interface TasksState {
 
 let epoch = 0;
 let fetchSeq = 0;
+let totalSeq = 0;
+const ALL_TIME_START = "1970-01-01T00:00:00Z";
+
+function adjustTotal(total: number | null, delta: number): number | null {
+  return total === null ? null : Math.max(0, total + delta);
+}
 const toggleSeq = new Map<string, number>();
 
 export const useTasksStore = create<TasksState>((set, get) => {
@@ -57,11 +66,14 @@ export const useTasksStore = create<TasksState>((set, get) => {
     toggleSeq.set(task_id, seq);
     const isLatest = () =>
       startEpoch === epoch && toggleSeq.get(task_id) === seq;
+    const current = get().tasks.find((t) => t.id === task_id);
+    const delta = current && !!current.completed !== completed ? (completed ? 1 : -1) : 0;
 
     set((state) => ({
       tasks: state.tasks.map((t) =>
         t.id === task_id ? { ...t, completed } : t,
       ),
+      completedTotal: adjustTotal(state.completedTotal, delta),
       error: null,
     }));
 
@@ -84,12 +96,14 @@ export const useTasksStore = create<TasksState>((set, get) => {
         tasks: state.tasks.map((t) =>
           t.id === task_id ? { ...t, completed: !completed } : t,
         ),
+        completedTotal: adjustTotal(state.completedTotal, -delta),
       }));
     }
   };
 
   return {
     tasks: [],
+    completedTotal: null,
     loading: false,
     error: null,
 
@@ -110,19 +124,34 @@ export const useTasksStore = create<TasksState>((set, get) => {
       }
     },
 
+    fetchCompletedTotal: async () => {
+      const startEpoch = epoch;
+      const seq = ++totalSeq;
+      try {
+        const all = await fetchAllPages<TaskResponse>(endpoints.tasks_me, {
+          start_time: ALL_TIME_START,
+        });
+        if (startEpoch !== epoch || seq !== totalSeq) return;
+        set({ completedTotal: all.filter((t) => t.completed).length });
+      } catch (err) {
+        if (startEpoch !== epoch || seq !== totalSeq) return;
+        set({ error: getApiError(err, "Failed to load tasks") });
+      }
+    },
+
     createTask: async (task) => {
       const startEpoch = epoch;
-      set({ loading: true, error: null });
+      set({ error: null });
       try {
         const res = await api.post<TaskResponse>(endpoints.tasks, task);
         if (startEpoch !== epoch) return;
         set((state) => ({
           tasks: [res.data, ...state.tasks],
-          loading: false,
+          completedTotal: adjustTotal(state.completedTotal, res.data.completed ? 1 : 0),
         }));
       } catch (err) {
         const message = getApiError(err, "Failed to create task");
-        if (startEpoch === epoch) set({ error: message, loading: false });
+        if (startEpoch === epoch) set({ error: message });
         throw new Error(message);
       }
     },
@@ -135,8 +164,10 @@ export const useTasksStore = create<TasksState>((set, get) => {
       const startEpoch = epoch;
       const index = get().tasks.findIndex((t) => t.id === task_id);
       const removed = index >= 0 ? get().tasks[index] : null;
+      const delta = removed?.completed ? -1 : 0;
       set((state) => ({
         tasks: state.tasks.filter((t) => t.id !== task_id),
+        completedTotal: adjustTotal(state.completedTotal, delta),
         error: null,
       }));
       const restore = (message: string) => {
@@ -147,12 +178,22 @@ export const useTasksStore = create<TasksState>((set, get) => {
           }
           const tasks = [...state.tasks];
           tasks.splice(Math.min(index, tasks.length), 0, removed);
-          return { tasks, error: message };
+          return {
+            tasks,
+            completedTotal: adjustTotal(state.completedTotal, -delta),
+            error: message,
+          };
         });
       };
       try {
         const res = await api.delete(`${endpoints.tasks}/${task_id}`);
-        if (res.status !== 204) restore("Failed to delete task");
+        if (res.status !== 204) {
+          restore("Failed to delete task");
+          return;
+        }
+        if (removed?.completed && startEpoch === epoch) {
+          void useXpDataStore.getState().fetchXpData();
+        }
       } catch (err) {
         restore(getApiError(err, "Failed to delete task"));
       }
@@ -160,20 +201,24 @@ export const useTasksStore = create<TasksState>((set, get) => {
 
     updateTask: async (task_id, updates) => {
       const startEpoch = epoch;
-      set({ loading: true, error: null });
+      set({ error: null });
       try {
         const res = await api.patch<TaskResponse>(
           `${endpoints.tasks}/${task_id}`,
           updates,
         );
         if (startEpoch !== epoch) return;
-        set((state) => ({
-          tasks: state.tasks.map((t) => (t.id === res.data.id ? res.data : t)),
-          loading: false,
-        }));
+        set((state) => {
+          const prev = state.tasks.find((t) => t.id === res.data.id);
+          const delta = prev ? Number(!!res.data.completed) - Number(!!prev.completed) : 0;
+          return {
+            tasks: state.tasks.map((t) => (t.id === res.data.id ? res.data : t)),
+            completedTotal: adjustTotal(state.completedTotal, delta),
+          };
+        });
       } catch (err) {
         const message = getApiError(err, "Failed to update task");
-        if (startEpoch === epoch) set({ error: message, loading: false });
+        if (startEpoch === epoch) set({ error: message });
         throw new Error(message);
       }
     },
@@ -181,7 +226,7 @@ export const useTasksStore = create<TasksState>((set, get) => {
     clearTasks: () => {
       epoch++;
       toggleSeq.clear();
-      set({ tasks: [], loading: false, error: null });
+      set({ tasks: [], completedTotal: null, loading: false, error: null });
     },
   };
 });

@@ -1,4 +1,5 @@
 import api, { endpoints } from "@/core/api/client";
+import { fetchAllPages } from "@/core/api/pagination";
 import type { TargetTypeApi } from "@/core/api/types";
 import type { PublishingType } from "@/shared/types/publishing_types";
 
@@ -26,6 +27,10 @@ export async function fetchHabitTemplate(
     `${endpoints.habits_templates}/${templateId}`,
   );
   return res.data;
+}
+
+export function fetchHabitTemplates(): Promise<HabitTemplateDetails[]> {
+  return fetchAllPages<HabitTemplateDetails>(endpoints.habits_templates);
 }
 
 export async function takeHabitTemplate(
