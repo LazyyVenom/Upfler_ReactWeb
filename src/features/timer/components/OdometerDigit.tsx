@@ -19,7 +19,7 @@ export const OdometerDigit: React.FC<OdometerDigitProps> = memo(({ digit }) => {
         {DIGITS.map((d) => (
           <div
             key={d}
-            className="w-full h-[10%] flex items-center justify-center font-mono font-black text-4xl sm:text-6xl md:text-7xl text-ui-text-heading tabular-nums leading-none"
+            className="w-full h-[10%] flex items-center justify-center font-mono font-black text-4xl sm:text-6xl md:text-7xl text-ui-text tabular-nums leading-none"
           >
             {d}
           </div>

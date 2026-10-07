@@ -62,7 +62,7 @@ export const HabitTargetForm: React.FC<HabitTargetFormProps> = ({
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="habit-target" className="text-sm font-semibold text-ui-text-heading">
+          <label htmlFor="habit-target" className="text-sm font-semibold text-ui-text">
             Target{unitSuffix}
           </label>
           <input
@@ -78,7 +78,7 @@ export const HabitTargetForm: React.FC<HabitTargetFormProps> = ({
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="habit-cadence" className="text-sm font-semibold text-ui-text-heading">
+          <label htmlFor="habit-cadence" className="text-sm font-semibold text-ui-text">
             Cadence
           </label>
           <select
@@ -95,7 +95,7 @@ export const HabitTargetForm: React.FC<HabitTargetFormProps> = ({
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <span className="text-sm font-semibold text-ui-text-heading">Visibility</span>
+        <span className="text-sm font-semibold text-ui-text">Visibility</span>
         <VisibilityToggle value={publishingType} onChange={setPublishingType} />
       </div>
 

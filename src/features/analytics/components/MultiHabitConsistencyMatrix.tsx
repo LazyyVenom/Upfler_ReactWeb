@@ -28,12 +28,12 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
   return (
     <div className="flex flex-col gap-4 p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm sm:text-base font-bold text-ui-text-heading">
+        <h2 className="text-sm sm:text-base font-bold text-ui-text">
           Consistency Matrix
         </h2>
       </div>
 
-      <div className="w-full overflow-x-auto pb-2 scrollbar-none">
+      <div className="w-full overflow-x-auto pb-2">
         <div className="min-w-[540px] flex flex-col gap-1.5">
           <div className="flex items-center gap-2 pb-1.5 border-b border-ui-border/70 px-1.5">
             <div className="w-48 sm:w-56 shrink-0 text-xs font-semibold text-ui-text-muted pr-2 min-w-0">
@@ -191,10 +191,10 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
 
       {hoveredCell && (
         <div
-          className="fixed z-50 pointer-events-none transform -translate-x-1/2 -translate-y-full px-3 py-2 rounded-xl bg-ui-surface border border-ui-border shadow-xl text-xs flex flex-col gap-0.5 animate-in fade-in zoom-in-95 duration-75"
+          className="fixed z-50 pointer-events-none transform -translate-x-1/2 -translate-y-full px-3 py-2 rounded-xl bg-ui-surface border border-ui-border shadow-xl text-xs flex flex-col gap-0.5"
           style={{ left: hoveredCell.x, top: hoveredCell.y }}
         >
-          <div className="font-bold text-ui-text-heading">
+          <div className="font-bold text-ui-text">
             {hoveredCell.habitName}
           </div>
           <div className="text-[11px] text-ui-text-muted">

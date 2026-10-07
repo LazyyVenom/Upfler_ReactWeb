@@ -6,6 +6,7 @@ import Dropdown, { type DropdownOption } from "@/shared/components/Dropdown/Drop
 import { fetchCategories } from "@/features/profile/services/categoriesApi";
 import { Link } from "react-router-dom";
 import { FaLeaf, FaPlus, FaCompass } from "react-icons/fa";
+import { templateIconSrc } from "@/features/habits/utils/habitIconHelper";
 
 const SEARCH_DEBOUNCE_MS = 250;
 
@@ -22,14 +23,15 @@ export function HabitTemplateSmall({
   category,
   icon_url,
 }: HabitTemplateSmallProps) {
+  const iconSrc = templateIconSrc(icon_url);
   return (
     <Link
       to={`/h/${template_id}`}
       className="flex items-center gap-2.5 px-2.5 py-1.5 border border-ui-border/70 rounded-xl bg-ui-surface/60 hover:border-ui-border-bold hover:bg-ui-hover/60 transition-all group cursor-pointer shadow-2xs"
     >
       <div className="w-6.5 h-6.5 rounded-lg bg-ui-surface-raised border border-ui-border flex items-center justify-center shrink-0 overflow-hidden">
-        {icon_url && !icon_url.includes("placehold.co") ? (
-          <img src={icon_url} alt={name} className="w-3.5 h-3.5 object-contain" />
+        {iconSrc ? (
+          <img src={iconSrc} alt={name} className="w-3.5 h-3.5 object-contain" />
         ) : (
           <FaLeaf className="text-ui-accent text-[11px]" />
         )}
@@ -49,6 +51,7 @@ export function HabitTemplateSmall({
 function YourHabitTemplates() {
   const yourTemplates = useTemplateDataStore((s) => s.yourTemplates);
   const error = useTemplateDataStore((s) => s.yourError);
+  const loading = useTemplateDataStore((s) => s.yourLoading);
   const fetchYourTemplates = useTemplateDataStore((s) => s.fetchYourTemplates);
 
   React.useEffect(() => {
@@ -67,7 +70,9 @@ function YourHabitTemplates() {
 
       {error && <div className="text-ui-danger text-xs">{error}</div>}
 
-      {error ? null : yourTemplates.length === 0 ? (
+      {error ? null : yourTemplates.length === 0 && loading ? (
+        <p className="text-[11px] text-ui-text-muted text-center py-3">Loading...</p>
+      ) : yourTemplates.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-3 text-center gap-1 border border-dashed border-ui-border rounded-xl p-2.5">
           <FaLeaf className="text-ui-text-muted text-xs opacity-50" />
           <p className="text-[11px] text-ui-text-muted">
@@ -97,6 +102,7 @@ function HabitTemplatesYouTaken() {
   const [categoryOptions, setCategoryOptions] = React.useState<DropdownOption[]>([]);
   const templates = useTemplateDataStore((s) => s.templates);
   const error = useTemplateDataStore((s) => s.error);
+  const loading = useTemplateDataStore((s) => s.loading);
   const fetchTemplates = useTemplateDataStore((s) => s.fetchTemplates);
 
   React.useEffect(() => {
@@ -147,7 +153,9 @@ function HabitTemplatesYouTaken() {
 
       {error && <div className="text-ui-danger text-xs">{error}</div>}
 
-      {templates.length === 0 ? (
+      {templates.length === 0 && loading ? (
+        <p className="text-[11px] text-ui-text-muted text-center py-3">Loading...</p>
+      ) : templates.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-3 text-center gap-1 border border-dashed border-ui-border rounded-xl p-2.5">
           <FaCompass className="text-ui-text-muted text-xs opacity-50" />
           <p className="text-[11px] text-ui-text-muted">

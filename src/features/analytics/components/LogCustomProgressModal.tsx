@@ -53,6 +53,7 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
   const [note, setNote] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -80,8 +81,7 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
     showToast(`Added +${formatAmount(amount)} ${item.unit || ""}`);
   };
 
-  const handleFormSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitForm = async () => {
     if (mode === "add") {
       const num = parseFloat(addAmount);
       if (!isNaN(num) && num !== 0) {
@@ -97,6 +97,17 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
         setNote("");
         showToast(`Updated to ${formatAmount(num)} ${item.unit || ""}`);
       }
+    }
+  };
+
+  const handleFormSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (submitting) return;
+    setSubmitting(true);
+    try {
+      await submitForm();
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -121,7 +132,7 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
                 className="w-2.5 h-2.5 rounded-full shrink-0"
                 style={{ backgroundColor: activeThemeDef.hex }}
               />
-              <h2 className="text-base font-bold text-ui-text-heading truncate">
+              <h2 className="text-base font-bold text-ui-text truncate">
                 {item.title}
               </h2>
             </div>
@@ -229,7 +240,7 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
         )}
 
         {toastMessage && (
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-ui-accent/15 border border-ui-accent/30 text-ui-accent text-xs font-medium animate-in fade-in">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-ui-accent/15 border border-ui-accent/30 text-ui-accent text-xs font-medium">
             <FaCheck size={11} />
             <span>{toastMessage}</span>
           </div>
@@ -335,7 +346,7 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
             />
           </div>
 
-          <Button type="submit" variant="primary" size="sm" fullWidth>
+          <Button type="submit" variant="primary" size="sm" fullWidth isLoading={submitting}>
             {mode === "add" ? "Log Progress Update" : "Update Total"}
           </Button>
         </form>
@@ -371,7 +382,7 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
                   <div className="flex flex-col min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-ui-accent">
-                        +{formatAmount(log.amount)} {item.unit}
+                        {log.amount >= 0 ? "+" : ""}{formatAmount(log.amount)} {item.unit}
                       </span>
                       <span className="text-[10px] text-ui-text-muted">
                         &middot; {formatTimeAgo(log.timestamp, now)}

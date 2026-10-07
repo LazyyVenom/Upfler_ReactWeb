@@ -61,7 +61,15 @@ function PeriodSelector() {
       <Dropdown<number>
         options={YEARS}
         value={period.year}
-        onChange={(val) => setPeriod({ year: val, month: period.month })}
+        onChange={(val) =>
+          setPeriod({
+            year: val,
+            month:
+              period.month && val === now.getFullYear()
+                ? Math.min(period.month, now.getMonth() + 1)
+                : period.month,
+          })
+        }
         className="w-24"
       />
 

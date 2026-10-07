@@ -72,12 +72,12 @@ export const GoalModal: React.FC<GoalModalProps> = ({ goal, onClose }) => {
       className="max-w-lg w-full text-left"
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <h2 className="text-lg font-bold text-ui-text-heading pr-6">
+        <h2 className="text-lg font-bold text-ui-text pr-6">
           {goal ? "Edit Goal" : "Add Goal"}
         </h2>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="goal-title" className="text-xs font-semibold text-ui-text-heading">
+          <label htmlFor="goal-title" className="text-xs font-semibold text-ui-text">
             Title
           </label>
           <input
@@ -92,7 +92,7 @@ export const GoalModal: React.FC<GoalModalProps> = ({ goal, onClose }) => {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="goal-description" className="text-xs font-semibold text-ui-text-heading">
+          <label htmlFor="goal-description" className="text-xs font-semibold text-ui-text">
             Description
           </label>
           <textarea
@@ -106,7 +106,7 @@ export const GoalModal: React.FC<GoalModalProps> = ({ goal, onClose }) => {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="goal-quote" className="text-xs font-semibold text-ui-text-heading">
+          <label htmlFor="goal-quote" className="text-xs font-semibold text-ui-text">
             Quote
           </label>
           <input
@@ -120,7 +120,7 @@ export const GoalModal: React.FC<GoalModalProps> = ({ goal, onClose }) => {
         </div>
 
         <div className="flex items-center justify-between gap-2 pt-3 border-t border-ui-border">
-          <span className="text-xs font-semibold text-ui-text-heading">Visibility</span>
+          <span className="text-xs font-semibold text-ui-text">Visibility</span>
           <VisibilityToggle value={publishingType} onChange={setPublishingType} />
         </div>
 

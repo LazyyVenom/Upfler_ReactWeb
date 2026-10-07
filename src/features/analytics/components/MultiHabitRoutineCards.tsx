@@ -21,7 +21,7 @@ export const MultiHabitRoutineCards: React.FC<MultiHabitRoutineCardsProps> = ({
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <h2 className="text-sm sm:text-base font-bold text-ui-text-heading">
+          <h2 className="text-sm sm:text-base font-bold text-ui-text">
             Active Habits
           </h2>
           <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-ui-surface-overlay/70 text-ui-text-muted border border-ui-border tabular-nums">
@@ -69,7 +69,7 @@ export const MultiHabitRoutineCards: React.FC<MultiHabitRoutineCardsProps> = ({
 
                 {streak > 0 && (
                   <div className="shrink-0">
-                    <StreakBadge streak={streak} size="xs" />
+                    <StreakBadge streak={streak} size="xs" period={habit.target_type} />
                   </div>
                 )}
               </div>
