@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Modal from "@/shared/components/Modal/Modal";
 import { Button } from "@/shared/components/Button";
 import {
@@ -16,10 +16,21 @@ interface LogCustomProgressModalProps {
 }
 
 export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
-  item,
+  item: itemProp,
   onClose,
   onEditItem,
 }) => {
+  const liveItem = useCustomProgressStore((s) =>
+    s.items.find((i) => i.id === itemProp?.id),
+  );
+  const item = liveItem ?? itemProp;
+  const itemId = itemProp?.id;
+  const history = useCustomProgressStore((s) =>
+    itemId ? s.entriesById[itemId] : undefined,
+  );
+  const fetchEntries = useCustomProgressStore((s) => s.fetchEntries);
+  const storeError = useCustomProgressStore((s) => s.error);
+
   const addProgress = useCustomProgressStore((s) => s.addProgress);
   const setCurrentValue = useCustomProgressStore((s) => s.setCurrentValue);
   const deleteItem = useCustomProgressStore((s) => s.deleteItem);
@@ -32,6 +43,10 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (itemId) void fetchEntries(itemId);
+  }, [itemId, fetchEntries]);
+
   if (!item) return null;
 
   const activeThemeDef = COLOR_THEMES[item.colorTheme] || COLOR_THEMES.emerald;
@@ -41,18 +56,18 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
     setTimeout(() => setToastMessage(null), 2500);
   };
 
-  const handleQuickAdd = (amount: number) => {
-    addProgress(item.id, amount, note);
+  const handleQuickAdd = async (amount: number) => {
+    if (!(await addProgress(item.id, amount, note))) return;
     setNote("");
     showToast(`Added +${amount} ${item.unit || ""}`);
   };
 
-  const handleFormSubmit = (e: React.FormEvent) => {
+  const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (mode === "add") {
       const num = parseFloat(addAmount);
       if (!isNaN(num) && num !== 0) {
-        addProgress(item.id, num, note);
+        if (!(await addProgress(item.id, num, note))) return;
         setAddAmount("");
         setNote("");
         showToast(`Added +${num} ${item.unit || ""}`);
@@ -60,16 +75,15 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
     } else {
       const num = parseFloat(exactValue);
       if (!isNaN(num)) {
-        setCurrentValue(item.id, Math.max(0, num), note);
+        if (!(await setCurrentValue(item.id, Math.max(0, num), note))) return;
         setNote("");
         showToast(`Updated to ${num} ${item.unit || ""}`);
       }
     }
   };
 
-  const handleDeleteTracker = () => {
-    deleteItem(item.id);
-    onClose();
+  const handleDeleteTracker = async () => {
+    if (await deleteItem(item.id)) onClose();
   };
 
   // Compute 4 quick-step chips
@@ -203,6 +217,12 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
           </div>
         </div>
 
+        {storeError && (
+          <div className="px-3 py-1.5 rounded-lg bg-ui-danger/10 border border-ui-danger/30 text-ui-danger text-xs">
+            {storeError}
+          </div>
+        )}
+
         {/* Feedback toast */}
         {toastMessage && (
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-ui-accent/15 border border-ui-accent/30 text-ui-accent text-xs font-medium animate-in fade-in">
@@ -324,21 +344,25 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
             <span className="text-xs font-semibold text-ui-text flex items-center gap-1.5">
               <FaHistory size={11} className="text-ui-text-muted" />
               <span>Progress History</span>
-              {item.history?.length > 0 && (
+              {history && history.length > 0 && (
                 <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-ui-surface-overlay text-ui-text-muted font-bold">
-                  {item.history.length}
+                  {history.length}
                 </span>
               )}
             </span>
           </div>
 
-          {(!item.history || item.history.length === 0) ? (
+          {!history ? (
             <div className="p-3 rounded-xl border border-dashed border-ui-border text-center text-xs text-ui-text-muted">
-              No progress logs recorded yet. Use the buttons above to log your first progress!
+              Loading...
+            </div>
+          ) : history.length === 0 ? (
+            <div className="p-3 rounded-xl border border-dashed border-ui-border text-center text-xs text-ui-text-muted">
+              No progress logs yet
             </div>
           ) : (
             <div className="flex flex-col gap-1.5 max-h-48 overflow-y-auto pr-1">
-              {item.history.map((log) => (
+              {history.map((log) => (
                 <div
                   key={log.id}
                   className="flex items-center justify-between gap-2 p-2 rounded-lg border border-ui-border/70 bg-ui-surface text-xs hover:border-ui-border transition-colors group"
@@ -362,7 +386,7 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
                   <button
                     type="button"
                     onClick={() => deleteLog(item.id, log.id)}
-                    className="opacity-0 group-hover:opacity-100 p-1 text-ui-text-muted hover:text-ui-danger transition-all cursor-pointer"
+                    className="p-1 text-ui-text-muted/60 hover:text-ui-danger transition-all cursor-pointer"
                     title="Undo this log"
                   >
                     <FaTrash size={10} />

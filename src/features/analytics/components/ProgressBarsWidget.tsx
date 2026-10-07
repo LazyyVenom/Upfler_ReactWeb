@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import {
   useCustomProgressStore,
@@ -8,21 +8,34 @@ import {
 } from "@/features/analytics/store/customProgressStore";
 import CustomProgressModal from "@/features/analytics/components/CustomProgressModal";
 import LogCustomProgressModal from "@/features/analytics/components/LogCustomProgressModal";
+import { useCustomUnitsStore } from "@/features/analytics/store/customUnitsStore";
 import { FaPlus, FaCheck, FaBullseye } from "react-icons/fa";
 
 export function ProgressBarsWidget() {
   const items = useCustomProgressStore((s) => s.items);
   const addProgress = useCustomProgressStore((s) => s.addProgress);
-  const resetToDefaults = useCustomProgressStore((s) => s.resetToDefaults);
+  const fetchItems = useCustomProgressStore((s) => s.fetchItems);
+  const loading = useCustomProgressStore((s) => s.loading);
+  const error = useCustomProgressStore((s) => s.error);
+  const fetchUnits = useCustomUnitsStore((s) => s.fetchUnits);
+
+  useEffect(() => {
+    void fetchItems();
+    void fetchUnits();
+  }, [fetchItems, fetchUnits]);
 
   const [activeLogItem, setActiveLogItem] = useState<CustomProgressItem | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<CustomProgressItem | null>(null);
   const [justIncrementedId, setJustIncrementedId] = useState<string | null>(null);
 
-  const handleQuickIncrement = (e: React.MouseEvent, item: CustomProgressItem) => {
+  const handleQuickIncrement = async (
+    e: React.MouseEvent,
+    item: CustomProgressItem,
+  ) => {
     e.stopPropagation();
-    addProgress(item.id, item.step || 1, `Quick +${item.step || 1}`);
+    const ok = await addProgress(item.id, item.step || 1);
+    if (!ok) return;
     setJustIncrementedId(item.id);
     setTimeout(() => {
       setJustIncrementedId((curr) => (curr === item.id ? null : curr));
@@ -54,16 +67,28 @@ export function ProgressBarsWidget() {
         maxHeight="none"
       >
         <div className="flex flex-col gap-2 w-full">
-          {items.length === 0 ? (
+          {loading && items.length === 0 ? (
+            <div className="w-full p-5 text-center text-xs text-ui-text-muted">
+              Loading...
+            </div>
+          ) : error && items.length === 0 ? (
+            <div className="w-full flex flex-col items-center gap-2 p-5 rounded-xl border border-ui-danger/30 bg-ui-danger/10 text-center">
+              <p className="text-xs text-ui-danger">{error}</p>
+              <button
+                type="button"
+                onClick={() => void fetchItems()}
+                className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-ui-surface border border-ui-border text-ui-text hover:bg-ui-hover cursor-pointer"
+              >
+                Retry
+              </button>
+            </div>
+          ) : items.length === 0 ? (
             <div className="w-full flex flex-col items-center justify-center p-5 rounded-xl border border-dashed border-ui-border text-center gap-2 bg-ui-surface">
               <div className="w-7 h-7 rounded-lg bg-ui-accent/10 border border-ui-accent/20 flex items-center justify-center text-ui-accent">
                 <FaBullseye size={12} />
               </div>
               <p className="text-xs font-semibold text-ui-text-heading">
                 No progress trackers yet
-              </p>
-              <p className="text-[11px] text-ui-text-muted max-w-xs leading-relaxed">
-                Track custom book chapters, savings, milestones, and more.
               </p>
               <div className="flex items-center gap-2 mt-1">
                 <button
@@ -72,13 +97,6 @@ export function ProgressBarsWidget() {
                   className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-ui-accent text-ui-accent-contrast shadow-xs hover:brightness-110 cursor-pointer"
                 >
                   Create Tracker
-                </button>
-                <button
-                  type="button"
-                  onClick={resetToDefaults}
-                  className="text-[11px] text-ui-text-muted hover:text-ui-text underline cursor-pointer"
-                >
-                  Restore Demos
                 </button>
               </div>
             </div>
@@ -132,7 +150,7 @@ export function ProgressBarsWidget() {
                           aria-label={`Quick add +${item.step || 1} ${item.unit || ""}`}
                           className={`px-1.5 py-0.5 rounded-md text-[10px] font-semibold tabular-nums tracking-tight shadow-2xs transition-all flex items-center gap-0.5 cursor-pointer ${
                             isRecentlyUpdated
-                              ? "bg-emerald-500 text-white scale-105"
+                              ? "bg-ui-accent text-ui-accent-contrast scale-105"
                               : "bg-ui-surface-overlay/80 hover:bg-ui-hover border border-ui-border text-ui-text-muted hover:text-ui-text"
                           }`}
                         >

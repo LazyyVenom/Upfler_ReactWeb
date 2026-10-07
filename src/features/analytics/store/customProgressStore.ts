@@ -1,4 +1,20 @@
 import { create } from "zustand";
+import { getApiError } from "@/core/api/errors";
+import {
+  getEntries,
+  getTrackers,
+  patchTracker,
+  postEntry,
+  postTracker,
+  putValue,
+  removeEntry,
+  removeTracker,
+} from "@/features/analytics/services/trackersApi";
+import type {
+  EntryResponse,
+  TrackerResponse,
+  TrackerUpdate,
+} from "@/features/analytics/types/trackers";
 
 export type ColorThemeKey = "emerald" | "amber" | "rose" | "indigo" | "cyan";
 
@@ -6,7 +22,7 @@ export interface CustomProgressLog {
   id: string;
   amount: number;
   note?: string;
-  timestamp: string; // ISO string
+  timestamp: string;
 }
 
 export interface CustomProgressItem {
@@ -18,9 +34,7 @@ export interface CustomProgressItem {
   unitPosition: "prefix" | "suffix";
   step: number;
   colorTheme: ColorThemeKey;
-  history: CustomProgressLog[];
   createdAt: string;
-  updatedAt: string;
 }
 
 export interface ColorThemeDefinition {
@@ -87,111 +101,55 @@ export const COLOR_THEMES: Record<ColorThemeKey, ColorThemeDefinition> = {
   },
 };
 
-const STORAGE_KEY = "upfler-custom-progress-trackers";
+const THEME_KEYS = Object.keys(COLOR_THEMES) as ColorThemeKey[];
 
-const INITIAL_DEMO_ITEMS: CustomProgressItem[] = [
-  {
-    id: "prog-emergency-fund",
-    title: "Emergency Fund",
-    currentValue: 160000,
-    targetValue: 300000,
-    unit: "₹",
-    unitPosition: "prefix",
-    step: 10000,
-    colorTheme: "emerald",
-    history: [
-      {
-        id: "log-1",
-        amount: 60000,
-        note: "Transferred monthly savings",
-        timestamp: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
-      },
-      {
-        id: "log-2",
-        amount: 100000,
-        note: "Initial emergency deposit",
-        timestamp: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString(),
-      },
-    ],
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: "prog-gaming-pc",
-    title: "Savings For Gaming PC",
-    currentValue: 0,
-    targetValue: 300000,
-    unit: "₹",
-    unitPosition: "prefix",
-    step: 5000,
-    colorTheme: "amber",
-    history: [],
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: "prog-subscribers",
-    title: "Subscribers",
-    currentValue: 28,
-    targetValue: 50,
-    unit: "K",
-    unitPosition: "suffix",
-    step: 1,
-    colorTheme: "rose",
-    history: [
-      {
-        id: "log-3",
-        amount: 5,
-        note: "Viral breakdown thread",
-        timestamp: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-      },
-    ],
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: "prog-book-chapters",
-    title: "Book Chapters: Atomic Habits",
-    currentValue: 14,
-    targetValue: 20,
-    unit: "Chapters",
-    unitPosition: "suffix",
-    step: 1,
-    colorTheme: "indigo",
-    history: [
-      {
-        id: "log-4",
-        amount: 2,
-        note: "Finished Chapter 13 & 14",
-        timestamp: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
-      },
-    ],
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-];
-
-function loadStoredItems(): CustomProgressItem[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return INITIAL_DEMO_ITEMS;
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : INITIAL_DEMO_ITEMS;
-  } catch {
-    return INITIAL_DEMO_ITEMS;
-  }
+function isColorThemeKey(value: string | null): value is ColorThemeKey {
+  return value !== null && (THEME_KEYS as string[]).includes(value);
 }
 
-function saveItems(items: CustomProgressItem[]): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-  } catch {
-    // Ignore quota errors in restricted environments
-  }
+function toItem(t: TrackerResponse): CustomProgressItem {
+  return {
+    id: t.id,
+    title: t.title,
+    currentValue: t.current_value,
+    targetValue: t.target_value,
+    unit: t.unit_label ?? "",
+    unitPosition: t.unit_position,
+    step: t.step,
+    colorTheme: isColorThemeKey(t.color_theme) ? t.color_theme : "indigo",
+    createdAt: t.created_at,
+  };
+}
+
+function toLog(e: EntryResponse): CustomProgressLog {
+  return {
+    id: e.id,
+    amount: e.amount,
+    note: e.note ?? undefined,
+    timestamp: e.created_at,
+  };
+}
+
+function toUpdate(
+  partial: Partial<Omit<CustomProgressItem, "id">>,
+): TrackerUpdate {
+  const body: TrackerUpdate = {};
+  if (partial.title !== undefined) body.title = partial.title;
+  if (partial.targetValue !== undefined) body.target_value = partial.targetValue;
+  if (partial.unit !== undefined) body.unit_label = partial.unit || null;
+  if (partial.unitPosition !== undefined) body.unit_position = partial.unitPosition;
+  if (partial.step !== undefined) body.step = partial.step;
+  if (partial.colorTheme !== undefined) body.color_theme = partial.colorTheme;
+  return body;
 }
 
 interface CustomProgressState {
   items: CustomProgressItem[];
+  entriesById: Record<string, CustomProgressLog[]>;
+  loading: boolean;
+  error: string | null;
+  fetchItems: () => Promise<void>;
+  fetchEntries: (id: string) => Promise<void>;
   addItem: (item: {
     title: string;
     targetValue: number;
@@ -200,151 +158,160 @@ interface CustomProgressState {
     unitPosition?: "prefix" | "suffix";
     step?: number;
     colorTheme?: ColorThemeKey;
-  }) => CustomProgressItem;
-  addProgress: (id: string, amount: number, note?: string) => void;
-  setCurrentValue: (id: string, value: number, note?: string) => void;
-  updateItem: (id: string, partial: Partial<Omit<CustomProgressItem, "id" | "history">>) => void;
-  deleteItem: (id: string) => void;
-  deleteLog: (itemId: string, logId: string) => void;
-  resetToDefaults: () => void;
+  }) => Promise<CustomProgressItem | null>;
+  addProgress: (id: string, amount: number, note?: string) => Promise<boolean>;
+  setCurrentValue: (id: string, value: number, note?: string) => Promise<boolean>;
+  updateItem: (
+    id: string,
+    partial: Partial<Omit<CustomProgressItem, "id">>,
+  ) => Promise<boolean>;
+  deleteItem: (id: string) => Promise<boolean>;
+  deleteLog: (itemId: string, logId: string) => Promise<boolean>;
 }
 
-export const useCustomProgressStore = create<CustomProgressState>((set, get) => ({
-  items: loadStoredItems(),
+export const useCustomProgressStore = create<CustomProgressState>((set, get) => {
+  const replaceItem = (t: TrackerResponse) =>
+    set((s) => ({
+      items: s.items.map((i) => (i.id === t.id ? toItem(t) : i)),
+    }));
 
-  addItem: (data) => {
-    const now = new Date().toISOString();
-    const newItem: CustomProgressItem = {
-      id: `prog-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      title: data.title.trim() || "Untitled Tracker",
-      targetValue: Math.max(1, Number(data.targetValue) || 100),
-      currentValue: Math.max(0, Number(data.currentValue) || 0),
-      unit: data.unit ? data.unit.trim() : "",
-      unitPosition: data.unitPosition || (data.unit === "₹" || data.unit === "$" ? "prefix" : "suffix"),
-      step: Math.max(1, Number(data.step) || 1),
-      colorTheme: data.colorTheme || "emerald",
-      history:
-        data.currentValue && data.currentValue > 0
-          ? [
-              {
-                id: `log-${Date.now()}`,
-                amount: data.currentValue,
-                note: "Initial starting progress",
-                timestamp: now,
-              },
-            ]
-          : [],
-      createdAt: now,
-      updatedAt: now,
-    };
+  const failed = (err: unknown, fallback: string) => {
+    set({ error: getApiError(err, fallback) });
+    return false;
+  };
 
-    const next = [newItem, ...get().items];
-    saveItems(next);
-    set({ items: next });
-    return newItem;
-  },
+  return {
+    items: [],
+    entriesById: {},
+    loading: false,
+    error: null,
 
-  addProgress: (id, amount, note) => {
-    if (amount === 0) return;
-    const now = new Date().toISOString();
-    const next = get().items.map((item) => {
-      if (item.id !== id) return item;
-      const nextValue = Math.max(0, item.currentValue + amount);
-      const newLog: CustomProgressLog = {
-        id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        amount,
-        note: note?.trim(),
-        timestamp: now,
-      };
+    fetchItems: async () => {
+      set({ loading: true, error: null });
+      try {
+        const trackers = await getTrackers();
+        set({ items: trackers.map(toItem), loading: false });
+      } catch (err) {
+        set({
+          loading: false,
+          error: getApiError(err, "Failed to load trackers"),
+        });
+      }
+    },
 
-      return {
-        ...item,
-        currentValue: nextValue,
-        history: [newLog, ...(item.history || [])],
-        updatedAt: now,
-      };
-    });
+    fetchEntries: async (id) => {
+      try {
+        const entries = await getEntries(id);
+        set((s) => ({
+          entriesById: { ...s.entriesById, [id]: entries.map(toLog) },
+        }));
+      } catch (err) {
+        failed(err, "Failed to load history");
+      }
+    },
 
-    saveItems(next);
-    set({ items: next });
-  },
+    addItem: async (data) => {
+      set({ error: null });
+      try {
+        let created = await postTracker({
+          title: data.title.trim(),
+          target_value: Math.max(1, Number(data.targetValue) || 100),
+          unit_label: data.unit?.trim() || null,
+          unit_position: data.unitPosition ?? "suffix",
+          step: Math.max(1, Number(data.step) || 1),
+          color_theme: data.colorTheme ?? "emerald",
+        });
+        if (data.currentValue && data.currentValue > 0) {
+          created = await putValue(created.id, data.currentValue);
+        }
+        const item = toItem(created);
+        set((s) => ({ items: [item, ...s.items] }));
+        return item;
+      } catch (err) {
+        failed(err, "Failed to create tracker");
+        return null;
+      }
+    },
 
-  setCurrentValue: (id, value, note) => {
-    const now = new Date().toISOString();
-    const next = get().items.map((item) => {
-      if (item.id !== id) return item;
-      const diff = value - item.currentValue;
-      const newLog: CustomProgressLog = {
-        id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        amount: diff,
-        note: note?.trim() || `Adjusted total to ${value}`,
-        timestamp: now,
-      };
+    addProgress: async (id, amount, note) => {
+      if (amount === 0) return false;
+      set({ error: null });
+      try {
+        const tracker = await postEntry(id, amount, note?.trim());
+        replaceItem(tracker);
+        if (get().entriesById[id]) await get().fetchEntries(id);
+        return true;
+      } catch (err) {
+        return failed(err, "Failed to log progress");
+      }
+    },
 
-      return {
-        ...item,
-        currentValue: Math.max(0, value),
-        history: [newLog, ...(item.history || [])],
-        updatedAt: now,
-      };
-    });
+    setCurrentValue: async (id, value, note) => {
+      set({ error: null });
+      try {
+        const tracker = await putValue(id, value, note?.trim());
+        replaceItem(tracker);
+        if (get().entriesById[id]) await get().fetchEntries(id);
+        return true;
+      } catch (err) {
+        return failed(err, "Failed to update value");
+      }
+    },
 
-    saveItems(next);
-    set({ items: next });
-  },
+    updateItem: async (id, partial) => {
+      set({ error: null });
+      try {
+        let tracker = await patchTracker(id, toUpdate(partial));
+        const current = get().items.find((i) => i.id === id);
+        if (
+          partial.currentValue !== undefined &&
+          current &&
+          partial.currentValue !== tracker.current_value
+        ) {
+          tracker = await putValue(id, partial.currentValue);
+          if (get().entriesById[id]) await get().fetchEntries(id);
+        }
+        replaceItem(tracker);
+        return true;
+      } catch (err) {
+        return failed(err, "Failed to update tracker");
+      }
+    },
 
-  updateItem: (id, partial) => {
-    const now = new Date().toISOString();
-    const next = get().items.map((item) => {
-      if (item.id !== id) return item;
-      return {
-        ...item,
-        ...partial,
-        updatedAt: now,
-      };
-    });
+    deleteItem: async (id) => {
+      set({ error: null });
+      try {
+        await removeTracker(id);
+        set((s) => {
+          const rest = { ...s.entriesById };
+          delete rest[id];
+          return { items: s.items.filter((i) => i.id !== id), entriesById: rest };
+        });
+        return true;
+      } catch (err) {
+        return failed(err, "Failed to delete tracker");
+      }
+    },
 
-    saveItems(next);
-    set({ items: next });
-  },
+    deleteLog: async (itemId, logId) => {
+      set({ error: null });
+      try {
+        await removeEntry(itemId, logId);
+        set((s) => ({
+          entriesById: {
+            ...s.entriesById,
+            [itemId]: (s.entriesById[itemId] ?? []).filter((l) => l.id !== logId),
+          },
+        }));
+        await get().fetchItems();
+        return true;
+      } catch (err) {
+        return failed(err, "Failed to delete entry");
+      }
+    },
+  };
+});
 
-  deleteItem: (id) => {
-    const next = get().items.filter((item) => item.id !== id);
-    saveItems(next);
-    set({ items: next });
-  },
-
-  deleteLog: (itemId, logId) => {
-    const now = new Date().toISOString();
-    const next = get().items.map((item) => {
-      if (item.id !== itemId) return item;
-      const targetLog = item.history.find((l) => l.id === logId);
-      if (!targetLog) return item;
-      const nextValue = Math.max(0, item.currentValue - targetLog.amount);
-      return {
-        ...item,
-        currentValue: nextValue,
-        history: item.history.filter((l) => l.id !== logId),
-        updatedAt: now,
-      };
-    });
-
-    saveItems(next);
-    set({ items: next });
-  },
-
-  resetToDefaults: () => {
-    saveItems(INITIAL_DEMO_ITEMS);
-    set({ items: INITIAL_DEMO_ITEMS });
-  },
-}));
-
-/**
- * Helper to format the numerical values matching the user's reference screenshot:
- * - Currency (₹, $): ₹1,60,000.00 / ₹3,00,000.00
- * - Suffix abbreviation (K): 28 / 50 K
- * - Words (Chapters, Pages): 14 / 20 Chapters
- */
 export function formatProgressDisplay(item: CustomProgressItem): {
   valueDisplay: string;
   percentage: number;
@@ -386,7 +353,6 @@ export function formatProgressDisplay(item: CustomProgressItem): {
     valueDisplay = `${currentValue.toLocaleString()} / ${targetValue.toLocaleString()}`;
   }
 
-  // Format percentage: 53.33%, 0%, 56% (remove trailing zeros if exact integer)
   const percentageDisplay =
     percentage % 1 === 0 ? `${percentage}%` : `${percentage.toFixed(2)}%`;
 
