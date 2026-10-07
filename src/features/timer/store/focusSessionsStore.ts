@@ -9,6 +9,7 @@ import {
   announceRewardsAndSyncXp,
 } from "@/features/gamification/store/rewardStore";
 import { useXpDataStore } from "@/features/gamification/store/userXpStore";
+import { usePetStore } from "@/features/pets/store/petStore";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import { addDays, localDateKey } from "@/shared/utils/date";
 import {
@@ -25,6 +26,7 @@ import type {
   FocusSettings,
   FocusStats,
 } from "../types/focus";
+import { registerUserScopedReset } from "@/core/session/userScope";
 
 interface FocusSessionsState {
   sessions: FocusSessionResponse[];
@@ -280,6 +282,7 @@ export const useFocusSessionsStore = create<FocusSessionsState>((set, get) => ({
       void get().fetchStats();
       void useUserHabitDataStore.getState().fetchUserHabit();
       void useXpDataStore.getState().fetchXpData();
+      void usePetStore.getState().fetchWallet();
     } catch (err) {
       set({ error: getApiError(err, "Failed to delete session") });
       notifyFailure("Failed to delete session");
@@ -305,5 +308,7 @@ export const useFocusSessionsStore = create<FocusSessionsState>((set, get) => ({
 useFocusSessionsStore.subscribe((state, prev) => {
   if (state.pending !== prev.pending) savePending(state.pending);
 });
+
+registerUserScopedReset(() => useFocusSessionsStore.getState().clearFocusSessions());
 
 export default useFocusSessionsStore;

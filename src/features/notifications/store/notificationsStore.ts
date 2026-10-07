@@ -15,6 +15,7 @@ import type {
   NotificationPreferences,
   NotificationResponse,
 } from "../types/notification";
+import { registerUserScopedReset } from "@/core/session/userScope";
 
 const PAGE_SIZE = 20;
 
@@ -241,3 +242,5 @@ export const useNotificationsStore = create<NotificationsState>((set, get) => ({
     });
   },
 }));
+
+registerUserScopedReset(() => useNotificationsStore.getState().clearNotifications());

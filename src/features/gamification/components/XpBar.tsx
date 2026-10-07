@@ -20,11 +20,11 @@ function XpBar({
   variant = "full",
 }: XpBarProps) {
   const max = is_max_level || xp_for_next_level === null ? 1 : xp_for_next_level;
-  const value = is_max_level || xp_for_next_level === null ? 1 : xp_into_level;
+  const value = is_max_level ? 1 : xp_for_next_level === null ? 0 : xp_into_level;
 
   const label = is_max_level ? (
     "MAX"
-  ) : (
+  ) : xp_for_next_level === null ? null : (
     <>
       <span className="text-ui-text font-semibold">{xp_into_level}</span> /{" "}
       {xp_for_next_level} XP

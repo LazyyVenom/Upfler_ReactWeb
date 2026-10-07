@@ -42,6 +42,7 @@ body,
   --ui-active: #e4e4e7;
 
   --ui-text: #18181b;
+  --ui-text-heading: #18181b;
   --ui-text-secondary: #52525b;
   --ui-text-muted: #71717a;
   --ui-text-faded: #a1a1aa;
@@ -93,6 +94,7 @@ body,
   --ui-active: #27272c;
 
   --ui-text: #f4f4f5;
+  --ui-text-heading: #f4f4f5;
   --ui-text-secondary: #d4d4d8;
   --ui-text-muted: #a1a1aa;
   --ui-text-faded: #52525b;
@@ -140,6 +142,7 @@ body,
   --color-ui-active: var(--ui-active);
 
   --color-ui-text: var(--ui-text);
+  --color-ui-text-heading: var(--ui-text-heading);
   --color-ui-text-secondary: var(--ui-text-secondary);
   --color-ui-text-muted: var(--ui-text-muted);
   --color-ui-text-faded: var(--ui-text-faded);

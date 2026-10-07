@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { checkUsernameAvailable } from "../services/usernameApi";
 
-export type UsernameAvailability =
+type UsernameAvailability =
   | "idle"
   | "checking"
   | "available"

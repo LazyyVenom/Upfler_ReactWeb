@@ -50,14 +50,6 @@ export function saveStoredAvatarConfig(config: PixelAvatarConfig): void {
   }
 }
 
-export function clearStoredAvatarConfig(): void {
-  try {
-    localStorage.removeItem(AVATAR_CONFIG_STORAGE_KEY);
-  } catch {
-    return;
-  }
-}
-
 function basePick<T>(items: T[]): T {
   return items[Math.floor(Math.random() * items.length)];
 }
@@ -184,7 +176,7 @@ function hashString(str: string): number {
   return Math.abs(hash);
 }
 
-export function createFreePredicate(
+function createFreePredicate(
   manifest: AvatarManifestResponse | null,
 ): (slot: string, slug: string) => boolean {
   return (slot, slug) => {
