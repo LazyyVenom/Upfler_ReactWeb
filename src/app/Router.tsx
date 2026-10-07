@@ -23,7 +23,6 @@ const DashboardPage = lazy(() => import("@/pages/DashboardPage"));
 const HabitTemplatePage = lazy(() => import("@/pages/HabitTemplatePage"));
 const TasksPage = lazy(() => import("@/pages/TasksPage"));
 const NotificationsPage = lazy(() => import("@/pages/NotificationsPage"));
-const UpgradePage = lazy(() => import("@/pages/UpgradePage"));
 const LeaderboardsPage = lazy(() => import("@/pages/LeaderboardsPage"));
 const SavedPage = lazy(() => import("@/pages/SavedPage"));
 const ProgressPage = lazy(() => import("@/pages/ProgressPage"));
@@ -82,7 +81,6 @@ export function Router() {
                   element={<Navigate to="/home" replace />}
                 />
                 <Route path="/notifications" element={<NotificationsPage />} />
-                <Route path="/upgrade" element={<UpgradePage />} />
                 <Route path="/leaderboards" element={<LeaderboardsPage />} />
                 <Route path="/saved" element={<SavedPage />} />
                 <Route path="/progress" element={<ProgressPage />} />

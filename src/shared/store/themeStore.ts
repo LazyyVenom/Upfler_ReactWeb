@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import api, { endpoints } from "@/core/api/client";
 import { useAccentStore } from "./accentStore";
 
 type Theme = "light" | "dark";
@@ -7,6 +8,7 @@ interface ThemeState {
   theme: Theme;
   toggleTheme: () => void;
   setTheme: (theme: Theme) => void;
+  applyThemeLocal: (theme: Theme) => void;
 }
 
 function getInitialTheme(): Theme {
@@ -52,22 +54,32 @@ export function initTheme() {
   applyTheme(initialTheme);
 }
 
-export const useThemeStore = create<ThemeState>((set) => ({
+function syncTheme(theme: Theme) {
+  api.patch(endpoints.me, { theme }).catch(() => undefined);
+}
+
+export const useThemeStore = create<ThemeState>((set, get) => ({
   theme: initialTheme,
 
-  toggleTheme: () =>
-    set((state) => {
-      const next: Theme = state.theme === "light" ? "dark" : "light";
-      localStorage.setItem("theme", next);
-      applyTheme(next);
-      useAccentStore.getState().reapplyAccent(next);
-      return { theme: next };
-    }),
-
-  setTheme: (theme) => {
-    localStorage.setItem("theme", theme);
+  applyThemeLocal: (theme) => {
+    try {
+      localStorage.setItem("theme", theme);
+    } catch {
+      void 0;
+    }
     applyTheme(theme);
     useAccentStore.getState().reapplyAccent(theme);
     set({ theme });
+  },
+
+  toggleTheme: () => {
+    const next: Theme = get().theme === "light" ? "dark" : "light";
+    get().applyThemeLocal(next);
+    syncTheme(next);
+  },
+
+  setTheme: (theme) => {
+    get().applyThemeLocal(theme);
+    syncTheme(theme);
   },
 }));
