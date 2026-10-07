@@ -5,3 +5,4 @@ export * from "./Badge";
 export * from "./Button";
 export * from "./Wrapper";
 export * from "./Tabs";
+export * from "./Toast";

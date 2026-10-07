@@ -58,10 +58,11 @@ function Profile({ name, avatar_url, username }: ProfileProps) {
 }
 
 function ProfileElement() {
-  const xp = useXpDataStore((s) => s.xp);
   const level = useXpDataStore((s) => s.level);
-  const required_xp = useXpDataStore((s) => s.required_xp);
   const tier = useXpDataStore((s) => s.tier);
+  const xp_into_level = useXpDataStore((s) => s.xp_into_level);
+  const xp_for_next_level = useXpDataStore((s) => s.xp_for_next_level);
+  const is_max_level = useXpDataStore((s) => s.is_max_level);
   const fetchXpData = useXpDataStore((s) => s.fetchXpData);
 
   useEffect(() => {
@@ -88,10 +89,11 @@ function ProfileElement() {
       <div className="w-full pt-2 border-t border-ui-border flex flex-col gap-2">
         <XpBar
           variant="compact"
-          xp={xp}
-          required_xp={required_xp}
           level={level}
           tier={tier}
+          xp_into_level={xp_into_level}
+          xp_for_next_level={xp_for_next_level}
+          is_max_level={is_max_level}
         />
         <Link
           to="/treasures"

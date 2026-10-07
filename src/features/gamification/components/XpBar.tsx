@@ -1,22 +1,36 @@
 import { ProgressCapsule } from "@/shared/components/Progress";
 
 interface XpBarProps {
-  xp: number;
-  required_xp: number;
   level: number;
   tier: string;
   level_name?: string;
+  xp_into_level: number;
+  xp_for_next_level: number | null;
+  is_max_level: boolean;
   variant?: "compact" | "full";
 }
 
 function XpBar({
-  xp,
-  required_xp,
   level,
   tier,
   level_name,
+  xp_into_level,
+  xp_for_next_level,
+  is_max_level,
   variant = "full",
 }: XpBarProps) {
+  const max = is_max_level || xp_for_next_level === null ? 1 : xp_for_next_level;
+  const value = is_max_level || xp_for_next_level === null ? 1 : xp_into_level;
+
+  const label = is_max_level ? (
+    "MAX"
+  ) : (
+    <>
+      <span className="text-ui-text font-semibold">{xp_into_level}</span> /{" "}
+      {xp_for_next_level} XP
+    </>
+  );
+
   if (variant === "compact") {
     return (
       <div className="flex flex-col w-full gap-1.5">
@@ -25,10 +39,10 @@ function XpBar({
             {tier} (LVL {level})
           </span>
           <span className="text-[11px] text-ui-text-muted font-medium shrink-0 tabular-nums">
-            <span className="text-ui-text font-semibold">{xp}</span> / {required_xp || 50} XP
+            {label}
           </span>
         </div>
-        <ProgressCapsule value={xp} max={required_xp || 50} size="xs" />
+        <ProgressCapsule value={value} max={max} size="xs" />
       </div>
     );
   }
@@ -40,10 +54,10 @@ function XpBar({
           {level_name || tier} &middot; LVL {level}
         </span>
         <span className="text-[11px] text-ui-text-muted tabular-nums">
-          <span className="text-ui-text font-semibold">{xp}</span> / {required_xp || "?"} XP
+          {label}
         </span>
       </div>
-      <ProgressCapsule value={xp} max={required_xp || 100} size="sm" />
+      <ProgressCapsule value={value} max={max} size="sm" />
     </div>
   );
 }

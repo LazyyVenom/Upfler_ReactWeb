@@ -8,7 +8,9 @@ import { FaStar } from "react-icons/fa";
 function XpSummaryWidgetChild() {
   const xp = useXpDataStore((s) => s.xp);
   const level = useXpDataStore((s) => s.level);
-  const required_xp = useXpDataStore((s) => s.required_xp);
+  const xp_into_level = useXpDataStore((s) => s.xp_into_level);
+  const xp_for_next_level = useXpDataStore((s) => s.xp_for_next_level);
+  const is_max_level = useXpDataStore((s) => s.is_max_level);
   const level_name = useXpDataStore((s) => s.level_name);
   const tier = useXpDataStore((s) => s.tier);
   const loading = useXpDataStore((s) => s.loading);
@@ -43,11 +45,12 @@ function XpSummaryWidgetChild() {
 
       {/* XP Bar — reusing existing component */}
       <XpBar
-        xp={xp}
-        required_xp={required_xp}
         level={level}
         tier={tier}
         level_name={level_name}
+        xp_into_level={xp_into_level}
+        xp_for_next_level={xp_for_next_level}
+        is_max_level={is_max_level}
         variant="compact"
       />
 

@@ -16,6 +16,11 @@ const emptyXpData: XpData = {
   required_xp: 0,
   level_name: "",
   tier: "",
+  current_level_xp: 0,
+  next_level_xp: null,
+  xp_into_level: 0,
+  xp_for_next_level: null,
+  is_max_level: false,
 };
 
 export const useXpDataStore = create<XpDataState>((set) => ({
@@ -28,14 +33,7 @@ export const useXpDataStore = create<XpDataState>((set) => ({
     try {
       const res = await api.get(endpoints.mine_xp);
       const data: XpData = res.data;
-      set({
-        xp: data.xp,
-        level: data.level,
-        required_xp: data.required_xp,
-        level_name: data.level_name,
-        tier: data.tier,
-        loading: false,
-      });
+      set({ ...data, loading: false });
     } catch (err) {
       set({
         error: getApiError(err, "Failed to load XP data"),

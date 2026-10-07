@@ -110,11 +110,12 @@ function UserPageMainSection({
             {userInfo.xp_status && (
               <div className="w-full max-w-md mt-1">
                 <XpBar
-                  xp={userInfo.xp_status.xp}
-                  required_xp={userInfo.xp_status.required_xp}
                   level={userInfo.xp_status.level}
                   level_name={userInfo.xp_status.level_name}
                   tier={userInfo.xp_status.tier}
+                  xp_into_level={userInfo.xp_status.xp_into_level}
+                  xp_for_next_level={userInfo.xp_status.xp_for_next_level}
+                  is_max_level={userInfo.xp_status.is_max_level}
                 />
               </div>
             )}
