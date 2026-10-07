@@ -19,6 +19,7 @@ interface StopwatchState {
   selectHabit: (habitId: string | null) => void;
   logAndReset: () => Promise<void>;
   dismissCelebration: () => void;
+  clearStopwatch: () => void;
 }
 
 const MIN_RECORD_SECONDS = 10;
@@ -35,6 +36,9 @@ export const useStopwatchStore = create<StopwatchState>((set, get) => ({
   ...cleared,
   selectedHabitId: null,
   lastCelebration: null,
+
+  clearStopwatch: () =>
+    set({ ...cleared, selectedHabitId: null, lastCelebration: null }),
 
   start: () => {
     const { isRunning, elapsedSeconds, sessionStartedAt } = get();

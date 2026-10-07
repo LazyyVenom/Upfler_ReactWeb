@@ -150,6 +150,7 @@ interface CustomProgressState {
   loading: boolean;
   error: string | null;
   clearError: () => void;
+  clearProgress: () => void;
   fetchItems: () => Promise<boolean>;
   fetchEntries: (id: string) => Promise<void>;
   addItem: (item: {
@@ -189,6 +190,9 @@ export const useCustomProgressStore = create<CustomProgressState>((set, get) => 
     error: null,
 
     clearError: () => set({ error: null }),
+
+    clearProgress: () =>
+      set({ items: [], entriesById: {}, loading: false, error: null }),
 
     fetchItems: async () => {
       set({ loading: true, error: null });

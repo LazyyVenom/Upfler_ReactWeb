@@ -102,7 +102,6 @@ function LeftSection() {
         <SideBarElement title="You" link="/you" icon={<FaUser />} />
       </nav>
 
-      {/* Bottom Profile Dock */}
       <div className="flex flex-col p-3 border-t border-ui-border bg-ui-surface mt-auto shrink-0">
         <ProfileElement />
       </div>

@@ -1,9 +1,7 @@
 @import "tailwindcss";
 
-/* Tailwind v4: enable class-based dark mode */
 @variant dark (&:where(.dark, .dark *));
 
-/* ─── Base ─────────────────────────────────────── */
 :root {
   font-family:
     "Plus Jakarta Sans",
@@ -33,7 +31,6 @@ body,
   color: var(--ui-text);
 }
 
-/* ─── Light theme tokens ───────────────────────── */
 :root {
   --ui-base: #fafafa;
   --ui-surface: #ffffff;
@@ -55,7 +52,6 @@ body,
   --ui-border-subtle: #f4f4f5;
   --ui-border-bold: #a1a1aa;
 
-  /* Per-user accent — overwritten on :root at runtime by accentStore */
   --ui-accent: #6366f1;
   --ui-accent-contrast: #ffffff;
   --ui-accent-hover: color-mix(in srgb, var(--ui-accent) 85%, #000);
@@ -65,9 +61,10 @@ body,
   --ui-warning: #eab308;
   --ui-danger: #ef4444;
   --ui-info: #3b82f6;
+  --ui-danger-contrast: #ffffff;
+  --ui-scrim: rgb(0 0 0 / 0.6);
 }
 
-/* ─── Dark theme tokens ────────────────────────── */
 .dark {
   --ui-base: #000000;
   --ui-surface: #0c0c0e;
@@ -89,7 +86,6 @@ body,
   --ui-border-subtle: #18181c;
   --ui-border-bold: #383842;
 
-  /* Accent value itself is theme-independent; only the hover shade flips */
   --ui-accent-hover: color-mix(in srgb, var(--ui-accent) 85%, #fff);
   --ui-accent-muted: color-mix(in srgb, var(--ui-accent) 18%, transparent);
 
@@ -99,17 +95,15 @@ body,
   --ui-info: #60a5fa;
 }
 
-/* ─── Hide Scrollbar ────────────────────────────── */
 * {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE/Edge */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 *::-webkit-scrollbar {
-  display: none; /* Chrome/Safari/Opera */
+  display: none;
 }
 
 @theme {
-  /* Backgrounds */
   --color-ui-base: var(--ui-base);
   --color-ui-surface: var(--ui-surface);
   --color-ui-surface-raised: var(--ui-surface-raised);
@@ -119,7 +113,6 @@ body,
   --color-ui-hover: var(--ui-hover);
   --color-ui-active: var(--ui-active);
 
-  /* Text */
   --color-ui-text: var(--ui-text);
   --color-ui-text-secondary: var(--ui-text-secondary);
   --color-ui-text-muted: var(--ui-text-muted);
@@ -127,25 +120,23 @@ body,
   --color-ui-text-inverse: var(--ui-text-inverse);
   --color-ui-text-link: var(--ui-text-link);
 
-  /* Borders */
   --color-ui-border: var(--ui-border);
   --color-ui-border-subtle: var(--ui-border-subtle);
   --color-ui-border-bold: var(--ui-border-bold);
 
-  /* Per-user accent */
   --color-ui-accent: var(--ui-accent);
   --color-ui-accent-contrast: var(--ui-accent-contrast);
   --color-ui-accent-hover: var(--ui-accent-hover);
   --color-ui-accent-muted: var(--ui-accent-muted);
 
-  /* Status */
   --color-ui-success: var(--ui-success);
   --color-ui-warning: var(--ui-warning);
   --color-ui-danger: var(--ui-danger);
   --color-ui-info: var(--ui-info);
+  --color-ui-danger-contrast: var(--ui-danger-contrast);
+  --color-ui-scrim: var(--ui-scrim);
 }
 
-/* ─── Task Jar Drop Animations ─────────────────── */
 @keyframes taskJarDrop {
   0% {
     transform: translateY(-90px) scale(0.3);
@@ -187,7 +178,6 @@ body,
   animation: taskJarJiggle 0.4s ease-in-out;
 }
 
-/* ─── Pet Floating Heart Animations ────────────── */
 @keyframes floatUp {
   0% {
     opacity: 0;
@@ -206,4 +196,3 @@ body,
 .animate-float-up {
   animation: floatUp 1.2s ease-out forwards;
 }
-

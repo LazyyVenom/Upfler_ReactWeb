@@ -141,6 +141,7 @@ interface MultiHabitAnalyticsState {
   setActiveWindow: (window: MatrixWindow) => void;
   toggleHabitVisibility: (habitId: string) => void;
   fetchOverview: () => Promise<void>;
+  clearOverview: () => void;
   computeAnalyticsData: (
     overview: HabitOverviewResponse | null,
   ) => MultiHabitAnalyticsData;
@@ -168,6 +169,15 @@ export const useMultiHabitAnalyticsStore = create<MultiHabitAnalyticsState>((set
   error: null,
   activeWindow: "10",
   hiddenHabitIds: new Set<string>(),
+
+  clearOverview: () =>
+    set({
+      overview: null,
+      loading: false,
+      error: null,
+      activeWindow: "10",
+      hiddenHabitIds: new Set<string>(),
+    }),
 
   setActiveWindow: (activeWindow) => {
     set({ activeWindow });

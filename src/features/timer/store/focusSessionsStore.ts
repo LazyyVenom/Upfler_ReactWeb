@@ -39,6 +39,7 @@ interface FocusSessionsState {
   ) => Promise<FocusSessionResponse | null>;
   retryPending: () => Promise<void>;
   deleteSession: (id: string) => Promise<void>;
+  clearFocusSessions: () => void;
 }
 
 function notifyFailure(text: string) {
@@ -70,6 +71,16 @@ export const useFocusSessionsStore = create<FocusSessionsState>((set, get) => ({
   pending: [],
   loading: false,
   error: null,
+
+  clearFocusSessions: () =>
+    set({
+      sessions: [],
+      todayStats: null,
+      settings: null,
+      pending: [],
+      loading: false,
+      error: null,
+    }),
 
   fetchSessions: async () => {
     set({ loading: true, error: null });
@@ -147,6 +158,7 @@ export const useFocusSessionsStore = create<FocusSessionsState>((set, get) => ({
       }
       return res;
     } catch (err) {
+      if (axios.isCancel(err)) return null;
       const permanent = isPermanentFailure(err);
       set((state) => {
         const rest = state.pending.filter(
@@ -165,6 +177,10 @@ export const useFocusSessionsStore = create<FocusSessionsState>((set, get) => ({
   retryPending: async () => {
     const queue = get().pending;
     for (const input of queue) {
+      const stillPending = get().pending.some(
+        (p) => p.client_session_id === input.client_session_id,
+      );
+      if (!stillPending) continue;
       await get().recordSession(input);
     }
   },

@@ -1,5 +1,3 @@
-/** Accent colours a user can pick for their own account.
- *  Contains tuned shades for both dark mode (vibrant/luminous) and light mode (rich/deep contrast). */
 export const ACCENTS = {
   zinc: {
     label: "Zinc",

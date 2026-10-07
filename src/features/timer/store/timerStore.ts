@@ -33,6 +33,7 @@ interface TimerState {
   selectHabit: (habitId: string | null) => void;
   toggleExpanded: (force?: boolean) => void;
   dismissCelebration: () => void;
+  clearTimer: () => void;
 }
 
 const STORAGE_KEY = "upfler-timer-settings";
@@ -90,6 +91,20 @@ export const useTimerStore = create<TimerState>((set, get) => ({
   lastCelebration: null,
   sessionStartedAt: null,
   clientSessionId: null,
+
+  clearTimer: () =>
+    set({
+      mode: "FOCUS",
+      durationMinutes: DEFAULT_FOCUS_SETTINGS.focus_minutes,
+      timeLeftSeconds: DEFAULT_FOCUS_SETTINGS.focus_minutes * 60,
+      isRunning: false,
+      targetEndTime: null,
+      selectedHabitId: null,
+      sessionsCompleted: 0,
+      autoLogOnComplete: DEFAULT_FOCUS_SETTINGS.auto_log,
+      lastCelebration: null,
+      ...freshSession,
+    }),
 
   start: () => {
     const { isRunning, timeLeftSeconds, sessionStartedAt } = get();

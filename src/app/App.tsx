@@ -4,12 +4,14 @@ import { Router } from "@/app/Router";
 import { ToastViewport } from "@/shared/components/Toast";
 
 setAuthHandlers({
-  onRefresh: (accessToken, refreshToken) => {
-    const { setAccessToken, setRefreshToken } = useAuthStore.getState();
-    setAccessToken(accessToken);
-    setRefreshToken(refreshToken);
-  },
+  onRefresh: (accessToken) => useAuthStore.getState().setAccessToken(accessToken),
   onFailure: () => useAuthStore.getState().logout(),
+});
+
+window.addEventListener("storage", (event) => {
+  if (event.key === "access_token" || event.key === null) {
+    useAuthStore.getState().syncFromStorage();
+  }
 });
 
 function App() {

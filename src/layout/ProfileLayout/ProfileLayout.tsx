@@ -10,7 +10,6 @@ function OtherPageLayout() {
   return (
     <div className="bg-ui-base text-ui-text h-dvh w-full overflow-hidden p-3 sm:p-4 lg:p-5 flex justify-center">
       <div className="w-full max-w-[1380px] h-full flex flex-col gap-3 min-w-0">
-        {/* Top Navigation Bar */}
         <header className="w-full shrink-0 flex items-center justify-between px-5 py-2.5 rounded-2xl border border-ui-border bg-ui-surface shadow-2xs">
           <Link
             to="/home"
@@ -34,7 +33,6 @@ function OtherPageLayout() {
           </Link>
         </header>
 
-        {/* 2-Column Floating Layout: Main Content + Right Sidebar */}
         <div className="flex-1 min-w-0 h-full flex gap-3.5 lg:gap-4.5 overflow-hidden">
           <Outlet />
         </div>

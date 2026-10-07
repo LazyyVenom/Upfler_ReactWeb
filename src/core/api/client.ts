@@ -8,39 +8,28 @@ const api = axios.create({
   baseURL: env.apiBaseUrl,
 });
 
-export interface AuthHandlers {
-  onRefresh: (accessToken: string, refreshToken: string) => void;
+interface AuthHandlers {
+  onRefresh: (accessToken: string) => void;
   onFailure: () => void;
 }
 
 let authHandlers: AuthHandlers | null = null;
 
-/**
- * Registered once from App.tsx. Keeps this module free of store imports, which
- * would otherwise form the cycle api -> authStore -> tasksStore -> api.
- */
 export function setAuthHandlers(handlers: AuthHandlers) {
   authHandlers = handlers;
 }
 
-api.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem("access_token");
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => Promise.reject(error),
-);
-
-type RetriableRequest = InternalAxiosRequestConfig & { _retry?: boolean };
+type EpochRequest = InternalAxiosRequestConfig & {
+  _retry?: boolean;
+  _authEpoch?: number;
+};
 
 interface QueuedRequest {
   resolve: (token: string) => void;
   reject: (error: unknown) => void;
 }
 
+let authEpoch = 0;
 let isRefreshing = false;
 let failedQueue: QueuedRequest[] = [];
 
@@ -55,14 +44,45 @@ const processQueue = (error: unknown, token: string | null = null) => {
   failedQueue = [];
 };
 
+export function resetAuthState() {
+  authEpoch += 1;
+  isRefreshing = false;
+  processQueue(new axios.CanceledError("Signed out"), null);
+}
+
+const isStale = (config: EpochRequest | undefined) =>
+  config?._authEpoch !== undefined && config._authEpoch !== authEpoch;
+
+api.interceptors.request.use(
+  (config: EpochRequest) => {
+    if (config._authEpoch === undefined) {
+      config._authEpoch = authEpoch;
+    }
+    const token = localStorage.getItem("access_token");
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error),
+);
+
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (isStale(response.config as EpochRequest)) {
+      return Promise.reject(new axios.CanceledError("Signed out"));
+    }
+    return response;
+  },
   async (error: unknown) => {
     if (!axios.isAxiosError(error) || !error.config) {
       return Promise.reject(error);
     }
 
-    const originalRequest = error.config as RetriableRequest;
+    const originalRequest = error.config as EpochRequest;
+    if (isStale(originalRequest)) {
+      return Promise.reject(new axios.CanceledError("Signed out"));
+    }
     if (
       error.response?.status !== 401 ||
       originalRequest._retry ||
@@ -71,38 +91,58 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
+    const refreshToken = localStorage.getItem("refresh_token");
+    if (!refreshToken) {
+      if (localStorage.getItem("access_token")) {
+        localStorage.removeItem("access_token");
+        authHandlers?.onFailure();
+        return Promise.reject(new axios.CanceledError("Signed out"));
+      }
+      return Promise.reject(error);
+    }
+
     if (isRefreshing) {
       return new Promise<string>((resolve, reject) => {
         failedQueue.push({ resolve, reject });
-      }).then((token) => {
-        originalRequest.headers.Authorization = `Bearer ${token}`;
+      }).then(() => {
+        originalRequest._retry = true;
         return api(originalRequest);
       });
     }
 
     originalRequest._retry = true;
     isRefreshing = true;
+    const epoch = authEpoch;
 
-    const refreshToken = localStorage.getItem("refresh_token");
     try {
       const { data } = await axios.post(env.apiBaseUrl + endpoints.refresh, {
         refresh_token: refreshToken,
       });
+      if (epoch !== authEpoch) {
+        return Promise.reject(new axios.CanceledError("Signed out"));
+      }
       localStorage.setItem("access_token", data.access_token);
       localStorage.setItem("refresh_token", data.refresh_token);
-      api.defaults.headers.common["Authorization"] =
-        `Bearer ${data.access_token}`;
-      authHandlers?.onRefresh(data.access_token, data.refresh_token);
+      authHandlers?.onRefresh(data.access_token);
+      isRefreshing = false;
       processQueue(null, data.access_token);
       return api(originalRequest);
     } catch (err) {
-      processQueue(err, null);
-      localStorage.removeItem("access_token");
-      localStorage.removeItem("refresh_token");
-      authHandlers?.onFailure();
-      return Promise.reject(err);
-    } finally {
+      if (epoch !== authEpoch) {
+        return Promise.reject(new axios.CanceledError("Signed out"));
+      }
       isRefreshing = false;
+      const status = axios.isAxiosError(err) ? err.response?.status : undefined;
+      if (status !== undefined && status >= 400 && status < 500) {
+        const cancelled = new axios.CanceledError("Signed out");
+        processQueue(cancelled, null);
+        localStorage.removeItem("access_token");
+        localStorage.removeItem("refresh_token");
+        authHandlers?.onFailure();
+        return Promise.reject(cancelled);
+      }
+      processQueue(err, null);
+      return Promise.reject(err);
     }
   },
 );
