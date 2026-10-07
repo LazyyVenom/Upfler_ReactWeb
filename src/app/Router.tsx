@@ -33,6 +33,7 @@ const PetsPage = lazy(() => import("@/pages/PetsPage"));
 const TreasurePage = lazy(() => import("@/pages/TreasurePage"));
 const YouPage = lazy(() => import("@/pages/YouPage"));
 const UserPage = lazy(() => import("@/pages/UserPage"));
+const FollowListPage = lazy(() => import("@/pages/FollowListPage"));
 const HabitDetailPage = lazy(() => import("@/pages/HabitDetailPage"));
 const BlogListPage = lazy(() => import("@/pages/BlogListPage"));
 const BlogPostPage = lazy(() => import("@/pages/BlogPostPage"));
@@ -108,6 +109,14 @@ export function Router() {
             </Route>
             <Route element={<OtherPageLayout />}>
               <Route path="/u/:username" element={<UserPage />} />
+              <Route
+                path="/u/:username/followers"
+                element={<FollowListPage mode="followers" />}
+              />
+              <Route
+                path="/u/:username/following"
+                element={<FollowListPage mode="following" />}
+              />
               <Route path="/h/:habit_id" element={<HabitDetailPage />} />
             </Route>
             <Route path="*" element={<NotFoundPage />} />
