@@ -7,6 +7,7 @@ import { ProgressCapsule } from "@/shared/components/Progress";
 import { CardItem } from "@/shared/components/Card";
 import { OdometerDigit } from "./OdometerDigit";
 import { CelebrationRewards } from "./CelebrationRewards";
+import FocusSettingsPopover from "./FocusSettingsPopover";
 import {
   FaPlay,
   FaPause,
@@ -425,7 +426,7 @@ export const FocusStage: React.FC = () => {
                             {formatAmount(habit.value)}
                           </span>
                           <span>
-                            /{formatAmount(habit.target_value)} {habit.unit_abbreviation || "m"}
+                            /{formatAmount(habit.target_value)} {habit.unit_abbreviation ?? habit.unit_name}
                           </span>
                           {isCompleted && (
                             <FaCheck size={8} className="text-ui-accent ml-0.5" />
@@ -452,6 +453,7 @@ export const FocusStage: React.FC = () => {
             </div>
           )}
         </div>
+        <FocusSettingsPopover />
       </div>
 
       {lastCelebration && (

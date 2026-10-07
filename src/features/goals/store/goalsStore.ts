@@ -1,17 +1,17 @@
 import { create } from "zustand";
-import { endpoints } from "@/core/api/client";
+import api, { endpoints } from "@/core/api/client";
 import { getApiError } from "@/core/api/errors";
 import { fetchAllPages } from "@/core/api/pagination";
 import type { PublishingType } from "@/shared/types/publishing_types";
 
-interface GoalBase {
+export interface GoalInput {
   title: string;
-  description?: string;
-  quote?: string;
+  description: string | null;
+  quote: string | null;
   publishing_type: PublishingType;
 }
 
-interface GoalResponse extends GoalBase {
+export interface GoalResponse extends GoalInput {
   id: string;
   created_at: string;
 }
@@ -21,6 +21,9 @@ interface GoalsState {
   loading: boolean;
   error: string | null;
   fetchGoals: () => Promise<void>;
+  createGoal: (input: GoalInput) => Promise<void>;
+  updateGoal: (id: string, input: GoalInput) => Promise<void>;
+  deleteGoal: (id: string) => Promise<void>;
   clearGoals: () => void;
 }
 
@@ -44,6 +47,41 @@ export const useGoalsStore = create<GoalsState>((set) => ({
         error: getApiError(err, "Failed to load goals"),
         loading: false,
       });
+    }
+  },
+
+  createGoal: async (input) => {
+    const startEpoch = epoch;
+    try {
+      const res = await api.post<GoalResponse>(endpoints.goals, input);
+      if (startEpoch !== epoch) return;
+      set((state) => ({ goals: [...state.goals, res.data] }));
+    } catch (err) {
+      throw new Error(getApiError(err, "Failed to create goal"));
+    }
+  },
+
+  updateGoal: async (id, input) => {
+    const startEpoch = epoch;
+    try {
+      const res = await api.patch<GoalResponse>(`${endpoints.goals}/${id}`, input);
+      if (startEpoch !== epoch) return;
+      set((state) => ({
+        goals: state.goals.map((g) => (g.id === id ? res.data : g)),
+      }));
+    } catch (err) {
+      throw new Error(getApiError(err, "Failed to update goal"));
+    }
+  },
+
+  deleteGoal: async (id) => {
+    const startEpoch = epoch;
+    try {
+      await api.delete(`${endpoints.goals}/${id}`);
+      if (startEpoch !== epoch) return;
+      set((state) => ({ goals: state.goals.filter((g) => g.id !== id) }));
+    } catch (err) {
+      throw new Error(getApiError(err, "Failed to delete goal"));
     }
   },
 

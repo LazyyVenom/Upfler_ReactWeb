@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from "react";
 import Modal from "@/shared/components/Modal/Modal";
 import { Button } from "@/shared/components/Button";
-import { SegmentedToggle } from "@/shared/components/Tabs";
+import { VisibilityToggle } from "@/shared/components/Tabs";
 import { PublishingType } from "@/shared/types/publishing_types";
 import { useTasksStore, type TaskResponse } from "../store/tasksStore";
 import { localDateKey } from "@/shared/utils/date";
-import { FaGlobeAmericas, FaUserFriends, FaLock } from "react-icons/fa";
 
 interface CreateTaskModalProps {
   isOpen: boolean;
@@ -139,28 +138,7 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
             <span className="text-xs font-semibold text-ui-text-heading">
               Visibility
             </span>
-            <SegmentedToggle<PublishingType>
-              options={[
-                {
-                  key: PublishingType.PUBLIC,
-                  label: "Public",
-                  icon: <FaGlobeAmericas size={10} />,
-                },
-                {
-                  key: PublishingType.FRIENDS,
-                  label: "Friends",
-                  icon: <FaUserFriends size={10} />,
-                },
-                {
-                  key: PublishingType.PRIVATE,
-                  label: "Private",
-                  icon: <FaLock size={10} />,
-                },
-              ]}
-              activeKey={publishingType}
-              onChange={setPublishingType}
-              size="sm"
-            />
+            <VisibilityToggle value={publishingType} onChange={setPublishingType} />
           </div>
 
           {submitError && (

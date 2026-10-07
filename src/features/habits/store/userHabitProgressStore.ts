@@ -2,6 +2,10 @@ import { create } from "zustand";
 import api, { endpoints } from "@/core/api/client";
 import type { UserHabitProgress } from "@/features/habits/types/habits";
 import { getApiError } from "@/core/api/errors";
+import {
+  takeHabitTemplate,
+  type TakeHabitPayload,
+} from "@/features/habits/services/habitsApi";
 
 interface UserHabitProgressState {
   user_habits: UserHabitProgress[];
@@ -9,6 +13,7 @@ interface UserHabitProgressState {
   loading: boolean;
   error: string | null;
   fetchUserHabit: () => Promise<void>;
+  saveHabit: (payload: TakeHabitPayload) => Promise<void>;
   removeHabit: (templateId: string) => Promise<void>;
   clearUserHabit: () => void;
 }
@@ -17,7 +22,7 @@ const emptyUserHabit: UserHabitProgress[] = [];
 
 let requestSeq = 0;
 
-export const useUserHabitDataStore = create<UserHabitProgressState>((set) => ({
+export const useUserHabitDataStore = create<UserHabitProgressState>((set, get) => ({
   user_habits: emptyUserHabit,
   loaded: false,
   loading: false,
@@ -43,6 +48,10 @@ export const useUserHabitDataStore = create<UserHabitProgressState>((set) => ({
         loading: false,
       });
     }
+  },
+  saveHabit: async (payload) => {
+    await takeHabitTemplate(payload);
+    await get().fetchUserHabit();
   },
   removeHabit: async (templateId: string) => {
     try {

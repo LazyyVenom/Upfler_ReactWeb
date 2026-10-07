@@ -2,12 +2,14 @@ import React from "react";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import { HabitTemplateSmall } from "./HabitsRightSection";
 import {
-  fetchHabitTemplates,
+  fetchCategoryTemplates,
   type HabitTemplateDetails,
 } from "../services/habitsApi";
-import { IoFlame } from "react-icons/io5";
-import { FaLightbulb, FaCompass } from "react-icons/fa";
+import { fetchCategories } from "@/features/profile/services/categoriesApi";
+import { FaCompass } from "react-icons/fa";
 import { Link } from "react-router-dom";
+
+const RELATED_LIMIT = 5;
 
 interface HabitDetailRightSectionProps {
   currentTemplateId: string;
@@ -22,7 +24,11 @@ export const HabitDetailRightSection: React.FC<HabitDetailRightSectionProps> = (
 
   React.useEffect(() => {
     let isCancelled = false;
-    fetchHabitTemplates()
+    fetchCategories()
+      .then((categories) => {
+        const category = categories.find((c) => c.name === categoryName);
+        return category ? fetchCategoryTemplates(category.id, RELATED_LIMIT + 1) : [];
+      })
       .then((data) => {
         if (!isCancelled) setTemplates(data);
       })
@@ -32,11 +38,11 @@ export const HabitDetailRightSection: React.FC<HabitDetailRightSectionProps> = (
     return () => {
       isCancelled = true;
     };
-  }, []);
+  }, [categoryName]);
 
   const relatedTemplates = templates
-    .filter((t) => t.id !== currentTemplateId && t.category_name === categoryName)
-    .slice(0, 5);
+    .filter((t) => t.id !== currentTemplateId)
+    .slice(0, RELATED_LIMIT);
 
   return (
     <div className="w-80 xl:w-88 shrink-0 h-full rounded-2xl border border-ui-border bg-ui-surface p-4 flex flex-col gap-4 shadow-2xs overflow-y-auto">
@@ -65,30 +71,6 @@ export const HabitDetailRightSection: React.FC<HabitDetailRightSectionProps> = (
             <FaCompass size={11} />
             <span>Browse All Habit Templates</span>
           </Link>
-        </div>
-      </RightSideWrapper>
-
-      <RightSideWrapper heading="Habit Building Tips">
-        <div className="flex flex-col gap-2.5 w-full text-xs text-ui-text-secondary">
-          <div className="flex items-start gap-2.5 p-3 rounded-xl bg-ui-surface border border-ui-border">
-            <IoFlame className="text-ui-warning text-sm mt-0.5 shrink-0" />
-            <div className="flex flex-col gap-0.5">
-              <span className="font-semibold text-ui-text text-sm">Never Miss Twice</span>
-              <span className="text-xs text-ui-text-muted leading-relaxed">
-                If you miss a day, make it your top priority to get back on track the very next day.
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-2.5 p-3 rounded-xl bg-ui-surface border border-ui-border">
-            <FaLightbulb className="text-ui-info text-sm mt-0.5 shrink-0" />
-            <div className="flex flex-col gap-0.5">
-              <span className="font-semibold text-ui-text text-sm">Habit Stacking</span>
-              <span className="text-xs text-ui-text-muted leading-relaxed">
-                Anchor this new habit immediately after an existing daily routine for effortless adherence.
-              </span>
-            </div>
-          </div>
         </div>
       </RightSideWrapper>
     </div>

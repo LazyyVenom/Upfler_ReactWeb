@@ -1,11 +1,71 @@
-import React, { useEffect } from "react";
-import { useGoalsStore } from "@/features/goals/store/goalsStore";
+import React, { useEffect, useState } from "react";
+import { useGoalsStore, type GoalResponse } from "@/features/goals/store/goalsStore";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import PublishingTypeBadge from "@/shared/components/Badge/PublishingTypeBadge";
-import { FaTrophy } from "react-icons/fa";
+import { FaTrophy, FaPlus, FaEdit } from "react-icons/fa";
 import { CardItem } from "@/shared/components/Card";
+import GoalModal from "./GoalModal";
 
-export const YourGoalsChild: React.FC = () => {
+interface GoalRowProps {
+  goal: GoalResponse;
+  onEdit: (goal: GoalResponse) => void;
+}
+
+const GoalRow: React.FC<GoalRowProps> = ({ goal, onEdit }) => {
+  const [expanded, setExpanded] = useState(false);
+  const hasDetails = !!(goal.description || goal.quote);
+
+  return (
+    <CardItem className="flex flex-col gap-1.5">
+      <div className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => hasDetails && setExpanded((v) => !v)}
+          aria-expanded={hasDetails ? expanded : undefined}
+          className={`flex items-center gap-2.5 min-w-0 flex-1 text-left ${hasDetails ? "cursor-pointer" : "cursor-default"}`}
+        >
+          <FaTrophy className="text-ui-accent shrink-0 text-xs" />
+          <span
+            className="text-xs font-semibold text-ui-text group-hover:text-ui-accent transition-colors truncate"
+            title={goal.title}
+          >
+            {goal.title}
+          </span>
+        </button>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <PublishingTypeBadge publishing_type={goal.publishing_type} />
+          <button
+            type="button"
+            onClick={() => onEdit(goal)}
+            title="Edit goal"
+            aria-label="Edit goal"
+            className="p-1 text-ui-text-muted hover:text-ui-text transition-colors cursor-pointer"
+          >
+            <FaEdit size={11} />
+          </button>
+        </div>
+      </div>
+      {expanded && (
+        <div className="flex flex-col gap-1 pl-5 text-xs">
+          {goal.description && (
+            <p className="text-ui-text-secondary whitespace-pre-line break-words">
+              {goal.description}
+            </p>
+          )}
+          {goal.quote && (
+            <p className="text-ui-text-muted italic break-words">"{goal.quote}"</p>
+          )}
+        </div>
+      )}
+    </CardItem>
+  );
+};
+
+interface YourGoalsChildProps {
+  onEdit: (goal: GoalResponse) => void;
+}
+
+const YourGoalsChild: React.FC<YourGoalsChildProps> = ({ onEdit }) => {
   const goals = useGoalsStore((s) => s.goals);
   const loading = useGoalsStore((s) => s.loading);
   const error = useGoalsStore((s) => s.error);
@@ -25,13 +85,9 @@ export const YourGoalsChild: React.FC = () => {
 
   if (goals.length === 0) {
     return (
-      <div className="w-full flex items-center justify-between px-3 py-2 rounded-xl border border-ui-border/70 bg-ui-surface/60 gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <FaTrophy size={11} className="text-ui-accent shrink-0" />
-          <span className="text-xs text-ui-text-muted truncate">
-            No long-term goals set
-          </span>
-        </div>
+      <div className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-ui-border/70 bg-ui-surface/60">
+        <FaTrophy size={11} className="text-ui-accent shrink-0" />
+        <span className="text-xs text-ui-text-muted truncate">No long-term goals set</span>
       </div>
     );
   }
@@ -39,23 +95,7 @@ export const YourGoalsChild: React.FC = () => {
   return (
     <div className="w-full flex flex-col gap-1.5">
       {goals.map((goal) => (
-        <CardItem
-          key={goal.id}
-          className="flex items-center justify-between"
-        >
-          <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <FaTrophy className="text-ui-accent shrink-0 text-xs" />
-            <span
-              className="text-xs font-semibold text-ui-text group-hover:text-ui-accent transition-colors truncate"
-              title={goal.title}
-            >
-              {goal.title}
-            </span>
-          </div>
-          {goal.publishing_type && (
-            <PublishingTypeBadge publishing_type={goal.publishing_type} />
-          )}
-        </CardItem>
+        <GoalRow key={goal.id} goal={goal} onEdit={onEdit} />
       ))}
     </div>
   );
@@ -63,15 +103,35 @@ export const YourGoalsChild: React.FC = () => {
 
 function YourGoals() {
   const goals = useGoalsStore((s) => s.goals);
+  const [modal, setModal] = useState<{ goal: GoalResponse | null } | null>(null);
 
   return (
-    <RightSideWrapper
-      children={<YourGoalsChild />}
-      heading="Goals You Mentioned"
-      count={goals.length > 0 ? goals.length : undefined}
-      edit_redirect="/tasks"
-      is_owner={true}
-    />
+    <>
+      <RightSideWrapper
+        heading="Goals You Mentioned"
+        count={goals.length > 0 ? goals.length : undefined}
+        actions={
+          <button
+            type="button"
+            onClick={() => setModal({ goal: null })}
+            title="Add goal"
+            aria-label="Add goal"
+            className="text-ui-text-muted hover:text-ui-text transition-colors p-1 cursor-pointer"
+          >
+            <FaPlus size={11} />
+          </button>
+        }
+      >
+        <YourGoalsChild onEdit={(goal) => setModal({ goal })} />
+      </RightSideWrapper>
+      {modal && (
+        <GoalModal
+          key={modal.goal?.id ?? "new"}
+          goal={modal.goal}
+          onClose={() => setModal(null)}
+        />
+      )}
+    </>
   );
 }
 

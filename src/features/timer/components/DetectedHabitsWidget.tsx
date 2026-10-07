@@ -94,7 +94,7 @@ export const DetectedHabitsWidget: React.FC = () => {
                       {formatAmount(habit.value)}
                     </span>
                     <span>
-                      /{formatAmount(habit.target_value)} {habit.unit_abbreviation || "m"}
+                      /{formatAmount(habit.target_value)} {habit.unit_abbreviation ?? habit.unit_name}
                     </span>
                     {isCompleted && (
                       <FaCheck size={8} className="text-ui-accent ml-0.5" />

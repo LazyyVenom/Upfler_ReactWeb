@@ -1,10 +1,16 @@
 import React, { useEffect, useState } from "react";
-import { useTasksStore } from "@/features/tasks/store/tasksStore";
+import { useTasksStore, type TaskResponse } from "@/features/tasks/store/tasksStore";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import TaskList from "@/features/tasks/components/TaskList";
 import { PublishingType } from "@/shared/types/publishing_types";
 import { FaPlus, FaTasks } from "react-icons/fa";
 import { Button } from "@/shared/components/Button";
+import {
+  isOverdueTask,
+  isTodayTask,
+} from "@/features/tasks/utils/taskDateHelper";
+
+const isHomeTask = (task: TaskResponse) => isTodayTask(task) || isOverdueTask(task);
 
 const YourTodaysTaskChild: React.FC = () => {
   const tasks = useTasksStore((s) => s.tasks);
@@ -18,26 +24,7 @@ const YourTodaysTaskChild: React.FC = () => {
   const [newTaskTitle, setNewTaskTitle] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const today = new Date();
-  const startOfDay = new Date(
-    today.getFullYear(),
-    today.getMonth(),
-    today.getDate(),
-  );
-  const endOfDay = new Date(
-    today.getFullYear(),
-    today.getMonth(),
-    today.getDate(),
-    23,
-    59,
-    59,
-    999,
-  );
-
-  const todaysTasks = tasks.filter((task) => {
-    const created = new Date(task.created_at);
-    return created >= startOfDay && created <= endOfDay;
-  });
+  const todaysTasks = tasks.filter(isHomeTask);
 
   useEffect(() => {
     fetchTasks({});
@@ -116,26 +103,7 @@ const YourTodaysTaskChild: React.FC = () => {
 function YourTodaysTask() {
   const tasks = useTasksStore((s) => s.tasks);
 
-  const today = new Date();
-  const startOfDay = new Date(
-    today.getFullYear(),
-    today.getMonth(),
-    today.getDate(),
-  );
-  const endOfDay = new Date(
-    today.getFullYear(),
-    today.getMonth(),
-    today.getDate(),
-    23,
-    59,
-    59,
-    999,
-  );
-
-  const todaysTasks = tasks.filter((task) => {
-    const created = new Date(task.created_at);
-    return created >= startOfDay && created <= endOfDay;
-  });
+  const todaysTasks = tasks.filter(isHomeTask);
 
   const completedCount = todaysTasks.filter((t) => t.completed).length;
   const totalCount = todaysTasks.length;

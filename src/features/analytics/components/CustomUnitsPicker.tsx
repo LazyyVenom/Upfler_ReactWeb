@@ -10,7 +10,7 @@ interface CustomUnitsPickerProps {
   onSelectUnit: (unit: string, position: "prefix" | "suffix") => void;
 }
 
-type CategoryTab = "all" | "custom" | "reading" | "finance" | "fitness" | "productivity";
+const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 
 export const CustomUnitsPicker: React.FC<CustomUnitsPickerProps> = ({
   selectedUnit,
@@ -23,7 +23,7 @@ export const CustomUnitsPicker: React.FC<CustomUnitsPickerProps> = ({
   const removeCustomUnit = useCustomUnitsStore((s) => s.removeCustomUnit);
   const unitsError = useCustomUnitsStore((s) => s.error);
 
-  const [activeTab, setActiveTab] = useState<CategoryTab>("all");
+  const [activeTab, setActiveTab] = useState("all");
   const [isAddingNew, setIsAddingNew] = useState(false);
   const [newUnitLabel, setNewUnitLabel] = useState("");
   const [newUnitPosition, setNewUnitPosition] = useState<"prefix" | "suffix">("suffix");
@@ -32,6 +32,17 @@ export const CustomUnitsPicker: React.FC<CustomUnitsPickerProps> = ({
     () => [...customUnits, ...standardUnits],
     [customUnits, standardUnits]
   );
+
+  const tabs = useMemo(() => {
+    const categories = Array.from(
+      new Set(standardUnits.map((u) => u.category).filter((c) => c && c !== "custom")),
+    );
+    return [
+      { key: "all", label: "All" },
+      { key: "custom", label: `My Custom (${customUnits.length})` },
+      ...categories.map((c) => ({ key: c, label: capitalize(c) })),
+    ];
+  }, [standardUnits, customUnits.length]);
 
   const filteredUnits = useMemo(() => {
     return allUnits.filter((u) => {
@@ -192,16 +203,7 @@ export const CustomUnitsPicker: React.FC<CustomUnitsPickerProps> = ({
       )}
 
       <div className="flex items-center gap-1 overflow-x-auto pb-1 scrollbar-none">
-        {(
-          [
-            { key: "all", label: "All" },
-            { key: "custom", label: `My Custom (${customUnits.length})` },
-            { key: "reading", label: "Reading" },
-            { key: "finance", label: "Finance" },
-            { key: "fitness", label: "Fitness" },
-            { key: "productivity", label: "Productivity" },
-          ] as const
-        ).map((tab) => (
+        {tabs.map((tab) => (
           <button
             key={tab.key}
             type="button"
