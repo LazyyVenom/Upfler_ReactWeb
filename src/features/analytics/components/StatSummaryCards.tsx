@@ -57,7 +57,7 @@ function StatSummaryCards({ stats }: Props) {
             <span className="text-ui-text-muted">{card.label}</span>
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-bold text-ui-text-heading leading-none">
+            <span className="text-2xl font-bold text-ui-text leading-none">
               {card.value}
             </span>
             <span className="text-xs text-ui-text-faded">{card.suffix}</span>

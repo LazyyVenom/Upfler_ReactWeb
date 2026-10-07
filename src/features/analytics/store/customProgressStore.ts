@@ -195,8 +195,8 @@ export const useCustomProgressStore = create<CustomProgressState>((set, get) => 
       items: s.items.map((i) => (i.id === t.id ? toItem(t) : i)),
     }));
 
-  const failed = (err: unknown, fallback: string) => {
-    set({ error: getApiError(err, fallback) });
+  const failed = (err: unknown, fallback: string, startEpoch: number) => {
+    if (startEpoch === epoch) set({ error: getApiError(err, fallback) });
     return false;
   };
 
@@ -227,17 +227,24 @@ export const useCustomProgressStore = create<CustomProgressState>((set, get) => 
     },
 
     fetchEntries: async (id) => {
+      const startEpoch = epoch;
       try {
         const entries = await getEntries(id);
+        if (startEpoch !== epoch) return;
         set((s) => ({
           entriesById: { ...s.entriesById, [id]: entries.map(toLog) },
         }));
       } catch (err) {
-        failed(err, "Failed to load history");
+        if (startEpoch !== epoch) return;
+        set((s) => ({
+          entriesById: { ...s.entriesById, [id]: s.entriesById[id] ?? [] },
+        }));
+        failed(err, "Failed to load history", startEpoch);
       }
     },
 
     addItem: async (data) => {
+      const startEpoch = epoch;
       set({ error: null });
       try {
         const created = await postTracker({
@@ -248,14 +255,17 @@ export const useCustomProgressStore = create<CustomProgressState>((set, get) => 
           step: positive(data.step, 1),
           color_theme: data.colorTheme ?? "emerald",
         });
+        if (startEpoch !== epoch) return null;
         let item = toItem(created);
         set((s) => ({ items: [...s.items, item] }));
         if (data.currentValue && data.currentValue > 0) {
           try {
             const withValue = await putValue(created.id, data.currentValue);
+            if (startEpoch !== epoch) return null;
             item = toItem(withValue);
             replaceItem(withValue);
           } catch (err) {
+            if (startEpoch !== epoch) return null;
             useToastStore.getState().push({
               text: getApiError(err, "Tracker created, starting value not saved"),
             });
@@ -263,61 +273,70 @@ export const useCustomProgressStore = create<CustomProgressState>((set, get) => 
         }
         return item;
       } catch (err) {
-        failed(err, "Failed to create tracker");
+        failed(err, "Failed to create tracker", startEpoch);
         return null;
       }
     },
 
     addProgress: async (id, amount, note) => {
       if (amount === 0) return false;
+      const startEpoch = epoch;
       set({ error: null });
       const seq = nextWrite(id);
       try {
         const tracker = await postEntry(id, amount, note?.trim());
+        if (startEpoch !== epoch) return false;
         if (writeSeq.get(id) === seq) replaceItem(tracker);
         if (get().entriesById[id]) await get().fetchEntries(id);
-        return true;
+        return startEpoch === epoch;
       } catch (err) {
-        return failed(err, "Failed to log progress");
+        return failed(err, "Failed to log progress", startEpoch);
       }
     },
 
     setCurrentValue: async (id, value, note) => {
+      const startEpoch = epoch;
       set({ error: null });
       const seq = nextWrite(id);
       try {
         const tracker = await putValue(id, value, note?.trim());
+        if (startEpoch !== epoch) return false;
         if (writeSeq.get(id) === seq) replaceItem(tracker);
         if (get().entriesById[id]) await get().fetchEntries(id);
-        return true;
+        return startEpoch === epoch;
       } catch (err) {
-        return failed(err, "Failed to update value");
+        return failed(err, "Failed to update value", startEpoch);
       }
     },
 
     updateItem: async (id, partial) => {
+      const startEpoch = epoch;
       set({ error: null });
       try {
         const patched = await patchTracker(id, toUpdate(partial));
+        if (startEpoch !== epoch) return false;
         replaceItem(patched);
         if (
           partial.currentValue !== undefined &&
           partial.currentValue !== patched.current_value
         ) {
           const withValue = await putValue(id, partial.currentValue);
+          if (startEpoch !== epoch) return false;
           replaceItem(withValue);
           if (get().entriesById[id]) await get().fetchEntries(id);
         }
-        return true;
+        return startEpoch === epoch;
       } catch (err) {
-        return failed(err, "Failed to update tracker");
+        return failed(err, "Failed to update tracker", startEpoch);
       }
     },
 
     deleteItem: async (id) => {
+      const startEpoch = epoch;
       set({ error: null });
       try {
         await removeTracker(id);
+        if (startEpoch !== epoch) return false;
         set((s) => {
           const rest = { ...s.entriesById };
           delete rest[id];
@@ -325,14 +344,16 @@ export const useCustomProgressStore = create<CustomProgressState>((set, get) => 
         });
         return true;
       } catch (err) {
-        return failed(err, "Failed to delete tracker");
+        return failed(err, "Failed to delete tracker", startEpoch);
       }
     },
 
     deleteLog: async (itemId, logId) => {
+      const startEpoch = epoch;
       set({ error: null });
       try {
         await removeEntry(itemId, logId);
+        if (startEpoch !== epoch) return false;
         set((s) => ({
           entriesById: {
             ...s.entriesById,
@@ -341,7 +362,7 @@ export const useCustomProgressStore = create<CustomProgressState>((set, get) => 
         }));
         return await get().fetchItems();
       } catch (err) {
-        return failed(err, "Failed to delete entry");
+        return failed(err, "Failed to delete entry", startEpoch);
       }
     },
 

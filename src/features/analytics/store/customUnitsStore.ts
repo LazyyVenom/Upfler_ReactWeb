@@ -43,6 +43,7 @@ interface CustomUnitsState {
 }
 
 let epoch = 0;
+let fetchSeq = 0;
 
 export const useCustomUnitsStore = create<CustomUnitsState>((set) => ({
   standardUnits: [],
@@ -51,18 +52,19 @@ export const useCustomUnitsStore = create<CustomUnitsState>((set) => ({
   error: null,
 
   fetchUnits: async () => {
-    const startEpoch = ++epoch;
+    const startEpoch = epoch;
+    const seq = ++fetchSeq;
     set({ loading: true, error: null });
     try {
       const units = (await getUnits()).map(toUnit);
-      if (startEpoch !== epoch) return;
+      if (startEpoch !== epoch || seq !== fetchSeq) return;
       set({
         standardUnits: units.filter((u) => u.isSystem),
         customUnits: units.filter((u) => !u.isSystem),
         loading: false,
       });
     } catch (err) {
-      if (startEpoch !== epoch) return;
+      if (startEpoch !== epoch || seq !== fetchSeq) return;
       set({ loading: false, error: getApiError(err, "Failed to load units") });
     }
   },
@@ -73,29 +75,34 @@ export const useCustomUnitsStore = create<CustomUnitsState>((set) => ({
     const position =
       data.position ??
       (["₹", "$", "€", "£"].includes(value) ? "prefix" : "suffix");
+    const startEpoch = epoch;
     set({ error: null });
     try {
       const created = toUnit(await postUnit({ label, value, position }));
+      if (startEpoch !== epoch) return null;
       set((s) => ({ customUnits: [created, ...s.customUnits] }));
       return created;
     } catch (err) {
-      set({ error: getApiError(err, "Failed to add unit") });
+      if (startEpoch === epoch) set({ error: getApiError(err, "Failed to add unit") });
       return null;
     }
   },
 
   removeCustomUnit: async (id) => {
+    const startEpoch = epoch;
     set({ error: null });
     try {
       await removeUnit(id);
+      if (startEpoch !== epoch) return;
       set((s) => ({ customUnits: s.customUnits.filter((u) => u.id !== id) }));
     } catch (err) {
-      set({ error: getApiError(err, "Failed to remove unit") });
+      if (startEpoch === epoch) set({ error: getApiError(err, "Failed to remove unit") });
     }
   },
 
   clearUnits: () => {
     epoch++;
+    fetchSeq++;
     set({ standardUnits: [], customUnits: [], loading: false, error: null });
   },
 }));

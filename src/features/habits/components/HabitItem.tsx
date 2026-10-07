@@ -153,7 +153,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
                 <FaTrash size={18} />
               </div>
               <div>
-                <h3 className="text-base font-bold text-ui-text-heading">
+                <h3 className="text-base font-bold text-ui-text">
                   Remove {habit.name}?
                 </h3>
                 <p className="text-xs text-ui-text-muted">
@@ -162,7 +162,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
               </div>
             </div>
             <p className="text-sm text-ui-text leading-relaxed">
-              Are you sure you want to remove <span className="font-semibold text-ui-text-heading">{habit.name}</span> from your daily habits? Your streak and tracking for this habit will be removed.
+              Are you sure you want to remove <span className="font-semibold text-ui-text">{habit.name}</span> from your daily habits? Your streak and tracking for this habit will be removed.
             </p>
             {removeError && (
               <p className="text-xs text-ui-danger">{removeError}</p>
@@ -196,7 +196,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
           label={`Edit ${habit.name}`}
           className="max-w-lg w-full text-left"
         >
-          <h2 className="text-base font-semibold text-ui-text-heading mb-4 pr-6">
+          <h2 className="text-base font-semibold text-ui-text mb-4 pr-6">
             Edit: {habit.name}
           </h2>
           <HabitTargetForm
@@ -215,7 +215,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
 
       {showModal && (
         <Modal onClose={() => setShowModal(false)} label={`Log ${habit.name}`}>
-          <h2 className="text-base font-semibold text-ui-text-heading mb-4">
+          <h2 className="text-base font-semibold text-ui-text mb-4">
             Log: {habit.name}
           </h2>
           <div className="flex flex-col gap-3 text-left mb-2">
@@ -300,7 +300,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
                 {habit.name}
               </Link>
               {habit.streak !== undefined && habit.streak !== null && habit.streak > 0 && (
-                <StreakBadge streak={habit.streak} size="xs" />
+                <StreakBadge streak={habit.streak} size="xs" period={habit.target_type} />
               )}
             </div>
 
@@ -355,7 +355,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
             </button>
 
             {menuOpen && (
-              <div className="absolute right-0 top-full mt-1.5 z-30 w-44 rounded-xl border border-ui-border bg-ui-surface p-1 shadow-lg flex flex-col gap-0.5 animate-in fade-in zoom-in-95 duration-100">
+              <div className="absolute right-0 top-full mt-1.5 z-30 w-44 rounded-xl border border-ui-border bg-ui-surface p-1 shadow-lg flex flex-col gap-0.5">
                 <button
                   type="button"
                   onClick={handleShare}

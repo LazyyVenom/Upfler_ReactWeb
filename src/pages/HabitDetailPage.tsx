@@ -8,6 +8,8 @@ import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgress
 import { HabitDetailMainSection } from "@/features/habits/components/HabitDetailMainSection";
 import { HabitDetailRightSection } from "@/features/habits/components/HabitDetailRightSection";
 import { useAuthStore } from "@/features/auth/store/authStore";
+import axios from "axios";
+import { getApiError } from "@/core/api/errors";
 
 function HabitDetailPage() {
   const { habit_id } = useParams<{ habit_id: string }>();
@@ -37,10 +39,16 @@ function HabitDetailPage() {
       .then((data) => {
         if (!isCancelled) setResult({ id: habit_id, template: data, error: null });
       })
-      .catch(() => {
-        if (!isCancelled) {
-          setResult({ id: habit_id, template: null, error: "Habit template not found." });
-        }
+      .catch((err: unknown) => {
+        if (isCancelled) return;
+        const notFound = axios.isAxiosError(err) && err.response?.status === 404;
+        setResult({
+          id: habit_id,
+          template: null,
+          error: notFound
+            ? "Habit template not found."
+            : getApiError(err, "Failed to load habit template."),
+        });
       });
 
     return () => {

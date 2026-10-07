@@ -70,7 +70,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
           className={`text-sm font-medium transition-colors truncate ${
             isCompleted
               ? "line-through text-ui-text-muted/60"
-              : "text-ui-text group-hover:text-ui-text-heading"
+              : "text-ui-text group-hover:text-ui-text"
           }`}
           title={task.title}
         >
@@ -133,7 +133,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
           </button>
 
           {menuOpen && (
-            <div className="absolute right-0 top-full mt-1 z-30 w-32 rounded-xl border border-ui-border bg-ui-surface p-1 shadow-lg flex flex-col gap-0.5 animate-in fade-in zoom-in-95 duration-100">
+            <div className="absolute right-0 top-full mt-1 z-30 w-32 rounded-xl border border-ui-border bg-ui-surface p-1 shadow-lg flex flex-col gap-0.5">
               <button
                 type="button"
                 onClick={(e) => {

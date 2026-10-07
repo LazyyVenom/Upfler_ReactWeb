@@ -59,6 +59,7 @@ const TodaysProgressChild: React.FC = () => {
           target_value={habit.target_value}
           unit_abbreviation={habit.unit_abbreviation ?? ""}
           streak={habit.streak}
+          target_type={habit.target_type}
           publishing_type={habit.publishing_type}
         />
       ))}

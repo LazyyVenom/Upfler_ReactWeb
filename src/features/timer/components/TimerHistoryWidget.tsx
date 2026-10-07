@@ -29,7 +29,7 @@ const formatTimeAgo = (isoString: string): string => {
 export const TimerHistoryWidget: React.FC = () => {
   const sessions = useFocusSessionsStore((s) => s.sessions);
   const loading = useFocusSessionsStore((s) => s.loading);
-  const error = useFocusSessionsStore((s) => s.error);
+  const error = useFocusSessionsStore((s) => s.sessionsError);
   const fetchSessions = useFocusSessionsStore((s) => s.fetchSessions);
   const deleteSession = useFocusSessionsStore((s) => s.deleteSession);
   const userHabits = useUserHabitDataStore((s) => s.user_habits);

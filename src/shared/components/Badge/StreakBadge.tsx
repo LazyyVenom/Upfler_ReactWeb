@@ -1,4 +1,11 @@
 import { IoFlame } from "react-icons/io5";
+import type { TargetTypeApi } from "@/core/api/types";
+
+const PERIOD_LABELS: Record<TargetTypeApi, string> = {
+  DAILY: "Day",
+  WEEKLY: "Week",
+  MONTHLY: "Month",
+};
 
 interface StreakBadgeProps {
   streak?: number | null;
@@ -7,6 +14,7 @@ interface StreakBadgeProps {
   suffix?: string;
   showZero?: boolean;
   variant?: "clean" | "pill";
+  period?: TargetTypeApi;
 }
 
 export function StreakBadge({
@@ -16,6 +24,7 @@ export function StreakBadge({
   suffix = "",
   showZero = false,
   variant = "clean",
+  period = "DAILY",
 }: StreakBadgeProps) {
   if (streak === undefined || streak === null || (!showZero && streak <= 0)) {
     return null;
@@ -37,7 +46,7 @@ export function StreakBadge({
 
   return (
     <span
-      title={`${streak} Day Streak`}
+      title={`${streak} ${PERIOD_LABELS[period]} Streak`}
       className={`inline-flex items-center font-medium tabular-nums text-ui-warning shrink-0 leading-none ${
         variant === "pill"
           ? "bg-ui-warning/10 border border-ui-warning/20 px-1.5 py-0.5 rounded-md"

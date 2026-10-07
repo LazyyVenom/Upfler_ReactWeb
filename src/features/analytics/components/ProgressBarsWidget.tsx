@@ -10,6 +10,7 @@ import CustomProgressModal from "@/features/analytics/components/CustomProgressM
 import LogCustomProgressModal from "@/features/analytics/components/LogCustomProgressModal";
 import { useCustomUnitsStore } from "@/features/analytics/store/customUnitsStore";
 import { FaPlus, FaCheck, FaBullseye } from "react-icons/fa";
+import { useToastStore } from "@/shared/store/toastStore";
 
 export function ProgressBarsWidget() {
   const items = useCustomProgressStore((s) => s.items);
@@ -35,7 +36,11 @@ export function ProgressBarsWidget() {
   ) => {
     e.stopPropagation();
     const ok = await addProgress(item.id, item.step || 1);
-    if (!ok) return;
+    if (!ok) {
+      const message = useCustomProgressStore.getState().error;
+      if (message) useToastStore.getState().push({ text: message });
+      return;
+    }
     setJustIncrementedId(item.id);
     setTimeout(() => {
       setJustIncrementedId((curr) => (curr === item.id ? null : curr));
@@ -87,7 +92,7 @@ export function ProgressBarsWidget() {
               <div className="w-7 h-7 rounded-lg bg-ui-accent/10 border border-ui-accent/20 flex items-center justify-center text-ui-accent">
                 <FaBullseye size={12} />
               </div>
-              <p className="text-xs font-semibold text-ui-text-heading">
+              <p className="text-xs font-semibold text-ui-text">
                 No progress trackers yet
               </p>
               <div className="flex items-center gap-2 mt-1">
@@ -190,7 +195,6 @@ export function ProgressBarsWidget() {
 
       {isCreateOpen && (
         <CustomProgressModal
-          isOpen={isCreateOpen}
           onClose={() => {
             setIsCreateOpen(false);
             setEditingItem(null);

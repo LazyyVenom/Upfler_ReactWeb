@@ -62,3 +62,10 @@ export function getHabitIconComponent(name = "", category = ""): React.Component
 
   return FaLeaf;
 }
+
+const PLACEHOLDER_ICON_HOST = "placehold.co";
+
+export function templateIconSrc(url: string | null | undefined): string | null {
+  if (!url || url.includes(PLACEHOLDER_ICON_HOST)) return null;
+  return url;
+}

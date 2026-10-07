@@ -44,6 +44,21 @@ export function MultiHabitAnalyticsSection() {
     );
   }
 
+  if (overview === null && error) {
+    return (
+      <div className="flex items-center justify-between gap-2 text-xs text-ui-danger px-3 py-2 rounded-xl border border-ui-danger/30 bg-ui-danger/10">
+        <span>{error}</span>
+        <button
+          type="button"
+          onClick={() => void fetchOverview()}
+          className="text-[11px] font-semibold text-ui-text hover:text-ui-accent cursor-pointer shrink-0"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
+
   if (isEmpty) {
     return (
       <div className="w-full rounded-2xl border border-ui-border bg-ui-surface-raised p-10 flex flex-col items-center justify-center text-center gap-3 shadow-2xs">
@@ -51,7 +66,7 @@ export function MultiHabitAnalyticsSection() {
           <FaLeaf className="text-ui-accent text-xl" />
         </div>
         <div className="flex flex-col gap-1 max-w-sm">
-          <h3 className="font-semibold text-sm text-ui-text-heading">
+          <h3 className="font-semibold text-sm text-ui-text">
             No active habits yet.
           </h3>
           <p className="text-xs text-ui-text-muted">

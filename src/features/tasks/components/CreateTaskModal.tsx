@@ -102,14 +102,14 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
     >
       <div className="flex flex-col gap-4 text-left">
         <div className="pr-6">
-          <h2 className="text-lg font-bold text-ui-text-heading">
+          <h2 className="text-lg font-bold text-ui-text">
             {initialTask ? "Edit Task" : "Add New Task"}
           </h2>
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-ui-text-heading">
+            <label className="text-xs font-semibold text-ui-text">
               Task Title
             </label>
             <input
@@ -123,7 +123,7 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-ui-text-heading">
+            <label className="text-xs font-semibold text-ui-text">
               Due Date
             </label>
             <input
@@ -135,7 +135,7 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
           </div>
 
           <div className="flex items-center justify-between gap-2 pt-3 border-t border-ui-border">
-            <span className="text-xs font-semibold text-ui-text-heading">
+            <span className="text-xs font-semibold text-ui-text">
               Visibility
             </span>
             <VisibilityToggle value={publishingType} onChange={setPublishingType} />

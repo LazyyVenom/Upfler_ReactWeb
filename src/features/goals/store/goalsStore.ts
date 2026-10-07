@@ -4,7 +4,7 @@ import { getApiError } from "@/core/api/errors";
 import { fetchAllPages } from "@/core/api/pagination";
 import type { PublishingType } from "@/shared/types/publishing_types";
 
-export interface GoalInput {
+interface GoalInput {
   title: string;
   description: string | null;
   quote: string | null;
@@ -28,6 +28,7 @@ interface GoalsState {
 }
 
 let epoch = 0;
+let fetchSeq = 0;
 
 export const useGoalsStore = create<GoalsState>((set) => ({
   goals: [],
@@ -35,14 +36,15 @@ export const useGoalsStore = create<GoalsState>((set) => ({
   error: null,
 
   fetchGoals: async () => {
-    const startEpoch = ++epoch;
+    const startEpoch = epoch;
+    const seq = ++fetchSeq;
     set({ loading: true, error: null });
     try {
       const goals = await fetchAllPages<GoalResponse>(endpoints.goals_me);
-      if (startEpoch !== epoch) return;
+      if (startEpoch !== epoch || seq !== fetchSeq) return;
       set({ goals, loading: false });
     } catch (err) {
-      if (startEpoch !== epoch) return;
+      if (startEpoch !== epoch || seq !== fetchSeq) return;
       set({
         error: getApiError(err, "Failed to load goals"),
         loading: false,
@@ -87,6 +89,7 @@ export const useGoalsStore = create<GoalsState>((set) => ({
 
   clearGoals: () => {
     epoch++;
+    fetchSeq++;
     set({ goals: [], loading: false, error: null });
   },
 }));

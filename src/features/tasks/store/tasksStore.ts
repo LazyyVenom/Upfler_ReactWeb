@@ -156,7 +156,7 @@ export const useTasksStore = create<TasksState>((set, get) => {
         const res = await api.post<TaskResponse>(endpoints.tasks, task);
         if (startEpoch !== epoch) return;
         set((state) => ({
-          tasks: [res.data, ...state.tasks],
+          tasks: [...state.tasks, res.data],
           completedTotal: adjustTotal(state.completedTotal, res.data.completed ? 1 : 0),
           openTotal: adjustTotal(state.openTotal, res.data.completed ? 0 : 1),
         }));

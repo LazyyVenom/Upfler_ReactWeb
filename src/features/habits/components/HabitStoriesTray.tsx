@@ -18,7 +18,7 @@ export const HabitStoriesTray: React.FC<HabitStoriesTrayProps> = ({
 
   return (
     <div className="w-full flex flex-col gap-2 py-1">
-      <div className="flex items-center gap-4 overflow-x-auto pb-2 pt-1 px-1 no-scrollbar scroll-smooth">
+      <div className="flex items-center gap-4 overflow-x-auto pb-2 pt-1 px-1 scroll-smooth">
         {habits.map((habit) => {
           const percent =
             habit.target_value > 0

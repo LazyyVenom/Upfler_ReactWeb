@@ -9,6 +9,8 @@ import { formatDuration } from "../utils/duration";
 
 export const FocusStatsWidget: React.FC = () => {
   const stats = useFocusSessionsStore((s) => s.stats);
+  const statsLoading = useFocusSessionsStore((s) => s.statsLoading);
+  const statsError = useFocusSessionsStore((s) => s.statsError);
   const fetchStats = useFocusSessionsStore((s) => s.fetchStats);
   const userHabits = useUserHabitDataStore((s) => s.user_habits);
 
@@ -27,7 +29,28 @@ export const FocusStatsWidget: React.FC = () => {
       .sort((a, b) => b.seconds - a.seconds);
   }, [stats, userHabits]);
 
-  if (!stats) return null;
+  if (!stats) {
+    return (
+      <RightSideWrapper heading="Focus Time">
+        {statsError && !statsLoading ? (
+          <div className="p-4 rounded-xl border border-dashed border-ui-border text-center flex flex-col items-center gap-1.5 text-xs text-ui-text-muted w-full">
+            <span>{statsError}</span>
+            <button
+              type="button"
+              onClick={() => void fetchStats()}
+              className="text-[11px] font-semibold text-ui-text hover:text-ui-accent cursor-pointer"
+            >
+              Retry
+            </button>
+          </div>
+        ) : (
+          <div className="p-4 rounded-xl border border-ui-border text-center text-xs text-ui-text-muted w-full">
+            Loading...
+          </div>
+        )}
+      </RightSideWrapper>
+    );
+  }
 
   const todayKey = localDateKey();
   const today = stats.by_day.find((d) => d.date === todayKey);

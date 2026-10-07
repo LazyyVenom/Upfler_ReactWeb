@@ -23,7 +23,7 @@ const HABIT_TYPE_OPTIONS: { value: HabitType; label: string }[] = [
   { value: "NEUTRAL", label: "Neutral" },
 ];
 
-function HabitTemplateCreateModal({ onClose }: { onClose?: () => void }) {
+function HabitTemplateCreateModal() {
   const [name, setName] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [habitType, setHabitType] = useState<HabitType>("POSITIVE");
@@ -55,7 +55,7 @@ function HabitTemplateCreateModal({ onClose }: { onClose?: () => void }) {
   }, []);
   const createTemplate = useTemplateDataStore((s) => s.createTemplate);
   const loading = useTemplateDataStore((s) => s.creating);
-  const close = onClose ?? (() => navigate("/habits"));
+  const close = () => navigate("/habits");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,7 +72,7 @@ function HabitTemplateCreateModal({ onClose }: { onClose?: () => void }) {
     }
     try {
       await createTemplate({
-        name,
+        name: name.trim(),
         category_id: categoryId,
         habit_type: habitType,
         unit_id: unitId,
