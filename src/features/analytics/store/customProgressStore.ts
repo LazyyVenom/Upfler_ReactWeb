@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { getApiError } from "@/core/api/errors";
+import { useToastStore } from "@/shared/store/toastStore";
 import {
   getEntries,
   getTrackers,
@@ -148,7 +149,8 @@ interface CustomProgressState {
   entriesById: Record<string, CustomProgressLog[]>;
   loading: boolean;
   error: string | null;
-  fetchItems: () => Promise<void>;
+  clearError: () => void;
+  fetchItems: () => Promise<boolean>;
   fetchEntries: (id: string) => Promise<void>;
   addItem: (item: {
     title: string;
@@ -186,16 +188,20 @@ export const useCustomProgressStore = create<CustomProgressState>((set, get) => 
     loading: false,
     error: null,
 
+    clearError: () => set({ error: null }),
+
     fetchItems: async () => {
       set({ loading: true, error: null });
       try {
         const trackers = await getTrackers();
         set({ items: trackers.map(toItem), loading: false });
+        return true;
       } catch (err) {
         set({
           loading: false,
           error: getApiError(err, "Failed to load trackers"),
         });
+        return false;
       }
     },
 
@@ -213,7 +219,7 @@ export const useCustomProgressStore = create<CustomProgressState>((set, get) => 
     addItem: async (data) => {
       set({ error: null });
       try {
-        let created = await postTracker({
+        const created = await postTracker({
           title: data.title.trim(),
           target_value: Math.max(1, Number(data.targetValue) || 100),
           unit_label: data.unit?.trim() || null,
@@ -221,11 +227,19 @@ export const useCustomProgressStore = create<CustomProgressState>((set, get) => 
           step: Math.max(1, Number(data.step) || 1),
           color_theme: data.colorTheme ?? "emerald",
         });
+        let item = toItem(created);
+        set((s) => ({ items: [...s.items, item] }));
         if (data.currentValue && data.currentValue > 0) {
-          created = await putValue(created.id, data.currentValue);
+          try {
+            const withValue = await putValue(created.id, data.currentValue);
+            item = toItem(withValue);
+            replaceItem(withValue);
+          } catch (err) {
+            useToastStore.getState().push({
+              text: getApiError(err, "Tracker created, starting value not saved"),
+            });
+          }
         }
-        const item = toItem(created);
-        set((s) => ({ items: [item, ...s.items] }));
         return item;
       } catch (err) {
         failed(err, "Failed to create tracker");
@@ -261,17 +275,16 @@ export const useCustomProgressStore = create<CustomProgressState>((set, get) => 
     updateItem: async (id, partial) => {
       set({ error: null });
       try {
-        let tracker = await patchTracker(id, toUpdate(partial));
-        const current = get().items.find((i) => i.id === id);
+        const patched = await patchTracker(id, toUpdate(partial));
+        replaceItem(patched);
         if (
           partial.currentValue !== undefined &&
-          current &&
-          partial.currentValue !== tracker.current_value
+          partial.currentValue !== patched.current_value
         ) {
-          tracker = await putValue(id, partial.currentValue);
+          const withValue = await putValue(id, partial.currentValue);
+          replaceItem(withValue);
           if (get().entriesById[id]) await get().fetchEntries(id);
         }
-        replaceItem(tracker);
         return true;
       } catch (err) {
         return failed(err, "Failed to update tracker");
@@ -303,8 +316,7 @@ export const useCustomProgressStore = create<CustomProgressState>((set, get) => 
             [itemId]: (s.entriesById[itemId] ?? []).filter((l) => l.id !== logId),
           },
         }));
-        await get().fetchItems();
-        return true;
+        return await get().fetchItems();
       } catch (err) {
         return failed(err, "Failed to delete entry");
       }

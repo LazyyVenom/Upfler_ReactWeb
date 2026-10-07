@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Modal from "@/shared/components/Modal/Modal";
 import { Button } from "@/shared/components/Button";
 import {
@@ -31,6 +31,7 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
 }) => {
   const addItem = useCustomProgressStore((s) => s.addItem);
   const updateItem = useCustomProgressStore((s) => s.updateItem);
+  const clearError = useCustomProgressStore((s) => s.clearError);
 
   const [title, setTitle] = useState(editItem?.title || "");
   const [targetValue, setTargetValue] = useState(
@@ -49,6 +50,10 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
   );
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    clearError();
+  }, [clearError]);
 
   if (!isOpen) return null;
 

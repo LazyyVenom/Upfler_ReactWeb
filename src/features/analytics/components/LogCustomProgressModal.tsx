@@ -29,6 +29,7 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
     itemId ? s.entriesById[itemId] : undefined,
   );
   const fetchEntries = useCustomProgressStore((s) => s.fetchEntries);
+  const clearError = useCustomProgressStore((s) => s.clearError);
   const storeError = useCustomProgressStore((s) => s.error);
 
   const addProgress = useCustomProgressStore((s) => s.addProgress);
@@ -44,8 +45,9 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
+    clearError();
     if (itemId) void fetchEntries(itemId);
-  }, [itemId, fetchEntries]);
+  }, [itemId, fetchEntries, clearError]);
 
   if (!item) return null;
 
