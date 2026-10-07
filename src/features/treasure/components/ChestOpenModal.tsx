@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import Modal from "@/shared/components/Modal/Modal";
-import type { ChestTier, ChestOpeningResult } from "../types/treasure";
+import type { ChestTierApi, ChestOpeningResult } from "../types/treasure";
 import { CHEST_CONFIGS } from "../data/treasureCatalog";
 import { useTreasureStore } from "../store/treasureStore";
 import ChestSvg from "./ChestSvg";
@@ -13,7 +13,7 @@ import {
 import { IoSparkles } from "react-icons/io5";
 
 interface ChestOpenModalProps {
-  tier: ChestTier | null;
+  tier: ChestTierApi | null;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -27,6 +27,7 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
 }) => {
   const openChestAction = useTreasureStore((s) => s.openChest);
   const chestCounts = useTreasureStore((s) => s.chestCounts);
+  const error = useTreasureStore((s) => s.error);
 
   const [stage, setStage] = useState<ModalStage>("ready");
   const [openingResult, setOpeningResult] = useState<ChestOpeningResult | null>(
@@ -66,18 +67,18 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
       setChestSvgState("open");
     }, 280);
 
-    // 3. Complete loot draw and deal cards after 800ms
-    setTimeout(() => {
-      const result = openChestAction(tier);
+    const minDelay = new Promise((resolve) => setTimeout(resolve, 800));
+    void Promise.all([openChestAction(tier), minDelay]).then(([result]) => {
       if (result) {
         setOpeningResult(result);
         setActiveCardIndex(0);
         setFlippedCardIds(new Set());
         setStage("revealing");
       } else {
+        setChestSvgState("closed");
         setStage("ready");
       }
-    }, 800);
+    });
   };
 
   const handleFlipCard = (index: number) => {
@@ -145,6 +146,8 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
                 size={140}
               />
             </div>
+
+            {error && <p className="text-xs text-ui-danger">{error}</p>}
 
             {/* Open Button */}
             <div className="w-full max-w-xs pt-2">

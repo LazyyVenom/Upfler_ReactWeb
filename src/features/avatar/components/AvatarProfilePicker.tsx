@@ -8,15 +8,18 @@ import {
   saveStoredAvatarConfig,
   pixelAvatarToDataUri,
   getRandomPixelAvatar,
+  createUnlockedPredicate,
   getDeterministicAvatarConfig,
 } from "../utils/avatarUtils";
-import { fetchMyAvatar, saveMyAvatar } from "../services/avatarApi";
+import { fetchAvatarManifest, fetchMyAvatar, saveMyAvatar } from "../services/avatarApi";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import {
   FaDice,
   FaPencilAlt,
 } from "react-icons/fa";
 import { Button } from "@/shared/components/Button";
+import { useToastStore } from "@/shared/store/toastStore";
+import { getApiError } from "@/core/api/errors";
 
 interface AvatarProfilePickerProps {
   currentAvatarUrl?: string | null;
@@ -71,28 +74,32 @@ export const AvatarProfilePicker: React.FC<AvatarProfilePickerProps> = ({
       });
   }, [username, onAvatarChange]);
 
-  const handleSaveFromStudio = (
+  const handleSaveFromStudio = async (
     newConfig: PixelAvatarConfig,
     dataUri: string,
   ) => {
+    await saveMyAvatar(newConfig, dataUri);
     setConfig(newConfig);
     saveStoredAvatarConfig(newConfig);
-    saveMyAvatar(newConfig, dataUri).catch(() => {
-      // Offline fallback
-    });
     onAvatarChange(dataUri, newConfig);
   };
 
-  const handleQuickRandomize = () => {
+  const handleQuickRandomize = async () => {
     setIsRandomizing(true);
     setTimeout(() => setIsRandomizing(false), 300);
-    const random = getRandomPixelAvatar();
+    const manifest = await fetchAvatarManifest().catch(() => null);
+    const random = getRandomPixelAvatar(createUnlockedPredicate(manifest));
+    const dataUri = pixelAvatarToDataUri(random);
+    try {
+      await saveMyAvatar(random, dataUri);
+    } catch (err) {
+      useToastStore
+        .getState()
+        .push({ text: getApiError(err, "Could not save avatar") });
+      return;
+    }
     setConfig(random);
     saveStoredAvatarConfig(random);
-    const dataUri = pixelAvatarToDataUri(random);
-    saveMyAvatar(random, dataUri).catch(() => {
-      // Offline fallback
-    });
     onAvatarChange(dataUri, random);
   };
 
@@ -136,7 +143,7 @@ export const AvatarProfilePicker: React.FC<AvatarProfilePickerProps> = ({
             variant="outline"
             size="xs"
             icon={<FaDice className={`text-ui-accent ${isRandomizing ? "animate-spin" : ""}`} />}
-            onClick={handleQuickRandomize}
+            onClick={() => void handleQuickRandomize()}
             title="Randomize avatar"
           >
             Randomize

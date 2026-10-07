@@ -6,6 +6,7 @@ import { useGoalsStore } from "@/features/goals/store/goalsStore";
 import { useTemplateDataStore } from "@/features/habits/store/habitTemplateStore";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
+import { useTreasureStore } from "@/features/treasure/store/treasureStore";
 import { useXpDataStore } from "@/features/gamification/store/userXpStore";
 
 interface AuthState {
@@ -38,6 +39,7 @@ function clearUserScopedStores() {
   useUserDataStore.getState().clearUserData();
   useUserHabitDataStore.getState().clearUserHabit();
   useXpDataStore.getState().clearXpData();
+  useTreasureStore.getState().clearTreasure();
 }
 
 export const useAuthStore = create<AuthState>((set) => ({

@@ -1,4 +1,5 @@
 import type {
+  AvatarManifestResponse,
   PixelAvatarConfig,
   SkinTone,
   HeadShape,
@@ -52,8 +53,7 @@ export function saveStoredAvatarConfig(config: PixelAvatarConfig): void {
   }
 }
 
-// Random helper
-function pickRandom<T>(items: T[]): T {
+function basePick<T>(items: T[]): T {
   return items[Math.floor(Math.random() * items.length)];
 }
 
@@ -71,7 +71,22 @@ export const CURATED_EXPRESSIONS: {
   { id: "playful", label: "Playful", eyes: "wink", eyebrows: "soft", mouth: "smirk" },
 ];
 
-export function getRandomPixelAvatar(): PixelAvatarConfig {
+export function createUnlockedPredicate(
+  manifest: AvatarManifestResponse | null,
+): (slot: string, slug: string) => boolean {
+  return (slot, slug) => {
+    const item = manifest?.items_by_slot[slot]?.find((i) => i.slug === slug);
+    return !item || item.is_unlocked;
+  };
+}
+
+export function getRandomPixelAvatar(
+  isUnlocked: (slot: string, slug: string) => boolean = () => true,
+): PixelAvatarConfig {
+  const pickRandom = <T extends string>(slot: string, list: T[]): T => {
+    const allowed = list.filter((v) => isUnlocked(slot, v));
+    return basePick(allowed.length > 0 ? allowed : list);
+  };
   const skinTones: SkinTone[] = ["peach", "tan", "warmBrown", "deepBronze"];
   const headShapes: HeadShape[] = ["classic", "classic", "round"];
   const hairStyles: HairStyle[] = ["trainer", "spiky", "curly", "sidePart"];
@@ -123,29 +138,34 @@ export function getRandomPixelAvatar(): PixelAvatarConfig {
   ];
   const auras: AuraEffect[] = ["none", "none", "none", "sparkles"];
 
-  const selectedBg = pickRandom(backgrounds);
+  const selectedBg = pickRandom("background", backgrounds);
   const bgPalette = BACKGROUND_PALETTES[selectedBg] || BACKGROUND_PALETTES.emerald;
-  const expr = pickRandom(CURATED_EXPRESSIONS);
+  const allowedExpressions = CURATED_EXPRESSIONS.filter((e) =>
+    isUnlocked("eyes", e.eyes),
+  );
+  const expr = basePick(
+    allowedExpressions.length > 0 ? allowedExpressions : CURATED_EXPRESSIONS,
+  );
 
   return {
-    skinTone: pickRandom(skinTones),
-    headShape: pickRandom(headShapes),
-    hairStyle: pickRandom(hairStyles),
-    hairColor: pickRandom(hairColors),
+    skinTone: pickRandom("skinTone", skinTones),
+    headShape: pickRandom("headShape", headShapes),
+    hairStyle: pickRandom("hairStyle", hairStyles),
+    hairColor: pickRandom("hairColor", hairColors),
     eyes: expr.eyes,
-    eyeColor: pickRandom(eyeColors),
+    eyeColor: pickRandom("eyeColor", eyeColors),
     eyebrows: expr.eyebrows,
     mouth: expr.mouth,
-    facialHair: pickRandom(facialHairs),
-    headwear: pickRandom(headwears),
-    headwearColor: pickRandom(headwearColors),
-    glasses: pickRandom(glassesList),
-    glassesColor: pickRandom(glassesColors),
-    accessory: pickRandom(accessories),
-    shirtColor: pickRandom(shirtColors),
+    facialHair: pickRandom("facialHair", facialHairs),
+    headwear: pickRandom("headwear", headwears),
+    headwearColor: pickRandom("headwearColor", headwearColors),
+    glasses: pickRandom("glasses", glassesList),
+    glassesColor: pickRandom("glassesColor", glassesColors),
+    accessory: pickRandom("accessory", accessories),
+    shirtColor: pickRandom("shirtColor", shirtColors),
     background: selectedBg,
     bgColor: bgPalette.base,
-    aura: pickRandom(auras),
+    aura: pickRandom("aura", auras),
     displayMode: "framed",
   };
 }

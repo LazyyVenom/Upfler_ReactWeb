@@ -1,8 +1,8 @@
 import React from "react";
-import type { ChestTier } from "../types/treasure";
+import type { ChestTierApi } from "../types/treasure";
 
 interface ChestSvgProps {
-  tier: ChestTier;
+  tier: ChestTierApi;
   state?: "closed" | "opening" | "open";
   size?: number;
   className?: string;
@@ -28,7 +28,7 @@ export const ChestSvg: React.FC<ChestSvgProps> = ({
     : "translate(0, 0) rotate(0 24 56)";
 
   // ================= 1. WOODEN CHEST =================
-  if (tier === "wooden") {
+  if (tier === "WOODEN") {
     return (
       <svg
         width={size}
@@ -125,7 +125,7 @@ export const ChestSvg: React.FC<ChestSvgProps> = ({
   }
 
   // ================= 2. IRON CHEST =================
-  if (tier === "iron") {
+  if (tier === "IRON") {
     return (
       <svg
         width={size}
