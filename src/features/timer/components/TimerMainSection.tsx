@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { SegmentedToggle, type SegmentedToggleOption } from "@/shared/components/Tabs";
 import { FaClock, FaStopwatch } from "react-icons/fa";
 import { useTimerStore } from "../store/timerStore";
+import { useFocusSessionsStore } from "../store/focusSessionsStore";
 import FocusStage from "./FocusStage";
 import StopwatchStage from "./StopwatchStage";
 
@@ -15,6 +16,13 @@ const TIMER_OPTIONS: SegmentedToggleOption<TimerTab>[] = [
 export const TimerMainSection: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TimerTab>("timer");
   const sessionsCompleted = useTimerStore((s) => s.sessionsCompleted);
+  const fetchSettings = useFocusSessionsStore((s) => s.fetchSettings);
+  const fetchTodayStats = useFocusSessionsStore((s) => s.fetchTodayStats);
+
+  useEffect(() => {
+    void fetchSettings();
+    void fetchTodayStats();
+  }, [fetchSettings, fetchTodayStats]);
 
   return (
     <div className="w-full flex flex-col gap-4">

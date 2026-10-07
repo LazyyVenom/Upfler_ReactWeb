@@ -1,7 +1,9 @@
 import React, { useEffect } from "react";
 import { useTimerStore } from "../store/timerStore";
+import { useFocusSessionsStore } from "../store/focusSessionsStore";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import TimerRing from "./TimerRing";
+import { CelebrationRewards } from "./CelebrationRewards";
 import HabitLinkDropdown from "./HabitLinkDropdown";
 import {
   FaPlay,
@@ -10,7 +12,6 @@ import {
   FaForward,
   FaFire,
   FaTimes,
-  FaPaw,
 } from "react-icons/fa";
 import { IoChevronUp, IoChevronDown } from "react-icons/io5";
 
@@ -38,6 +39,12 @@ export const SidebarTimer: React.FC = () => {
 
   const userHabits = useUserHabitDataStore((s) => s.user_habits);
   const fetchUserHabit = useUserHabitDataStore((s) => s.fetchUserHabit);
+  const settingsLoaded = useFocusSessionsStore((s) => s.settings !== null);
+  const fetchSettings = useFocusSessionsStore((s) => s.fetchSettings);
+
+  useEffect(() => {
+    if (!settingsLoaded) void fetchSettings();
+  }, [settingsLoaded, fetchSettings]);
 
   // Load habits if not already loaded
   useEffect(() => {
@@ -148,7 +155,7 @@ export const SidebarTimer: React.FC = () => {
           <span className="text-xs font-bold text-ui-text-heading">Focus Timer</span>
           {sessionsCompleted > 0 && (
             <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-ui-surface border border-ui-border text-ui-text-muted tabular-nums">
-              ⏱️ {sessionsCompleted}
+              {sessionsCompleted}
             </span>
           )}
         </div>
@@ -282,18 +289,19 @@ export const SidebarTimer: React.FC = () => {
       </div>
 
       {lastCelebration && (
-        <div className="mt-1 p-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 flex items-start justify-between gap-1.5 animate-fadeIn">
+        <div className="mt-1 p-2 rounded-xl border border-ui-border bg-ui-surface flex items-start justify-between gap-1.5 animate-fadeIn">
           <div className="flex flex-col min-w-0">
-            <span className="text-xs font-bold text-emerald-500">
-              🎉 Focus Session Complete!
+            <span className="text-xs font-bold text-ui-text">
+              Focus Session Complete
             </span>
             <span className="text-[11px] text-ui-text truncate">
               {lastCelebration.formattedAmount} logged to {lastCelebration.habitName}
             </span>
-            <div className="flex items-center gap-1 mt-0.5 text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
-              <FaPaw size={9} />
-              <span>+{lastCelebration.petXp} Pet XP &middot; +{lastCelebration.petTreats} Treats</span>
-            </div>
+            <CelebrationRewards
+              rewards={lastCelebration.rewards}
+              size={9}
+              className="mt-0.5 text-[10px]"
+            />
           </div>
           <button
             type="button"

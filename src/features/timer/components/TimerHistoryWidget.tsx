@@ -1,10 +1,9 @@
-import React, { useState, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import { CardItem } from "@/shared/components/Card";
-import {
-  useTimerHistoryStore,
-  type TimerHistoryRecord,
-} from "../store/timerHistoryStore";
+import { useFocusSessionsStore } from "../store/focusSessionsStore";
+import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
+import type { FocusSessionResponse } from "../types/focus";
 import { getHabitIconComponent } from "@/features/habits/utils/habitIconHelper";
 import { FaClock, FaStopwatch, FaHistory, FaTrash } from "react-icons/fa";
 
@@ -41,20 +40,31 @@ const formatTimeAgo = (isoString: string): string => {
 };
 
 export const TimerHistoryWidget: React.FC = () => {
-  const records = useTimerHistoryStore((s) => s.records);
-  const deleteRecord = useTimerHistoryStore((s) => s.deleteRecord);
-  const clearHistory = useTimerHistoryStore((s) => s.clearHistory);
+  const sessions = useFocusSessionsStore((s) => s.sessions);
+  const fetchSessions = useFocusSessionsStore((s) => s.fetchSessions);
+  const deleteSession = useFocusSessionsStore((s) => s.deleteSession);
+  const userHabits = useUserHabitDataStore((s) => s.user_habits);
 
   const [filter, setFilter] = useState<HistoryFilter>("ALL");
 
+  useEffect(() => {
+    void fetchSessions();
+  }, [fetchSessions]);
+
+  const records = useMemo(
+    () => sessions.filter((r) => r.mode === "FOCUS"),
+    [sessions],
+  );
+
+  const habitNames = useMemo(() => {
+    const map = new Map<string, string>();
+    userHabits.forEach((h) => map.set(h.template_id, h.name));
+    return map;
+  }, [userHabits]);
+
   const filteredRecords = useMemo(() => {
-    if (filter === "TIMER") {
-      return records.filter((r) => r.type === "timer");
-    }
-    if (filter === "STOPWATCH") {
-      return records.filter((r) => r.type === "stopwatch");
-    }
-    return records;
+    if (filter === "ALL") return records;
+    return records.filter((r) => r.kind === filter);
   }, [records, filter]);
 
   return (
@@ -64,7 +74,6 @@ export const TimerHistoryWidget: React.FC = () => {
       maxHeight="max-h-80"
     >
       <div className="flex flex-col gap-2.5 w-full">
-        {/* Top Controls: Filter Pills & Clear Button */}
         {records.length > 0 && (
           <div className="flex items-center justify-between gap-1 border-b border-ui-border/60 pb-2">
             <div className="flex items-center gap-1">
@@ -89,15 +98,6 @@ export const TimerHistoryWidget: React.FC = () => {
                 </button>
               ))}
             </div>
-
-            <button
-              type="button"
-              onClick={clearHistory}
-              className="text-[10px] text-ui-text-muted hover:text-ui-danger transition-colors cursor-pointer"
-              title="Clear all session history"
-            >
-              Clear
-            </button>
           </div>
         )}
 
@@ -117,10 +117,13 @@ export const TimerHistoryWidget: React.FC = () => {
             </span>
           </div>
         ) : (
-          filteredRecords.map((item: TimerHistoryRecord) => {
-            const isTimer = item.type === "timer";
-            const AttachedIcon = item.habitName
-              ? getHabitIconComponent(item.habitName)
+          filteredRecords.map((item: FocusSessionResponse) => {
+            const isTimer = item.kind === "TIMER";
+            const habitName = item.template_id
+              ? (habitNames.get(item.template_id) ?? null)
+              : null;
+            const AttachedIcon = habitName
+              ? getHabitIconComponent(habitName)
               : null;
 
             return (
@@ -135,7 +138,7 @@ export const TimerHistoryWidget: React.FC = () => {
                     className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border ${
                       isTimer
                         ? "bg-ui-accent/10 border-ui-accent/20 text-ui-accent"
-                        : "bg-amber-500/10 border-amber-500/20 text-amber-500"
+                        : "bg-ui-surface-overlay border-ui-border text-ui-text-secondary"
                     }`}
                     title={isTimer ? "Focus Timer" : "Stopwatch"}
                   >
@@ -157,17 +160,17 @@ export const TimerHistoryWidget: React.FC = () => {
                       <span
                         className="text-xs font-semibold text-ui-text truncate"
                         title={
-                          item.habitName ||
+                          habitName ||
                           (isTimer ? "Focus Session" : "Stopwatch Run")
                         }
                       >
-                        {item.habitName ||
+                        {habitName ||
                           (isTimer ? "Focus Session" : "Stopwatch Run")}
                       </span>
                     </div>
 
                     <span className="text-[10px] text-ui-text-muted tabular-nums">
-                      {formatTimeAgo(item.completedAt)}
+                      {formatTimeAgo(item.ended_at)}
                     </span>
                   </div>
                 </div>
@@ -175,17 +178,17 @@ export const TimerHistoryWidget: React.FC = () => {
                 {/* Right: Duration Pill & Delete Action on Hover */}
                 <div className="flex items-center gap-1.5 shrink-0">
                   <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-ui-surface-overlay border border-ui-border text-ui-text tabular-nums">
-                    {formatDuration(item.durationSeconds)}
+                    {formatDuration(item.duration_seconds)}
                   </span>
 
                   <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      deleteRecord(item.id);
+                      void deleteSession(item.id);
                     }}
                     title="Delete record"
-                    className="opacity-0 group-hover:opacity-100 p-1 text-ui-text-muted hover:text-ui-danger rounded transition-all cursor-pointer"
+                    className="opacity-60 hover:opacity-100 p-1 text-ui-text-muted hover:text-ui-danger rounded transition-all cursor-pointer"
                   >
                     <FaTrash size={9} />
                   </button>

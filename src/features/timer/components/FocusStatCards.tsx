@@ -1,17 +1,21 @@
 import React from "react";
 import { useTimerStore } from "../store/timerStore";
-import { FaFire, FaClock, FaCoffee, FaPaw } from "react-icons/fa";
+import { useFocusSessionsStore } from "../store/focusSessionsStore";
+import { FaFire, FaClock, FaCoffee } from "react-icons/fa";
 
 export const FocusStatCards: React.FC = () => {
-  const { sessionsCompleted, durationMinutes } = useTimerStore();
+  const sessionsCompleted = useTimerStore((s) => s.sessionsCompleted);
+  const todayStats = useFocusSessionsStore((s) => s.todayStats);
+  const settings = useFocusSessionsStore((s) => s.settings);
 
-  const totalFocusMinutes = sessionsCompleted * durationMinutes;
-  const hours = Math.floor(totalFocusMinutes / 60);
-  const remainingMins = totalFocusMinutes % 60;
+  const totalSeconds = todayStats?.total_seconds ?? 0;
+  const hours = Math.floor(totalSeconds / 3600);
+  const remainingMins = Math.floor((totalSeconds % 3600) / 60);
   const timeFormatted =
     hours > 0 ? `${hours}h ${remainingMins}m` : `${remainingMins} mins`;
 
-  const sprintsUntilLongBreak = 4 - (sessionsCompleted % 4);
+  const interval = settings?.long_break_interval ?? 4;
+  const sprintsUntilLongBreak = interval - (sessionsCompleted % interval);
 
   const cards = [
     {
@@ -22,30 +26,23 @@ export const FocusStatCards: React.FC = () => {
       bg: "bg-ui-accent/10 border-ui-accent/20",
     },
     {
-      icon: <FaFire className="text-amber-500" />,
+      icon: <FaFire className="text-ui-text-secondary" />,
       label: "Completed Sprints",
-      value: `${sessionsCompleted}`,
+      value: `${todayStats?.sessions_count ?? 0}`,
       subtext: "Timer sessions done",
-      bg: "bg-amber-500/10 border-amber-500/20",
+      bg: "bg-ui-surface-overlay border-ui-border",
     },
     {
-      icon: <FaCoffee className="text-emerald-500" />,
+      icon: <FaCoffee className="text-ui-text-secondary" />,
       label: "Next Long Break",
       value: `${sprintsUntilLongBreak} left`,
-      subtext: "Every 4th sprint earns 15m",
-      bg: "bg-emerald-500/10 border-emerald-500/20",
-    },
-    {
-      icon: <FaPaw className="text-indigo-500" />,
-      label: "Pet Focus Bounty",
-      value: `+${sessionsCompleted * 25} XP`,
-      subtext: `${sessionsCompleted * 2} treats collected`,
-      bg: "bg-indigo-500/10 border-indigo-500/20",
+      subtext: `Every ${interval}th sprint earns ${settings?.long_break_minutes ?? 15}m`,
+      bg: "bg-ui-surface-overlay border-ui-border",
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 w-full">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 w-full">
       {cards.map((c, i) => (
         <div
           key={i}
