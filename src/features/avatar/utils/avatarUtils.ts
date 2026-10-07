@@ -21,6 +21,7 @@ import type {
 } from "../types/avatar";
 import {
   DEFAULT_AVATAR_CONFIG,
+  FREE_AVATAR_ITEMS,
   SKIN_PALETTES,
   HAIR_PALETTES,
   EYE_PALETTES,
@@ -183,10 +184,38 @@ function hashString(str: string): number {
   return Math.abs(hash);
 }
 
-export function getDeterministicAvatarConfig(seed: string): PixelAvatarConfig {
+export function createFreePredicate(
+  manifest: AvatarManifestResponse | null,
+): (slot: string, slug: string) => boolean {
+  return (slot, slug) => {
+    const items = manifest?.items_by_slot[slot];
+    if (items) {
+      const item = items.find((i) => i.slug === slug);
+      return !!item && item.tier === "FREE" && item.required_value === 0;
+    }
+    const free = FREE_AVATAR_ITEMS[slot];
+    return !free || free.includes(slug);
+  };
+}
+
+export function getDeterministicAvatarConfig(
+  seed: string,
+  isAllowed: (slot: string, slug: string) => boolean = createFreePredicate(null),
+): PixelAvatarConfig {
   const hash = hashString(seed.toLowerCase().trim() || "upfler");
 
-  const skinTones: SkinTone[] = ["peach", "tan", "warmBrown", "deepBronze"];
+  const pick = <K extends keyof PixelAvatarConfig>(
+    slot: K,
+    list: NonNullable<PixelAvatarConfig[K]>[],
+    shift: number,
+  ): NonNullable<PixelAvatarConfig[K]> => {
+    const allowed = list.filter((v) => isAllowed(slot, String(v)));
+    return allowed.length > 0
+      ? allowed[(hash >> shift) % allowed.length]
+      : (DEFAULT_AVATAR_CONFIG[slot] as NonNullable<PixelAvatarConfig[K]>);
+  };
+
+  const skinTones: SkinTone[] = ["peach", "light", "tan", "warmBrown", "deepBronze"];
   const headShapes: HeadShape[] = ["classic", "classic", "round"];
   const hairStyles: HairStyle[] = ["trainer", "spiky", "curly", "sidePart"];
   const hairColors: HairColor[] = [
@@ -196,7 +225,7 @@ export function getDeterministicAvatarConfig(seed: string): PixelAvatarConfig {
     "fireRed",
     "silver",
   ];
-  const eyeColors: EyeColor[] = ["dark", "oceanBlue", "emerald", "amber"];
+  const eyeColors: EyeColor[] = ["dark", "darkBrown", "oceanBlue", "emerald", "amber"];
   const facialHairs: FacialHair[] = [
     "none",
     "none",
@@ -212,7 +241,7 @@ export function getDeterministicAvatarConfig(seed: string): PixelAvatarConfig {
     "headphones",
     "beanie",
   ];
-  const headwearColors: HeadwearColor[] = ["red", "blue", "black", "gold"];
+  const headwearColors: HeadwearColor[] = ["red", "blue", "black", "white", "gold"];
   const glassesList: Glasses[] = ["none", "none", "pixelShades", "vrVisor"];
   const glassesColors: GlassesColor[] = ["black", "neon", "gold"];
   const accessories: FaceAccessory[] = [
@@ -230,36 +259,46 @@ export function getDeterministicAvatarConfig(seed: string): PixelAvatarConfig {
     "white",
   ];
   const auras: AuraEffect[] = ["none", "none", "none", "sparkles"];
-
   const backgrounds: BackgroundPattern[] = [
     "emerald",
     "ocean",
     "sunset",
     "dark",
+    "slate",
   ];
-  const selectedBg = backgrounds[(hash >> 24) % backgrounds.length];
+
+  const selectedBg = pick("background", backgrounds, 24);
   const bgPalette = BACKGROUND_PALETTES[selectedBg] || BACKGROUND_PALETTES.emerald;
-  const expr = CURATED_EXPRESSIONS[(hash >> 7) % CURATED_EXPRESSIONS.length];
+  const allowedExpressions = CURATED_EXPRESSIONS.filter(
+    (e) =>
+      isAllowed("eyes", e.eyes) &&
+      isAllowed("eyebrows", e.eyebrows) &&
+      isAllowed("mouth", e.mouth),
+  );
+  const expr =
+    allowedExpressions.length > 0
+      ? allowedExpressions[(hash >> 7) % allowedExpressions.length]
+      : DEFAULT_AVATAR_CONFIG;
 
   return {
-    skinTone: skinTones[hash % skinTones.length],
-    headShape: headShapes[(hash >> 1) % headShapes.length],
-    hairStyle: hairStyles[(hash >> 3) % hairStyles.length],
-    hairColor: hairColors[(hash >> 5) % hairColors.length],
+    skinTone: pick("skinTone", skinTones, 0),
+    headShape: pick("headShape", headShapes, 1),
+    hairStyle: pick("hairStyle", hairStyles, 3),
+    hairColor: pick("hairColor", hairColors, 5),
     eyes: expr.eyes,
-    eyeColor: eyeColors[(hash >> 9) % eyeColors.length],
+    eyeColor: pick("eyeColor", eyeColors, 9),
     eyebrows: expr.eyebrows,
     mouth: expr.mouth,
-    facialHair: facialHairs[(hash >> 12) % facialHairs.length],
-    headwear: headwears[(hash >> 14) % headwears.length],
-    headwearColor: headwearColors[(hash >> 16) % headwearColors.length],
-    glasses: glassesList[(hash >> 18) % glassesList.length],
-    glassesColor: glassesColors[(hash >> 20) % glassesColors.length],
-    accessory: accessories[(hash >> 22) % accessories.length],
-    shirtColor: shirtColors[(hash >> 26) % shirtColors.length],
+    facialHair: pick("facialHair", facialHairs, 12),
+    headwear: pick("headwear", headwears, 14),
+    headwearColor: pick("headwearColor", headwearColors, 16),
+    glasses: pick("glasses", glassesList, 18),
+    glassesColor: pick("glassesColor", glassesColors, 20),
+    accessory: pick("accessory", accessories, 22),
+    shirtColor: pick("shirtColor", shirtColors, 26),
     background: selectedBg,
     bgColor: bgPalette.base,
-    aura: auras[(hash >> 27) % auras.length],
+    aura: pick("aura", auras, 27),
     displayMode: "framed",
   };
 }

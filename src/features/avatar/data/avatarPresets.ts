@@ -166,3 +166,22 @@ export const DEFAULT_AVATAR_CONFIG: PixelAvatarConfig = {
   displayMode: "framed",
 };
 
+
+export const FREE_AVATAR_ITEMS: Record<string, readonly string[]> = {
+  headShape: ["classic", "round", "square"],
+  skinTone: ["peach", "light", "tan", "warmBrown"],
+  hairStyle: ["trainer"],
+  hairColor: ["brown"],
+  eyes: ["trainer", "happy"],
+  eyeColor: ["dark", "darkBrown", "oceanBlue"],
+  eyebrows: ["neutral", "intense", "raised", "soft"],
+  mouth: ["smile", "smirk", "grin", "neutral"],
+  facialHair: ["none", "shaved"],
+  headwear: ["none"],
+  headwearColor: ["red", "blue", "black", "white"],
+  glasses: ["none"],
+  glassesColor: ["black", "gold"],
+  accessory: ["none"],
+  background: ["none", "emerald", "ocean", "dark", "slate"],
+  aura: ["none"],
+};
