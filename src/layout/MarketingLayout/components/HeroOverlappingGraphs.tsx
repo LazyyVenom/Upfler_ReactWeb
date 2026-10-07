@@ -1,44 +1,25 @@
 import React from "react";
-import {
-  AreaChart,
-  Area,
-  ResponsiveContainer,
-  XAxis,
-  Tooltip,
-} from "recharts";
+import { AreaChart, Area, ResponsiveContainer, XAxis } from "recharts";
 import { FaFireAlt } from "react-icons/fa";
 import { FiTrendingUp, FiCheck, FiAward, FiActivity } from "react-icons/fi";
 import { Badge } from "@/shared/components/Badge/Badge";
 
 const TREND_DATA = [
-  { day: "Mon", value: 72, label: "Monday: 72%" },
-  { day: "Tue", value: 85, label: "Tuesday: 85%" },
-  { day: "Wed", value: 79, label: "Wednesday: 79%" },
-  { day: "Thu", value: 92, label: "Thursday: 92%" },
-  { day: "Fri", value: 88, label: "Friday: 88%" },
-  { day: "Sat", value: 96, label: "Saturday: 96%" },
-  { day: "Sun", value: 98, label: "Sunday: 98%" },
+  { day: "Mon", value: 72 },
+  { day: "Tue", value: 85 },
+  { day: "Wed", value: 79 },
+  { day: "Thu", value: 92 },
+  { day: "Fri", value: 88 },
+  { day: "Sat", value: 96 },
+  { day: "Sun", value: 98 },
 ];
-
-interface CustomTooltipProps {
-  active?: boolean;
-  payload?: Array<{ value?: number }>;
-  label?: string;
-}
-
-function TrendChartTooltip({ active, payload }: CustomTooltipProps) {
-  if (!active || !payload?.length) return null;
-  return (
-    <div className="px-2.5 py-1 rounded-lg bg-ui-surface border border-ui-border shadow-md text-xs">
-      <span className="text-ui-text-muted">Rate: </span>
-      <span className="font-semibold text-ui-text">{payload[0]?.value ?? 0}%</span>
-    </div>
-  );
-}
 
 export const HeroOverlappingGraphs: React.FC = () => {
   return (
-    <div className="relative w-full max-w-[460px] sm:max-w-[520px] lg:ml-0 mx-auto select-none py-6">
+    <div
+      aria-hidden="true"
+      className="relative w-full max-w-[460px] sm:max-w-[520px] lg:ml-0 mx-auto select-none py-6"
+    >
       <div className="relative transform -rotate-2 -translate-y-2 sm:-translate-x-4 transition-transform duration-300 hover:rotate-0 hover:translate-x-0 z-0">
         <div className="rounded-2xl bg-ui-surface border border-ui-border-subtle p-5 sm:p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
@@ -100,12 +81,7 @@ export const HeroOverlappingGraphs: React.FC = () => {
                 <FiTrendingUp className="w-4 h-4 text-ui-accent" />
                 <span>Consistency Trend</span>
               </div>
-              <div className="flex items-baseline gap-2.5">
-                <span className="text-3xl sm:text-4xl font-bold tracking-tight text-ui-text">94.2%</span>
-                <Badge variant="success" size="sm" pill>
-                  +18% this week
-                </Badge>
-              </div>
+              <span className="text-3xl sm:text-4xl font-bold tracking-tight text-ui-text">94.2%</span>
             </div>
             <Badge variant="default" size="sm">
               7 Days
@@ -122,7 +98,6 @@ export const HeroOverlappingGraphs: React.FC = () => {
                   tickLine={false}
                   interval="preserveStartEnd"
                 />
-                <Tooltip content={<TrendChartTooltip />} cursor={{ stroke: "var(--ui-border)", strokeWidth: 1 }} />
                 <Area
                   type="monotone"
                   dataKey="value"
@@ -131,12 +106,7 @@ export const HeroOverlappingGraphs: React.FC = () => {
                   fill="var(--ui-accent)"
                   fillOpacity={0.14}
                   dot={false}
-                  activeDot={{
-                    r: 5,
-                    stroke: "var(--ui-accent)",
-                    strokeWidth: 2,
-                    fill: "var(--ui-surface)",
-                  }}
+                  isAnimationActive={false}
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -146,25 +116,20 @@ export const HeroOverlappingGraphs: React.FC = () => {
 
       <div className="relative -mt-6 sm:-mt-8 ml-auto mr-3 sm:mr-1 w-56 sm:w-68 z-20 transform transition-transform duration-300 hover:scale-105">
         <div className="rounded-xl bg-ui-surface-raised border border-ui-border-bold/30 p-4 shadow-md">
-          <div className="flex items-center justify-between gap-2 mb-2">
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-md bg-ui-surface-inset border border-ui-border-subtle flex items-center justify-center text-ui-accent">
-                <FiAward className="w-3.5 h-3.5" />
-              </div>
-              <span className="text-xs sm:text-sm font-bold text-ui-text">Level 14</span>
+          <div className="flex items-center gap-2 mb-2">
+            <div className="w-6 h-6 rounded-md bg-ui-surface-inset border border-ui-border-subtle flex items-center justify-center text-ui-accent">
+              <FiAward className="w-3.5 h-3.5" />
             </div>
-            <Badge variant="accent-subtle" size="xs" pill>
-              +150 XP today
-            </Badge>
+            <span className="text-xs sm:text-sm font-bold text-ui-text">Level 14</span>
           </div>
 
           <div className="w-full h-2 rounded-full bg-ui-surface-inset overflow-hidden mb-1.5">
-            <div className="h-full bg-ui-accent rounded-full w-[85%]" />
+            <div className="h-full bg-ui-accent rounded-full w-[60%]" />
           </div>
 
           <div className="flex justify-between items-center text-[11px] text-ui-text-muted">
-            <span>Focus Master</span>
-            <span>3,850 / 4,000 XP</span>
+            <span>Commander</span>
+            <span>150 / 250 XP</span>
           </div>
         </div>
       </div>

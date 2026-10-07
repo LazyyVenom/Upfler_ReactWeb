@@ -50,3 +50,7 @@ export async function listHabitLogs(params: {
   });
   return res.data;
 }
+
+export async function deleteHabitLog(logId: string): Promise<void> {
+  await api.delete(`${endpoints.habits_logs}/${logId}`);
+}

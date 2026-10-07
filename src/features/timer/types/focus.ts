@@ -41,6 +41,13 @@ export interface FocusSettings {
   default_template_id: string | null;
 }
 
+export interface FocusStats {
+  total_seconds: number;
+  sessions_count: number;
+  by_day: { date: string; seconds: number; sessions: number }[];
+  by_habit: { template_id: string | null; seconds: number }[];
+}
+
 export interface SessionCelebration {
   habitName: string;
   formattedAmount: string;

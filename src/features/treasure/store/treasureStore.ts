@@ -1,5 +1,7 @@
 import { create } from "zustand";
 import type {
+  CatalogCardResponse,
+  ChestOpeningResponse,
   ChestTierApi,
   ChestOpeningResult,
   CollectibleCard,
@@ -11,6 +13,8 @@ import {
   REQUIRED_CARDS_PER_UNLOCK,
 } from "../data/treasureCatalog";
 import {
+  getTreasureCatalog,
+  getTreasureHistory,
   getTreasureMe,
   postDailyClaim,
   postOpenChest,
@@ -34,12 +38,55 @@ function fallbackCard(id: string): CollectibleCard {
   };
 }
 
+function fromCatalog(card: CatalogCardResponse): CollectibleCard {
+  const base = MASTER_CARD_CATALOG[card.id] ?? fallbackCard(card.id);
+  return {
+    ...base,
+    name: card.name,
+    category: card.category === "PET" ? "pet" : "skin",
+    slot: (card.slot ?? undefined) as CollectibleCard["slot"],
+    targetValue: card.target_value ?? base.targetValue,
+    requiredCount: card.required_count,
+  };
+}
+
+export function findCard(cards: CollectibleCard[], id: string): CollectibleCard {
+  return (
+    cards.find((c) => c.id === id) ?? MASTER_CARD_CATALOG[id] ?? fallbackCard(id)
+  );
+}
+
+function toOpeningResult(
+  opening: ChestOpeningResponse,
+  cards: CollectibleCard[],
+): ChestOpeningResult {
+  const allDrawn: DrawnCard[] = opening.drops.map((drop) => ({
+    card: findCard(cards, drop.card_id),
+    isNewUnlock: drop.is_new_unlock,
+    previousCount: Math.max(0, drop.count - 1),
+    newCount: drop.count,
+  }));
+  return {
+    id: opening.id,
+    tier: opening.tier,
+    openedAt: opening.opened_at,
+    skinCards: allDrawn.filter((d) => d.card.category === "skin"),
+    petCards: allDrawn.filter((d) => d.card.category === "pet"),
+    allDrawn,
+    newUnlocks: allDrawn.filter((d) => d.isNewUnlock).map((d) => d.card),
+  };
+}
+
 interface TreasureState {
   chestCounts: Record<string, number>;
   cardCounts: Record<string, number>;
   unlockedCardIds: string[];
   stats: TreasureStats;
   canClaimDaily: boolean;
+  cards: CollectibleCard[];
+  chestCardCounts: Partial<Record<ChestTierApi, number>>;
+  catalogLoaded: boolean;
+  history: ChestOpeningResult[];
   claiming: boolean;
   loading: boolean;
   loaded: boolean;
@@ -47,6 +94,8 @@ interface TreasureState {
 
   clearTreasure: () => void;
   fetchTreasure: () => Promise<void>;
+  fetchCatalog: () => Promise<void>;
+  fetchHistory: () => Promise<void>;
   openChest: (tier: ChestTierApi) => Promise<ChestOpeningResult | null>;
   claimDailyChest: () => Promise<ChestTierApi | null>;
 }
@@ -57,6 +106,10 @@ const initialState = {
   unlockedCardIds: [],
   stats: { totalChestsOpened: 0, totalCardsCollected: 0 },
   canClaimDaily: false,
+  cards: [],
+  chestCardCounts: {},
+  catalogLoaded: false,
+  history: [],
   claiming: false,
   loading: false,
   loaded: false,
@@ -64,12 +117,14 @@ const initialState = {
 };
 
 let fetchSeq = 0;
+let epoch = 0;
 
 export const useTreasureStore = create<TreasureState>((set, get) => ({
   ...initialState,
 
   clearTreasure: () => {
     fetchSeq += 1;
+    epoch += 1;
     set(initialState);
   },
 
@@ -102,6 +157,33 @@ export const useTreasureStore = create<TreasureState>((set, get) => ({
     }
   },
 
+  fetchCatalog: async () => {
+    if (get().catalogLoaded) return;
+    try {
+      const data = await getTreasureCatalog();
+      const chestCardCounts: Partial<Record<ChestTierApi, number>> = {};
+      for (const c of data.chests) chestCardCounts[c.tier] = c.skin_cards + c.pet_cards;
+      set({
+        cards: data.cards.map(fromCatalog),
+        chestCardCounts,
+        catalogLoaded: true,
+      });
+    } catch (err) {
+      set({ error: getApiError(err, "Could not load card catalog") });
+    }
+  },
+
+  fetchHistory: async () => {
+    const startEpoch = epoch;
+    try {
+      const data = await getTreasureHistory();
+      if (startEpoch !== epoch) return;
+      set({ history: data.map((o) => toOpeningResult(o, get().cards)) });
+    } catch {
+      return;
+    }
+  },
+
   openChest: async (tier) => {
     set({ error: null });
     let opening;
@@ -111,29 +193,8 @@ export const useTreasureStore = create<TreasureState>((set, get) => ({
       set({ error: getApiError(err, "Could not open chest") });
       return null;
     }
-    void get().fetchTreasure();
-
-    const allDrawn: DrawnCard[] = [];
-    for (const drop of opening.drops) {
-      const card =
-        MASTER_CARD_CATALOG[drop.card_id] ?? fallbackCard(drop.card_id);
-      allDrawn.push({
-        card,
-        isNewUnlock: drop.is_new_unlock,
-        previousCount: Math.max(0, drop.count - 1),
-        newCount: drop.count,
-      });
-    }
-
-    return {
-      id: opening.id,
-      tier: opening.tier,
-      openedAt: opening.opened_at,
-      skinCards: allDrawn.filter((d) => d.card.category === "skin"),
-      petCards: allDrawn.filter((d) => d.card.category === "pet"),
-      allDrawn,
-      newUnlocks: allDrawn.filter((d) => d.isNewUnlock).map((d) => d.card),
-    };
+    void get().fetchTreasure().then(() => get().fetchHistory());
+    return toOpeningResult(opening, get().cards);
   },
 
   claimDailyChest: async () => {

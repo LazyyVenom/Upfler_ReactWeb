@@ -1,6 +1,5 @@
 import api, { endpoints } from "@/core/api/client";
-import { fetchAllPages } from "@/core/api/pagination";
-import type { TargetTypeApi } from "@/core/api/types";
+import type { Page, TargetTypeApi } from "@/core/api/types";
 import type { PublishingType } from "@/shared/types/publishing_types";
 
 export interface HabitTemplateDetails {
@@ -13,7 +12,7 @@ export interface HabitTemplateDetails {
   unit_abbreviation: string | null;
 }
 
-interface TakeHabitPayload {
+export interface TakeHabitPayload {
   template_id: string;
   publishing_type: PublishingType;
   target_value: number;
@@ -29,8 +28,14 @@ export async function fetchHabitTemplate(
   return res.data;
 }
 
-export function fetchHabitTemplates(): Promise<HabitTemplateDetails[]> {
-  return fetchAllPages<HabitTemplateDetails>(endpoints.habits_templates);
+export async function fetchCategoryTemplates(
+  categoryId: string,
+  size: number,
+): Promise<HabitTemplateDetails[]> {
+  const res = await api.get<Page<HabitTemplateDetails>>(endpoints.habits_templates, {
+    params: { category_id: categoryId, size },
+  });
+  return res.data.items;
 }
 
 export async function takeHabitTemplate(

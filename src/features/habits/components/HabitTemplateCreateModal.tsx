@@ -76,7 +76,6 @@ function HabitTemplateCreateModal({ onClose }: { onClose?: () => void }) {
         category_id: categoryId,
         habit_type: habitType,
         unit_id: unitId,
-        icon_id: null,
       });
       close();
     } catch (err) {

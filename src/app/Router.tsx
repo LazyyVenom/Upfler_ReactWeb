@@ -45,9 +45,6 @@ const DashboardLayout = lazy(
 const OtherPageLayout = lazy(
   () => import("@/layout/ProfileLayout/ProfileLayout"),
 );
-const HabitTemplateModal = lazy(
-  () => import("@/features/habits/components/HabitTemplateModal"),
-);
 const HabitTemplateCreateModal = lazy(
   () => import("@/features/habits/components/HabitTemplateCreateModal"),
 );
@@ -77,7 +74,6 @@ export function Router() {
                 />
                 <Route path="/habits" element={<HabitTemplatePage />}>
                   <Route path="create" element={<HabitTemplateCreateModal />} />
-                  <Route path=":habit_id" element={<HabitTemplateModal />} />
                 </Route>
                 <Route path="/notifications" element={<NotificationsPage />} />
                 <Route path="/leaderboards" element={<LeaderboardsPage />} />

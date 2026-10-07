@@ -11,6 +11,8 @@ import {
   FaUser,
   FaClock,
   FaLightbulb,
+  FaPaw,
+  FaGem,
 } from "react-icons/fa";
 import SideBarElement from "@/layout/DashboardLayout/SideBarElement";
 import { useThemeStore } from "@/shared/store/themeStore";
@@ -18,6 +20,7 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { useNotificationsStore } from "@/features/notifications/store/notificationsStore";
 import ProfileElement from "@/layout/DashboardLayout/ProfileElement";
+import { useTreasureStore } from "@/features/treasure/store/treasureStore";
 
 function LogoTitle() {
   const theme = useThemeStore((s) => s.theme);
@@ -41,6 +44,16 @@ function LeftSection() {
   const unreadCount = useNotificationsStore((s) => s.unreadCount);
   const fetchUnreadCount = useNotificationsStore((s) => s.fetchUnreadCount);
   const { pathname } = useLocation();
+  const chestCounts = useTreasureStore((s) => s.chestCounts);
+  const canClaimDaily = useTreasureStore((s) => s.canClaimDaily);
+  const fetchTreasure = useTreasureStore((s) => s.fetchTreasure);
+  const chestsReady =
+    Object.values(chestCounts).reduce((sum, n) => sum + n, 0) +
+    (canClaimDaily ? 1 : 0);
+
+  useEffect(() => {
+    void fetchTreasure();
+  }, [fetchTreasure]);
 
   useEffect(() => {
     fetchUnreadCount();
@@ -79,6 +92,13 @@ function LeftSection() {
           title="Learnings"
           link="/learnings"
           icon={<FaLightbulb />}
+        />
+        <SideBarElement title="Pets" link="/pets" icon={<FaPaw />} />
+        <SideBarElement
+          title="Treasures"
+          link="/treasures"
+          icon={<FaGem />}
+          count={chestsReady}
         />
         <SideBarElement title="You" link="/you" icon={<FaUser />} />
       </nav>

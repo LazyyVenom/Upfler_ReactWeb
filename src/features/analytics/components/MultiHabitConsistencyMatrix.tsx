@@ -102,7 +102,7 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
                           });
                         }}
                         onMouseLeave={() => setHoveredCell(null)}
-                        className={`aspect-square w-full max-w-[27px] mx-auto rounded-md transition-all duration-200 flex items-center justify-center cursor-pointer shadow-2xs relative ${
+                        className={`aspect-square w-full max-w-[27px] mx-auto rounded-md transition-all duration-200 flex items-center justify-center shadow-2xs relative ${
                           isFull
                             ? "bg-ui-accent text-ui-accent-contrast hover:scale-105"
                             : isPartial
@@ -141,7 +141,7 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
                   <div
                     key={`synergy-${col.date}`}
                     title={`${col.completedCount} of ${col.totalHabits} completed (${col.percentage}%) on ${col.date}`}
-                    className={`aspect-square w-full max-w-[27px] mx-auto rounded-md flex flex-col items-center justify-center transition-all cursor-pointer font-bold text-[9px] tabular-nums ${
+                    className={`aspect-square w-full max-w-[27px] mx-auto rounded-md flex flex-col items-center justify-center transition-all font-bold text-[9px] tabular-nums ${
                       col.isPerfectDay
                         ? "bg-ui-accent text-ui-accent-contrast shadow-xs font-bold hover:scale-105"
                         : col.percentage >= 50

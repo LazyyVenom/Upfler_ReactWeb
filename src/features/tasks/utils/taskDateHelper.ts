@@ -82,3 +82,28 @@ export function getDueDateStatus(
 
   return { label, isOverdue, isToday, statusClass };
 }
+
+interface TaskDates {
+  end_time?: string | null;
+  created_at?: string;
+  completed?: boolean;
+}
+
+function dayBounds(now: Date = new Date()) {
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  return { start, end };
+}
+
+export function isTodayTask(task: TaskDates): boolean {
+  const ref = task.end_time ?? task.created_at;
+  if (!ref) return false;
+  const d = new Date(ref);
+  const { start, end } = dayBounds();
+  return d >= start && d < end;
+}
+
+export function isOverdueTask(task: TaskDates): boolean {
+  if (task.completed || !task.end_time) return false;
+  return new Date(task.end_time) < dayBounds().start;
+}

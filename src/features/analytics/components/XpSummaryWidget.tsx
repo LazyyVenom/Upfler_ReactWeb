@@ -1,9 +1,47 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import { CardItem } from "@/shared/components";
 import XpBar from "@/features/gamification/components/XpBar";
 import { useXpDataStore } from "@/features/gamification/store/userXpStore";
+import { subscribeRewards } from "@/features/gamification/store/rewardStore";
+import { getXpHistory } from "@/features/gamification/services/rewardsApi";
+import HabitTrendChart from "@/features/analytics/components/HabitTrendChart";
+import { addDays, localDateKey } from "@/shared/utils/date";
 import { FaStar } from "react-icons/fa";
+
+const HISTORY_DAYS = 30;
+
+function useXpHistory() {
+  const [data, setData] = useState<Record<string, number> | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const load = () => {
+      getXpHistory(HISTORY_DAYS)
+        .then((points) => {
+          if (!active) return;
+          const today = new Date();
+          const filled: Record<string, number> = {};
+          for (let i = HISTORY_DAYS - 1; i >= 0; i--) {
+            filled[localDateKey(addDays(today, -i))] = 0;
+          }
+          for (const p of points) filled[p.date] = p.xp;
+          setData(filled);
+        })
+        .catch(() => {
+          if (active) setData(null);
+        });
+    };
+    load();
+    const unsubscribe = subscribeRewards(load);
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, []);
+
+  return data;
+}
 
 function XpSummaryWidgetChild() {
   const xp = useXpDataStore((s) => s.xp);
@@ -15,6 +53,7 @@ function XpSummaryWidgetChild() {
   const tier = useXpDataStore((s) => s.tier);
   const loading = useXpDataStore((s) => s.loading);
   const fetchXpData = useXpDataStore((s) => s.fetchXpData);
+  const history = useXpHistory();
 
   useEffect(() => {
     fetchXpData();
@@ -56,6 +95,10 @@ function XpSummaryWidgetChild() {
         <span className="text-ui-text-muted">Total XP earned</span>
         <span className="font-bold text-ui-text">{xp.toLocaleString()} XP</span>
       </div>
+
+      {history && (
+        <HabitTrendChart data={history} heightClass="h-32" />
+      )}
     </div>
   );
 }

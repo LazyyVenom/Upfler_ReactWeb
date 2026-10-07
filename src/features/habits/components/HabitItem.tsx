@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import StreakBadge from "@/shared/components/Badge/StreakBadge";
-import { FaTrash, FaShareAlt, FaCheck } from "react-icons/fa";
+import { FaTrash, FaShareAlt, FaCheck, FaEdit } from "react-icons/fa";
 import { IoEllipsisVertical } from "react-icons/io5";
 import type { UserHabitProgress } from "@/features/habits/types/habits";
 import { postHabitLog } from "@/features/habits/services/habitLogsApi";
@@ -15,6 +15,9 @@ import { getApiError } from "@/core/api/errors";
 import { localDateKey } from "@/shared/utils/date";
 import { announceRewardsAndSyncXp } from "@/features/gamification/store/rewardStore";
 import { formatAmount } from "@/shared/utils/number";
+import { PublishingType } from "@/shared/types/publishing_types";
+import HabitTargetForm, { type HabitTargetValues } from "./HabitTargetForm";
+import HabitLogList from "./HabitLogList";
 
 interface HabitItemProps {
   habit: UserHabitProgress;
@@ -41,6 +44,8 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
   const [removeError, setRemoveError] = useState<string | null>(null);
   const removeHabit = useUserHabitDataStore((s) => s.removeHabit);
   const fetchUserHabit = useUserHabitDataStore((s) => s.fetchUserHabit);
+  const saveHabit = useUserHabitDataStore((s) => s.saveHabit);
+  const [showEditModal, setShowEditModal] = useState(false);
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -112,6 +117,16 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
     }
   }
 
+  async function handleEdit(values: HabitTargetValues) {
+    await saveHabit({
+      template_id: habit.template_id,
+      target_value: values.targetValue,
+      target_type: values.targetType,
+      publishing_type: values.publishingType,
+    });
+    setShowEditModal(false);
+  }
+
   const handleShare = () => {
     const url = `${window.location.origin}/h/${habit.template_id}`;
     if (navigator.clipboard) {
@@ -175,6 +190,29 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
         </Modal>
       )}
 
+      {showEditModal && (
+        <Modal
+          onClose={() => setShowEditModal(false)}
+          label={`Edit ${habit.name}`}
+          className="max-w-lg w-full text-left"
+        >
+          <h2 className="text-base font-semibold text-ui-text-heading mb-4 pr-6">
+            Edit: {habit.name}
+          </h2>
+          <HabitTargetForm
+            initial={{
+              targetValue: habit.target_value,
+              targetType: habit.target_type,
+              publishingType: habit.publishing_type ?? PublishingType.PRIVATE,
+            }}
+            unitSuffix={habit.unit_abbreviation ? ` (${habit.unit_abbreviation})` : ""}
+            submitLabel="Save"
+            onSubmit={handleEdit}
+            onCancel={() => setShowEditModal(false)}
+          />
+        </Modal>
+      )}
+
       {showModal && (
         <Modal onClose={() => setShowModal(false)} label={`Log ${habit.name}`}>
           <h2 className="text-base font-semibold text-ui-text-heading mb-4">
@@ -206,6 +244,11 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
               />
             </div>
             {error && <p className="text-xs text-ui-danger">{error}</p>}
+            <HabitLogList
+              templateId={habit.template_id}
+              unitAbbreviation={habit.unit_abbreviation}
+              days={1}
+            />
           </div>
           <Button
             onClick={handleLogHabit}
@@ -329,6 +372,18 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
                       <span>Share Habit</span>
                     </>
                   )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setShowEditModal(true);
+                  }}
+                  className="flex items-center gap-2.5 w-full px-3 py-2 text-xs font-medium rounded-lg text-ui-text hover:bg-ui-hover transition-colors cursor-pointer text-left"
+                >
+                  <FaEdit size={11} className="text-ui-text-muted shrink-0" />
+                  <span>Edit Habit</span>
                 </button>
 
                 <button

@@ -3,38 +3,17 @@ import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import { ProgressCapsule } from "@/shared/components/Progress";
 import { useTasksStore } from "../store/tasksStore";
 import TaskJarWidget from "./TaskJarWidget";
+import { isTodayTask } from "../utils/taskDateHelper";
 import { FaCheckCircle, FaClock, FaCalendarDay } from "react-icons/fa";
 
 export const TasksRightSection: React.FC = () => {
   const tasks = useTasksStore((s) => s.tasks);
+  const completed = useTasksStore((s) => s.completedTotal) ?? 0;
+  const pending = useTasksStore((s) => s.openTotal) ?? 0;
 
-  const total = tasks.length;
-  const completed = tasks.filter((t) => t.completed).length;
-  const pending = total - completed;
+  const total = completed + pending;
   const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
-
-  const today = new Date();
-  const startOfDay = new Date(
-    today.getFullYear(),
-    today.getMonth(),
-    today.getDate()
-  );
-  const endOfDay = new Date(
-    today.getFullYear(),
-    today.getMonth(),
-    today.getDate(),
-    23,
-    59,
-    59,
-    999
-  );
-
-  const todayTasks = tasks.filter((t) => {
-    const d = t.end_time ? new Date(t.end_time) : t.created_at ? new Date(t.created_at) : null;
-    if (!d) return false;
-    return d >= startOfDay && d <= endOfDay;
-  });
-  const todayDueCount = todayTasks.length;
+  const todayDueCount = tasks.filter(isTodayTask).length;
 
   return (
     <div className="flex flex-col gap-4 w-full">

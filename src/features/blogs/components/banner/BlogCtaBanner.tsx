@@ -16,14 +16,10 @@ export const BlogCtaBanner: React.FC = () => {
           </h3>
 
           <p className="text-xs sm:text-sm text-ui-text-secondary leading-relaxed mb-4">
-            Track daily habits, earn XP, maintain streaks, and share verified progress with friends. No brainrot, no distractions.
+            Track daily habits, earn XP, maintain streaks, and share progress with friends. No brainrot, no distractions.
           </p>
 
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 text-xs text-ui-text-muted">
-            <div className="flex items-center gap-1.5">
-              <FiCheck className="text-ui-text font-bold" />
-              <span>100% Free Forever</span>
-            </div>
             <div className="flex items-center gap-1.5">
               <FiCheck className="text-ui-text font-bold" />
               <span>Gamified XP & Streaks</span>
