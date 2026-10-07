@@ -1,12 +1,7 @@
 import React from "react";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import { usePetStore } from "../store/petStore";
-import {
-  PET_SPECIES_CATALOG,
-  getStageFromLevel,
-  STAGE_1_MAX_LEVEL,
-  STAGE_2_MAX_LEVEL,
-} from "../data/petSpecies";
+import { STAGE_1_MAX_LEVEL, STAGE_2_MAX_LEVEL } from "../data/petSpecies";
 import {
   FaDrumstickBite,
   FaCircleCheck,
@@ -21,41 +16,10 @@ import {
 import { IoSparkles } from "react-icons/io5";
 
 export const PetsRightSection: React.FC = () => {
-  const userPets = usePetStore((s) => s.userPets);
   const treatsCount = usePetStore((s) => s.treatsCount);
-
-  const primaryPet = userPets.find((p) => p.isPrimary) || userPets[0];
-  const speciesConfig = primaryPet
-    ? PET_SPECIES_CATALOG[primaryPet.speciesId]
-    : null;
-  const stage = primaryPet ? getStageFromLevel(primaryPet.level) : "baby";
 
   return (
     <>
-      <RightSideWrapper heading="Active Companion Perk">
-        <div className="flex flex-col gap-3 p-1">
-          {primaryPet && speciesConfig ? (
-            <div className="p-3.5 rounded-xl border border-ui-border bg-ui-surface flex flex-col gap-2">
-              <div className="flex items-center gap-2">
-                <IoSparkles className="text-ui-accent" size={14} />
-                <span className="text-xs font-bold text-ui-text-heading">
-                  {speciesConfig.name} &bull; <span className="capitalize">{stage}</span>
-                </span>
-              </div>
-              <p className="text-xs text-ui-text font-medium leading-relaxed">
-                {speciesConfig.perk}
-              </p>
-              <div className="pt-1.5 border-t border-ui-border flex items-center justify-between text-[10px] text-ui-text-muted">
-                <span>Bond: {primaryPet.bondPoints}</span>
-                <span>Vitality: {primaryPet.vitality}%</span>
-              </div>
-            </div>
-          ) : (
-            <p className="text-xs text-ui-text-muted">No primary companion equipped.</p>
-          )}
-        </div>
-      </RightSideWrapper>
-
       <RightSideWrapper heading="Treats & Food Stash">
         <div className="flex flex-col gap-3 p-1 text-left">
           <div className="flex items-center justify-between p-3 rounded-xl border border-ui-border bg-ui-surface">
@@ -143,7 +107,7 @@ export const PetsRightSection: React.FC = () => {
                 </span>
               </div>
               <span className="text-[10px] text-ui-text-muted mt-0.5">
-                Full-grown adult sprite with active species passive perk.
+                Full-grown adult sprite.
               </span>
             </div>
           </div>
@@ -160,7 +124,7 @@ export const PetsRightSection: React.FC = () => {
                 </span>
               </div>
               <span className="text-[10px] text-ui-text-muted mt-0.5">
-                Celestial aura, particle halos, and maximized attribute scaling.
+                Celestial aura and particle halos.
               </span>
             </div>
           </div>

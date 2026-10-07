@@ -3,6 +3,7 @@ import MultiHabitAnalyticsSection from "@/features/analytics/components/MultiHab
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
 import ProgressBarsWidget from "@/features/analytics/components/ProgressBarsWidget";
 import XpSummaryWidget from "@/features/analytics/components/XpSummaryWidget";
+import RecentRewardsWidget from "@/features/gamification/components/RecentRewardsWidget";
 
 function ProgressMainSection() {
   return (
@@ -20,6 +21,7 @@ function ProgressRightSection() {
     <div className="flex flex-col gap-4 w-full">
       <ProgressBarsWidget />
       <XpSummaryWidget />
+      <RecentRewardsWidget />
     </div>
   );
 }
