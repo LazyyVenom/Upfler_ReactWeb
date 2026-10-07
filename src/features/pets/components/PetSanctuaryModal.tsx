@@ -4,6 +4,7 @@ import Modal from "@/shared/components/Modal/Modal";
 import { Badge } from "@/shared/components/Badge";
 import { Button } from "@/shared/components/Button";
 import { usePetStore } from "../store/petStore";
+import { useToastStore } from "@/shared/store/toastStore";
 import {
   getStageFromLevel,
   getRequiredXpForLevel,
@@ -38,19 +39,23 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
   const userPets = usePetStore((s) => s.userPets);
   const treatsCount = usePetStore((s) => s.treatsCount);
   const setPrimaryPet = usePetStore((s) => s.setPrimaryPet);
-  const hatchNewPet = usePetStore((s) => s.hatchNewPet);
+  const species = usePetStore((s) => s.species);
+  const fetchSpecies = usePetStore((s) => s.fetchSpecies);
+  const adoptPet = usePetStore((s) => s.adoptPet);
 
   const primaryPet = userPets.find((p) => p.isPrimary) || userPets[0];
   const [selectedPetId, setSelectedPetId] = useState<string>(
     primaryPet?.id || userPets[0]?.id
   );
-  const [hatchFeedback, setHatchFeedback] = useState<string | null>(null);
   const cardCounts = useTreasureStore((s) => s.cardCounts);
   const fetchTreasure = useTreasureStore((s) => s.fetchTreasure);
 
   useEffect(() => {
-    if (isOpen) void fetchTreasure();
-  }, [isOpen, fetchTreasure]);
+    if (isOpen) {
+      void fetchTreasure();
+      void fetchSpecies();
+    }
+  }, [isOpen, fetchTreasure, fetchSpecies]);
 
   if (!isOpen) return null;
 
@@ -59,33 +64,23 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
 
   const allSpeciesIds = Object.keys(PET_SPECIES_CATALOG) as PetSpeciesId[];
 
-  const handleMakePrimary = (petId: string) => {
-    setPrimaryPet(petId);
-    setSelectedPetId(petId);
+  const handleMakePrimary = async (petId: string) => {
+    if (await setPrimaryPet(petId)) setSelectedPetId(petId);
   };
 
-  const handleAdoptPet = (speciesId: PetSpeciesId) => {
+  const handleAdoptPet = async (
+    speciesId: PetSpeciesId,
+    method: "TREATS" | "CARDS",
+  ) => {
     const config = PET_SPECIES_CATALOG[speciesId];
-    const petCardCount = cardCounts[`pet_${speciesId}`] || 0;
-    const isUnlockedViaCards = petCardCount >= 4;
-
-    if (!isUnlockedViaCards && treatsCount < 3) {
-      setHatchFeedback("Need 4 Pet Cards from Treasure Chests or 3 treats to welcome a new companion!");
-      setTimeout(() => setHatchFeedback(null), 2500);
-      return;
+    const pet = await adoptPet(speciesId, method, config.name);
+    if (pet) {
+      setSelectedPetId(pet.id);
+      useToastStore.getState().push({ text: `Welcome, ${config.name}` });
+    } else {
+      const message = usePetStore.getState().error;
+      if (message) useToastStore.getState().push({ text: message });
     }
-
-    if (!isUnlockedViaCards) {
-      usePetStore.getState().addTreats(-3);
-    }
-    const newPet = hatchNewPet(speciesId, config.name);
-    setSelectedPetId(newPet.id);
-    setHatchFeedback(
-      isUnlockedViaCards
-        ? `Summoned ${config.name} with 4 Cards!`
-        : `Welcome, ${config.name}!`
-    );
-    setTimeout(() => setHatchFeedback(null), 3000);
   };
 
   return (
@@ -130,12 +125,6 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
             </div>
           </div>
         </div>
-
-        {hatchFeedback && (
-          <div className="p-2.5 rounded-xl bg-ui-accent/10 border border-ui-accent/20 text-xs font-bold text-ui-accent text-center">
-            {hatchFeedback}
-          </div>
-        )}
 
         {/* 2-Column Layout: Left Roster Selection / Right Deep Details */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
@@ -195,9 +184,13 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
               .filter((sid) => !userPets.some((up) => up.speciesId === sid))
               .map((speciesId) => {
                 const config = PET_SPECIES_CATALOG[speciesId];
-                const cardCount =
-                  cardCounts[`pet_${speciesId}`] || 0;
-                const isCardsUnlocked = cardCount >= 4;
+                const meta = species.find((sp) => sp.id === speciesId);
+                const cardCount = cardCounts[`pet_${speciesId}`] || 0;
+                const isStarter = meta?.starter_available ?? config.starterAvailable;
+                const isCardsUnlocked =
+                  !isStarter && (meta?.is_unlocked ?? false);
+                const canAdoptWithTreats =
+                  treatsCount >= 3 && isStarter;
 
                 return (
                   <div
@@ -235,19 +228,24 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
 
                     <button
                       type="button"
-                      onClick={() => handleAdoptPet(speciesId)}
-                      disabled={!isCardsUnlocked && treatsCount < 3}
+                      onClick={() =>
+                        void handleAdoptPet(
+                          speciesId,
+                          isCardsUnlocked ? "CARDS" : "TREATS",
+                        )
+                      }
+                      disabled={!isCardsUnlocked && !canAdoptWithTreats}
                       className={`px-2.5 py-1 text-[10px] font-bold rounded-lg transition-all cursor-pointer shrink-0 flex items-center gap-1 ${
                         isCardsUnlocked
                           ? "bg-ui-accent text-ui-accent-contrast hover:bg-ui-accent-hover shadow-xs font-black"
-                          : treatsCount >= 3
+                          : canAdoptWithTreats
                           ? "bg-ui-bold text-ui-text-inverse hover:opacity-90 shadow-2xs"
                           : "bg-ui-surface border border-ui-border text-ui-text-muted opacity-50 cursor-not-allowed"
                       }`}
                       title={
                         isCardsUnlocked
                           ? "Summon with 4 Cards"
-                          : treatsCount >= 3
+                          : canAdoptWithTreats
                           ? "Adopt with 3 treats"
                           : "Need 4 cards or 3 treats"
                       }
@@ -294,7 +292,7 @@ export const PetSanctuaryModal: React.FC<PetSanctuaryModalProps> = ({
                 ) : (
                   <Button
                     size="xs"
-                    onClick={() => handleMakePrimary(selectedPet.id)}
+                    onClick={() => void handleMakePrimary(selectedPet.id)}
                   >
                     Set as Primary
                   </Button>

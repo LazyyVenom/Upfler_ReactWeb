@@ -8,6 +8,7 @@ import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import { useTreasureStore } from "@/features/treasure/store/treasureStore";
 import { useXpDataStore } from "@/features/gamification/store/userXpStore";
+import { usePetStore } from "@/features/pets/store/petStore";
 
 interface AuthState {
   accessToken: string | null;
@@ -40,6 +41,7 @@ function clearUserScopedStores() {
   useUserHabitDataStore.getState().clearUserHabit();
   useXpDataStore.getState().clearXpData();
   useTreasureStore.getState().clearTreasure();
+  usePetStore.getState().clearPets();
 }
 
 export const useAuthStore = create<AuthState>((set) => ({

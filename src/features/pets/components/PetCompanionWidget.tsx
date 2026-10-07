@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { usePetStore } from "../store/petStore";
+import { useDailyPetVisit, usePetActions } from "../hooks/usePetActions";
 import {
   getStageFromLevel,
   getRequiredXpForLevel,
@@ -21,18 +22,12 @@ import { IoSparkles } from "react-icons/io5";
 export const PetCompanionWidget: React.FC = () => {
   const userPets = usePetStore((s) => s.userPets);
   const treatsCount = usePetStore((s) => s.treatsCount);
-  const interactWithPet = usePetStore((s) => s.interactWithPet);
-  const feedPet = usePetStore((s) => s.feedPet);
-  const recordDailyVisit = usePetStore((s) => s.recordDailyVisit);
+  const { feed, interact } = usePetActions();
+  useDailyPetVisit();
 
   const [isSanctuaryOpen, setIsSanctuaryOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const primaryPet = userPets.find((p) => p.isPrimary) || userPets[0];
-
-  useEffect(() => {
-    recordDailyVisit();
-  }, [recordDailyVisit]);
 
   if (!primaryPet) return null;
 
@@ -50,18 +45,12 @@ export const PetCompanionWidget: React.FC = () => {
   };
 
   const handlePetInteraction = () => {
-    const result = interactWithPet(primaryPet.id);
-    setToastMessage(result.luckyTreatFound ? "+1 Treat Found" : "+5 Bond");
-    setTimeout(() => setToastMessage(null), 1200);
+    void interact(primaryPet.id);
   };
 
   const handleFeed = () => {
     if (treatsCount <= 0 || primaryPet.vitality >= 100) return;
-    const success = feedPet(primaryPet.id);
-    if (success) {
-      setToastMessage("+50 Pet XP");
-      setTimeout(() => setToastMessage(null), 1200);
-    }
+    void feed(primaryPet.id);
   };
 
   return (
@@ -103,12 +92,6 @@ export const PetCompanionWidget: React.FC = () => {
 
         {/* Pixel Pet Canvas */}
         <div className="relative flex flex-col items-center justify-center my-1">
-          {toastMessage && (
-            <div className="absolute -top-3 left-1/2 -translate-x-1/2 text-xs font-bold text-ui-accent whitespace-nowrap bg-ui-surface px-2 py-0.5 rounded-md border border-ui-border shadow-xs">
-              {toastMessage}
-            </div>
-          )}
-
           {/* Clickable Pet Avatar */}
           <button
             type="button"
