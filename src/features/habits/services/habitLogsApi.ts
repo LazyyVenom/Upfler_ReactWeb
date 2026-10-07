@@ -1,10 +1,10 @@
 import api, { endpoints } from "@/core/api/client";
 import type { RewardSummary } from "@/core/api/types";
 
-export type HabitLogStatus = "COMPLETE" | "INCOMPLETE" | "SKIPPED";
-export type LogMode = "SET" | "INCREMENT";
+type HabitLogStatus = "COMPLETE" | "INCOMPLETE" | "SKIPPED";
+type LogMode = "SET" | "INCREMENT";
 
-export interface HabitLogPayload {
+interface HabitLogPayload {
   template_id: string;
   value: number;
   date: string;
@@ -12,7 +12,7 @@ export interface HabitLogPayload {
   mode?: LogMode;
 }
 
-export interface HabitLogResponse {
+interface HabitLogResponse {
   id: string;
   template_id: string;
   value: number;

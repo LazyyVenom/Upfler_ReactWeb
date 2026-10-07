@@ -7,7 +7,7 @@ import {
 } from "@/features/analytics/services/trackersApi";
 import type { UnitResponse } from "@/features/analytics/types/trackers";
 
-export interface UnitItem {
+interface UnitItem {
   id: string;
   label: string;
   value: string;

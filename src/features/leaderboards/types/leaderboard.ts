@@ -11,7 +11,7 @@ export interface LeaderboardRow {
   score: number;
 }
 
-export interface LeaderboardMe {
+interface LeaderboardMe {
   rank: number;
   score: number;
 }

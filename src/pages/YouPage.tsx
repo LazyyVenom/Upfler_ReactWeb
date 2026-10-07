@@ -29,6 +29,7 @@ import {
 import {
   FaPalette,
   FaUser,
+  FaShieldAlt,
   FaTags,
   FaGlobe,
   FaGithub,
@@ -529,12 +530,12 @@ function YouRightSection() {
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const navigate = useNavigate();
-  const logout = useAuthStore((s) => s.logout);
+  const [done, setDone] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setDone(false);
     const parsed = v.safeParse(PasswordSchema, next);
     if (!parsed.success) {
       setError(parsed.issues[0].message);
@@ -546,12 +547,23 @@ function YouRightSection() {
     }
     setBusy(true);
     try {
-      await changePassword({
+      const tokens = await changePassword({
         current_password: hasPassword ? current : null,
         new_password: next,
       });
-      logout();
-      navigate("/login");
+      if (!tokens?.access_token || !tokens.refresh_token) {
+        useAuthStore
+          .getState()
+          .expireSession("Password updated. Please sign in again.");
+        return;
+      }
+      useAuthStore
+        .getState()
+        .applyTokens(tokens.access_token, tokens.refresh_token);
+      setCurrent("");
+      setNext("");
+      setConfirm("");
+      setDone(true);
     } catch (err) {
       setError(apiDetail(err, "Could not update password"));
     } finally {
@@ -598,8 +610,9 @@ function YouRightSection() {
             size="sm"
             fullWidth
             isLoading={busy}
+            icon={done ? <FaShieldAlt className="text-ui-success" /> : undefined}
           >
-            Update Password
+            {done ? "Updated" : "Update Password"}
           </Button>
         </form>
       </RightSideWrapper>

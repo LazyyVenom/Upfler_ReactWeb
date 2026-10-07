@@ -4,7 +4,7 @@ import { getApiError } from "@/core/api/errors";
 import type { HabitOverviewResponse } from "@/features/analytics/types/analytics";
 import type { UserHabitProgress } from "@/features/habits/types/habits";
 
-export interface HabitColorTheme {
+interface HabitColorTheme {
   id: string;
   name: string;
   color: string;
@@ -14,7 +14,7 @@ export interface HabitColorTheme {
   borderClass: string;
 }
 
-export const HABIT_PALETTE: HabitColorTheme[] = [
+const HABIT_PALETTE: HabitColorTheme[] = [
   {
     id: "indigo",
     name: "Indigo",
@@ -89,7 +89,7 @@ export const HABIT_PALETTE: HabitColorTheme[] = [
   },
 ];
 
-export interface HabitDayLog {
+interface HabitDayLog {
   date: string;
   dayLabel: string;
   value: number;
@@ -99,7 +99,7 @@ export interface HabitDayLog {
   hasLog: boolean;
 }
 
-export interface MultiHabitRow {
+interface MultiHabitRow {
   habit: UserHabitProgress;
   theme: HabitColorTheme;
   streak: number;
@@ -108,7 +108,7 @@ export interface MultiHabitRow {
   days: HabitDayLog[];
 }
 
-export interface DailySynergySummary {
+interface DailySynergySummary {
   date: string;
   dayLabel: string;
   dayOfWeek: string;

@@ -12,7 +12,6 @@ import { ProgressCapsule } from "@/shared/components/Progress";
 import type { PostAttachment } from "../types/feed";
 import { formatAmount } from "@/shared/utils/number";
 
-
 interface PostAttachmentCardProps {
   attachment: PostAttachment;
 }

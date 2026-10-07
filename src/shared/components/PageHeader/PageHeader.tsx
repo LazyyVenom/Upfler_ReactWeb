@@ -1,6 +1,6 @@
 import React from "react";
 
-export interface PageHeaderProps {
+interface PageHeaderProps {
   title: string;
   badge?: React.ReactNode;
   actions?: React.ReactNode;

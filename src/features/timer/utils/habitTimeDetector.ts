@@ -1,8 +1,8 @@
 import type { UserHabitProgress } from "@/features/habits/types/habits";
 
-export type DetectedUnitCategory = "minutes" | "hours" | "seconds" | "sessions" | "custom";
+type DetectedUnitCategory = "minutes" | "hours" | "seconds" | "sessions" | "custom";
 
-export interface HabitDetectionResult {
+interface HabitDetectionResult {
   habit: UserHabitProgress;
   isDetected: boolean;
   reason: "time_unit" | "focus_keyword" | "both" | "none";
@@ -25,7 +25,7 @@ const FOCUS_KEYWORDS: { pattern: RegExp; label: string }[] = [
   { pattern: /(workout|gym|exercise|fitness|training|run|running|mobility)/i, label: "Fitness Focus" },
 ];
 
-export function detectHabitTimeType(habit: UserHabitProgress): HabitDetectionResult {
+function detectHabitTimeType(habit: UserHabitProgress): HabitDetectionResult {
   const unit = (habit.unit_abbreviation || habit.unit_name || "").trim().toLowerCase();
   const name = habit.name.trim();
 

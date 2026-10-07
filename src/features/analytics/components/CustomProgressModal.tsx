@@ -282,7 +282,7 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
                     className="w-7 h-7 rounded-full flex items-center justify-center shadow-xs"
                     style={{ backgroundColor: def.hex }}
                   >
-                    {isSelected && <FaCheck size={11} className="text-white" />}
+                    {isSelected && <FaCheck size={11} className="text-ui-accent-contrast" />}
                   </div>
                   <span className="text-[10px] font-medium text-ui-text truncate w-full text-center">
                     {key.charAt(0).toUpperCase() + key.slice(1)}

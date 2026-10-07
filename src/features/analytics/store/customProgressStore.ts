@@ -20,7 +20,7 @@ import { formatAmount } from "@/shared/utils/number";
 
 export type ColorThemeKey = "emerald" | "amber" | "rose" | "indigo" | "cyan";
 
-export interface CustomProgressLog {
+interface CustomProgressLog {
   id: string;
   amount: number;
   note?: string;
@@ -39,7 +39,7 @@ export interface CustomProgressItem {
   createdAt: string;
 }
 
-export interface ColorThemeDefinition {
+interface ColorThemeDefinition {
   name: string;
   barColor: string;
   dotColor: string;

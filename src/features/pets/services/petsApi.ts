@@ -28,13 +28,13 @@ export interface PetSpeciesResponse {
   is_unlocked: boolean;
 }
 
-export interface PetsMeResponse {
+interface PetsMeResponse {
   pets: PetResponse[];
   treats: number;
   visited_today: boolean;
 }
 
-export interface AdoptPetRequest {
+interface AdoptPetRequest {
   species_id: PetSpeciesId;
   nickname?: string;
   method: "TREATS" | "CARDS";

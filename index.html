@@ -24,8 +24,6 @@
     />
     <title>UpFler</title>
     <script>
-      // Anti-FOUC only: paints the correct background before React boots.
-      // themeStore owns the favicon and theme-color from initTheme() onward.
       (function () {
         try {
           if (localStorage.getItem("theme") !== "light") {

@@ -6,7 +6,7 @@ import type {
   LeaderboardScope,
 } from "../types/leaderboard";
 
-export interface LeaderboardQuery {
+interface LeaderboardQuery {
   category: LeaderboardCategory;
   period: LeaderboardPeriod;
   scope: LeaderboardScope;

@@ -1,8 +1,8 @@
 import type { PublishingType } from "@/shared/types/publishing_types";
 
-export type AttachmentType = "HABIT_LOG" | "LEARNING" | "GOAL" | "TASK";
+type AttachmentType = "HABIT_LOG" | "LEARNING" | "GOAL" | "TASK";
 
-export interface HabitLogSnapshot {
+interface HabitLogSnapshot {
   habit_id?: string;
   habit_name?: string;
   category?: string;
@@ -13,20 +13,20 @@ export interface HabitLogSnapshot {
   xp_earned?: number;
 }
 
-export interface LearningSnapshot {
+interface LearningSnapshot {
   title?: string;
   takeaway?: string;
   category?: string;
 }
 
-export interface GoalSnapshot {
+interface GoalSnapshot {
   goal_id?: string;
   title?: string;
   target_date?: string;
   xp_points?: number;
 }
 
-export interface TaskSnapshot {
+interface TaskSnapshot {
   task_id?: string;
   title?: string;
   priority?: string;
@@ -46,7 +46,7 @@ export interface PostAttachment {
   created_at?: string;
 }
 
-export interface PostUser {
+interface PostUser {
   username: string;
   displayName: string;
   avatarUrl?: string | null;
@@ -54,7 +54,7 @@ export interface PostUser {
   tierName: string;
 }
 
-export interface PostReactions {
+interface PostReactions {
   fire: number;
   clap: number;
   rocket: number;
@@ -76,7 +76,7 @@ export interface FeedPost {
   isBookmarked: boolean;
 }
 
-export interface NewLearningInput {
+interface NewLearningInput {
   title: string;
   takeaway: string;
   category?: string;

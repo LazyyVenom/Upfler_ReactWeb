@@ -12,7 +12,7 @@ export interface BlogAuthor {
   bio: string;
 }
 
-export interface BlogSeo {
+interface BlogSeo {
   metaTitle: string;
   metaDescription: string;
   keywords: string[];
