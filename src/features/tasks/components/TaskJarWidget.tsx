@@ -10,7 +10,7 @@ const JAR_CAPACITY = 50;
 
 const TaskJarWidget: React.FC = () => {
   const completedTotal = useTasksStore((s) => s.completedTotal);
-  const fetchCompletedTotal = useTasksStore((s) => s.fetchCompletedTotal);
+  const fetchTaskStats = useTasksStore((s) => s.fetchTaskStats);
   const [showCollectionModal, setShowCollectionModal] = useState(false);
 
   const [isDropping, setIsDropping] = useState(false);
@@ -26,8 +26,8 @@ const TaskJarWidget: React.FC = () => {
   const prevTotalRef = useRef<number | null>(completedTotal);
 
   useEffect(() => {
-    void fetchCompletedTotal();
-  }, [fetchCompletedTotal]);
+    void fetchTaskStats();
+  }, [fetchTaskStats]);
 
   useEffect(() => {
     const prev = prevTotalRef.current;
