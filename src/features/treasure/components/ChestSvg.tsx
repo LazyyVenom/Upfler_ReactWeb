@@ -50,14 +50,14 @@ export const ChestSvg: React.FC<ChestSvgProps> = ({
         )}
 
         {(isOpen || isOpening) && (
-          <g id="wooden-cavity">
+          <g>
             <rect x="26" y="46" width="68" height="14" fill="#291102" />
             <rect x="28" y="48" width="64" height="10" fill="#1b0a01" />
             <rect x="24" y="56" width="72" height="2" fill="#542307" />
           </g>
         )}
 
-        <g id="wooden-base">
+        <g>
           <rect x="22" y="58" width="76" height="42" fill="#78350f" />
           <rect x="22" y="92" width="76" height="8" fill="#451a03" />
           <rect x="22" y="58" width="6" height="42" fill="#542307" />
@@ -83,7 +83,7 @@ export const ChestSvg: React.FC<ChestSvgProps> = ({
           <rect x="59" y="66" width="2" height="2" fill="#451a03" />
         </g>
 
-        <g id="wooden-lid" transform={lidTransform} className="transition-transform duration-300 ease-out">
+        <g transform={lidTransform} className="transition-transform duration-300 ease-out">
           <rect x="18" y="44" width="84" height="16" fill="#92400e" />
           <rect x="20" y="42" width="80" height="4" fill="#b45309" />
           <rect x="26" y="38" width="68" height="6" fill="#78350f" />
@@ -130,14 +130,14 @@ export const ChestSvg: React.FC<ChestSvgProps> = ({
         )}
 
         {(isOpen || isOpening) && (
-          <g id="iron-cavity">
+          <g>
             <rect x="26" y="46" width="68" height="14" fill="#0f172a" />
             <rect x="28" y="48" width="64" height="10" fill="#090d16" />
             <rect x="24" y="56" width="72" height="2" fill="#1e293b" />
           </g>
         )}
 
-        <g id="iron-base">
+        <g>
           <rect x="22" y="58" width="76" height="42" fill="#334155" />
           <rect x="22" y="92" width="76" height="8" fill="#0f172a" />
           <rect x="22" y="58" width="6" height="42" fill="#1e293b" />
@@ -166,7 +166,7 @@ export const ChestSvg: React.FC<ChestSvgProps> = ({
           <rect x="58" y="66" width="4" height="6" fill="#cffafe" />
         </g>
 
-        <g id="iron-lid" transform={lidTransform} className="transition-transform duration-300 ease-out">
+        <g transform={lidTransform} className="transition-transform duration-300 ease-out">
           <rect x="18" y="44" width="84" height="16" fill="#475569" />
           <rect x="20" y="42" width="80" height="4" fill="#64748b" />
           <rect x="26" y="38" width="68" height="6" fill="#334155" />
@@ -212,14 +212,14 @@ export const ChestSvg: React.FC<ChestSvgProps> = ({
       )}
 
       {(isOpen || isOpening) && (
-        <g id="gold-cavity">
+        <g>
           <rect x="26" y="46" width="68" height="14" fill="#2e1065" />
           <rect x="28" y="48" width="64" height="10" fill="#18042b" />
           <rect x="24" y="56" width="72" height="2" fill="#a16207" />
         </g>
       )}
 
-      <g id="gold-base">
+      <g>
         <rect x="22" y="58" width="76" height="42" fill="#4c1d95" />
         <rect x="22" y="92" width="76" height="8" fill="#2e1065" />
         <rect x="22" y="58" width="6" height="42" fill="#3b0764" />
@@ -252,7 +252,7 @@ export const ChestSvg: React.FC<ChestSvgProps> = ({
         <rect x="59" y="69" width="2" height="2" fill="#ffffff" />
       </g>
 
-      <g id="gold-lid" transform={lidTransform} className="transition-transform duration-300 ease-out">
+      <g transform={lidTransform} className="transition-transform duration-300 ease-out">
         <rect x="16" y="44" width="88" height="16" fill="#eab308" />
         <rect x="18" y="42" width="84" height="4" fill="#fef08a" />
         <rect x="24" y="36" width="72" height="8" fill="#ca8a04" />

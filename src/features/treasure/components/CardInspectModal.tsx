@@ -19,8 +19,6 @@ interface CardInspectModalProps {
   isUnlocked?: boolean;
   isOpen: boolean;
   onClose: () => void;
-  onOpenAvatarStudio?: () => void;
-  onOpenPetSanctuary?: () => void;
 }
 
 export const CardInspectModal: React.FC<CardInspectModalProps> = ({
@@ -29,8 +27,6 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
   isUnlocked: isUnlockedProp,
   isOpen,
   onClose,
-  onOpenAvatarStudio,
-  onOpenPetSanctuary,
 }) => {
   const navigate = useNavigate();
   if (!isOpen || !card) return null;
@@ -40,19 +36,7 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
 
   const handleAction = () => {
     onClose();
-    if (card.category === "pet") {
-      if (onOpenPetSanctuary) {
-        onOpenPetSanctuary();
-      } else {
-        navigate("/pets");
-      }
-    } else {
-      if (onOpenAvatarStudio) {
-        onOpenAvatarStudio();
-      } else {
-        navigate("/you");
-      }
-    }
+    navigate(card.category === "pet" ? "/pets" : "/you");
   };
 
   return (
@@ -69,7 +53,6 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
             isUnlocked={isUnlocked}
             isFlipped={true}
             size="lg"
-            showProgress={true}
           />
         </div>
 

@@ -17,9 +17,8 @@ interface CollectibleCardViewProps {
   isInteractive?: boolean;
   onFlip?: () => void;
   onClick?: () => void;
-  size?: "sm" | "md" | "lg" | "fluid";
+  size?: "sm" | "md" | "lg";
   className?: string;
-  showProgress?: boolean;
 }
 
 export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
@@ -32,7 +31,6 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
   onClick,
   size = "md",
   className = "",
-  showProgress = true,
 }) => {
   const theme = useThemeStore((s) => s.theme);
   const logoSrc = theme === "dark" ? upflerIconLight : upflerIconDark;
@@ -44,21 +42,18 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
     sm: "w-[185px] h-[265px] text-xs",
     md: "w-[220px] h-[310px] text-sm",
     lg: "w-[260px] h-[360px] text-base",
-    fluid: "w-full max-w-[240px] h-[280px] text-xs",
   }[size];
 
   const avatarSize = {
     sm: 64,
     md: 80,
     lg: 96,
-    fluid: 70,
   }[size];
 
   const petSize = {
     sm: 56,
     md: 72,
     lg: 88,
-    fluid: 64,
   }[size];
 
   const composedAvatarConfig = {
@@ -137,12 +132,6 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
                 </>
               )}
             </div>
-
-            {!showProgress && (
-              <span className="text-[9.5px] sm:text-[10px] font-semibold px-1.5 py-0.5 rounded shrink-0 bg-ui-surface border border-ui-border text-ui-text-muted">
-                {currentCount}/{card.requiredCount}
-              </span>
-            )}
           </div>
 
           <div className="relative my-1 flex-1 min-h-[85px] rounded-xl bg-ui-surface-inset border border-ui-border flex items-center justify-center overflow-hidden p-1 shadow-inner group-hover:bg-ui-hover transition-colors w-full">
@@ -172,50 +161,48 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
             </p>
           </div>
 
-          {showProgress && (
-            <div className="mt-1 pt-1.5 border-t border-ui-border flex flex-col gap-1 z-10 w-full min-w-0">
-              <div className="flex items-center justify-between text-[9.5px] sm:text-[10px] w-full min-w-0">
-                <span className="text-ui-text-muted flex items-center gap-1 font-medium truncate">
-                  {isUnlocked ? (
-                    <span className="text-ui-success font-semibold flex items-center gap-1 truncate">
-                      <FaCheck size={8} className="shrink-0" /> Ready to Equip
-                    </span>
-                  ) : (
-                    <span className="text-ui-text-muted flex items-center gap-1 truncate">
-                      <FaLock size={8} className="shrink-0" /> Unlock Progress
-                    </span>
-                  )}
-                </span>
-                <span
-                  className={`shrink-0 ${
-                    isUnlocked
-                      ? "text-ui-success font-bold"
-                      : "text-ui-accent font-semibold"
-                  }`}
-                >
-                  {currentCount}/{card.requiredCount}
-                </span>
-              </div>
-
-              <div className="flex gap-1 w-full h-1.5">
-                {Array.from({ length: card.requiredCount }, (_, step) => {
-                  const isFilled = currentCount > step;
-                  return (
-                    <div
-                      key={step}
-                      className={`flex-1 rounded-full transition-all duration-300 ${
-                        isFilled
-                          ? isUnlocked
-                            ? "bg-ui-success"
-                            : "bg-ui-accent"
-                          : "bg-ui-surface-overlay"
-                      }`}
-                    />
-                  );
-                })}
-              </div>
+          <div className="mt-1 pt-1.5 border-t border-ui-border flex flex-col gap-1 z-10 w-full min-w-0">
+            <div className="flex items-center justify-between text-[9.5px] sm:text-[10px] w-full min-w-0">
+              <span className="text-ui-text-muted flex items-center gap-1 font-medium truncate">
+                {isUnlocked ? (
+                  <span className="text-ui-success font-semibold flex items-center gap-1 truncate">
+                    <FaCheck size={8} className="shrink-0" /> Ready to Equip
+                  </span>
+                ) : (
+                  <span className="text-ui-text-muted flex items-center gap-1 truncate">
+                    <FaLock size={8} className="shrink-0" /> Unlock Progress
+                  </span>
+                )}
+              </span>
+              <span
+                className={`shrink-0 ${
+                  isUnlocked
+                    ? "text-ui-success font-bold"
+                    : "text-ui-accent font-semibold"
+                }`}
+              >
+                {currentCount}/{card.requiredCount}
+              </span>
             </div>
-          )}
+
+            <div className="flex gap-1 w-full h-1.5">
+              {Array.from({ length: card.requiredCount }, (_, step) => {
+                const isFilled = currentCount > step;
+                return (
+                  <div
+                    key={step}
+                    className={`flex-1 rounded-full transition-all duration-300 ${
+                      isFilled
+                        ? isUnlocked
+                          ? "bg-ui-success"
+                          : "bg-ui-accent"
+                        : "bg-ui-surface-overlay"
+                    }`}
+                  />
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
     </div>
