@@ -6,12 +6,16 @@ import type {
 } from "../types/feed";
 import {
   fetchFeedApi,
+  fetchPostApi,
   createPostApi,
   toggleReactionApi,
   deletePostApi,
 } from "../services/socialApi";
 import { addBookmark, removeBookmark } from "../services/bookmarksApi";
 import { getApiError } from "@/core/api/errors";
+import { useToastStore } from "@/shared/store/toastStore";
+import { useLearningsStore } from "@/features/learnings/store/learningsStore";
+import { useXpDataStore } from "@/features/gamification/store/userXpStore";
 
 export type FeedFilterType = "all" | "interests" | "following" | "my_logs";
 
@@ -19,6 +23,8 @@ const PAGE_SIZE = 20;
 
 interface SocialFeedState {
   posts: FeedPost[];
+  currentPost: FeedPost | null;
+  currentPostError: string | null;
   filter: FeedFilterType;
   total: number;
   loading: boolean;
@@ -26,15 +32,43 @@ interface SocialFeedState {
   setFilter: (filter: FeedFilterType) => void;
   fetchFeed: (filterOverride?: FeedFilterType) => Promise<void>;
   loadMore: () => Promise<void>;
+  fetchPost: (postId: string) => Promise<void>;
   addPost: (data: CreatePostData) => Promise<void>;
   toggleReaction: (postId: string, reaction: ReactionType) => Promise<void>;
-  deletePost: (postId: string) => Promise<void>;
+  deletePost: (postId: string) => Promise<boolean>;
   toggleBookmark: (postId: string) => Promise<void>;
   clearFeed: () => void;
 }
 
 let requestId = 0;
+let postRequestId = 0;
 const reactingPosts = new Set<string>();
+
+function notifyError(text: string) {
+  useToastStore.getState().push({ text });
+}
+
+function mapPost(
+  state: Pick<SocialFeedState, "posts" | "currentPost">,
+  postId: string,
+  update: (post: FeedPost) => FeedPost,
+): Pick<SocialFeedState, "posts" | "currentPost"> {
+  return {
+    posts: state.posts.map((p) => (p.id === postId ? update(p) : p)),
+    currentPost:
+      state.currentPost?.id === postId
+        ? update(state.currentPost)
+        : state.currentPost,
+  };
+}
+
+function findPost(
+  state: Pick<SocialFeedState, "posts" | "currentPost">,
+  postId: string,
+): FeedPost | undefined {
+  if (state.currentPost?.id === postId) return state.currentPost;
+  return state.posts.find((p) => p.id === postId);
+}
 
 function applyReaction(post: FeedPost, reaction: ReactionType): FeedPost {
   const reactions = { ...post.reactions };
@@ -59,6 +93,8 @@ function applyReaction(post: FeedPost, reaction: ReactionType): FeedPost {
 
 export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
   posts: [],
+  currentPost: null,
+  currentPostError: null,
   filter: "all",
   total: 0,
   loading: false,
@@ -112,6 +148,28 @@ export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
     }
   },
 
+  fetchPost: async (postId) => {
+    const id = ++postRequestId;
+    set((state) => ({
+      currentPost:
+        state.currentPost?.id === postId
+          ? state.currentPost
+          : (state.posts.find((p) => p.id === postId) ?? null),
+      currentPostError: null,
+    }));
+    try {
+      const post = await fetchPostApi(postId);
+      if (id !== postRequestId) return;
+      set({ currentPost: post });
+    } catch (err: unknown) {
+      if (id !== postRequestId) return;
+      set({
+        currentPost: null,
+        currentPostError: getApiError(err, "Post not found"),
+      });
+    }
+  },
+
   addPost: async (data) => {
     const newPost = await createPostApi(data);
     set((state) => ({
@@ -119,45 +177,38 @@ export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
       total: state.total + 1,
     }));
     if (get().loading) void get().fetchFeed();
+    if (data.attachments?.some((att) => att.new_learning)) {
+      void useLearningsStore.getState().fetchLearnings();
+      void useXpDataStore.getState().fetchXpData();
+    }
   },
 
   toggleReaction: async (postId, reaction) => {
     if (reactingPosts.has(postId)) return;
-    const original = get().posts.find((p) => p.id === postId);
+    const original = findPost(get(), postId);
     if (!original) return;
     reactingPosts.add(postId);
 
-    set((state) => ({
-      posts: state.posts.map((p) =>
-        p.id === postId ? applyReaction(p, reaction) : p,
-      ),
-    }));
+    set((state) => mapPost(state, postId, (p) => applyReaction(p, reaction)));
 
     try {
       const result = await toggleReactionApi(postId, reaction);
-      set((state) => ({
-        posts: state.posts.map((p) =>
-          p.id === postId
-            ? {
-                ...p,
-                reactions: result.reactions,
-                userReactions: result.user_reactions,
-              }
-            : p,
-        ),
-      }));
-    } catch {
-      set((state) => ({
-        posts: state.posts.map((p) =>
-          p.id === postId
-            ? {
-                ...p,
-                reactions: original.reactions,
-                userReactions: original.userReactions,
-              }
-            : p,
-        ),
-      }));
+      set((state) =>
+        mapPost(state, postId, (p) => ({
+          ...p,
+          reactions: result.reactions,
+          userReactions: result.user_reactions,
+        })),
+      );
+    } catch (err: unknown) {
+      set((state) =>
+        mapPost(state, postId, (p) => ({
+          ...p,
+          reactions: original.reactions,
+          userReactions: original.userReactions,
+        })),
+      );
+      notifyError(getApiError(err, "Could not update reaction"));
     } finally {
       reactingPosts.delete(postId);
     }
@@ -165,47 +216,64 @@ export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
 
   deletePost: async (postId) => {
     const index = get().posts.findIndex((p) => p.id === postId);
-    if (index === -1) return;
-    const target = get().posts[index];
-    set((state) => ({
-      posts: state.posts.filter((p) => p.id !== postId),
-      total: Math.max(0, state.total - 1),
-    }));
+    const target = index === -1 ? undefined : get().posts[index];
+    if (target) {
+      set((state) => ({
+        posts: state.posts.filter((p) => p.id !== postId),
+        total: Math.max(0, state.total - 1),
+      }));
+    }
     try {
       await deletePostApi(postId);
+      set((state) =>
+        state.currentPost?.id === postId ? { currentPost: null } : state,
+      );
       if (get().loading) void get().fetchFeed();
-    } catch {
-      set((state) => {
-        if (state.posts.some((p) => p.id === postId)) return state;
-        const posts = [...state.posts];
-        posts.splice(Math.min(index, posts.length), 0, target);
-        return { posts, total: state.total + 1 };
-      });
+      return true;
+    } catch (err: unknown) {
+      if (target) {
+        set((state) => {
+          if (state.posts.some((p) => p.id === postId)) return state;
+          const posts = [...state.posts];
+          posts.splice(Math.min(index, posts.length), 0, target);
+          return { posts, total: state.total + 1 };
+        });
+      }
+      notifyError(getApiError(err, "Could not delete post"));
+      return false;
     }
   },
 
   toggleBookmark: async (postId) => {
-    const target = get().posts.find((p) => p.id === postId);
+    const target = findPost(get(), postId);
     if (!target) return;
     const next = !target.isBookmarked;
     const apply = (value: boolean) =>
-      set((state) => ({
-        posts: state.posts.map((p) =>
-          p.id === postId ? { ...p, isBookmarked: value } : p,
-        ),
-      }));
+      set((state) =>
+        mapPost(state, postId, (p) => ({ ...p, isBookmarked: value })),
+      );
     apply(next);
     try {
       if (next) await addBookmark("POST", postId);
       else await removeBookmark("POST", postId);
-    } catch {
+    } catch (err: unknown) {
       apply(!next);
+      notifyError(getApiError(err, "Could not update bookmark"));
     }
   },
 
   clearFeed: () => {
     requestId++;
+    postRequestId++;
     reactingPosts.clear();
-    set({ posts: [], filter: "all", total: 0, loading: false, error: null });
+    set({
+      posts: [],
+      currentPost: null,
+      currentPostError: null,
+      filter: "all",
+      total: 0,
+      loading: false,
+      error: null,
+    });
   },
 }));

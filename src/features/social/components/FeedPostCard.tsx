@@ -1,5 +1,5 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import React, { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { IoFlame } from "react-icons/io5";
@@ -10,6 +10,7 @@ import {
   FaBolt,
   FaBookmark,
   FaRegBookmark,
+  FaLink,
 } from "react-icons/fa";
 import { FaHandsClapping } from "react-icons/fa6";
 import type { FeedPost, ReactionType, PostAttachment } from "../types/feed";
@@ -19,6 +20,9 @@ import { UserAvatar } from "@/features/avatar";
 import PublishingTypeBadge from "@/shared/components/Badge/PublishingTypeBadge";
 import { PostAttachmentCard } from "./PostAttachmentCard";
 import { withoutNode } from "@/shared/utils/markdown";
+import ConfirmDialog from "@/shared/components/ConfirmDialog/ConfirmDialog";
+import { useAuthStore } from "@/features/auth/store/authStore";
+import { useToastStore } from "@/shared/store/toastStore";
 
 function formatRelativeTime(isoString: string): string {
   try {
@@ -41,19 +45,80 @@ function formatRelativeTime(isoString: string): string {
   }
 }
 
-interface FeedPostCardProps {
-  post: FeedPost;
+function formatExactTime(isoString: string): string {
+  return new Date(isoString).toLocaleString(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
 }
 
-export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
+function isInteractiveTarget(target: EventTarget | null): boolean {
+  return (
+    target instanceof Element &&
+    Boolean(target.closest("a, button, input, textarea, label"))
+  );
+}
+
+interface FeedPostCardProps {
+  post: FeedPost;
+  onDeleted?: () => void;
+  isDetail?: boolean;
+}
+
+export const FeedPostCard: React.FC<FeedPostCardProps> = ({
+  post,
+  onDeleted,
+  isDetail = false,
+}) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const isLoggedIn = useAuthStore((s) => Boolean(s.accessToken));
+  const postPath = `/p/${post.id}`;
   const toggleReaction = useSocialFeedStore((s) => s.toggleReaction);
   const deletePost = useSocialFeedStore((s) => s.deletePost);
   const myUsername = useUserDataStore((s) => s.username);
 
   const toggleBookmark = useSocialFeedStore((s) => s.toggleBookmark);
   const saved = post.isBookmarked;
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const handleDelete = async () => {
+    setDeleting(true);
+    const deleted = await deletePost(post.id);
+    setDeleting(false);
+    setConfirmingDelete(false);
+    if (deleted) onDeleted?.();
+  };
+
+  const handleReact = (type: ReactionType) => {
+    if (!isLoggedIn) {
+      navigate("/login", { state: { from: location } });
+      return;
+    }
+    void toggleReaction(post.id, type);
+  };
+
+  const handleCopyLink = async () => {
+    const push = useToastStore.getState().push;
+    try {
+      await navigator.clipboard.writeText(
+        `${window.location.origin}${postPath}`,
+      );
+      push({ icon: <FaLink size={11} />, text: "Link copied" });
+    } catch {
+      push({ text: "Could not copy link" });
+    }
+  };
+
+  const handleOpenPost = (e: React.MouseEvent) => {
+    if (isDetail || isInteractiveTarget(e.target)) return;
+    if (window.getSelection()?.toString()) return;
+    navigate(postPath);
+  };
 
   const isAuthor =
+    isLoggedIn &&
     Boolean(myUsername) &&
     post.user.username.toLowerCase() === myUsername?.toLowerCase();
 
@@ -89,7 +154,13 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
             <div className="flex items-center gap-1.5 text-xs text-ui-text-muted">
               <span>@{post.user.username}</span>
               <span>&middot;</span>
-              <span>{formatRelativeTime(post.createdAt)}</span>
+              <Link
+                to={postPath}
+                title={formatExactTime(post.createdAt)}
+                className="hover:text-ui-text hover:underline transition-colors"
+              >
+                {formatRelativeTime(post.createdAt)}
+              </Link>
             </div>
           </div>
         </div>
@@ -98,7 +169,7 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
           <PublishingTypeBadge publishing_type={post.publishingType} />
           {isAuthor && (
             <button
-              onClick={() => deletePost(post.id)}
+              onClick={() => setConfirmingDelete(true)}
               className="p-1.5 rounded-lg text-ui-text-muted hover:text-ui-danger hover:bg-ui-hover transition-colors cursor-pointer"
               title="Delete post"
             >
@@ -108,36 +179,41 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
         </div>
       </div>
 
-      {post.title && (
-        <h3 className="font-semibold text-ui-text text-base leading-snug">
-          {post.title}
-        </h3>
-      )}
+      <div
+        onClick={handleOpenPost}
+        className={`flex flex-col gap-3.5 ${isDetail ? "" : "cursor-pointer"}`}
+      >
+        {post.title && (
+          <h3 className="font-semibold text-ui-text text-base leading-snug">
+            {post.title}
+          </h3>
+        )}
 
-      <div className="text-sm text-ui-text leading-relaxed prose max-w-none text-left break-words space-y-2.5">
-        <ReactMarkdown
-          remarkPlugins={[remarkGfm]}
-          components={{
-            input: (props) => (
-              <input
-                {...withoutNode(props)}
-                className="accent-ui-accent rounded-xs cursor-default inline-block align-middle mr-1.5"
-              />
-            ),
-            a: ({ children, ...props }) => (
-              <a
-                {...withoutNode(props)}
-                className="text-ui-accent hover:underline font-medium transition-colors"
-                target="_blank"
-                rel="noreferrer"
-              >
-                {children}
-              </a>
-            ),
-          }}
-        >
-          {post.content}
-        </ReactMarkdown>
+        <div className="text-sm text-ui-text leading-relaxed prose max-w-none text-left break-words space-y-2.5">
+          <ReactMarkdown
+            remarkPlugins={[remarkGfm]}
+            components={{
+              input: (props) => (
+                <input
+                  {...withoutNode(props)}
+                  className="accent-ui-accent rounded-xs cursor-default inline-block align-middle mr-1.5"
+                />
+              ),
+              a: ({ children, ...props }) => (
+                <a
+                  {...withoutNode(props)}
+                  className="text-ui-accent hover:underline font-medium transition-colors"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {children}
+                </a>
+              ),
+            }}
+          >
+            {post.content}
+          </ReactMarkdown>
+        </div>
       </div>
 
       {post.attachments && post.attachments.length > 0 && (
@@ -155,12 +231,14 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
               {
                 type: "fire",
                 icon: <IoFlame size={12} />,
-                activeClass: "bg-ui-warning/15 text-ui-warning border-ui-warning/30",
+                activeClass:
+                  "bg-ui-warning/15 text-ui-warning border-ui-warning/30",
               },
               {
                 type: "clap",
                 icon: <FaHandsClapping size={12} />,
-                activeClass: "bg-ui-accent/15 text-ui-accent border-ui-accent/30",
+                activeClass:
+                  "bg-ui-accent/15 text-ui-accent border-ui-accent/30",
               },
               {
                 type: "rocket",
@@ -170,7 +248,8 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
               {
                 type: "inspired",
                 icon: <FaLightbulb size={12} />,
-                activeClass: "bg-ui-success/15 text-ui-success border-ui-success/30",
+                activeClass:
+                  "bg-ui-success/15 text-ui-success border-ui-success/30",
               },
             ] as {
               type: ReactionType;
@@ -184,7 +263,7 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
             return (
               <button
                 key={type}
-                onClick={() => toggleReaction(post.id, type)}
+                onClick={() => handleReact(type)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition-colors cursor-pointer ${
                   isActive
                     ? activeClass
@@ -201,18 +280,38 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({ post }) => {
         <div className="flex items-center gap-1">
           <button
             type="button"
-            onClick={() => toggleBookmark(post.id)}
-            title={saved ? "Saved" : "Save post"}
-            className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-              saved
-                ? "text-ui-accent hover:text-ui-accent"
-                : "text-ui-text-muted hover:text-ui-text hover:bg-ui-hover"
-            }`}
+            onClick={() => void handleCopyLink()}
+            title="Copy link"
+            className="p-1.5 rounded-lg text-ui-text-muted hover:text-ui-text hover:bg-ui-hover transition-colors cursor-pointer"
           >
-            {saved ? <FaBookmark size={11} /> : <FaRegBookmark size={11} />}
+            <FaLink size={11} />
           </button>
+          {isLoggedIn && (
+            <button
+              type="button"
+              onClick={() => toggleBookmark(post.id)}
+              title={saved ? "Saved" : "Save post"}
+              className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                saved
+                  ? "text-ui-accent hover:text-ui-accent"
+                  : "text-ui-text-muted hover:text-ui-text hover:bg-ui-hover"
+              }`}
+            >
+              {saved ? <FaBookmark size={11} /> : <FaRegBookmark size={11} />}
+            </button>
+          )}
         </div>
       </div>
+
+      {confirmingDelete && (
+        <ConfirmDialog
+          title="Delete this post?"
+          confirmLabel="Delete"
+          busy={deleting}
+          onConfirm={() => void handleDelete()}
+          onClose={() => setConfirmingDelete(false)}
+        />
+      )}
     </article>
   );
 };

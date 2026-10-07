@@ -12,6 +12,7 @@ import {
   type BookmarkItem,
   type BookmarkTarget,
 } from "@/features/social/services/bookmarksApi";
+import { useTemplateBookmarksStore } from "@/features/social/store/templateBookmarksStore";
 import { getApiError } from "@/core/api/errors";
 import { FaBookmark, FaLeaf, FaTrash } from "react-icons/fa";
 
@@ -94,6 +95,9 @@ function SavedMainSection() {
     setItems((prev) => prev.filter((i) => i.id !== item.id));
     try {
       await removeBookmark(item.target_type, item.target_id);
+      if (item.target_type === "HABIT_TEMPLATE") {
+        useTemplateBookmarksStore.getState().clear();
+      }
     } catch {
       setItems((prev) =>
         prev.some((i) => i.id === item.id) ? prev : [item, ...prev],
@@ -135,9 +139,7 @@ function SavedMainSection() {
           {items.map((item) => {
             const isPost = item.target_type === "POST";
             const link = isPost
-              ? item.author
-                ? `/u/${item.author.username}`
-                : null
+              ? `/p/${item.target_id}`
               : `/habits/${item.target_id}`;
             return (
               <CardItem
@@ -157,18 +159,12 @@ function SavedMainSection() {
                   </span>
                 )}
                 <div className="flex-1 min-w-0 flex flex-col">
-                  {link ? (
-                    <Link
-                      to={link}
-                      className="text-sm font-semibold text-ui-text truncate hover:text-ui-accent transition-colors"
-                    >
-                      {rowTitle(item)}
-                    </Link>
-                  ) : (
-                    <span className="text-sm font-semibold text-ui-text truncate">
-                      {rowTitle(item)}
-                    </span>
-                  )}
+                  <Link
+                    to={link}
+                    className="text-sm font-semibold text-ui-text truncate hover:text-ui-accent transition-colors"
+                  >
+                    {rowTitle(item)}
+                  </Link>
                   <span className="text-[11px] text-ui-text-muted truncate">
                     {isPost ? item.author?.name : item.category_name}
                   </span>

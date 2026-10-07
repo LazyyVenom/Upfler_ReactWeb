@@ -25,6 +25,7 @@ const TasksPage = lazy(() => import("@/pages/TasksPage"));
 const NotificationsPage = lazy(() => import("@/pages/NotificationsPage"));
 const LeaderboardsPage = lazy(() => import("@/pages/LeaderboardsPage"));
 const SavedPage = lazy(() => import("@/pages/SavedPage"));
+const PostPage = lazy(() => import("@/pages/PostPage"));
 const ProgressPage = lazy(() => import("@/pages/ProgressPage"));
 const TimerPage = lazy(() => import("@/pages/TimerPage"));
 const LearningsPage = lazy(() => import("@/pages/LearningsPage"));
@@ -62,6 +63,7 @@ export function Router() {
             <Route path="/blogs" element={<BlogListPage />} />
             <Route path="/blogs/:slug" element={<BlogPostPage />} />
             <Route path="/google-callback" element={<GoogleCallbackPage />} />
+            <Route path="/p/:post_id" element={<PostPage />} />
             <Route element={<PublicOnlyRoute />}>
               <Route path="/login" element={<LoginPage />} />
               <Route path="/signup" element={<SignupPage />} />
@@ -77,10 +79,6 @@ export function Router() {
                   <Route path="create" element={<HabitTemplateCreateModal />} />
                   <Route path=":habit_id" element={<HabitTemplateModal />} />
                 </Route>
-                <Route
-                  path="/social"
-                  element={<Navigate to="/home" replace />}
-                />
                 <Route path="/notifications" element={<NotificationsPage />} />
                 <Route path="/leaderboards" element={<LeaderboardsPage />} />
                 <Route path="/saved" element={<SavedPage />} />
@@ -98,10 +96,6 @@ export function Router() {
                 <Route path="/tasks" element={<TasksPage />} />
                 <Route path="/pets" element={<PetsPage />} />
                 <Route path="/treasures" element={<TreasurePage />} />
-                <Route
-                  path="/settings"
-                  element={<Navigate to="/you" replace />}
-                />
                 <Route path="/you" element={<YouPage />} />
               </Route>
               <Route element={<OtherPageLayout />}>
