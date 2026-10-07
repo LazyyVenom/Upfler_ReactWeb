@@ -13,7 +13,8 @@ import { useTasksStore } from "@/features/tasks/store/tasksStore";
 import { useLearningsStore } from "@/features/learnings/store/learningsStore";
 import { listHabitLogs, type HabitLogListItem } from "@/features/habits/services/habitLogsApi";
 import { getApiError } from "@/core/api/errors";
-import { addDays, localDateKey } from "@/shared/utils/date";
+import { shiftDateKey } from "@/shared/utils/date";
+import { profileDateKey } from "@/features/profile/utils/profileDate";
 import { IoFlame } from "react-icons/io5";
 import {
   FaBookOpen,
@@ -80,9 +81,10 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
     let cancelled = false;
+    const today = profileDateKey();
     listHabitLogs({
-      from_date: localDateKey(addDays(new Date(), -6)),
-      to_date: localDateKey(),
+      from_date: shiftDateKey(today, -6),
+      to_date: today,
     })
       .then((logs) => {
         if (!cancelled) setHabitLogs(logs);

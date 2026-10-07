@@ -1,3 +1,5 @@
+import { dateKeyInTimeZone, daysBetweenKeys } from "@/shared/utils/date";
+
 interface DueDateStatus {
   label: string;
   isOverdue: boolean;
@@ -5,47 +7,30 @@ interface DueDateStatus {
   statusClass: string;
 }
 
+export function dueDayOffset(due: Date, timeZone: string): number {
+  return daysBetweenKeys(dateKeyInTimeZone(new Date(), timeZone), dateKeyInTimeZone(due, timeZone));
+}
+
 export function getDueDateStatus(
-  end_time?: string | null,
-  isCompleted: boolean = false
+  end_time: string | null | undefined,
+  isCompleted: boolean,
+  timeZone: string
 ): DueDateStatus | null {
   if (!end_time) return null;
   const due = new Date(end_time);
   if (isNaN(due.getTime())) return null;
 
-  const now = new Date();
-  const todayStart = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate()
-  );
-  const todayEnd = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate(),
-    23,
-    59,
-    59,
-    999
-  );
-  const tomorrowEnd = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate() + 1,
-    23,
-    59,
-    59,
-    999
-  );
+  const offset = dueDayOffset(due, timeZone);
+  const isToday = offset === 0;
+  const isTomorrow = offset === 1;
+  const isOverdue = !isCompleted && offset < 0;
 
-  const isToday = due >= todayStart && due <= todayEnd;
-  const isTomorrow = due > todayEnd && due <= tomorrowEnd;
-  const isOverdue = !isCompleted && due < todayStart;
-
-  let label = due.toLocaleDateString(undefined, {
+  const dateLabel = due.toLocaleDateString(undefined, {
     month: "short",
     day: "numeric",
+    timeZone,
   });
+  let label = dateLabel;
 
   if (isCompleted) {
     if (isToday) {
@@ -66,10 +51,7 @@ export function getDueDateStatus(
   } else if (isTomorrow) {
     label = "Tomorrow";
   } else if (isOverdue) {
-    label = `Overdue (${due.toLocaleDateString(undefined, {
-      month: "short",
-      day: "numeric",
-    })})`;
+    label = `Overdue (${dateLabel})`;
   }
 
   let statusClass =
@@ -89,21 +71,13 @@ interface TaskDates {
   completed?: boolean;
 }
 
-function dayBounds(now: Date = new Date()) {
-  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-  return { start, end };
-}
-
-export function isTodayTask(task: TaskDates): boolean {
+export function isTodayTask(task: TaskDates, timeZone: string): boolean {
   const ref = task.end_time ?? task.created_at;
   if (!ref) return false;
-  const d = new Date(ref);
-  const { start, end } = dayBounds();
-  return d >= start && d < end;
+  return dueDayOffset(new Date(ref), timeZone) === 0;
 }
 
-export function isOverdueTask(task: TaskDates): boolean {
+export function isOverdueTask(task: TaskDates, timeZone: string): boolean {
   if (task.completed || !task.end_time) return false;
-  return new Date(task.end_time) < dayBounds().start;
+  return dueDayOffset(new Date(task.end_time), timeZone) < 0;
 }

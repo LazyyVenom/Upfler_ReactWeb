@@ -12,6 +12,7 @@ import { IoEllipsisVertical } from "react-icons/io5";
 import { CardItem } from "@/shared/components/Card";
 import { MicroCheckbox } from "@/shared/components/Checkbox";
 import { getDueDateStatus } from "../utils/taskDateHelper";
+import { useProfileTimeZone } from "@/features/profile/utils/profileDate";
 import { PublishingType } from "@/shared/types/publishing_types";
 import { CreateTaskModal } from "./CreateTaskModal";
 
@@ -27,7 +28,8 @@ export const TaskItem: React.FC<TaskItemProps> = ({
   onDelete,
 }) => {
   const isCompleted = Boolean(task.completed);
-  const dueStatus = getDueDateStatus(task.end_time, isCompleted);
+  const timeZone = useProfileTimeZone();
+  const dueStatus = getDueDateStatus(task.end_time, isCompleted, timeZone);
   const [menuOpen, setMenuOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);

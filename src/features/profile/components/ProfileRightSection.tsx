@@ -10,6 +10,7 @@ import type { UserTask } from "@/features/profile/types/userInfo";
 import TaskList from "@/features/tasks/components/TaskList";
 import { useTasksStore } from "@/features/tasks/store/tasksStore";
 import { isTodayTask } from "@/features/tasks/utils/taskDateHelper";
+import { useProfileTimeZone } from "@/features/profile/utils/profileDate";
 
 function UserTasks({
   tasks,
@@ -19,6 +20,7 @@ function UserTasks({
   is_owner: boolean;
 }) {
   const storeTasks = useTasksStore((s) => s.tasks);
+  const timeZone = useProfileTimeZone();
   const loading = useTasksStore((s) => s.loading);
   const fetchTasks = useTasksStore((s) => s.fetchTasks);
   const completeTask = useTasksStore((s) => s.completeTask);
@@ -29,7 +31,7 @@ function UserTasks({
   }, [is_owner, fetchTasks]);
 
   if (is_owner) {
-    const todaysTasks = storeTasks.filter(isTodayTask);
+    const todaysTasks = storeTasks.filter((t) => isTodayTask(t, timeZone));
 
     return (
       <div className="w-full flex flex-col gap-2">

@@ -4,7 +4,7 @@ import { FaClock, FaStopwatch } from "react-icons/fa";
 import { useFocusSessionsStore } from "../store/focusSessionsStore";
 import FocusStage from "./FocusStage";
 import StopwatchStage from "./StopwatchStage";
-import { localDateKey } from "@/shared/utils/date";
+import { profileDateKey, useProfileTimeZone } from "@/features/profile/utils/profileDate";
 
 type TimerTab = "timer" | "stopwatch";
 
@@ -16,8 +16,9 @@ const TIMER_OPTIONS: SegmentedToggleOption<TimerTab>[] = [
 export const TimerMainSection: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TimerTab>("timer");
   const fetchSettings = useFocusSessionsStore((s) => s.fetchSettings);
+  const timeZone = useProfileTimeZone();
   const sessionsToday = useFocusSessionsStore(
-    (s) => s.stats?.by_day.find((d) => d.date === localDateKey())?.sessions ?? 0,
+    (s) => s.stats?.by_day.find((d) => d.date === profileDateKey(new Date(), timeZone))?.sessions ?? 0,
   );
 
   useEffect(() => {

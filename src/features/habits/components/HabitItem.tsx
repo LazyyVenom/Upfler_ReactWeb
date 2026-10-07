@@ -12,7 +12,7 @@ import { ProgressCapsule } from "@/shared/components/Progress";
 import { StoryProgressRing } from "./StoryProgressRing";
 import { getHabitIconComponent } from "../utils/habitIconHelper";
 import { getApiError } from "@/core/api/errors";
-import { localDateKey } from "@/shared/utils/date";
+import { profileDateKey } from "@/features/profile/utils/profileDate";
 import { announceRewardsAndSyncXp } from "@/features/gamification/store/rewardStore";
 import { formatAmount } from "@/shared/utils/number";
 import { PublishingType } from "@/shared/types/publishing_types";
@@ -87,7 +87,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
       const res = await postHabitLog({
         template_id: habit.template_id,
         value: numValue,
-        date: localDateKey(),
+        date: profileDateKey(),
         log_note: logNote || null,
         mode: isDaily ? "SET" : "INCREMENT",
       });

@@ -6,7 +6,8 @@ import { useXpDataStore } from "@/features/gamification/store/userXpStore";
 import { subscribeRewards } from "@/features/gamification/store/rewardStore";
 import { getXpHistory } from "@/features/gamification/services/rewardsApi";
 import HabitTrendChart from "@/features/analytics/components/HabitTrendChart";
-import { addDays, localDateKey } from "@/shared/utils/date";
+import { shiftDateKey } from "@/shared/utils/date";
+import { profileDateKey } from "@/features/profile/utils/profileDate";
 import { FaStar } from "react-icons/fa";
 
 const HISTORY_DAYS = 30;
@@ -20,10 +21,10 @@ function useXpHistory() {
       getXpHistory(HISTORY_DAYS)
         .then((points) => {
           if (!active) return;
-          const today = new Date();
+          const today = profileDateKey();
           const filled: Record<string, number> = {};
           for (let i = HISTORY_DAYS - 1; i >= 0; i--) {
-            filled[localDateKey(addDays(today, -i))] = 0;
+            filled[shiftDateKey(today, -i)] = 0;
           }
           for (const p of points) filled[p.date] = p.xp;
           setData(filled);

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import type { HabitStatsResponse } from "@/features/analytics/types/analytics";
 import { resolveDayCell } from "@/features/analytics/utils/heatmap";
-import { localDateKey } from "@/shared/utils/date";
+import { profileDateKey, useProfileTimeZone } from "@/features/profile/utils/profileDate";
 import { FaCheck, FaChartLine } from "react-icons/fa";
 import { formatAmount } from "@/shared/utils/number";
 
@@ -81,6 +81,7 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
     skipped: boolean;
   } | null>(null);
   const unit = stats.unit_abbreviation ?? unitAbbreviation;
+  const timeZone = useProfileTimeZone();
 
   const monthData = useMemo(() => {
     const startDate = new Date(stats.start_date + "T00:00:00");
@@ -91,7 +92,7 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const prevMonthDays = new Date(year, month, 0).getDate();
 
-    const todayStr = localDateKey();
+    const todayStr = profileDateKey(new Date(), timeZone);
 
     const days: Array<{
       dayNum: number;
@@ -169,7 +170,7 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
       completionRate,
       activeAverage,
     };
-  }, [stats]);
+  }, [stats, timeZone]);
 
   return (
     <div className="flex flex-col gap-2.5 w-full">
