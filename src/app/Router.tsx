@@ -104,18 +104,18 @@ export function Router() {
                 />
                 <Route path="/you" element={<YouPage />} />
               </Route>
-            </Route>
-            <Route element={<OtherPageLayout />}>
-              <Route path="/u/:username" element={<UserPage />} />
-              <Route
-                path="/u/:username/followers"
-                element={<FollowListPage mode="followers" />}
-              />
-              <Route
-                path="/u/:username/following"
-                element={<FollowListPage mode="following" />}
-              />
-              <Route path="/h/:habit_id" element={<HabitDetailPage />} />
+              <Route element={<OtherPageLayout />}>
+                <Route path="/u/:username" element={<UserPage />} />
+                <Route
+                  path="/u/:username/followers"
+                  element={<FollowListPage mode="followers" />}
+                />
+                <Route
+                  path="/u/:username/following"
+                  element={<FollowListPage mode="following" />}
+                />
+                <Route path="/h/:habit_id" element={<HabitDetailPage />} />
+              </Route>
             </Route>
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
