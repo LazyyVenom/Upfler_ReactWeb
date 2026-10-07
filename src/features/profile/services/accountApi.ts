@@ -79,8 +79,21 @@ export async function putSocialProfiles(
   return res.data;
 }
 
-export async function changePassword(body: PasswordChange): Promise<void> {
-  await api.post(endpoints.password_me, body);
+export interface PasswordChangeTokens {
+  access_token?: string;
+  refresh_token?: string;
+  token_type?: string;
+}
+
+export async function changePassword(
+  body: PasswordChange,
+): Promise<PasswordChangeTokens | null> {
+  const res = await api.post<PasswordChangeTokens | "" | null>(
+    endpoints.password_me,
+    body,
+  );
+  const data = res.data;
+  return data && typeof data === "object" ? data : null;
 }
 
 export async function deleteAccount(body: AccountDelete): Promise<void> {

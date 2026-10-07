@@ -32,6 +32,8 @@ interface AuthState {
   logout: () => void;
   clearError: () => void;
   setAccessToken: (token: string) => void;
+  applyTokens: (accessToken: string, refreshToken: string) => void;
+  expireSession: (message: string) => void;
   syncFromStorage: () => void;
 }
 
@@ -140,6 +142,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   setAccessToken: (token: string) => {
     set({ accessToken: token });
+  },
+
+  applyTokens: (accessToken, refreshToken) => {
+    storeTokens(accessToken, refreshToken);
+    set({ accessToken, error: null });
+  },
+
+  expireSession: (message) => {
+    get().logout();
+    set({ error: message });
   },
 
   syncFromStorage: () => {
