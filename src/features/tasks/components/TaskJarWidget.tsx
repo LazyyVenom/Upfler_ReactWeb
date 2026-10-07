@@ -9,7 +9,8 @@ import { FaArchive } from "react-icons/fa";
 const JAR_CAPACITY = 50;
 
 const TaskJarWidget: React.FC = () => {
-  const tasks = useTasksStore((s) => s.tasks);
+  const completedTotal = useTasksStore((s) => s.completedTotal);
+  const fetchCompletedTotal = useTasksStore((s) => s.fetchCompletedTotal);
   const [showCollectionModal, setShowCollectionModal] = useState(false);
 
   const [isDropping, setIsDropping] = useState(false);
@@ -17,16 +18,24 @@ const TaskJarWidget: React.FC = () => {
 
   const [isCollectionHighlighted, setIsCollectionHighlighted] = useState(false);
 
-  const completedTasks = tasks.filter((t) => t.completed);
-  const totalCompleted = completedTasks.length;
+  const totalCompleted = completedTotal ?? 0;
 
   const [displayTotal, setDisplayTotal] = useState<number>(totalCompleted);
   const [isSealingPause, setIsSealingPause] = useState(false);
 
-  const prevTotalRef = useRef(totalCompleted);
+  const prevTotalRef = useRef<number | null>(completedTotal);
+
+  useEffect(() => {
+    void fetchCompletedTotal();
+  }, [fetchCompletedTotal]);
 
   useEffect(() => {
     const prev = prevTotalRef.current;
+    if (prev === null) {
+      prevTotalRef.current = completedTotal;
+      const tInit = setTimeout(() => setDisplayTotal(totalCompleted), 0);
+      return () => clearTimeout(tInit);
+    }
     if (totalCompleted > prev) {
       const oldJars = Math.floor(prev / JAR_CAPACITY);
       const newJars = Math.floor(totalCompleted / JAR_CAPACITY);
@@ -79,7 +88,7 @@ const TaskJarWidget: React.FC = () => {
       prevTotalRef.current = totalCompleted;
       return () => clearTimeout(tResetDec);
     }
-  }, [totalCompleted]);
+  }, [completedTotal, totalCompleted]);
 
   const completedJarsCount = Math.floor(displayTotal / JAR_CAPACITY);
   const currentJarNumber = isSealingPause ? completedJarsCount : completedJarsCount + 1;
