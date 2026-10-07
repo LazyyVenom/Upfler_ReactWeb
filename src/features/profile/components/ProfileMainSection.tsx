@@ -8,6 +8,15 @@ import { Link } from "react-router-dom";
 import PublishingTypeBadge from "@/shared/components/Badge/PublishingTypeBadge";
 import { FaCheckCircle, FaBullseye, FaQuoteLeft, FaGem } from "react-icons/fa";
 
+function countryName(code: string | null): string | null {
+  if (!code) return null;
+  try {
+    return new Intl.DisplayNames(undefined, { type: "region" }).of(code) ?? null;
+  } catch {
+    return null;
+  }
+}
+
 function UserGoals({
   goals,
   is_owner,
@@ -80,6 +89,11 @@ function UserPageMainSection({
               <span className="text-sm text-ui-text-muted">
                 @{userInfo.username}
               </span>
+              {countryName(userInfo.country_code) && (
+                <span className="text-sm text-ui-text-muted">
+                  &middot; {countryName(userInfo.country_code)}
+                </span>
+              )}
             </div>
 
             <div className="flex items-center gap-3 text-sm text-ui-text-muted">

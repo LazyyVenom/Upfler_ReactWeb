@@ -31,3 +31,11 @@ export async function createLearningApi(data: CreateLearningData): Promise<Learn
 export async function deleteLearningApi(id: string): Promise<void> {
   await api.delete(`${endpoints.learnings}/${id}`);
 }
+
+export async function updateLearningApi(
+  id: string,
+  data: Partial<CreateLearningData>,
+): Promise<LearningItem> {
+  const res = await api.patch(`${endpoints.learnings}/${id}`, data);
+  return res.data;
+}

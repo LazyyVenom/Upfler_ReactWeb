@@ -9,6 +9,7 @@ type InputComponentsType = {
   onChange?: (e: ChangeEvent<HTMLInputElement>) => void;
   onBlur?: () => void;
   error?: string | null;
+  hint?: string | null;
 };
 
 function InputComponents({
@@ -20,6 +21,7 @@ function InputComponents({
   onChange,
   onBlur,
   error,
+  hint,
 }: InputComponentsType) {
   return (
     <div className="flex flex-col gap-1.5 w-full text-left">
@@ -46,7 +48,11 @@ function InputComponents({
         onChange={onChange}
         onBlur={onBlur}
       />
-      {error && <p className="text-ui-danger text-xs mt-0.5">{error}</p>}
+      {error ? (
+        <p className="text-ui-danger text-xs mt-0.5">{error}</p>
+      ) : (
+        hint && <p className="text-ui-success text-xs mt-0.5">{hint}</p>
+      )}
     </div>
   );
 }

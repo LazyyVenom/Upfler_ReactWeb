@@ -27,7 +27,7 @@ interface RawPostResponse {
     name: string;
     avatar_url?: string | null;
     level: number;
-    tier_name?: string | null;
+    tier_name: string;
   };
   attachments: {
     id: string;
@@ -62,7 +62,7 @@ function mapRawPostToFeedPost(p: RawPostResponse): FeedPost {
       displayName: p.author.name,
       avatarUrl: p.author.avatar_url,
       level: p.author.level,
-      tierName: p.author.tier_name || "Novice",
+      tierName: p.author.tier_name,
     },
     title: p.title,
     content: p.content,
@@ -98,6 +98,11 @@ export async function fetchFeedApi(
   };
 }
 
+export async function fetchPostApi(postId: string): Promise<FeedPost> {
+  const res = await api.get(`${endpoints.social_posts}/${postId}`);
+  return mapRawPostToFeedPost(res.data);
+}
+
 export async function createPostApi(data: CreatePostData): Promise<FeedPost> {
   const payload = {
     title: data.title || null,
@@ -110,7 +115,6 @@ export async function createPostApi(data: CreatePostData): Promise<FeedPost> {
       goal_id: att.goal_id || null,
       task_id: att.task_id || null,
       new_learning: att.new_learning || null,
-      snapshot_data: att.snapshot_data || null,
     })),
   };
   const res = await api.post(endpoints.social_posts, payload);

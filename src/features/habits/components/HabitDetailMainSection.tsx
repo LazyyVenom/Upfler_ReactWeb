@@ -27,6 +27,7 @@ import { fetchHabitStats } from "@/features/analytics/services/analyticsApi";
 import type { HabitStatsResponse } from "@/features/analytics/types/analytics";
 import HabitHeatmapCalendar from "@/features/analytics/components/HabitHeatmapCalendar";
 import { formatAmount } from "@/shared/utils/number";
+import TemplateBookmarkButton from "@/features/social/components/TemplateBookmarkButton";
 
 interface HabitDetailMainSectionProps {
   template: HabitTemplateDetails;
@@ -188,6 +189,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+          <TemplateBookmarkButton templateId={template.id} />
           {activeUserHabit ? (
             <>
               <Badge variant="success" size="md" icon={<FaCheckCircle size={13} />} className="rounded-xl">

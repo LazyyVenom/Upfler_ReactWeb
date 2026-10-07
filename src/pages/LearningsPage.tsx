@@ -1,18 +1,26 @@
 import { useState, useEffect } from "react";
 import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
-import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
+import ConfirmDialog from "@/shared/components/ConfirmDialog/ConfirmDialog";
 import UnderlineTabs, { type TabItem } from "@/shared/components/Tabs/UnderlineTabs";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
 import { useLearningsStore } from "@/features/learnings/store/learningsStore";
+import type { LearningItem } from "@/features/learnings/services/learningsApi";
 import { getApiError } from "@/core/api/errors";
 import { Button } from "@/shared/components/Button";
 import { Badge } from "@/shared/components/Badge";
-import { FaLightbulb, FaPlus, FaTrash, FaTimes } from "react-icons/fa";
+import {
+  FaLightbulb,
+  FaPen,
+  FaPlus,
+  FaTrash,
+  FaTimes,
+} from "react-icons/fa";
 
 function LearningsMainSection() {
   const learnings = useLearningsStore((s) => s.learnings);
   const fetchLearnings = useLearningsStore((s) => s.fetchLearnings);
   const addLearning = useLearningsStore((s) => s.addLearning);
+  const updateLearning = useLearningsStore((s) => s.updateLearning);
   const deleteLearning = useLearningsStore((s) => s.deleteLearning);
   const loading = useLearningsStore((s) => s.loading);
 
@@ -23,6 +31,8 @@ function LearningsMainSection() {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<LearningItem | null>(null);
 
   useEffect(() => {
     fetchLearnings();
@@ -34,21 +44,57 @@ function LearningsMainSection() {
     setSubmitError(null);
     setSubmitting(true);
     try {
-      await addLearning({
-        title: title.trim(),
-        takeaway: takeaway.trim(),
-        category: category.trim() || undefined,
-      });
+      if (editingId) {
+        await updateLearning(editingId, {
+          title: title.trim(),
+          takeaway: takeaway.trim(),
+          category: category.trim(),
+        });
+      } else {
+        await addLearning({
+          title: title.trim(),
+          takeaway: takeaway.trim(),
+          category: category.trim() || undefined,
+        });
+      }
     } catch (err) {
       setSubmitError(getApiError(err, "Failed to save learning"));
       return;
     } finally {
       setSubmitting(false);
     }
+    closeForm();
+  };
+
+  const closeForm = () => {
     setTitle("");
     setTakeaway("");
     setCategory("");
+    setSubmitError(null);
+    setEditingId(null);
     setIsCreating(false);
+  };
+
+  const openCreate = () => {
+    closeForm();
+    setIsCreating(true);
+  };
+
+  const openEdit = (item: LearningItem) => {
+    setTitle(item.title);
+    setTakeaway(item.takeaway);
+    setCategory(item.category ?? "");
+    setSubmitError(null);
+    setEditingId(item.id);
+    setIsCreating(true);
+  };
+
+  const confirmDelete = () => {
+    if (!pendingDelete) return;
+    const id = pendingDelete.id;
+    setPendingDelete(null);
+    if (editingId === id) closeForm();
+    void deleteLearning(id);
   };
 
   const categories = Array.from(
@@ -82,7 +128,7 @@ function LearningsMainSection() {
             size="sm"
             variant={isCreating ? "outline" : "primary"}
             icon={isCreating ? <FaTimes size={10} /> : <FaPlus size={10} />}
-            onClick={() => setIsCreating(!isCreating)}
+            onClick={isCreating ? closeForm : openCreate}
           >
             {isCreating ? "Cancel" : "Add Learning"}
           </Button>
@@ -95,7 +141,8 @@ function LearningsMainSection() {
           className="p-4 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-3 shadow-2xs"
         >
           <span className="text-xs sm:text-sm font-semibold text-ui-text-heading flex items-center gap-1.5">
-            <FaLightbulb size={13} className="text-ui-accent" /> New Learning Takeaway
+            <FaLightbulb size={13} className="text-ui-accent" />{" "}
+            {editingId ? "Edit Learning" : "New Learning Takeaway"}
           </span>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <input
@@ -130,7 +177,7 @@ function LearningsMainSection() {
               type="button"
               variant="ghost"
               size="sm"
-              onClick={() => setIsCreating(false)}
+              onClick={closeForm}
             >
               Cancel
             </Button>
@@ -172,14 +219,24 @@ function LearningsMainSection() {
                     </Badge>
                   )}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => deleteLearning(item.id)}
-                  className="p-1.5 text-ui-text-muted hover:text-ui-danger hover:bg-ui-hover rounded-lg transition-colors cursor-pointer opacity-70 group-hover:opacity-100"
-                  title="Delete learning"
-                >
-                  <FaTrash size={11} />
-                </button>
+                <div className="flex items-center gap-0.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(item)}
+                    className="p-1.5 text-ui-text-muted hover:text-ui-text hover:bg-ui-hover rounded-lg transition-colors cursor-pointer opacity-70 group-hover:opacity-100"
+                    title="Edit learning"
+                  >
+                    <FaPen size={11} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPendingDelete(item)}
+                    className="p-1.5 text-ui-text-muted hover:text-ui-danger hover:bg-ui-hover rounded-lg transition-colors cursor-pointer opacity-70 group-hover:opacity-100"
+                    title="Delete learning"
+                  >
+                    <FaTrash size={11} />
+                  </button>
+                </div>
               </div>
               <p className="text-xs sm:text-sm text-ui-text-secondary leading-relaxed whitespace-pre-wrap italic pl-3 border-l-2 border-ui-border-bold">
                 "{item.takeaway}"
@@ -206,28 +263,21 @@ function LearningsMainSection() {
           <Button
             size="sm"
             icon={<FaPlus size={10} />}
-            onClick={() => setIsCreating(true)}
+            onClick={openCreate}
           >
             Record First Learning
           </Button>
         </div>
       )}
-    </div>
-  );
-}
 
-function LearningsRightSection() {
-  const learnings = useLearningsStore((s) => s.learnings);
-  return (
-    <div className="flex flex-col gap-4 w-full">
-      <RightSideWrapper heading="Learning Library" maxHeight="none">
-        <div className="flex flex-col gap-2.5 text-xs w-full">
-          <div className="p-3 rounded-xl border border-ui-border bg-ui-surface-raised flex items-center justify-between">
-            <span className="text-ui-text-muted font-medium">Total Insights</span>
-            <span className="font-bold text-sm text-ui-text">{learnings.length}</span>
-          </div>
-        </div>
-      </RightSideWrapper>
+      {pendingDelete && (
+        <ConfirmDialog
+          title={`Delete "${pendingDelete.title}"?`}
+          confirmLabel="Delete"
+          onConfirm={confirmDelete}
+          onClose={() => setPendingDelete(null)}
+        />
+      )}
     </div>
   );
 }
@@ -236,10 +286,7 @@ function LearningsPage() {
   return (
     <>
       <title>Learnings &middot; UpFler</title>
-      <DashboardBase
-        main={<LearningsMainSection />}
-        right={<LearningsRightSection />}
-      />
+      <DashboardBase main={<LearningsMainSection />} />
     </>
   );
 }

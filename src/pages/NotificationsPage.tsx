@@ -4,7 +4,9 @@ import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
 import { CardItem, RightSideWrapper } from "@/shared/components";
 import UserAvatar from "@/features/avatar/components/UserAvatar";
 import { Button } from "@/shared/components/Button";
-import UnderlineTabs, { type TabItem } from "@/shared/components/Tabs/UnderlineTabs";
+import UnderlineTabs, {
+  type TabItem,
+} from "@/shared/components/Tabs/UnderlineTabs";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
 import { Badge } from "@/shared/components/Badge";
 import { useNotificationsStore } from "@/features/notifications/store/notificationsStore";
@@ -20,7 +22,8 @@ import {
   FaUserPlus,
   FaTrash,
   FaCheckDouble,
-  FaFire,
+  FaRegEnvelope,
+  FaRegEnvelopeOpen,
 } from "react-icons/fa";
 
 const TABS: TabItem<NotificationFilter>[] = [
@@ -50,12 +53,18 @@ function notificationText(n: NotificationResponse): string {
     case "REACTION":
       return `${name} reacted to your post`;
     case "LEVEL_UP":
-      return `Level ${String(n.payload?.level ?? "")}`.trim();
+      return `You reached level ${String(n.payload?.level ?? "")}`.trim();
     default: {
       const title = n.payload?.title;
       return typeof title === "string" ? title : "Notification";
     }
   }
+}
+
+function notificationLink(n: NotificationResponse): string | null {
+  if (n.type === "FOLLOW" && n.actor) return `/u/${n.actor.username}`;
+  if (n.type === "REACTION" && n.entity_id) return `/p/${n.entity_id}`;
+  return null;
 }
 
 function notificationIcon(type: NotificationType) {
@@ -74,6 +83,7 @@ function notificationIcon(type: NotificationType) {
 function NotificationRow({ item }: { item: NotificationResponse }) {
   const markRead = useNotificationsStore((s) => s.markRead);
   const remove = useNotificationsStore((s) => s.remove);
+  const link = notificationLink(item);
 
   const handleClick = () => {
     if (!item.read) markRead(item.id, true);
@@ -106,9 +116,9 @@ function NotificationRow({ item }: { item: NotificationResponse }) {
         )}
 
         <div className="flex items-center gap-1.5 min-w-0 flex-1">
-          {item.type === "FOLLOW" && item.actor ? (
+          {link ? (
             <Link
-              to={`/u/${item.actor.username}`}
+              to={link}
               onClick={(e) => {
                 e.stopPropagation();
                 handleClick();
@@ -141,17 +151,35 @@ function NotificationRow({ item }: { item: NotificationResponse }) {
         </div>
       </div>
 
-      <button
-        type="button"
-        aria-label="Delete notification"
-        onClick={(e) => {
-          e.stopPropagation();
-          remove(item.id);
-        }}
-        className="p-1.5 text-ui-text-muted hover:text-ui-danger hover:bg-ui-surface-overlay/80 rounded-lg transition-colors cursor-pointer shrink-0"
-      >
-        <FaTrash size={10} />
-      </button>
+      <div className="flex items-center gap-0.5 shrink-0">
+        <button
+          type="button"
+          aria-label={item.read ? "Mark as unread" : "Mark as read"}
+          title={item.read ? "Mark as unread" : "Mark as read"}
+          onClick={(e) => {
+            e.stopPropagation();
+            markRead(item.id, !item.read);
+          }}
+          className="p-1.5 text-ui-text-muted hover:text-ui-text hover:bg-ui-surface-overlay/80 rounded-lg transition-colors cursor-pointer"
+        >
+          {item.read ? (
+            <FaRegEnvelope size={10} />
+          ) : (
+            <FaRegEnvelopeOpen size={10} />
+          )}
+        </button>
+        <button
+          type="button"
+          aria-label="Delete notification"
+          onClick={(e) => {
+            e.stopPropagation();
+            remove(item.id);
+          }}
+          className="p-1.5 text-ui-text-muted hover:text-ui-danger hover:bg-ui-surface-overlay/80 rounded-lg transition-colors cursor-pointer"
+        >
+          <FaTrash size={10} />
+        </button>
+      </div>
     </CardItem>
   );
 }
@@ -256,19 +284,11 @@ function NotificationsRightSection() {
       title: "Social alerts",
       icon: <FaRegHeart className="text-ui-text-muted" size={11} />,
     },
-    {
-      id: "streak_reminders" as const,
-      title: "Streak reminders",
-      icon: <FaFire className="text-ui-text-muted" size={11} />,
-    },
   ];
-
-  const activeCount = items.filter((p) => preferences?.[p.id]).length;
 
   return (
     <RightSideWrapper
       heading="Notification Preferences"
-      count={`${activeCount}/${items.length}`}
       maxHeight="none"
     >
       <div className="flex flex-col gap-1.5 w-full">

@@ -8,7 +8,7 @@ import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import { useSocialFeedStore } from "../store/socialFeedStore";
 import { UserAvatar } from "@/features/avatar";
 import { FollowButton } from "@/shared/components/Button";
-import { FaUserCheck } from "react-icons/fa";
+import { FaSearch, FaUserCheck } from "react-icons/fa";
 
 interface SuggestedUser {
   username: string;
@@ -23,6 +23,128 @@ interface SuggestedUserResponse {
   avatar_url?: string | null;
 }
 
+interface SearchResult {
+  username: string;
+  name: string;
+  avatar_url?: string | null;
+}
+
+interface UserSearchResponse {
+  username: string;
+  first_name: string;
+  last_name?: string | null;
+  avatar_url?: string | null;
+}
+
+const SEARCH_DEBOUNCE_MS = 350;
+
+function UserSearchBox() {
+  const [query, setQuery] = useState("");
+  const [state, setState] = useState<{
+    query: string;
+    results: SearchResult[];
+    failed: boolean;
+  } | null>(null);
+  const term = query.trim().slice(0, 25);
+
+  useEffect(() => {
+    if (!term) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      api
+        .get<{ items?: UserSearchResponse[] }>(endpoints.users, {
+          params: { query: term },
+          signal: controller.signal,
+        })
+        .then((res) => {
+          const items = Array.isArray(res.data?.items) ? res.data.items : [];
+          setState({
+            query: term,
+            failed: false,
+            results: items.map((u) => ({
+              username: u.username,
+              name: [u.first_name, u.last_name].filter(Boolean).join(" "),
+              avatar_url: u.avatar_url,
+            })),
+          });
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) {
+            setState({ query: term, results: [], failed: true });
+          }
+        });
+    }, SEARCH_DEBOUNCE_MS);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [term]);
+
+  const current = state?.query === term ? state : null;
+
+  return (
+    <div className="flex flex-col gap-1.5 w-full mb-1.5">
+      <div className="relative">
+        <FaSearch
+          size={11}
+          className="absolute left-3 top-1/2 -translate-y-1/2 text-ui-text-muted pointer-events-none"
+        />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          maxLength={25}
+          placeholder="Search people"
+          aria-label="Search people"
+          className="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
+        />
+      </div>
+      {term && (
+        <ul className="flex flex-col gap-1.5">
+          {!current && (
+            <li className="text-xs text-ui-text-faded py-2 text-center">
+              Searching...
+            </li>
+          )}
+          {current?.failed && (
+            <li className="text-xs text-ui-text-faded py-2 text-center">
+              Could not search
+            </li>
+          )}
+          {current && !current.failed && current.results.length === 0 && (
+            <li className="text-xs text-ui-text-faded py-2 text-center">
+              No people found
+            </li>
+          )}
+          {current?.results.map((person) => (
+            <CardItem key={person.username} as="li">
+              <Link
+                to={`/u/${person.username}`}
+                className="flex items-center gap-2.5 min-w-0 group/user"
+              >
+                <UserAvatar
+                  src={person.avatar_url}
+                  name={person.name}
+                  username={person.username}
+                  size={32}
+                />
+                <div className="flex flex-col min-w-0">
+                  <span className="text-xs font-semibold text-ui-text-heading group-hover/user:text-ui-accent transition-colors truncate">
+                    {person.name || `@${person.username}`}
+                  </span>
+                  <span className="text-[11px] text-ui-text-muted truncate">
+                    @{person.username}
+                  </span>
+                </div>
+              </Link>
+            </CardItem>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 const PeopleWithYourInterestsChild: React.FC = () => {
   const [users, setUsers] = useState<SuggestedUser[]>([]);
   const [loading, setLoading] = useState(true);
@@ -32,7 +154,9 @@ const PeopleWithYourInterestsChild: React.FC = () => {
   useEffect(() => {
     let isMounted = true;
     api
-      .get<{ items?: SuggestedUserResponse[] }>(endpoints.suggested_users)
+      .get<{ items?: SuggestedUserResponse[] }>(endpoints.suggested_users, {
+        params: { size: 5 },
+      })
       .then((res) => {
         if (!isMounted) return;
         const items = Array.isArray(res.data?.items) ? res.data.items : [];
@@ -60,10 +184,15 @@ const PeopleWithYourInterestsChild: React.FC = () => {
     .filter((u) => u.username.toLowerCase() !== myUsername?.toLowerCase())
     .slice(0, 5);
 
-  const handleToggleFollow = async (username: string, currentlyFollowing: boolean) => {
+  const handleToggleFollow = async (
+    username: string,
+    currentlyFollowing: boolean,
+  ) => {
     setUsers((prev) =>
       prev.map((u) =>
-        u.username === username ? { ...u, isFollowing: !currentlyFollowing } : u,
+        u.username === username
+          ? { ...u, isFollowing: !currentlyFollowing }
+          : u,
       ),
     );
 
@@ -78,71 +207,77 @@ const PeopleWithYourInterestsChild: React.FC = () => {
     } catch {
       setUsers((prev) =>
         prev.map((u) =>
-          u.username === username ? { ...u, isFollowing: currentlyFollowing } : u,
+          u.username === username
+            ? { ...u, isFollowing: currentlyFollowing }
+            : u,
         ),
       );
     }
   };
 
   return (
-    <ul className="text-ui-text-secondary w-full flex flex-col gap-1.5">
-      {loading && (
-        <li className="text-xs text-ui-text-faded py-3 text-center">Finding members...</li>
-      )}
-      {!loading && failed && (
-        <li className="text-xs text-ui-text-faded py-3 text-center">Could not load members</li>
-      )}
-      {!loading && !failed && visibleUsers.length === 0 && (
-        <li className="flex flex-col items-center justify-center p-4 text-center gap-2 rounded-xl border border-dashed border-ui-border/70 bg-ui-surface/40">
-          <div className="w-8 h-8 rounded-lg bg-ui-accent/10 border border-ui-accent/20 flex items-center justify-center text-ui-accent shadow-2xs">
-            <FaUserCheck size={13} />
-          </div>
-          <div className="flex flex-col gap-0.5">
-            <span className="text-xs font-semibold text-ui-text-heading">
-              All caught up!
-            </span>
-            <span className="text-[11px] text-ui-text-muted leading-relaxed max-w-[200px]">
-              You're following all suggested members.
-            </span>
-          </div>
-        </li>
-      )}
-      {visibleUsers.map((person) => (
-        <CardItem
-          key={person.username}
-          as="li"
-          className="flex items-center justify-between"
-        >
-          <Link
-            to={`/u/${person.username}`}
-            className="flex items-center gap-2.5 min-w-0 group/user"
-          >
-            <UserAvatar
-              src={person.avatar_url}
-              name={person.name}
-              username={person.username}
-              size={32}
-            />
-            <div className="flex flex-col min-w-0">
-              <span className="text-xs font-semibold text-ui-text-heading group-hover/user:text-ui-accent transition-colors truncate">
-                {person.name}
-              </span>
-              <span className="text-[11px] text-ui-text-muted truncate">
-                @{person.username}
+    <div className="w-full flex flex-col">
+      <UserSearchBox />
+      <ul className="text-ui-text-secondary w-full flex flex-col gap-1.5">
+        {loading && (
+          <li className="text-xs text-ui-text-faded py-3 text-center">
+            Finding members...
+          </li>
+        )}
+        {!loading && failed && (
+          <li className="text-xs text-ui-text-faded py-3 text-center">
+            Could not load members
+          </li>
+        )}
+        {!loading && !failed && visibleUsers.length === 0 && (
+          <li className="flex flex-col items-center justify-center p-4 text-center gap-2 rounded-xl border border-dashed border-ui-border/70 bg-ui-surface/40">
+            <div className="w-8 h-8 rounded-lg bg-ui-accent/10 border border-ui-accent/20 flex items-center justify-center text-ui-accent shadow-2xs">
+              <FaUserCheck size={13} />
+            </div>
+            <div className="flex flex-col gap-0.5">
+              <span className="text-xs font-semibold text-ui-text-heading">
+                No suggestions right now
               </span>
             </div>
-          </Link>
+          </li>
+        )}
+        {visibleUsers.map((person) => (
+          <CardItem
+            key={person.username}
+            as="li"
+            className="flex items-center justify-between"
+          >
+            <Link
+              to={`/u/${person.username}`}
+              className="flex items-center gap-2.5 min-w-0 group/user"
+            >
+              <UserAvatar
+                src={person.avatar_url}
+                name={person.name}
+                username={person.username}
+                size={32}
+              />
+              <div className="flex flex-col min-w-0">
+                <span className="text-xs font-semibold text-ui-text-heading group-hover/user:text-ui-accent transition-colors truncate">
+                  {person.name}
+                </span>
+                <span className="text-[11px] text-ui-text-muted truncate">
+                  @{person.username}
+                </span>
+              </div>
+            </Link>
 
-          <FollowButton
-            isFollowing={!!person.isFollowing}
-            onToggle={() =>
-              handleToggleFollow(person.username, !!person.isFollowing)
-            }
-            size="xs"
-          />
-        </CardItem>
-      ))}
-    </ul>
+            <FollowButton
+              isFollowing={!!person.isFollowing}
+              onToggle={() =>
+                handleToggleFollow(person.username, !!person.isFollowing)
+              }
+              size="xs"
+            />
+          </CardItem>
+        ))}
+      </ul>
+    </div>
   );
 };
 

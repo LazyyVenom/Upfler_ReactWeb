@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { getApiError } from "@/core/api/errors";
+import { useToastStore } from "@/shared/store/toastStore";
 import {
   deleteNotificationApi,
   fetchNotificationsApi,
@@ -16,6 +17,10 @@ import type {
 } from "../types/notification";
 
 const PAGE_SIZE = 20;
+
+function notifyError(text: string) {
+  useToastStore.getState().push({ text });
+}
 
 type PreferenceKey = keyof NotificationPreferences;
 
@@ -126,6 +131,7 @@ export const useNotificationsStore = create<NotificationsState>((set, get) => ({
     try {
       await setReadApi(id, read);
     } catch {
+      notifyError("Could not update notification");
       set((s) => ({
         notifications: s.notifications.map((n) =>
           n.id === id ? { ...n, read: !read } : n,
@@ -169,6 +175,7 @@ export const useNotificationsStore = create<NotificationsState>((set, get) => ({
     try {
       await deleteNotificationApi(id);
     } catch {
+      notifyError("Could not delete notification");
       set((s) => {
         if (s.notifications.some((n) => n.id === id)) return s;
         const notifications = [...s.notifications];
