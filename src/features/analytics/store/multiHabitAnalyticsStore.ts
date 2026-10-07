@@ -1,6 +1,7 @@
 import { create } from "zustand";
-import { fetchHabitStats } from "@/features/analytics/services/analyticsApi";
-import type { HabitStatsResponse } from "@/features/analytics/types/analytics";
+import { fetchHabitsOverview } from "@/features/analytics/services/analyticsApi";
+import { getApiError } from "@/core/api/errors";
+import type { HabitOverviewResponse } from "@/features/analytics/types/analytics";
 import type { UserHabitProgress } from "@/features/habits/types/habits";
 
 export interface HabitColorTheme {
@@ -132,35 +133,46 @@ export interface MultiHabitAnalyticsData {
 export type MatrixWindow = "10";
 
 interface MultiHabitAnalyticsState {
-  habitStatsMap: Record<string, HabitStatsResponse>;
+  overview: HabitOverviewResponse | null;
   loading: boolean;
   error: string | null;
   activeWindow: MatrixWindow;
   hiddenHabitIds: Set<string>;
   setActiveWindow: (window: MatrixWindow) => void;
   toggleHabitVisibility: (habitId: string) => void;
-  fetchAllHabitStats: (habits: UserHabitProgress[], year?: number) => Promise<void>;
+  fetchOverview: () => Promise<void>;
   computeAnalyticsData: (
-    habits: UserHabitProgress[],
-    statsMap?: Record<string, HabitStatsResponse>
+    overview: HabitOverviewResponse | null,
   ) => MultiHabitAnalyticsData;
 }
 
-function formatDateISO(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
+const EMPTY_DATA: MultiHabitAnalyticsData = {
+  rows: [],
+  dailySynergy: [],
+  overallTodayRate: 0,
+  todayCompletedCount: 0,
+  totalHabitsCount: 0,
+  totalStreakDays: 0,
+  topPerformerHabit: null,
+  atRiskHabits: [],
+  dateRangeLabels: [],
+};
+
+function parseKey(key: string): Date {
+  return new Date(`${key}T00:00:00`);
 }
 
 export const useMultiHabitAnalyticsStore = create<MultiHabitAnalyticsState>((set, get) => ({
-  habitStatsMap: {},
+  overview: null,
   loading: false,
   error: null,
   activeWindow: "10",
   hiddenHabitIds: new Set<string>(),
 
-  setActiveWindow: (activeWindow) => set({ activeWindow }),
+  setActiveWindow: (activeWindow) => {
+    set({ activeWindow });
+    get().fetchOverview();
+  },
 
   toggleHabitVisibility: (habitId) => {
     set((state) => {
@@ -174,172 +186,95 @@ export const useMultiHabitAnalyticsStore = create<MultiHabitAnalyticsState>((set
     });
   },
 
-  fetchAllHabitStats: async (habits, year) => {
-    if (!habits || habits.length === 0) return;
+  fetchOverview: async () => {
     set({ loading: true, error: null });
-
-    const targetYear = year ?? new Date().getFullYear();
-    const statsMap: Record<string, HabitStatsResponse> = {};
-
     try {
-      const promises = habits.map(async (habit) => {
-        try {
-          const stats = await fetchHabitStats(habit.template_id, targetYear);
-          statsMap[habit.template_id] = stats;
-        } catch {
-          // If a habit has no stats recorded yet, construct a fallback
-          statsMap[habit.template_id] = {
-            habit_id: habit.template_id,
-            start_date: `${targetYear}-01-01`,
-            end_date: `${targetYear}-12-31`,
-            data: {},
-            total_count: 0,
-            streak: habit.streak ?? 0,
-          };
-        }
-      });
-
-      await Promise.all(promises);
-      set({ habitStatsMap: statsMap, loading: false });
+      const overview = await fetchHabitsOverview(Number(get().activeWindow));
+      set({ overview, loading: false });
     } catch (err) {
       set({
-        error: err instanceof Error ? err.message : "Failed to load multi-habit stats",
+        error: getApiError(err, "Failed to load habit analytics"),
         loading: false,
       });
     }
   },
 
-  computeAnalyticsData: (habits, statsMap) => {
-    const habitStatsMap = statsMap || get().habitStatsMap;
-    if (!habits || habits.length === 0) {
-      return {
-        rows: [],
-        dailySynergy: [],
-        overallTodayRate: 0,
-        todayCompletedCount: 0,
-        totalHabitsCount: 0,
-        totalStreakDays: 0,
-        topPerformerHabit: null,
-        atRiskHabits: [],
-        dateRangeLabels: [],
-      };
-    }
+  computeAnalyticsData: (overview) => {
+    if (!overview || overview.habits.length === 0) return EMPTY_DATA;
 
-    const today = new Date();
-    const numDays = 10;
-
-    // Generate chronological dates ending on today
-    const dates: Date[] = [];
-    for (let i = numDays - 1; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(today.getDate() - i);
-      dates.push(d);
-    }
-
-    const todayISO = formatDateISO(today);
-
-    // Build rows for each habit
-    const rows: MultiHabitRow[] = habits.map((habit, index) => {
+    const rows: MultiHabitRow[] = overview.habits.map((oh, index) => {
       const theme = HABIT_PALETTE[index % HABIT_PALETTE.length];
-      const stats = habitStatsMap[habit.template_id];
-      const statsData = stats?.data || {};
+      const target = oh.target_value || 1;
+      const unit = oh.unit_abbreviation ?? "";
+      const todayDay = oh.days[oh.days.length - 1];
 
       let completedDaysCount = 0;
       let loggedDaysCount = 0;
 
-      const days: HabitDayLog[] = dates.map((d) => {
-        const iso = formatDateISO(d);
-        // If the date is today and no stat is logged yet, check habit.value from store
-        let val = statsData[iso] ?? 0;
-        if (iso === todayISO && val === 0 && habit.value) {
-          val = habit.value;
-        }
-
-        const target = habit.target_value || 1;
-        const percentage = Math.min(100, Math.round((val / target) * 100));
-        const isCompleted = target > 0 && val >= target;
-        const hasLog = val > 0;
-
+      const days: HabitDayLog[] = oh.days.map((d) => {
+        const isCompleted = d.status === "COMPLETE";
+        const hasLog = d.value > 0 || d.status !== "INCOMPLETE";
         if (isCompleted) completedDaysCount++;
         if (hasLog) loggedDaysCount++;
 
-        const dayLabel = d.toLocaleDateString("en-US", {
-          weekday: "short",
-          day: "numeric",
-        });
-
         return {
-          date: iso,
-          dayLabel,
-          value: val,
+          date: d.date,
+          dayLabel: parseKey(d.date).toLocaleDateString("en-US", {
+            weekday: "short",
+            day: "numeric",
+          }),
+          value: d.value,
           target,
-          percentage,
+          percentage: isCompleted
+            ? 100
+            : Math.min(100, Math.round((d.value / target) * 100)),
           isCompleted,
           hasLog,
         };
       });
 
-      const consistencyRate =
-        numDays > 0 ? Math.round((completedDaysCount / numDays) * 100) : 0;
+      const habit: UserHabitProgress = {
+        template_id: oh.template_id,
+        name: oh.name,
+        value: todayDay?.value ?? 0,
+        streak: oh.streak,
+        target_value: oh.target_value,
+        unit_name: unit,
+        unit_abbreviation: unit,
+        min_value: 0,
+        target_type: oh.target_type,
+      };
 
       return {
         habit,
         theme,
-        streak: habit.streak ?? stats?.streak ?? 0,
-        consistencyRate,
-        totalLogs: stats?.total_count ?? loggedDaysCount,
+        streak: oh.streak,
+        consistencyRate:
+          oh.days.length > 0
+            ? Math.round((completedDaysCount / oh.days.length) * 100)
+            : 0,
+        totalLogs: loggedDaysCount,
         days,
       };
     });
 
-    // Build daily synergy summary across all habits
-    const dailySynergy: DailySynergySummary[] = dates.map((d, dateIdx) => {
-      const iso = formatDateISO(d);
-      let completedInDay = 0;
-
-      rows.forEach((row) => {
-        if (row.days[dateIdx]?.isCompleted) {
-          completedInDay++;
-        }
-      });
-
-      const totalHabits = rows.length;
-      const percentage =
-        totalHabits > 0 ? Math.round((completedInDay / totalHabits) * 100) : 0;
-      const isPerfectDay = totalHabits > 0 && completedInDay === totalHabits;
-
+    const dailySynergy: DailySynergySummary[] = overview.daily_summary.map((s) => {
+      const d = parseKey(s.date);
       return {
-        date: iso,
-        dayLabel: d.toLocaleDateString("en-US", {
-          month: "short",
-          day: "numeric",
-        }),
+        date: s.date,
+        dayLabel: d.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
         dayOfWeek: d.toLocaleDateString("en-US", { weekday: "narrow" }),
-        completedCount: completedInDay,
-        totalHabits,
-        percentage,
-        isPerfectDay,
+        completedCount: s.completed_count,
+        totalHabits: s.total_habits,
+        percentage: Math.round(s.percentage),
+        isPerfectDay: s.completed_count === s.total_habits && s.total_habits > 0,
       };
     });
 
-    // Compute top KPIs
-    const todaySynergy = dailySynergy[dailySynergy.length - 1];
-    const todayCompletedCount = todaySynergy ? todaySynergy.completedCount : 0;
-    const totalHabitsCount = habits.length;
-    const overallTodayRate =
-      totalHabitsCount > 0
-        ? Math.round((todayCompletedCount / totalHabitsCount) * 100)
-        : 0;
-
-    const totalStreakDays = rows.reduce((sum, r) => sum + r.streak, 0);
-
-    // Top performer by consistency
     const sortedByConsistency = [...rows].sort(
-      (a, b) => b.consistencyRate - a.consistencyRate
+      (a, b) => b.consistencyRate - a.consistencyRate,
     );
-    const topPerformerHabit = sortedByConsistency[0]?.habit ?? null;
 
-    // Habits at risk today (active streak > 0, but not completed yet today)
     const atRiskHabits = rows
       .filter((r) => {
         const todayLog = r.days[r.days.length - 1];
@@ -347,20 +282,18 @@ export const useMultiHabitAnalyticsStore = create<MultiHabitAnalyticsState>((set
       })
       .map((r) => r.habit);
 
-    const dateRangeLabels = dates.map((d) =>
-      d.toLocaleDateString("en-US", { month: "short", day: "numeric" })
-    );
-
     return {
       rows,
       dailySynergy,
-      overallTodayRate,
-      todayCompletedCount,
-      totalHabitsCount,
-      totalStreakDays,
-      topPerformerHabit,
+      overallTodayRate: Math.round(overview.today.rate * 100),
+      todayCompletedCount: overview.today.completed,
+      totalHabitsCount: overview.today.total,
+      totalStreakDays: rows.reduce((sum, r) => sum + r.streak, 0),
+      topPerformerHabit: sortedByConsistency[0]?.habit ?? null,
       atRiskHabits,
-      dateRangeLabels,
+      dateRangeLabels: overview.daily_summary.map((s) =>
+        parseKey(s.date).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+      ),
     };
   },
 }));
