@@ -6,12 +6,12 @@ import { getHabitIconComponent } from "@/features/habits/utils/habitIconHelper";
 import { ProgressCapsule } from "@/shared/components/Progress";
 import { CardItem } from "@/shared/components/Card";
 import { OdometerDigit } from "./OdometerDigit";
+import { CelebrationRewards } from "./CelebrationRewards";
 import {
   FaPlay,
   FaPause,
   FaPaperclip,
   FaCheck,
-  FaPaw,
   FaTimes,
   FaCheckCircle,
 } from "react-icons/fa";
@@ -134,7 +134,7 @@ export const FocusStage: React.FC = () => {
         <div className="w-48 sm:w-64 h-1 rounded-full bg-ui-surface-overlay overflow-hidden">
           <div
             className={`h-full rounded-full transition-all duration-1000 ease-linear ${
-              isBreak ? "bg-emerald-500" : "bg-ui-accent"
+              isBreak ? "bg-ui-success" : "bg-ui-accent"
             }`}
             style={{ width: `${progressPct}%` }}
           />
@@ -150,7 +150,7 @@ export const FocusStage: React.FC = () => {
             isRunning
               ? "bg-ui-surface border border-ui-border text-ui-text hover:bg-ui-surface-raised hover:border-ui-border-bold"
               : isBreak
-              ? "bg-emerald-500 text-white hover:bg-emerald-600"
+              ? "bg-ui-success text-ui-text-inverse hover:opacity-90"
               : "bg-ui-accent text-ui-accent-contrast hover:opacity-90"
           }`}
         >
@@ -475,23 +475,23 @@ export const FocusStage: React.FC = () => {
 
       {/* Session Finished Celebration Banner (only shown upon completion) */}
       {lastCelebration && (
-        <div className="w-full max-w-xl mx-auto p-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 flex items-start justify-between gap-3 animate-fadeIn relative z-10 shadow-xs">
+        <div className="w-full max-w-xl mx-auto p-4 rounded-2xl border border-ui-border bg-ui-surface flex items-start justify-between gap-3 animate-fadeIn relative z-10 shadow-xs">
           <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-500 flex items-center justify-center shrink-0 mt-0.5">
+            <div className="w-8 h-8 rounded-xl bg-ui-success/10 text-ui-success flex items-center justify-center shrink-0 mt-0.5">
               <FaCheckCircle size={16} />
             </div>
             <div className="flex flex-col gap-0.5">
-              <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
-                Session Completed!
+              <span className="text-sm font-bold text-ui-text">
+                Session Completed
               </span>
               <span className="text-xs text-ui-text">
-                Successfully logged <strong>{lastCelebration.formattedAmount}</strong> to{" "}
-                <strong>{lastCelebration.habitName}</strong>.
+                <strong>{lastCelebration.formattedAmount}</strong> to{" "}
+                <strong>{lastCelebration.habitName}</strong>
               </span>
-              <div className="flex items-center gap-2 mt-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                <FaPaw size={11} />
-                <span>+{lastCelebration.petXp} Pet XP &middot; +{lastCelebration.petTreats} Treats awarded!</span>
-              </div>
+              <CelebrationRewards
+                rewards={lastCelebration.rewards}
+                className="mt-1 text-xs"
+              />
             </div>
           </div>
 

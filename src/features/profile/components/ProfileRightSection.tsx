@@ -92,7 +92,7 @@ function HabitProgress({
           name={habit.name}
           value={habit.value}
           target_value={habit.target_value}
-          unit_abbreviation={habit.unit_abbreviation}
+          unit_abbreviation={habit.unit_abbreviation ?? ""}
           streak={habit.streak}
           publishing_type={is_owner ? habit.publishing_type : null}
         />

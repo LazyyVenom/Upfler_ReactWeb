@@ -74,6 +74,7 @@ export interface FeedPost {
   attachments: PostAttachment[];
   reactions: PostReactions;
   userReactions: Partial<Record<ReactionType, boolean>>;
+  isBookmarked: boolean;
 }
 
 export interface NewLearningInput {

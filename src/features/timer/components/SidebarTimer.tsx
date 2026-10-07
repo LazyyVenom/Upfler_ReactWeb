@@ -1,7 +1,9 @@
 import React, { useEffect } from "react";
 import { useTimerStore } from "../store/timerStore";
+import { useFocusSessionsStore } from "../store/focusSessionsStore";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import TimerRing from "./TimerRing";
+import { CelebrationRewards } from "./CelebrationRewards";
 import HabitLinkDropdown from "./HabitLinkDropdown";
 import {
   FaPlay,
@@ -10,7 +12,6 @@ import {
   FaForward,
   FaFire,
   FaTimes,
-  FaPaw,
 } from "react-icons/fa";
 import { IoChevronUp, IoChevronDown } from "react-icons/io5";
 
@@ -38,6 +39,12 @@ export const SidebarTimer: React.FC = () => {
 
   const userHabits = useUserHabitDataStore((s) => s.user_habits);
   const fetchUserHabit = useUserHabitDataStore((s) => s.fetchUserHabit);
+  const settingsLoaded = useFocusSessionsStore((s) => s.settings !== null);
+  const fetchSettings = useFocusSessionsStore((s) => s.fetchSettings);
+
+  useEffect(() => {
+    if (!settingsLoaded) void fetchSettings();
+  }, [settingsLoaded, fetchSettings]);
 
   // Load habits if not already loaded
   useEffect(() => {
@@ -80,7 +87,7 @@ export const SidebarTimer: React.FC = () => {
             className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border transition-all ${
               isRunning
                 ? isBreak
-                  ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-500 shadow-xs"
+                  ? "bg-ui-success/10 border-ui-success/30 text-ui-success shadow-xs"
                   : "bg-ui-accent/10 border-ui-accent/30 text-ui-accent shadow-xs"
                 : "bg-ui-surface border-ui-border text-ui-text-muted"
             }`}
@@ -148,7 +155,7 @@ export const SidebarTimer: React.FC = () => {
           <span className="text-xs font-bold text-ui-text-heading">Focus Timer</span>
           {sessionsCompleted > 0 && (
             <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-ui-surface border border-ui-border text-ui-text-muted tabular-nums">
-              ⏱️ {sessionsCompleted}
+              {sessionsCompleted}
             </span>
           )}
         </div>
@@ -182,7 +189,7 @@ export const SidebarTimer: React.FC = () => {
           onClick={() => setMode("SHORT_BREAK")}
           className={`py-1 rounded-lg font-semibold transition-all cursor-pointer text-center ${
             mode === "SHORT_BREAK"
-              ? "bg-ui-surface-raised text-emerald-500 border border-ui-border shadow-2xs"
+              ? "bg-ui-surface-raised text-ui-success border border-ui-border shadow-2xs"
               : "text-ui-text-muted hover:text-ui-text"
           }`}
         >
@@ -193,7 +200,7 @@ export const SidebarTimer: React.FC = () => {
           onClick={() => setMode("LONG_BREAK")}
           className={`py-1 rounded-lg font-semibold transition-all cursor-pointer text-center ${
             mode === "LONG_BREAK"
-              ? "bg-ui-surface-raised text-emerald-500 border border-ui-border shadow-2xs"
+              ? "bg-ui-surface-raised text-ui-success border border-ui-border shadow-2xs"
               : "text-ui-text-muted hover:text-ui-text"
           }`}
         >
@@ -254,7 +261,7 @@ export const SidebarTimer: React.FC = () => {
             isRunning
               ? "bg-ui-surface border border-ui-border text-ui-text hover:bg-ui-hover"
               : isBreak
-              ? "bg-emerald-500 text-white hover:bg-emerald-600"
+              ? "bg-ui-success text-ui-text-inverse hover:opacity-90"
               : "bg-ui-accent text-ui-accent-contrast hover:opacity-90"
           }`}
         >
@@ -282,18 +289,19 @@ export const SidebarTimer: React.FC = () => {
       </div>
 
       {lastCelebration && (
-        <div className="mt-1 p-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 flex items-start justify-between gap-1.5 animate-fadeIn">
+        <div className="mt-1 p-2 rounded-xl border border-ui-border bg-ui-surface flex items-start justify-between gap-1.5 animate-fadeIn">
           <div className="flex flex-col min-w-0">
-            <span className="text-xs font-bold text-emerald-500">
-              🎉 Focus Session Complete!
+            <span className="text-xs font-bold text-ui-text">
+              Focus Session Complete
             </span>
             <span className="text-[11px] text-ui-text truncate">
               {lastCelebration.formattedAmount} logged to {lastCelebration.habitName}
             </span>
-            <div className="flex items-center gap-1 mt-0.5 text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
-              <FaPaw size={9} />
-              <span>+{lastCelebration.petXp} Pet XP &middot; +{lastCelebration.petTreats} Treats</span>
-            </div>
+            <CelebrationRewards
+              rewards={lastCelebration.rewards}
+              size={9}
+              className="mt-0.5 text-[10px]"
+            />
           </div>
           <button
             type="button"

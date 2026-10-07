@@ -1,0 +1,175 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import UserAvatar from "@/features/avatar/components/UserAvatar";
+import { Button, FollowButton } from "@/shared/components/Button";
+import UnderlineTabs, { type TabItem } from "@/shared/components/Tabs/UnderlineTabs";
+import { CardItem } from "@/shared/components/Card/CardItem";
+import {
+  listFollows,
+  type FollowListItem,
+  type FollowListMode,
+} from "@/features/social/services/followsApi";
+import {
+  followUser,
+  unfollowUser,
+} from "@/features/social/services/socialApi";
+import { useUserDataStore } from "@/features/profile/store/userDataStore";
+import { getApiError } from "@/core/api/errors";
+
+const TABS: TabItem<FollowListMode>[] = [
+  { key: "followers", label: "Followers" },
+  { key: "following", label: "Following" },
+];
+
+interface FollowListPageProps {
+  mode: FollowListMode;
+}
+
+function FollowListPage({ mode }: FollowListPageProps) {
+  const { username = "" } = useParams<{ username: string }>();
+  const navigate = useNavigate();
+  const selfUsername = useUserDataStore((s) => s.username);
+  const [items, setItems] = useState<FollowListItem[]>([]);
+  const [page, setPage] = useState(0);
+  const [pages, setPages] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const requestId = useRef(0);
+
+  const load = useCallback(
+    async (nextPage: number) => {
+      const id = ++requestId.current;
+      if (nextPage === 1) setLoading(true);
+      else setLoadingMore(true);
+      setError(null);
+      try {
+        const res = await listFollows(username, mode, nextPage);
+        if (id !== requestId.current) return;
+        setItems((prev) =>
+          nextPage === 1 ? res.items : [...prev, ...res.items],
+        );
+        setPage(res.page);
+        setPages(res.pages);
+      } catch (err) {
+        if (id !== requestId.current) return;
+        setError(getApiError(err, "Failed to load users"));
+      } finally {
+        if (id === requestId.current) {
+          setLoading(false);
+          setLoadingMore(false);
+        }
+      }
+    },
+    [username, mode],
+  );
+
+  useEffect(() => {
+    setItems([]);
+    setPage(0);
+    setPages(0);
+    load(1);
+  }, [load]);
+
+  const setFollowing = (target: string, value: boolean) =>
+    setItems((prev) =>
+      prev.map((i) => (i.username === target ? { ...i, you_follow: value } : i)),
+    );
+
+  const toggleFollow = async (item: FollowListItem) => {
+    const next = !item.you_follow;
+    setFollowing(item.username, next);
+    try {
+      if (next) await followUser(item.username);
+      else await unfollowUser(item.username);
+    } catch {
+      setFollowing(item.username, !next);
+    }
+  };
+
+  return (
+    <div className="flex-1 min-w-0 h-full rounded-2xl border border-ui-border bg-ui-surface p-4 sm:p-5 overflow-y-auto shadow-2xs flex flex-col gap-3.5">
+      <div className="flex items-center gap-2 border-b border-ui-border pb-3">
+        <Link
+          to={`/u/${username}`}
+          className="text-lg sm:text-xl font-bold text-ui-text-heading truncate hover:text-ui-accent transition-colors"
+        >
+          @{username}
+        </Link>
+      </div>
+
+      <UnderlineTabs<FollowListMode>
+        tabs={TABS}
+        activeKey={mode}
+        onChange={(key) => navigate(`/u/${username}/${key}`)}
+        size="sm"
+      />
+
+      {loading ? (
+        <div className="py-10 text-center text-xs text-ui-text-muted">
+          Loading...
+        </div>
+      ) : items.length === 0 ? (
+        <div className="py-10 flex flex-col items-center gap-2 text-center text-xs text-ui-text-muted">
+          <span>{error ?? "No users"}</span>
+          {error && (
+            <Button size="xs" variant="outline" onClick={() => load(1)}>
+              Retry
+            </Button>
+          )}
+        </div>
+      ) : (
+        <ul className="flex flex-col gap-2">
+          {items.map((item) => (
+            <CardItem
+              key={item.username}
+              as="li"
+              className="flex items-center justify-between gap-3"
+            >
+              <Link
+                to={`/u/${item.username}`}
+                className="flex items-center gap-2.5 min-w-0 group/user"
+              >
+                <UserAvatar
+                  username={item.username}
+                  name={item.name}
+                  src={item.avatar_url}
+                  size={32}
+                />
+                <div className="flex flex-col min-w-0">
+                  <span className="text-xs font-semibold text-ui-text-heading group-hover/user:text-ui-accent transition-colors truncate">
+                    {item.name}
+                  </span>
+                  <span className="text-[11px] text-ui-text-muted truncate">
+                    @{item.username}
+                  </span>
+                </div>
+              </Link>
+              {item.username !== selfUsername && (
+                <FollowButton
+                  isFollowing={item.you_follow}
+                  followsYou={item.follows_you}
+                  onToggle={() => toggleFollow(item)}
+                  size="xs"
+                />
+              )}
+            </CardItem>
+          ))}
+          {page < pages && (
+            <Button
+              size="xs"
+              variant="outline"
+              isLoading={loadingMore}
+              onClick={() => load(page + 1)}
+              className="self-center"
+            >
+              Load more
+            </Button>
+          )}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export default FollowListPage;
