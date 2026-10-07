@@ -2,21 +2,12 @@ import { BLOG_POSTS } from "../data/blogPosts";
 import type { BlogPost, BlogCategory } from "../types/blog";
 
 export const BlogService = {
-  getAllPosts(): BlogPost[] {
-    return BLOG_POSTS;
-  },
-
   getFeaturedPost(): BlogPost | undefined {
     return BLOG_POSTS.find((p) => p.featured) || BLOG_POSTS[0];
   },
 
   getPostBySlug(slug: string): BlogPost | undefined {
     return BLOG_POSTS.find((p) => p.slug.toLowerCase() === slug.toLowerCase());
-  },
-
-  getPostsByCategory(category: BlogCategory | "All"): BlogPost[] {
-    if (category === "All") return BLOG_POSTS;
-    return BLOG_POSTS.filter((p) => p.category === category);
   },
 
   searchPosts(query: string, category: BlogCategory | "All" = "All"): BlogPost[] {

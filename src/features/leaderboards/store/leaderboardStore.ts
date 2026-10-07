@@ -23,6 +23,7 @@ interface LeaderboardState {
   setScope: (scope: LeaderboardScope) => void;
   fetchLeaderboard: () => Promise<void>;
   loadMore: () => Promise<void>;
+  clearLeaderboard: () => void;
 }
 
 let requestId = 0;
@@ -98,5 +99,17 @@ export const useLeaderboardStore = create<LeaderboardState>((set, get) => ({
         error: getApiError(err, "Failed to load leaderboard"),
       });
     }
+  },
+  clearLeaderboard: () => {
+    requestId++;
+    set({
+      category: "XP",
+      period: "WEEK",
+      scope: "GLOBAL",
+      page: 1,
+      data: null,
+      loading: false,
+      error: null,
+    });
   },
 }));

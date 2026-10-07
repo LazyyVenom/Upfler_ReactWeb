@@ -15,7 +15,10 @@ interface LearningsState {
   fetchLearnings: () => Promise<void>;
   addLearning: (data: CreateLearningData) => Promise<LearningItem>;
   deleteLearning: (id: string) => Promise<void>;
+  clearLearnings: () => void;
 }
+
+let requestId = 0;
 
 export const useLearningsStore = create<LearningsState>((set, get) => ({
   learnings: [],
@@ -23,11 +26,14 @@ export const useLearningsStore = create<LearningsState>((set, get) => ({
   error: null,
 
   fetchLearnings: async () => {
+    const id = ++requestId;
     set({ loading: true, error: null });
     try {
       const items = await fetchLearningsApi();
+      if (id !== requestId) return;
       set({ learnings: items, loading: false });
     } catch (err: unknown) {
+      if (id !== requestId) return;
       set({
         loading: false,
         error: getApiError(err, "Failed to fetch learnings"),
@@ -38,6 +44,7 @@ export const useLearningsStore = create<LearningsState>((set, get) => ({
   addLearning: async (data) => {
     const created = await createLearningApi(data);
     set((state) => ({ learnings: [created, ...state.learnings] }));
+    if (get().loading) void get().fetchLearnings();
     return created;
   },
 
@@ -47,8 +54,14 @@ export const useLearningsStore = create<LearningsState>((set, get) => ({
     }));
     try {
       await deleteLearningApi(id);
+      if (get().loading) void get().fetchLearnings();
     } catch {
-      get().fetchLearnings();
+      void get().fetchLearnings();
     }
+  },
+
+  clearLearnings: () => {
+    requestId++;
+    set({ learnings: [], loading: false, error: null });
   },
 }));

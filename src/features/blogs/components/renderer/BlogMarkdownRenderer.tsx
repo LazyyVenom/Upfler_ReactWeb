@@ -2,6 +2,7 @@ import React from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { FaInfoCircle, FaHashtag } from "react-icons/fa";
+import { withoutNode } from "@/shared/utils/markdown";
 
 interface BlogMarkdownRendererProps {
   content: string;
@@ -29,7 +30,7 @@ export const BlogMarkdownRenderer: React.FC<BlogMarkdownRendererProps> = ({ cont
               <h2
                 id={id}
                 className="group flex items-center gap-2 text-xl sm:text-2xl font-bold tracking-tight text-ui-text mt-10 mb-4 pt-4 scroll-mt-24 border-b border-ui-border-subtle pb-2.5"
-                {...props}
+                {...withoutNode(props)}
               >
                 <span>{children}</span>
                 <a
@@ -49,7 +50,7 @@ export const BlogMarkdownRenderer: React.FC<BlogMarkdownRendererProps> = ({ cont
               <h3
                 id={id}
                 className="group flex items-center gap-2 text-lg sm:text-xl font-bold tracking-tight text-ui-text mt-7 mb-3 scroll-mt-24"
-                {...props}
+                {...withoutNode(props)}
               >
                 <span>{children}</span>
                 <a
@@ -64,28 +65,28 @@ export const BlogMarkdownRenderer: React.FC<BlogMarkdownRendererProps> = ({ cont
           },
           p: ({ children, ...props }) => {
             return (
-              <p className="text-ui-text-secondary text-sm sm:text-base leading-relaxed mb-5 font-normal" {...props}>
+              <p className="text-ui-text-secondary text-sm sm:text-base leading-relaxed mb-5 font-normal" {...withoutNode(props)}>
                 {children}
               </p>
             );
           },
           ul: ({ children, ...props }) => {
             return (
-              <ul className="list-disc list-outside pl-5 space-y-1.5 mb-5 text-ui-text-secondary text-sm sm:text-base" {...props}>
+              <ul className="list-disc list-outside pl-5 space-y-1.5 mb-5 text-ui-text-secondary text-sm sm:text-base" {...withoutNode(props)}>
                 {children}
               </ul>
             );
           },
           ol: ({ children, ...props }) => {
             return (
-              <ol className="list-decimal list-outside pl-5 space-y-1.5 mb-5 text-ui-text-secondary text-sm sm:text-base" {...props}>
+              <ol className="list-decimal list-outside pl-5 space-y-1.5 mb-5 text-ui-text-secondary text-sm sm:text-base" {...withoutNode(props)}>
                 {children}
               </ol>
             );
           },
           li: ({ children, ...props }) => {
             return (
-              <li className="leading-relaxed" {...props}>
+              <li className="leading-relaxed" {...withoutNode(props)}>
                 {children}
               </li>
             );
@@ -148,7 +149,7 @@ export const BlogMarkdownRenderer: React.FC<BlogMarkdownRendererProps> = ({ cont
               return (
                 <code
                   className="px-1.5 py-0.5 rounded bg-ui-surface-overlay text-ui-text font-mono text-xs font-semibold border border-ui-border-subtle"
-                  {...props}
+                  {...withoutNode(props)}
                 >
                   {children}
                 </code>
@@ -157,7 +158,7 @@ export const BlogMarkdownRenderer: React.FC<BlogMarkdownRendererProps> = ({ cont
             return (
               <div className="my-5 rounded-xl overflow-hidden border border-ui-border bg-ui-surface-inset">
                 <pre className="p-4 overflow-x-auto text-xs font-mono text-ui-text leading-relaxed">
-                  <code {...props}>{children}</code>
+                  <code {...withoutNode(props)}>{children}</code>
                 </pre>
               </div>
             );
@@ -199,7 +200,7 @@ export const BlogMarkdownRenderer: React.FC<BlogMarkdownRendererProps> = ({ cont
                 target={isExternal ? "_blank" : undefined}
                 rel={isExternal ? "noopener noreferrer" : undefined}
                 className="text-ui-text underline hover:text-ui-text-muted font-medium transition-colors"
-                {...props}
+                {...withoutNode(props)}
               >
                 {children}
               </a>
@@ -207,7 +208,7 @@ export const BlogMarkdownRenderer: React.FC<BlogMarkdownRendererProps> = ({ cont
           },
           strong: ({ children, ...props }) => {
             return (
-              <strong className="font-bold text-ui-text" {...props}>
+              <strong className="font-bold text-ui-text" {...withoutNode(props)}>
                 {children}
               </strong>
             );

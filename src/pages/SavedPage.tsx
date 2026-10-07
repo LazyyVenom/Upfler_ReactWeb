@@ -48,28 +48,31 @@ function rowTitle(item: BookmarkItem): string {
 function SavedMainSection() {
   const [tab, setTab] = useState<SavedTab>("all");
   const [items, setItems] = useState<BookmarkItem[]>([]);
-  const [page, setPage] = useState(0);
-  const [pages, setPages] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const requestId = useRef(0);
 
-  const load = useCallback(async (nextTab: SavedTab, nextPage: number) => {
+  const load = useCallback(async (nextTab: SavedTab, offset: number) => {
     const id = ++requestId.current;
-    if (nextPage === 1) setLoading(true);
+    const append = offset > 0;
+    if (!append) setLoading(true);
     else setLoadingMore(true);
     setError(null);
     try {
       const res = await listBookmarks({
         type: TAB_TYPE[nextTab],
-        page: nextPage,
+        page: Math.floor(offset / PAGE_SIZE) + 1,
         size: PAGE_SIZE,
       });
       if (id !== requestId.current) return;
-      setItems((prev) => (nextPage === 1 ? res.items : [...prev, ...res.items]));
-      setPage(res.page);
-      setPages(res.pages);
+      setItems((prev) => {
+        if (!append) return res.items;
+        const seen = new Set(prev.map((i) => i.id));
+        return [...prev, ...res.items.filter((i) => !seen.has(i.id))];
+      });
+      setHasMore(res.page < res.pages);
     } catch (err) {
       if (id !== requestId.current) return;
       setError(getApiError(err, "Failed to load saved items"));
@@ -83,9 +86,8 @@ function SavedMainSection() {
 
   useEffect(() => {
     setItems([]);
-    setPage(0);
-    setPages(0);
-    load(tab, 1);
+    setHasMore(false);
+    load(tab, 0);
   }, [tab, load]);
 
   const handleRemove = async (item: BookmarkItem) => {
@@ -122,7 +124,7 @@ function SavedMainSection() {
             {error ?? "No saved items"}
           </span>
           {error && (
-            <Button size="xs" variant="outline" onClick={() => load(tab, 1)}>
+            <Button size="xs" variant="outline" onClick={() => load(tab, 0)}>
               Retry
             </Button>
           )}
@@ -182,12 +184,12 @@ function SavedMainSection() {
               </CardItem>
             );
           })}
-          {page < pages && (
+          {hasMore && (
             <Button
               size="xs"
               variant="outline"
               isLoading={loadingMore}
-              onClick={() => load(tab, page + 1)}
+              onClick={() => load(tab, items.length)}
               className="self-center"
             >
               Load more

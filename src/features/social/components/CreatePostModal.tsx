@@ -50,13 +50,11 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  // Attachments state
   const [attachments, setAttachments] = useState<CreateAttachmentInput[]>([]);
   const [activePicker, setActivePicker] = useState<
     "habit" | "learning" | "goal" | "task" | null
   >(null);
 
-  // Stores
   const addPost = useSocialFeedStore((s) => s.addPost);
   const userHabits = useUserHabitDataStore((s) => s.user_habits);
   const goals = useGoalsStore((s) => s.goals);
@@ -66,7 +64,6 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
   const learnings = useLearningsStore((s) => s.learnings);
   const fetchLearnings = useLearningsStore((s) => s.fetchLearnings);
 
-  // Form states for pickers
   const [selectedHabitId, setSelectedHabitId] = useState("");
   const [habitLogs, setHabitLogs] = useState<HabitLogListItem[]>([]);
 
@@ -127,7 +124,6 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
     onClose();
   };
 
-  // Helper to insert markdown syntax
   const insertMarkdown = (prefix: string, suffix: string = "") => {
     const textarea = document.getElementById("post-markdown-input") as HTMLTextAreaElement | null;
     if (!textarea) return;
@@ -181,7 +177,6 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
     setActivePicker(null);
   };
 
-  // Add Learning Attachment
   const handleAddLearningAttachment = () => {
     if (learningMode === "existing") {
       const learning = learnings.find((l) => l.id === selectedLearningId);
@@ -224,7 +219,6 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
     setActivePicker(null);
   };
 
-  // Add Goal Attachment
   const handleAddGoalAttachment = () => {
     const goal = goals.find((g) => g.id === selectedGoalId);
     if (!goal) return;
@@ -236,7 +230,6 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
         snapshot_data: {
           goal_id: goal.id,
           title: goal.title,
-          completed: true,
         },
       },
     ]);
@@ -244,7 +237,6 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
     setActivePicker(null);
   };
 
-  // Add Task Attachment
   const handleAddTaskAttachment = () => {
     const task = tasks.find((t) => t.id === selectedTaskId);
     if (!task) return;
@@ -298,7 +290,6 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
       className="max-w-2xl w-full text-left"
     >
       <div className="flex flex-col gap-4 text-left">
-        {/* Header */}
         <div className="flex items-center justify-between border-b border-ui-border pb-3">
           <div>
             <h2 className="text-xl font-bold text-ui-text-heading">
@@ -321,7 +312,6 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          {/* Optional Headline */}
           <div className="flex flex-col gap-1">
             <input
               type="text"
@@ -332,10 +322,8 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
             />
           </div>
 
-          {/* Markdown Editor / Preview Mode */}
           {tabMode === "write" ? (
             <div className="flex flex-col rounded-xl border border-ui-border bg-ui-surface-raised overflow-hidden focus-within:border-ui-accent transition-colors">
-              {/* Quick Markdown Toolbar */}
               <div className="flex items-center gap-1 px-2.5 py-1.5 border-b border-ui-border bg-ui-surface text-ui-text-muted text-xs flex-wrap">
                 <button
                   type="button"
@@ -390,7 +378,6 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                 </span>
               </div>
 
-              {/* Textarea */}
               <textarea
                 id="post-markdown-input"
                 required
@@ -402,7 +389,6 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
               />
             </div>
           ) : (
-            /* Preview Container */
             <div className="w-full min-h-[160px] p-4 rounded-xl border border-ui-border bg-ui-surface overflow-y-auto max-h-64 prose prose-sm text-ui-text">
               {content.trim() ? (
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>
@@ -416,7 +402,6 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
             </div>
           )}
 
-          {/* Attachments Section */}
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold text-ui-text-heading">
@@ -487,7 +472,6 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
               </div>
             </div>
 
-            {/* Active Attachment Drawers / Pickers */}
             {activePicker === "habit" && (
               <div className="p-3.5 rounded-xl border border-ui-border bg-ui-surface-raised flex flex-col gap-2.5">
                 <span className="text-sm font-semibold text-ui-text-heading flex items-center gap-1.5">
@@ -704,7 +688,6 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
               </div>
             )}
 
-            {/* Attached Items Badges */}
             {attachments.length > 0 && (
               <div className="flex items-center gap-2 flex-wrap pt-1">
                 {attachments.map((att, idx) => {
@@ -747,9 +730,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
             )}
           </div>
 
-          {/* Footer Bar: Audience Selector & Action Buttons */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-ui-border">
-            {/* Visibility Selector */}
             <div className="flex items-center gap-2">
               <span className="text-sm font-medium text-ui-text-muted">
                 Audience:
@@ -778,7 +759,6 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
               />
             </div>
 
-            {/* Action Buttons */}
             <div className="flex items-center gap-2 justify-end">
               {submitError && (
                 <span className="mr-auto text-xs text-ui-danger">
