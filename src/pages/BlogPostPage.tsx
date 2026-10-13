@@ -148,7 +148,8 @@ export function BlogPostPage() {
                   Ready to build consistent habits?
                 </h4>
                 <p className="text-xs text-ui-text-muted mb-3.5">
-                  Join UpFler to track streaks, earn XP, and compete on leaderboards.
+                  Join UpFler to track streaks and earn XP.
+                  {/* Join UpFler to track streaks, earn XP, and compete on leaderboards. */}
                 </p>
                 <Link
                   to="/signup"

@@ -23,7 +23,7 @@ const DashboardPage = lazy(() => import("@/pages/DashboardPage"));
 const HabitTemplatePage = lazy(() => import("@/pages/HabitTemplatePage"));
 const TasksPage = lazy(() => import("@/pages/TasksPage"));
 const NotificationsPage = lazy(() => import("@/pages/NotificationsPage"));
-const LeaderboardsPage = lazy(() => import("@/pages/LeaderboardsPage"));
+// const LeaderboardsPage = lazy(() => import("@/pages/LeaderboardsPage"));
 const SavedPage = lazy(() => import("@/pages/SavedPage"));
 const PostPage = lazy(() => import("@/pages/PostPage"));
 const ProgressPage = lazy(() => import("@/pages/ProgressPage"));
@@ -76,7 +76,12 @@ export function Router() {
                   <Route path="create" element={<HabitTemplateCreateModal />} />
                 </Route>
                 <Route path="/notifications" element={<NotificationsPage />} />
-                <Route path="/leaderboards" element={<LeaderboardsPage />} />
+                {/* Leaderboards disabled for now
+                <Route path="/leaderboards" element={<LeaderboardsPage />} /> */}
+                <Route
+                  path="/leaderboards"
+                  element={<Navigate to="/home" replace />}
+                />
                 <Route path="/saved" element={<SavedPage />} />
                 <Route path="/progress" element={<ProgressPage />} />
                 <Route path="/timer" element={<TimerPage />} />

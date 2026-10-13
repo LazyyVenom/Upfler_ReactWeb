@@ -4,7 +4,7 @@ import {
   FaHome,
   FaBell,
   FaLeaf,
-  FaTrophy,
+  // FaTrophy,
   FaBookmark,
   FaChartLine,
   FaTasks,
@@ -72,11 +72,12 @@ function LeftSection() {
           icon={<FaBell />}
           count={unreadCount}
         />
+        {/* Leaderboards disabled for now
         <SideBarElement
           title="Leaderboards"
           link="/leaderboards"
           icon={<FaTrophy />}
-        />
+        /> */}
         <SideBarElement title="Saved" link="/saved" icon={<FaBookmark />} />
         <SideBarElement
           title="Progress"

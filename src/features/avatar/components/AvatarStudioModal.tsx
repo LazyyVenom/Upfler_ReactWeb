@@ -1270,7 +1270,7 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
             <span className="text-[11px] text-ui-danger truncate">{saveError}</span>
           ) : (
             <span className="text-[11px] text-ui-text-muted hidden sm:inline">
-              Saved avatar applies across your public profile, posts, and leaderboard
+              Saved avatar applies across your public profile, posts{/* , and leaderboard */}
             </span>
           )}
           <div className="flex items-center gap-2 ml-auto">

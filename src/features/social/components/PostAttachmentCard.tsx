@@ -22,92 +22,127 @@ export const PostAttachmentCard: React.FC<PostAttachmentCardProps> = ({
   const { attachment_type, snapshot_data } = attachment;
 
   if (attachment_type === "HABIT_LOG") {
-    const val = snapshot_data?.logged_value || 0;
-    const tgt = snapshot_data?.target_value || 0;
-    const isComplete = tgt > 0 && val >= tgt;
-    const habitId = snapshot_data?.habit_id;
+    const rawVal =
+      snapshot_data?.logged_value ??
+      (snapshot_data as { value?: number } | undefined)?.value ??
+      0;
+    const val = Number(rawVal) || 0;
+    const rawTgt = snapshot_data?.target_value ?? 0;
+    const tgt = Number(rawTgt) || 0;
+    const isComplete = tgt > 0 ? val >= tgt : val > 0;
+    const habitId =
+      snapshot_data?.habit_id ||
+      (snapshot_data as { template_id?: string } | undefined)?.template_id;
+    const habitLink = habitId ? `/h/${habitId}` : "/habits";
+    const habitName = snapshot_data?.habit_name || "Habit Log";
+    const unit = snapshot_data?.unit || "";
 
     return (
-      <CardItem
-        variant={isComplete ? "completed" : "default"}
-        className="flex flex-col gap-2"
-      >
-        <div className="flex items-center justify-between gap-2 min-w-0">
-          <div className="flex items-center gap-2 min-w-0 flex-1">
-            {snapshot_data?.habit_name && (
-              <Link
-                to={habitId ? `/h/${habitId}` : "/habits"}
-                className="font-semibold text-ui-text text-xs leading-tight truncate hover:text-ui-accent transition-colors cursor-pointer"
-              >
-                {snapshot_data.habit_name}
-              </Link>
+      <Link to={habitLink} className="block group cursor-pointer">
+        <CardItem
+          variant={isComplete ? "completed" : "default"}
+          className="flex flex-col gap-2 group-hover:border-ui-border-bold transition-all"
+        >
+          <div className="flex items-center justify-between gap-2 min-w-0">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              <span className="font-semibold text-ui-text text-xs leading-tight truncate group-hover:text-ui-accent transition-colors">
+                {habitName}
+              </span>
+              <StreakBadge streak={snapshot_data?.streak_days} size="xs" />
+            </div>
+            {isComplete && (
+              <FaCheck
+                size={10}
+                className="text-ui-accent shrink-0"
+                title="Completed"
+              />
             )}
-            <StreakBadge streak={snapshot_data?.streak_days} size="xs" />
           </div>
-          {isComplete && (
-            <FaCheck size={10} className="text-ui-accent shrink-0" title="Completed" />
-          )}
-        </div>
 
-        <div className="flex items-center gap-2.5">
-          <div className="flex-1">
-            <ProgressCapsule value={val} max={tgt} size="sm" />
+          <div className="flex items-center gap-2.5">
+            <div className="flex-1">
+              <ProgressCapsule
+                value={tgt > 0 ? val : val > 0 ? 1 : 0}
+                max={tgt > 0 ? tgt : 1}
+                size="sm"
+              />
+            </div>
+            <div className="text-xs text-ui-text-muted font-medium tabular-nums shrink-0 leading-none">
+              {tgt > 0 ? (
+                <>
+                  <span className="text-ui-text font-semibold">
+                    {formatAmount(val)}
+                  </span>
+                  /{formatAmount(tgt)} {unit}
+                </>
+              ) : (
+                <>
+                  <span className="text-ui-text font-semibold">
+                    {formatAmount(val)}
+                  </span>{" "}
+                  {unit || (val > 0 ? "logged" : "")}
+                </>
+              )}
+            </div>
           </div>
-          <div className="text-xs text-ui-text-muted font-medium tabular-nums shrink-0 leading-none">
-            <span className="text-ui-text font-semibold">{formatAmount(val)}</span>/{formatAmount(tgt)} {snapshot_data?.unit || ""}
-          </div>
-        </div>
-      </CardItem>
+        </CardItem>
+      </Link>
     );
   }
 
   if (attachment_type === "LEARNING") {
     return (
-      <CardItem className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <FaLightbulb size={12} className="text-ui-accent shrink-0" />
-            <span className="font-semibold text-ui-text text-xs leading-tight truncate">
-              {snapshot_data?.title || "Key Principle"}
-            </span>
+      <Link to="/learnings" className="block group cursor-pointer">
+        <CardItem className="flex flex-col gap-1.5 group-hover:border-ui-border-bold transition-all">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <FaLightbulb size={12} className="text-ui-accent shrink-0" />
+              <span className="font-semibold text-ui-text text-xs leading-tight truncate group-hover:text-ui-accent transition-colors">
+                {snapshot_data?.title || "Key Principle"}
+              </span>
+            </div>
+            {snapshot_data?.category && (
+              <Badge variant="default" size="xs">
+                #{snapshot_data.category}
+              </Badge>
+            )}
           </div>
-          {snapshot_data?.category && (
-            <Badge variant="default" size="xs">
-              #{snapshot_data.category}
-            </Badge>
-          )}
-        </div>
-        <p className="italic text-xs text-ui-text-secondary leading-relaxed pl-2.5 border-l-2 border-ui-border-bold mt-0.5">
-          "{snapshot_data?.takeaway}"
-        </p>
-      </CardItem>
+          <p className="italic text-xs text-ui-text-secondary leading-relaxed pl-2.5 border-l-2 border-ui-border-bold mt-0.5">
+            "{snapshot_data?.takeaway}"
+          </p>
+        </CardItem>
+      </Link>
     );
   }
 
   if (attachment_type === "GOAL") {
     return (
-      <CardItem className="flex items-center justify-between">
-        <div className="flex items-center gap-2 min-w-0">
-          <FaTrophy size={12} className="text-ui-accent shrink-0" />
-          <span className="font-semibold text-ui-text text-xs leading-tight truncate">
-            {snapshot_data?.title || "Goal Milestone"}
+      <Link to="/you" className="block group cursor-pointer">
+        <CardItem className="flex items-center justify-between group-hover:border-ui-border-bold transition-all">
+          <div className="flex items-center gap-2 min-w-0">
+            <FaTrophy size={12} className="text-ui-accent shrink-0" />
+            <span className="font-semibold text-ui-text text-xs leading-tight truncate group-hover:text-ui-accent transition-colors">
+              {snapshot_data?.title || "Goal Milestone"}
+            </span>
+          </div>
+          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md shrink-0 bg-ui-accent/15 text-ui-accent border border-ui-accent/30">
+            Milestone
           </span>
-        </div>
-        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md shrink-0 bg-ui-accent/15 text-ui-accent border border-ui-accent/30">
-          Milestone
-        </span>
-      </CardItem>
+        </CardItem>
+      </Link>
     );
   }
 
   if (attachment_type === "TASK") {
     return (
-      <CardItem className="flex items-center gap-2.5 min-w-0">
-        <FaCheckSquare size={13} className="text-ui-accent shrink-0" />
-        <span className="font-semibold text-ui-text text-xs leading-tight truncate">
-          {snapshot_data?.title || "Completed Task"}
-        </span>
-      </CardItem>
+      <Link to="/tasks" className="block group cursor-pointer">
+        <CardItem className="flex items-center gap-2.5 min-w-0 group-hover:border-ui-border-bold transition-all">
+          <FaCheckSquare size={13} className="text-ui-accent shrink-0" />
+          <span className="font-semibold text-ui-text text-xs leading-tight truncate group-hover:text-ui-accent transition-colors">
+            {snapshot_data?.title || "Completed Task"}
+          </span>
+        </CardItem>
+      </Link>
     );
   }
 
