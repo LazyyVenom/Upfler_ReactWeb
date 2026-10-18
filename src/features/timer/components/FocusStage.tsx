@@ -24,6 +24,7 @@ export const FocusStage: React.FC = () => {
   const durationMinutes = useTimerStore((s) => s.durationMinutes);
   const timeLeftSeconds = useTimerStore((s) => s.timeLeftSeconds);
   const isRunning = useTimerStore((s) => s.isRunning);
+  const sessionStartedAt = useTimerStore((s) => s.sessionStartedAt);
   const durationLocked = useTimerStore((s) => s.isRunning || s.sessionStartedAt !== null);
   const selectedHabitId = useTimerStore((s) => s.selectedHabitId);
   const lastCelebration = useTimerStore((s) => s.lastCelebration);
@@ -71,7 +72,7 @@ export const FocusStage: React.FC = () => {
 
   const isBreak = mode === "SHORT_BREAK" || mode === "LONG_BREAK";
   const totalDurationSeconds = durationMinutes * 60;
-  const isStarted = timeLeftSeconds < totalDurationSeconds;
+  const isStarted = sessionStartedAt !== null;
 
   const totalSeconds = Math.max(0, timeLeftSeconds);
   const minutes = Math.floor(totalSeconds / 60);
