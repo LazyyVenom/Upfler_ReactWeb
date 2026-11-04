@@ -51,7 +51,7 @@ function AuthPageGen() {
               />
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-ui-text">
-              Welcome back
+              Welcome to Upfler
             </h1>
             <p className="text-xs sm:text-sm text-ui-text-secondary">
               Join the community and start building daily habits
