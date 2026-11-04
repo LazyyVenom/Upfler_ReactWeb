@@ -17,7 +17,6 @@ function ScrollToTop() {
 
 const HomePage = lazy(() => import("@/pages/HomePage"));
 const LoginPage = lazy(() => import("@/pages/LoginPage"));
-const SignupPage = lazy(() => import("@/pages/SignupPage"));
 const GoogleCallbackPage = lazy(() => import("@/pages/GoogleCallbackPage"));
 const DashboardPage = lazy(() => import("@/pages/DashboardPage"));
 const HabitTemplatePage = lazy(() => import("@/pages/HabitTemplatePage"));
@@ -63,7 +62,7 @@ export function Router() {
             <Route path="/p/:post_id" element={<PostPage />} />
             <Route element={<PublicOnlyRoute />}>
               <Route path="/login" element={<LoginPage />} />
-              <Route path="/signup" element={<SignupPage />} />
+              <Route path="/signup" element={<Navigate to="/login" replace />} />
             </Route>
             <Route element={<ProtectedRoute />}>
               <Route element={<DashboardLayout />}>

@@ -53,24 +53,3 @@ export function validateSignupField(
   });
   return result.success ? null : result.issues[0].message;
 }
-
-const loginFieldSchemas = {
-  identifier: v.pipe(
-    v.string(),
-    v.trim(),
-    v.minLength(1, "Username or email is required"),
-  ),
-  password: v.pipe(v.string(), v.minLength(1, "Password is required")),
-};
-
-type LoginField = keyof typeof loginFieldSchemas;
-
-export function validateLoginField(
-  field: LoginField,
-  value: string,
-): string | null {
-  const result = v.safeParse(loginFieldSchemas[field], value, {
-    abortPipeEarly: true,
-  });
-  return result.success ? null : result.issues[0].message;
-}

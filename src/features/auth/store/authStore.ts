@@ -1,17 +1,12 @@
 import { create } from "zustand";
-import api, { endpoints, resetAuthState } from "@/core/api/client";
-import { getApiError } from "@/core/api/errors";
+import { resetAuthState } from "@/core/api/client";
 import { useAccentStore } from "@/shared/store/accentStore";
 import { resetUserScopedState } from "@/core/session/userScope";
 
 interface AuthState {
   accessToken: string | null;
-  loading: boolean;
-  error: string | null;
   notice: string | null;
-  login: (identifier: string, password: string) => Promise<void>;
   logout: () => void;
-  clearError: () => void;
   setAccessToken: (token: string) => void;
   applyTokens: (accessToken: string, refreshToken: string) => void;
   expireSession: (message: string) => void;
@@ -41,38 +36,16 @@ function storeTokens(accessToken: string, refreshToken: string) {
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   accessToken: localStorage.getItem("access_token"),
-  loading: false,
-  error: null,
   notice: null,
-
-  login: async (identifier, password) => {
-    set({ loading: true, error: null, notice: null });
-    try {
-      const res = await api.post(endpoints.login, {
-        identifier,
-        password,
-      });
-      storeTokens(res.data.access_token, res.data.refresh_token);
-      set({ accessToken: res.data.access_token, error: null });
-    } catch (err) {
-      set({
-        error: getApiError(err, "Login failed"),
-      });
-    } finally {
-      set({ loading: false });
-    }
-  },
 
   logout: () => {
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
     resetAuthState();
-    set({ accessToken: null, error: null, notice: null });
+    set({ accessToken: null, notice: null });
     resetUserScopedState();
     clearDeviceUserState();
   },
-
-  clearError: () => set({ error: null }),
 
   setAccessToken: (token: string) => {
     set({ accessToken: token });
@@ -80,7 +53,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   applyTokens: (accessToken, refreshToken) => {
     storeTokens(accessToken, refreshToken);
-    set({ accessToken, error: null });
+    set({ accessToken });
   },
 
   expireSession: (message) => {
@@ -102,6 +75,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       resetUserScopedState();
       clearDeviceUserState();
     }
-    set({ accessToken: stored, error: null });
+    set({ accessToken: stored });
   },
 }));
