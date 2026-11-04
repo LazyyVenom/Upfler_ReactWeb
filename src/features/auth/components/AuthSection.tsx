@@ -1,9 +1,9 @@
 import { Link, useLocation } from "react-router-dom";
-import type { ReactElement } from "react";
 import { FaGoogle } from "react-icons/fa";
 import { FiArrowLeft } from "react-icons/fi";
 import { getApiUrl, endpoints } from "@/core/api/client";
 import { useCallback } from "react";
+import { useAuthStore } from "@/features/auth/store/authStore";
 import { useThemeStore } from "@/shared/store/themeStore";
 import ThemeToggle from "@/shared/components/ThemeToggle/ThemeToggle";
 import { Button } from "@/shared/components/Button";
@@ -11,13 +11,9 @@ import upflerIconDark from "@/assets/icons/upfler-icon.svg";
 import upflerIconLight from "@/assets/icons/upfler-icon-light.svg";
 import { GOOGLE_RETURN_KEY } from "@/features/auth/utils/googleReturn";
 
-type InputFieldsSetType = {
-  Inputs?: ReactElement;
-  isLogin?: boolean;
-};
-
-function AuthPageGen({ Inputs, isLogin }: InputFieldsSetType) {
+function AuthPageGen() {
   const theme = useThemeStore((s) => s.theme);
+  const notice = useAuthStore((state) => state.notice);
   const location = useLocation();
 
   const handleGoogleAuth = useCallback(() => {
@@ -55,16 +51,19 @@ function AuthPageGen({ Inputs, isLogin }: InputFieldsSetType) {
               />
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-ui-text">
-              {isLogin ? "Welcome back" : "Create your account"}
+              Welcome back
             </h1>
             <p className="text-xs sm:text-sm text-ui-text-secondary">
-              {isLogin
-                ? "Enter your credentials to continue your progress"
-                : "Join the community and start building daily habits"}
+              Join the community and start building daily habits
             </p>
           </div>
 
           <div className="flex flex-col gap-5">
+            {notice && (
+              <div className="bg-ui-surface-inset border border-ui-border text-ui-text-secondary px-3.5 py-2.5 rounded-xl text-xs sm:text-sm">
+                {notice}
+              </div>
+            )}
             <Button
               type="button"
               variant="outline"
@@ -74,35 +73,8 @@ function AuthPageGen({ Inputs, isLogin }: InputFieldsSetType) {
               onClick={handleGoogleAuth}
               className="py-3 text-sm sm:text-base font-semibold"
             >
-              {isLogin ? "Log In with Google" : "Sign Up with Google"}
+              Continue with Google
             </Button>
-
-            {Inputs && (
-              <>
-                <div className="flex items-center gap-3">
-                  <div className="h-px flex-1 bg-ui-active" />
-                  <span className="text-xs font-semibold tracking-wider text-ui-text-faded uppercase">
-                    OR
-                  </span>
-                  <div className="h-px flex-1 bg-ui-active" />
-                </div>
-
-                {Inputs}
-              </>
-            )}
-
-            <div className="pt-2 text-center text-xs sm:text-sm text-ui-text-secondary">
-              {isLogin
-                ? "Don't have an account? "
-                : "Already have an account? "}
-              <Link
-                className="font-semibold text-ui-text underline decoration-ui-border-bold underline-offset-4 hover:opacity-80 transition-opacity"
-                to={isLogin ? "/signup" : "/login"}
-                state={location.state}
-              >
-                {isLogin ? "Sign up" : "Log in"}
-              </Link>
-            </div>
           </div>
         </div>
       </main>
