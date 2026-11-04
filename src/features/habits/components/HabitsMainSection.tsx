@@ -1,3 +1,4 @@
+import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import { useEffect, useState, useMemo } from "react";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import { Outlet, useSearchParams, useLocation } from "react-router-dom";
@@ -109,9 +110,7 @@ function HabitTemplateMainSectionChild() {
           />
 
           {loading && habits.length === 0 && (
-            <div className="text-xs text-ui-text-muted py-2">
-              Loading progress...
-            </div>
+            <SkeletonList count={4} lines={2} />
           )}
           {error && (
             <div className="text-xs text-ui-danger py-2">{error}</div>

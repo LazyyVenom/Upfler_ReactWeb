@@ -1,3 +1,4 @@
+import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
@@ -118,9 +119,7 @@ function SavedMainSection() {
       />
 
       {loading ? (
-        <div className="py-10 text-center text-xs text-ui-text-muted">
-          Loading...
-        </div>
+        <SkeletonList count={3} lines={3} />
       ) : items.length === 0 ? (
         <div className="w-full rounded-xl border border-dashed border-ui-border/70 p-8 flex flex-col items-center gap-2 text-center">
           <FaBookmark className="text-ui-text-muted" />

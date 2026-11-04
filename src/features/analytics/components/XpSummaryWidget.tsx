@@ -1,3 +1,4 @@
+import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import { useEffect, useState } from "react";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import { CardItem } from "@/shared/components";
@@ -62,7 +63,7 @@ function XpSummaryWidgetChild() {
 
   if (loading && xp === 0) {
     return (
-      <div className="text-xs text-ui-text-muted py-2">Loading XP...</div>
+      <SkeletonList count={1} lines={2} />
     );
   }
 

@@ -1,3 +1,4 @@
+import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import React, { useEffect } from "react";
 import { useTreasureStore } from "../store/treasureStore";
 import { CHEST_NAMES } from "../data/treasureCatalog";
@@ -25,7 +26,7 @@ export const TreasureRightSection: React.FC = () => {
     totalCards > 0 ? Math.round((unlockedCards.length / totalCards) * 100) : 0;
 
   if (!loaded) {
-    return <p className="text-xs text-ui-text-muted">Loading...</p>;
+    return <SkeletonList count={2} lines={2} />;
   }
 
   return (

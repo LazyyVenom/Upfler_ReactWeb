@@ -1,3 +1,4 @@
+import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import { useState, useEffect } from "react";
 import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
 import ConfirmDialog from "@/shared/components/ConfirmDialog/ConfirmDialog";
@@ -7,6 +8,8 @@ import { useLearningsStore } from "@/features/learnings/store/learningsStore";
 import type { LearningItem } from "@/features/learnings/services/learningsApi";
 import { getApiError } from "@/core/api/errors";
 import { Button } from "@/shared/components/Button";
+import { VisibilityToggle } from "@/shared/components/Tabs";
+import { PublishingType } from "@/shared/types/publishing_types";
 import { Badge } from "@/shared/components/Badge";
 import {
   FaLightbulb,
@@ -28,6 +31,9 @@ function LearningsMainSection() {
   const [title, setTitle] = useState("");
   const [takeaway, setTakeaway] = useState("");
   const [category, setCategory] = useState("");
+  const [publishingType, setPublishingType] = useState<PublishingType>(
+    PublishingType.PRIVATE,
+  );
   const [isCreating, setIsCreating] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -50,12 +56,14 @@ function LearningsMainSection() {
           title: title.trim(),
           takeaway: takeaway.trim(),
           category: category.trim(),
+          publishing_type: publishingType,
         });
       } else {
         await addLearning({
           title: title.trim(),
           takeaway: takeaway.trim(),
           category: category.trim() || undefined,
+          publishing_type: publishingType,
         });
       }
     } catch (err) {
@@ -71,6 +79,7 @@ function LearningsMainSection() {
     setTitle("");
     setTakeaway("");
     setCategory("");
+    setPublishingType(PublishingType.PRIVATE);
     setSubmitError(null);
     setEditingId(null);
     setIsCreating(false);
@@ -85,6 +94,7 @@ function LearningsMainSection() {
     setTitle(item.title);
     setTakeaway(item.takeaway);
     setCategory(item.category ?? "");
+    setPublishingType(item.publishing_type ?? PublishingType.PRIVATE);
     setSubmitError(null);
     setEditingId(item.id);
     setIsCreating(true);
@@ -170,6 +180,10 @@ function LearningsMainSection() {
             onChange={(e) => setTakeaway(e.target.value)}
             className="px-3.5 py-2 text-xs sm:text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent resize-none leading-relaxed"
           />
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-ui-text">Visibility</span>
+            <VisibilityToggle value={publishingType} onChange={setPublishingType} />
+          </div>
           {submitError && (
             <span className="text-xs text-ui-danger">{submitError}</span>
           )}
@@ -199,9 +213,7 @@ function LearningsMainSection() {
       )}
 
       {loading && learnings.length === 0 ? (
-        <div className="py-12 text-center text-xs text-ui-text-muted">
-          Loading learnings...
-        </div>
+        <SkeletonList count={3} lines={3} />
       ) : error && learnings.length === 0 ? (
         <div className="w-full rounded-xl border border-dashed border-ui-border/70 bg-ui-surface/40 p-8 flex flex-col items-center gap-2 text-center">
           <span className="text-xs text-ui-text-muted">{error}</span>

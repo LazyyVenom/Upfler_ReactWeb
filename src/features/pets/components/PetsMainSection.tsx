@@ -1,3 +1,4 @@
+import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { usePetStore } from "../store/petStore";
@@ -117,9 +118,13 @@ export const PetsMainSection: React.FC = () => {
   if (!primaryPet) {
     return (
       <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
-        <span className="text-xs text-ui-text-muted">
-          {loading ? "Loading companions" : (error ?? "No companions yet")}
-        </span>
+        {loading ? (
+          <SkeletonList count={2} lines={3} className="max-w-md" />
+        ) : (
+          <span className="text-xs text-ui-text-muted">
+            {error ?? "No companions yet"}
+          </span>
+        )}
         {!loading && (
           <button
             type="button"

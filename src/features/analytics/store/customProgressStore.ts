@@ -17,6 +17,7 @@ import type {
   TrackerUpdate,
 } from "@/features/analytics/types/trackers";
 import { formatAmount } from "@/shared/utils/number";
+import { PublishingType } from "@/shared/types/publishing_types";
 import { registerUserScopedReset } from "@/core/session/userScope";
 
 export type ColorThemeKey = "emerald" | "amber" | "rose" | "indigo" | "cyan";
@@ -37,6 +38,7 @@ export interface CustomProgressItem {
   unitPosition: "prefix" | "suffix";
   step: number;
   colorTheme: ColorThemeKey;
+  publishingType: PublishingType;
   createdAt: string;
 }
 
@@ -120,6 +122,7 @@ function toItem(t: TrackerResponse): CustomProgressItem {
     unitPosition: t.unit_position,
     step: t.step,
     colorTheme: isColorThemeKey(t.color_theme) ? t.color_theme : "indigo",
+    publishingType: t.publishing_type ?? PublishingType.PRIVATE,
     createdAt: t.created_at,
   };
 }
@@ -143,6 +146,8 @@ function toUpdate(
   if (partial.unitPosition !== undefined) body.unit_position = partial.unitPosition;
   if (partial.step !== undefined) body.step = partial.step;
   if (partial.colorTheme !== undefined) body.color_theme = partial.colorTheme;
+  if (partial.publishingType !== undefined)
+    body.publishing_type = partial.publishingType;
   return body;
 }
 
@@ -163,6 +168,7 @@ interface CustomProgressState {
     unitPosition?: "prefix" | "suffix";
     step?: number;
     colorTheme?: ColorThemeKey;
+    publishingType?: PublishingType;
   }) => Promise<CustomProgressItem | null>;
   addProgress: (id: string, amount: number, note?: string) => Promise<boolean>;
   setCurrentValue: (id: string, value: number, note?: string) => Promise<boolean>;
@@ -258,6 +264,7 @@ export const useCustomProgressStore = create<CustomProgressState>((set, get) => 
           unit_position: data.unitPosition ?? "suffix",
           step: positive(data.step, 1),
           color_theme: data.colorTheme ?? "emerald",
+          publishing_type: data.publishingType ?? PublishingType.PRIVATE,
         });
         if (startEpoch !== epoch) return null;
         let item = toItem(created);

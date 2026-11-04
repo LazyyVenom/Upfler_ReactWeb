@@ -1,3 +1,4 @@
+import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import React, { useState, useMemo } from "react";
 import type { CollectibleCard } from "../types/treasure";
 import { useTreasureStore } from "../store/treasureStore";
@@ -57,7 +58,7 @@ export const CardAlbumView: React.FC = () => {
       : null;
 
   if (!loaded || !catalogLoaded) {
-    return <p className="text-xs text-ui-text-muted">Loading...</p>;
+    return <SkeletonList count={3} lines={2} />;
   }
 
   return (

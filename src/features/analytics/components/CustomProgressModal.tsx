@@ -8,6 +8,8 @@ import {
   type CustomProgressItem,
 } from "@/features/analytics/store/customProgressStore";
 import CustomUnitsPicker from "@/features/analytics/components/CustomUnitsPicker";
+import { VisibilityToggle } from "@/shared/components/Tabs";
+import { PublishingType } from "@/shared/types/publishing_types";
 import { FaCheck } from "react-icons/fa";
 
 interface CustomProgressModalProps {
@@ -46,6 +48,9 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
   const [colorTheme, setColorTheme] = useState<ColorThemeKey>(
     editItem?.colorTheme || "emerald"
   );
+  const [publishingType, setPublishingType] = useState<PublishingType>(
+    editItem?.publishingType ?? PublishingType.PRIVATE,
+  );
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -82,6 +87,7 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
         unitPosition,
         step: numStep,
         colorTheme,
+        publishingType,
       });
     } else {
       ok = !!(await addItem({
@@ -92,6 +98,7 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
         unitPosition,
         step: numStep,
         colorTheme,
+        publishingType,
       }));
     }
     setSubmitting(false);
@@ -287,6 +294,11 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
               );
             })}
           </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-ui-text">Visibility</span>
+          <VisibilityToggle value={publishingType} onChange={setPublishingType} />
         </div>
 
         <div className="flex items-center justify-end gap-2 pt-3 border-t border-ui-border mt-1">

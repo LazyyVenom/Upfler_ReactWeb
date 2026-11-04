@@ -1,3 +1,4 @@
+import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import React, { useEffect, useState } from "react";
 import Modal from "@/shared/components/Modal/Modal";
 import { Button } from "@/shared/components/Button";
@@ -365,9 +366,7 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
           </div>
 
           {!history ? (
-            <div className="p-3 rounded-xl border border-dashed border-ui-border text-center text-xs text-ui-text-muted">
-              Loading...
-            </div>
+            <SkeletonList count={2} lines={1} />
           ) : history.length === 0 ? (
             <div className="p-3 rounded-xl border border-dashed border-ui-border text-center text-xs text-ui-text-muted">
               No progress logs yet

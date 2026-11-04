@@ -1,3 +1,4 @@
+import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import React, { useEffect, useState } from "react";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import {
@@ -73,9 +74,7 @@ export function ProgressBarsWidget() {
       >
         <div className="flex flex-col gap-2 w-full">
           {loading && items.length === 0 ? (
-            <div className="w-full p-5 text-center text-xs text-ui-text-muted">
-              Loading...
-            </div>
+            <SkeletonList count={3} lines={2} />
           ) : error && items.length === 0 ? (
             <div className="w-full flex flex-col items-center gap-2 p-5 rounded-xl border border-ui-danger/30 bg-ui-danger/10 text-center">
               <p className="text-xs text-ui-danger">{error}</p>

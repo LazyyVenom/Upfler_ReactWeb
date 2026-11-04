@@ -1,3 +1,4 @@
+import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import React, { useEffect, useState } from "react";
 import { useTasksStore, type TaskResponse } from "@/features/tasks/store/tasksStore";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
@@ -62,7 +63,7 @@ const YourTodaysTaskChild: React.FC = () => {
   return (
     <div className="w-full flex flex-col gap-2.5">
       {loading && tasks.length === 0 && (
-        <div className="text-xs text-ui-text-faded py-1">Loading tasks...</div>
+        <SkeletonList count={3} lines={1} />
       )}
       {error && <div className="text-xs text-ui-danger">{error}</div>}
 

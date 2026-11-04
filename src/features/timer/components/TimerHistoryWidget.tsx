@@ -1,3 +1,4 @@
+import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import React, { useEffect, useMemo, useState } from "react";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import { CardItem } from "@/shared/components/Card";
@@ -91,9 +92,7 @@ export const TimerHistoryWidget: React.FC = () => {
         )}
 
         {records.length === 0 && loading ? (
-          <div className="p-4 rounded-xl border border-ui-border text-center text-xs text-ui-text-muted animate-pulse">
-            <FaHistory size={13} className="mx-auto" />
-          </div>
+          <SkeletonList count={3} lines={1} />
         ) : records.length === 0 && error ? (
           <div className="p-4 rounded-xl border border-dashed border-ui-border text-center flex flex-col items-center gap-1.5 text-xs text-ui-text-muted">
             <span>{error}</span>

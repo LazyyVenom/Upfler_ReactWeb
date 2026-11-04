@@ -1,3 +1,4 @@
+import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
@@ -223,8 +224,8 @@ const PeopleWithYourInterestsChild: React.FC = () => {
       <UserSearchBox />
       <ul className="text-ui-text-secondary w-full flex flex-col gap-1.5">
         {loading && (
-          <li className="text-xs text-ui-text-faded py-3 text-center">
-            Finding members...
+          <li>
+            <SkeletonList count={3} lines={1} />
           </li>
         )}
         {!loading && failed && (

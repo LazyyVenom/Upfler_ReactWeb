@@ -1,3 +1,4 @@
+import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
@@ -58,8 +59,8 @@ function HabitDetailPage() {
 
   if (loading) {
     return (
-      <div className="flex-1 h-full rounded-2xl border border-ui-border bg-ui-surface flex items-center justify-center text-xs text-ui-text-muted">
-        Loading habit details...
+      <div className="flex-1 h-full">
+        <SkeletonList count={4} lines={3} />
       </div>
     );
   }

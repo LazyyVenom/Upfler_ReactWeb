@@ -1,3 +1,4 @@
+import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
@@ -238,6 +239,8 @@ function NotificationsMainSection() {
             Retry
           </Button>
         </div>
+      ) : loading && notifications.length === 0 ? (
+        <SkeletonList count={5} lines={1} />
       ) : notifications.length > 0 ? (
         <div className="flex flex-col gap-1.5">
           {notifications.map((item) => (
@@ -261,7 +264,7 @@ function NotificationsMainSection() {
             <FaBell />
           </div>
           <h3 className="font-semibold text-xs text-ui-text-heading">
-            {loading ? "Loading" : "No notifications"}
+            No notifications
           </h3>
         </div>
       )}

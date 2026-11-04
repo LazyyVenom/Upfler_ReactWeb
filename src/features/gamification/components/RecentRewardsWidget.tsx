@@ -1,3 +1,4 @@
+import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import { useEffect, useState } from "react";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import { subscribeRewards } from "@/features/gamification/store/rewardStore";
@@ -66,9 +67,11 @@ function RecentRewardsWidget() {
   return (
     <RightSideWrapper heading="Recent Rewards">
       {events === null ? (
-        <span className="text-xs text-ui-text-muted py-1">
-          {error ? "Could not load rewards" : "Loading..."}
-        </span>
+        error ? (
+          <span className="text-xs text-ui-text-muted py-1">Could not load rewards</span>
+        ) : (
+          <SkeletonList count={3} lines={1} />
+        )
       ) : events.length === 0 ? (
         <span className="text-xs text-ui-text-muted py-1">No rewards yet</span>
       ) : (

@@ -1,3 +1,4 @@
+import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import React, { useEffect, useState } from "react";
 import { useGoalsStore, type GoalResponse } from "@/features/goals/store/goalsStore";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
@@ -76,7 +77,7 @@ const YourGoalsChild: React.FC<YourGoalsChildProps> = ({ onEdit }) => {
   }, [fetchGoals]);
 
   if (loading) {
-    return <div className="text-xs text-ui-text-faded py-2">Loading goals...</div>;
+    return <SkeletonList count={2} lines={2} />;
   }
 
   if (error) {
