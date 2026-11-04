@@ -12,7 +12,7 @@ import upflerIconLight from "@/assets/icons/upfler-icon-light.svg";
 import { GOOGLE_RETURN_KEY } from "@/features/auth/utils/googleReturn";
 
 type InputFieldsSetType = {
-  Inputs: ReactElement;
+  Inputs?: ReactElement;
   isLogin?: boolean;
 };
 
@@ -77,15 +77,19 @@ function AuthPageGen({ Inputs, isLogin }: InputFieldsSetType) {
               {isLogin ? "Log In with Google" : "Sign Up with Google"}
             </Button>
 
-            <div className="flex items-center gap-3">
-              <div className="h-px flex-1 bg-ui-active" />
-              <span className="text-xs font-semibold tracking-wider text-ui-text-faded uppercase">
-                OR
-              </span>
-              <div className="h-px flex-1 bg-ui-active" />
-            </div>
+            {Inputs && (
+              <>
+                <div className="flex items-center gap-3">
+                  <div className="h-px flex-1 bg-ui-active" />
+                  <span className="text-xs font-semibold tracking-wider text-ui-text-faded uppercase">
+                    OR
+                  </span>
+                  <div className="h-px flex-1 bg-ui-active" />
+                </div>
 
-            {Inputs}
+                {Inputs}
+              </>
+            )}
 
             <div className="pt-2 text-center text-xs sm:text-sm text-ui-text-secondary">
               {isLogin
