@@ -10,21 +10,12 @@ interface AuthState {
   error: string | null;
   notice: string | null;
   login: (identifier: string, password: string) => Promise<void>;
-  register: (data: RegisterData) => Promise<void>;
   logout: () => void;
   clearError: () => void;
   setAccessToken: (token: string) => void;
   applyTokens: (accessToken: string, refreshToken: string) => void;
   expireSession: (message: string) => void;
   syncFromStorage: () => void;
-}
-
-interface RegisterData {
-  first_name: string;
-  last_name: string;
-  username: string;
-  email: string;
-  password: string;
 }
 
 function clearDeviceUserState() {
@@ -69,23 +60,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       });
     } finally {
       set({ loading: false });
-    }
-  },
-
-  register: async (data) => {
-    set({ loading: true, error: null });
-    try {
-      const res = await api.post(endpoints.register, data);
-      storeTokens(res.data.access_token, res.data.refresh_token);
-      set({ accessToken: res.data.access_token, error: null });
-    } catch (err) {
-      set({
-        error: getApiError(err, "Registration failed"),
-      });
-    } finally {
-      set({
-        loading: false,
-      });
     }
   },
 
