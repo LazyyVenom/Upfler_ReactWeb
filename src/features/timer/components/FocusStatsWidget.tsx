@@ -1,3 +1,4 @@
+import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import React, { useEffect, useMemo } from "react";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import { CardItem } from "@/shared/components/Card";
@@ -45,9 +46,7 @@ export const FocusStatsWidget: React.FC = () => {
             </button>
           </div>
         ) : (
-          <div className="p-4 rounded-xl border border-ui-border text-center text-xs text-ui-text-muted w-full">
-            Loading...
-          </div>
+          <SkeletonList count={1} lines={3} />
         )}
       </RightSideWrapper>
     );

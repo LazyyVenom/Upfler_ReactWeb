@@ -1,3 +1,4 @@
+import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import React, { useEffect, useState, useRef } from "react";
 import { useTasksStore } from "../store/tasksStore";
 import { TaskItem } from "./TaskItem";
@@ -285,9 +286,7 @@ export const TasksMainSection: React.FC = () => {
       />
 
       {loading && tasks.length === 0 && (
-        <div className="text-center py-6 text-sm text-ui-text-muted">
-          Loading tasks...
-        </div>
+        <SkeletonList count={4} lines={1} />
       )}
       {error && (
         <div className="p-3 rounded-xl bg-ui-danger/10 border border-ui-danger/30 text-sm text-ui-danger">

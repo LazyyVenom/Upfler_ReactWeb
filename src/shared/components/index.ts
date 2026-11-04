@@ -6,3 +6,4 @@ export * from "./Button";
 export * from "./Wrapper";
 export * from "./Tabs";
 export * from "./Toast";
+export * from "./PageSkeleton/Skeleton";

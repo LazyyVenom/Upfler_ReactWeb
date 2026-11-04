@@ -1,3 +1,5 @@
+import type { PublishingType } from "@/shared/types/publishing_types";
+
 type UnitPosition = "prefix" | "suffix";
 
 export interface TrackerCreate {
@@ -7,6 +9,7 @@ export interface TrackerCreate {
   unit_position?: UnitPosition;
   step?: number;
   color_theme?: string | null;
+  publishing_type?: PublishingType;
 }
 
 export type TrackerUpdate = Partial<TrackerCreate>;
@@ -20,6 +23,7 @@ export interface TrackerResponse {
   unit_position: UnitPosition;
   step: number;
   color_theme: string | null;
+  publishing_type: PublishingType;
   created_at: string;
 }
 

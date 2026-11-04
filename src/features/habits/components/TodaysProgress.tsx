@@ -1,3 +1,4 @@
+import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
@@ -17,9 +18,7 @@ const TodaysProgressChild: React.FC = () => {
 
   if (loading && (!user_habits || user_habits.length === 0)) {
     return (
-      <div className="text-sm text-ui-text-muted py-2">
-        Loading habit progress...
-      </div>
+      <SkeletonList count={3} lines={2} />
     );
   }
   if (error) {

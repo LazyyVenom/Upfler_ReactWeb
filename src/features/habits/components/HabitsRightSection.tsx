@@ -1,3 +1,4 @@
+import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import { useTemplateDataStore } from "@/features/habits/store/habitTemplateStore";
 import React from "react";
@@ -71,7 +72,7 @@ function YourHabitTemplates() {
       {error && <div className="text-ui-danger text-xs">{error}</div>}
 
       {error ? null : yourTemplates.length === 0 && loading ? (
-        <p className="text-[11px] text-ui-text-muted text-center py-3">Loading...</p>
+        <SkeletonList count={2} lines={2} />
       ) : yourTemplates.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-3 text-center gap-1 border border-dashed border-ui-border rounded-xl p-2.5">
           <FaLeaf className="text-ui-text-muted text-xs opacity-50" />
@@ -154,7 +155,7 @@ function HabitTemplatesYouTaken() {
       {error && <div className="text-ui-danger text-xs">{error}</div>}
 
       {templates.length === 0 && loading ? (
-        <p className="text-[11px] text-ui-text-muted text-center py-3">Loading...</p>
+        <SkeletonList count={2} lines={2} />
       ) : templates.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-3 text-center gap-1 border border-dashed border-ui-border rounded-xl p-2.5">
           <FaCompass className="text-ui-text-muted text-xs opacity-50" />

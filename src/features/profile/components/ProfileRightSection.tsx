@@ -1,3 +1,4 @@
+import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import { useEffect } from "react";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import HabitProgressItem from "@/features/habits/components/HabitProgressItem";
@@ -36,7 +37,7 @@ function UserTasks({
     return (
       <div className="w-full flex flex-col gap-2">
         {loading && (
-          <div className="text-xs text-ui-text-muted">Loading tasks...</div>
+          <SkeletonList count={2} lines={1} />
         )}
         <TaskList
           tasks={todaysTasks}

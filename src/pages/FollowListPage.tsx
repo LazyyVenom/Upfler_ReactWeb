@@ -1,3 +1,4 @@
+import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import UserAvatar from "@/features/avatar/components/UserAvatar";
@@ -108,9 +109,7 @@ function FollowListPage({ mode }: FollowListPageProps) {
       />
 
       {loading ? (
-        <div className="py-10 text-center text-xs text-ui-text-muted">
-          Loading...
-        </div>
+        <SkeletonList count={5} lines={1} />
       ) : items.length === 0 ? (
         <div className="py-10 flex flex-col items-center gap-2 text-center text-xs text-ui-text-muted">
           <span>{error ?? "No users"}</span>

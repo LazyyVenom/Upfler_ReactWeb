@@ -1,3 +1,4 @@
+import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import { useEffect } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import upflerIconDark from "@/assets/icons/upfler-icon.svg";
@@ -71,9 +72,7 @@ function PostView({ postId }: { postId: string }) {
           </Button>
         </div>
       ) : (
-        <div className="py-12 text-center text-xs text-ui-text-muted">
-          Loading...
-        </div>
+        <SkeletonList count={1} lines={4} />
       )}
       {current && (
         <MoreFromUser username={current.user.username} postId={postId} />

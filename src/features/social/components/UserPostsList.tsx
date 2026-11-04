@@ -1,3 +1,4 @@
+import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import { useEffect } from "react";
 import { useSocialFeedStore } from "../store/socialFeedStore";
 import { FeedPostCard } from "./FeedPostCard";
@@ -27,9 +28,7 @@ export function UserPostsList({ username }: { username: string }) {
         <FeedPostCard key={post.id} post={post} />
       ))}
       {loading && visible.length === 0 && (
-        <div className="py-6 text-center text-xs text-ui-text-muted">
-          Loading...
-        </div>
+        <SkeletonList count={3} lines={3} />
       )}
       {!loading && !error && visible.length === 0 && (
         <div className="py-6 text-center text-xs text-ui-text-muted">
