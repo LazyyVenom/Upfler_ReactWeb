@@ -1,4 +1,5 @@
 import { track } from "@/lib/analytics";
+import { publishingTypeProp } from "@/lib/analyticsEvents";
 import { create } from "zustand";
 import type {
   FeedPost,
@@ -266,7 +267,7 @@ export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
     track("post_created", {
       has_attachment: attachmentCount > 0,
       attachment_count: attachmentCount,
-      publishing_type: data.publishingType,
+      publishing_type: publishingTypeProp(data.publishingType),
     });
     data.attachments?.forEach((att) => {
       if (att.new_learning) track("learning_created", { source: "post" });

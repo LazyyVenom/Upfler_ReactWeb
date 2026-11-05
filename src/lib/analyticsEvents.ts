@@ -18,7 +18,7 @@ export interface AnalyticsEvents {
   post_created: {
     has_attachment: boolean;
     attachment_count: number;
-    publishing_type: PublishingType;
+    publishing_type: Lowercase<PublishingType>;
   };
   learning_created: { source: LearningSource };
   goal_created: Record<string, never>;
@@ -27,3 +27,7 @@ export interface AnalyticsEvents {
 }
 
 export type AnalyticsEventName = keyof AnalyticsEvents;
+
+export const publishingTypeProp = (
+  type: PublishingType,
+): Lowercase<PublishingType> => type.toLowerCase() as Lowercase<PublishingType>;
