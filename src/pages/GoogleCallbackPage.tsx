@@ -1,3 +1,4 @@
+import { track } from "@/lib/analytics";
 import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "@/features/auth/store/authStore";
@@ -38,6 +39,7 @@ const GoogleCallbackPage = () => {
       localStorage.setItem("access_token", access_token);
       localStorage.setItem("refresh_token", refresh_token);
       syncFromStorage();
+      track("user_logged_in", { method: "google" });
       navigate(returnPath ?? "/home", { replace: true });
     });
   }, [navigate, syncFromStorage]);

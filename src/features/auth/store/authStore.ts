@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { resetAuthState } from "@/core/api/client";
 import { useAccentStore } from "@/shared/store/accentStore";
+import { resetAnalytics } from "@/lib/analytics";
 import { resetUserScopedState } from "@/core/session/userScope";
 
 interface AuthState {
@@ -17,7 +18,7 @@ function clearDeviceUserState() {
   useAccentStore.getState().resetAccent();
 }
 
-function tokenUserId(token: string | null): string | null {
+export function tokenUserId(token: string | null): string | null {
   if (!token) return null;
   try {
     const payload = token.split(".")[1];
@@ -45,6 +46,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ accessToken: null, notice: null });
     resetUserScopedState();
     clearDeviceUserState();
+    resetAnalytics();
   },
 
   setAccessToken: (token: string) => {

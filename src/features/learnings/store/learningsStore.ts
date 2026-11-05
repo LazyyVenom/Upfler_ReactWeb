@@ -1,3 +1,4 @@
+import { track } from "@/lib/analytics";
 import { create } from "zustand";
 import {
   type LearningItem,
@@ -53,6 +54,7 @@ export const useLearningsStore = create<LearningsState>((set, get) => ({
   addLearning: async (data) => {
     const startEpoch = epoch;
     const created = await createLearningApi(data);
+    track("learning_created", { learning_id: created.id, source: "learnings" });
     if (startEpoch !== epoch) return created;
     announceRewardsAndSyncXp(created.rewards);
     set((state) => ({ learnings: [created, ...state.learnings] }));

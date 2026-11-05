@@ -1,3 +1,4 @@
+import { track } from "@/lib/analytics";
 import { create } from "zustand";
 import api, { endpoints } from "@/core/api/client";
 import { getApiError } from "@/core/api/errors";
@@ -63,6 +64,7 @@ export const useGoalsStore = create<GoalsState>((set, get) => ({
     const startEpoch = epoch;
     try {
       const res = await api.post<GoalResponse>(endpoints.goals, input);
+      track("goal_created", { goal_id: res.data.id, publishing_type: input.publishing_type });
       if (startEpoch !== epoch) return;
       mutationSeq++;
       set((state) => ({ goals: [...state.goals, res.data] }));

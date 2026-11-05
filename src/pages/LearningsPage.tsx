@@ -258,7 +258,7 @@ function LearningsMainSection() {
                   </button>
                 </div>
               </div>
-              <p className="text-xs sm:text-sm text-ui-text-secondary leading-relaxed whitespace-pre-wrap italic pl-3 border-l-2 border-ui-border-bold">
+              <p className="ph-no-capture text-xs sm:text-sm text-ui-text-secondary leading-relaxed whitespace-pre-wrap italic pl-3 border-l-2 border-ui-border-bold">
                 "{item.takeaway}"
               </p>
               <span className="text-[11px] text-ui-text-faded pt-0.5">

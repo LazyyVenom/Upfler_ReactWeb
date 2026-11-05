@@ -4,6 +4,9 @@ import "./index.css";
 import App from "@/app/App.tsx";
 import { initTheme } from "@/shared/store/themeStore";
 import { initAccent } from "@/shared/store/accentStore";
+import { initAnalytics } from "@/lib/analytics";
+
+initAnalytics();
 
 initTheme();
 initAccent();
