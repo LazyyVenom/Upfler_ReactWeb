@@ -181,7 +181,7 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
 
       <div
         onClick={handleOpenPost}
-        className={`flex flex-col gap-3.5 ${isDetail ? "" : "cursor-pointer"}`}
+        className={`ph-no-capture flex flex-col gap-3.5 ${isDetail ? "" : "cursor-pointer"}`}
       >
         {post.title && (
           <h3 className="font-semibold text-ui-text text-base leading-snug">

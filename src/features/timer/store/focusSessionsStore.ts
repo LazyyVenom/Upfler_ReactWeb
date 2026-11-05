@@ -1,3 +1,4 @@
+import { track } from "@/lib/analytics";
 import { createElement } from "react";
 import axios from "axios";
 import { FaExclamationTriangle } from "react-icons/fa";
@@ -156,6 +157,13 @@ async function submitSession(
       ),
     }));
     void store.getState().fetchStats();
+    track("focus_session_completed", {
+      kind: res.kind,
+      mode: res.mode,
+      duration_seconds: res.duration_seconds,
+      completed: res.completed,
+      logged_to_habit: !!res.habit_log_id,
+    });
     if (res.habit_log_id) {
       announceRewardsAndSyncXp(res.rewards);
       void useUserHabitDataStore.getState().fetchUserHabit();

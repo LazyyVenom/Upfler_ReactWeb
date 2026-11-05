@@ -107,7 +107,7 @@ export const PostAttachmentCard: React.FC<PostAttachmentCardProps> = ({
               </Badge>
             )}
           </div>
-          <p className="italic text-xs text-ui-text-secondary leading-relaxed pl-2.5 border-l-2 border-ui-border-bold mt-0.5">
+          <p className="ph-no-capture italic text-xs text-ui-text-secondary leading-relaxed pl-2.5 border-l-2 border-ui-border-bold mt-0.5">
             "{snapshot_data?.takeaway}"
           </p>
         </CardItem>

@@ -1,3 +1,4 @@
+import { track } from "@/lib/analytics";
 import { create } from "zustand";
 import type {
   FeedPost,
@@ -261,6 +262,14 @@ export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
 
   addPost: async (data) => {
     const newPost = await createPostApi(data);
+    track("post_created", {
+      post_id: newPost.id,
+      publishing_type: data.publishingType,
+      attachment_count: data.attachments?.length ?? 0,
+    });
+    if (data.attachments?.some((att) => att.new_learning)) {
+      track("learning_created", { source: "post" });
+    }
     set((state) => ({
       posts: [newPost, ...state.posts],
       total: state.total + 1,

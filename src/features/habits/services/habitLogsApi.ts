@@ -1,3 +1,4 @@
+import { track } from "@/lib/analytics";
 import api, { endpoints } from "@/core/api/client";
 import type { RewardSummary } from "@/core/api/types";
 
@@ -37,6 +38,11 @@ export async function postHabitLog(
   payload: HabitLogPayload,
 ): Promise<HabitLogResponse> {
   const res = await api.post<HabitLogResponse>(endpoints.habits_logs, payload);
+  track("habit_logged", {
+    template_id: payload.template_id,
+    mode: payload.mode ?? "SET",
+    status: res.data.status,
+  });
   return res.data;
 }
 
