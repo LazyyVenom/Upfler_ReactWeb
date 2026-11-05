@@ -38,11 +38,7 @@ export async function postHabitLog(
   payload: HabitLogPayload,
 ): Promise<HabitLogResponse> {
   const res = await api.post<HabitLogResponse>(endpoints.habits_logs, payload);
-  track("habit_logged", {
-    template_id: payload.template_id,
-    mode: payload.mode ?? "SET",
-    status: res.data.status,
-  });
+  track("habit_logged", { template_id: payload.template_id, source: "web" });
   return res.data;
 }
 

@@ -1,15 +1,99 @@
 import posthog from "posthog-js";
+import type { CaptureResult, Properties } from "posthog-js";
+import { env } from "@/core/config/env";
+import type { AnalyticsEventName, AnalyticsEvents } from "@/lib/analyticsEvents";
 
 const KEY = import.meta.env.VITE_POSTHOG_KEY ?? "phc_v7Z9LqjgmfqeSzQrqzFoU2nW8aa2Rdaf958hHvGqzmxj";
 const HOST = import.meta.env.VITE_POSTHOG_HOST ?? "https://us.i.posthog.com";
 
+const SENSITIVE_PARAMS = ["access_token", "refresh_token", "code", "token", "id_token", "state"];
+const URL_KEY = /url|referrer|pathname/i;
+const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
+const ROUTES: [RegExp, string][] = [
+  [/^\/u\/[^/]+\/(followers|following)(?=\/|$)/, "/u/:username/$1"],
+  [/^\/u\/[^/]+(?=\/|$)/, "/u/:username"],
+  [/^\/p\/[^/]+(?=\/|$)/, "/p/:id"],
+  [/^\/h\/[^/]+(?=\/|$)/, "/h/:id"],
+];
+
 let enabled = false;
+const reported = new WeakSet<object>();
 
 function safe(fn: () => void) {
   try {
     fn();
   } catch {
     return;
+  }
+}
+
+export function routePattern(pathname: string): string {
+  let path = pathname.replace(UUID, ":id");
+  for (const [pattern, replacement] of ROUTES) {
+    if (pattern.test(path)) {
+      path = path.replace(pattern, replacement);
+      break;
+    }
+  }
+  return path;
+}
+
+function sanitizeUrl(value: string): string {
+  const absolute = /^https?:\/\//i.test(value);
+  if (!absolute && !value.startsWith("/")) return value;
+  try {
+    const url = new URL(value, window.location.origin);
+    url.hash = "";
+    SENSITIVE_PARAMS.forEach((param) => url.searchParams.delete(param));
+    url.pathname = routePattern(url.pathname);
+    if (absolute) return url.toString().replace(/%3A/gi, ":");
+    return `${url.pathname}${url.search}`.replace(/%3A/gi, ":");
+  } catch {
+    return value.split(/[?#]/)[0];
+  }
+}
+
+function sanitizeProps(props: Properties | undefined) {
+  if (!props) return;
+  for (const key of Object.keys(props)) {
+    const value: unknown = props[key];
+    if (typeof value === "string" && URL_KEY.test(key)) props[key] = sanitizeUrl(value);
+  }
+  const chain: unknown = props.$elements_chain;
+  if (typeof chain === "string") {
+    props.$elements_chain = chain.replace(/href="([^"]*)"/g, (_, href: string) => `href="${sanitizeUrl(href)}"`);
+  }
+  const elements: unknown = props.$elements;
+  if (Array.isArray(elements)) {
+    elements.forEach((el: unknown) => {
+      if (el && typeof el === "object") sanitizeProps(el as Properties);
+    });
+  }
+}
+
+function beforeSend(result: CaptureResult | null): CaptureResult | null {
+  if (!result) return result;
+  try {
+    sanitizeProps(result.properties);
+    sanitizeProps(result.$set);
+    sanitizeProps(result.$set_once);
+    return result;
+  } catch {
+    return null;
+  }
+}
+
+function environmentFromApi(): "production" | "test" | "development" {
+  try {
+    const url = new URL(env.apiBaseUrl);
+    const host = url.hostname.toLowerCase();
+    if (host === "upfler.totest.fyi") return "test";
+    if (url.protocol === "https:" && (host === "upfler.com" || host.endsWith(".upfler.com"))) {
+      return "production";
+    }
+    return "development";
+  } catch {
+    return "development";
   }
 }
 
@@ -23,13 +107,16 @@ export function initAnalytics() {
       capture_pageleave: true,
       autocapture: true,
       capture_exceptions: true,
+      disable_capture_url_hashes: true,
+      mask_all_text: true,
+      before_send: beforeSend,
       session_recording: {
         maskAllInputs: true,
         maskTextSelector: ".ph-no-capture",
       },
     });
     posthog.register({
-      environment: import.meta.env.MODE === "production" ? "production" : "development",
+      environment: environmentFromApi(),
       platform: "web",
     });
     enabled = true;
@@ -45,10 +132,26 @@ export function identifyUser(userId: string, username?: string | null) {
 
 export function resetAnalytics() {
   if (!enabled) return;
-  safe(() => posthog.reset());
+  safe(() => {
+    if (posthog.get_property("$user_state") === "identified") posthog.reset();
+  });
 }
 
-export function track(event: string, properties?: Record<string, unknown>) {
+export function track<E extends AnalyticsEventName>(
+  event: E,
+  ...args: AnalyticsEvents[E] extends Record<string, never> ? [] : [AnalyticsEvents[E]]
+) {
   if (!enabled) return;
-  safe(() => posthog.capture(event, properties));
+  safe(() => posthog.capture(event, args[0]));
+}
+
+export function reportError(error: unknown, context?: Record<string, string | number | boolean | null>) {
+  if (!enabled) return;
+  if (error && typeof error === "object") {
+    if (reported.has(error)) return;
+    reported.add(error);
+  }
+  safe(() => {
+    posthog.captureException(error, context);
+  });
 }

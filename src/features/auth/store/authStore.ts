@@ -1,7 +1,6 @@
 import { create } from "zustand";
 import { resetAuthState } from "@/core/api/client";
 import { useAccentStore } from "@/shared/store/accentStore";
-import { resetAnalytics } from "@/lib/analytics";
 import { resetUserScopedState } from "@/core/session/userScope";
 
 interface AuthState {
@@ -46,7 +45,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ accessToken: null, notice: null });
     resetUserScopedState();
     clearDeviceUserState();
-    resetAnalytics();
   },
 
   setAccessToken: (token: string) => {

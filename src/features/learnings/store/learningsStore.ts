@@ -54,7 +54,7 @@ export const useLearningsStore = create<LearningsState>((set, get) => ({
   addLearning: async (data) => {
     const startEpoch = epoch;
     const created = await createLearningApi(data);
-    track("learning_created", { learning_id: created.id, source: "learnings" });
+    track("learning_created", { source: "form" });
     if (startEpoch !== epoch) return created;
     announceRewardsAndSyncXp(created.rewards);
     set((state) => ({ learnings: [created, ...state.learnings] }));

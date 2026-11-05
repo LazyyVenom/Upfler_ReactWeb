@@ -64,7 +64,7 @@ export const useGoalsStore = create<GoalsState>((set, get) => ({
     const startEpoch = epoch;
     try {
       const res = await api.post<GoalResponse>(endpoints.goals, input);
-      track("goal_created", { goal_id: res.data.id, publishing_type: input.publishing_type });
+      track("goal_created");
       if (startEpoch !== epoch) return;
       mutationSeq++;
       set((state) => ({ goals: [...state.goals, res.data] }));

@@ -1,4 +1,5 @@
 import { track } from "@/lib/analytics";
+import type { FollowSource } from "@/lib/analyticsEvents";
 import api, { endpoints } from "@/core/api/client";
 import type {
   FeedPost,
@@ -8,9 +9,12 @@ import type {
 } from "../types/feed";
 import { PublishingType } from "@/shared/types/publishing_types";
 
-export async function followUser(username: string): Promise<void> {
+export async function followUser(
+  username: string,
+  source: FollowSource,
+): Promise<void> {
   await api.put(`${endpoints.follow_unfollow}/${username}`);
-  track("user_followed");
+  track("user_followed", { source });
 }
 
 export async function unfollowUser(username: string): Promise<void> {
