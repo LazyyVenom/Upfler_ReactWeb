@@ -82,7 +82,7 @@ function FollowListPage({ mode }: FollowListPageProps) {
     const next = !item.you_follow;
     setFollowing(item.username, next);
     try {
-      if (next) await followUser(item.username);
+      if (next) await followUser(item.username, "follow_list");
       else await unfollowUser(item.username);
     } catch (err) {
       useToastStore.getState().push({ text: getApiError(err, "Could not update follow") });

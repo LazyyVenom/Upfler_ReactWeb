@@ -157,13 +157,13 @@ async function submitSession(
       ),
     }));
     void store.getState().fetchStats();
-    track("focus_session_completed", {
-      kind: res.kind,
-      mode: res.mode,
-      duration_seconds: res.duration_seconds,
-      completed: res.completed,
-      logged_to_habit: !!res.habit_log_id,
-    });
+    if (res.completed) {
+      track("focus_session_completed", {
+        mode: res.kind === "STOPWATCH" ? "stopwatch" : "timer",
+        duration_min: Math.round(res.duration_seconds / 60),
+        habit_attached: !!res.template_id,
+      });
+    }
     if (res.habit_log_id) {
       announceRewardsAndSyncXp(res.rewards);
       void useUserHabitDataStore.getState().fetchUserHabit();

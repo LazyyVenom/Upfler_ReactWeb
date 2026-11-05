@@ -1,3 +1,5 @@
+import { resetAnalytics } from "@/lib/analytics";
+
 type Reset = () => void;
 
 const resets = new Set<Reset>();
@@ -15,6 +17,7 @@ export function registerUserScopedReset(reset: Reset): void {
 
 export function resetUserScopedState(): void {
   resets.forEach((reset) => reset());
+  resetAnalytics();
   USER_STORAGE_KEYS.forEach((key) => {
     try {
       localStorage.removeItem(key);

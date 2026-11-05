@@ -262,14 +262,15 @@ export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
 
   addPost: async (data) => {
     const newPost = await createPostApi(data);
+    const attachmentCount = data.attachments?.length ?? 0;
     track("post_created", {
-      post_id: newPost.id,
+      has_attachment: attachmentCount > 0,
+      attachment_count: attachmentCount,
       publishing_type: data.publishingType,
-      attachment_count: data.attachments?.length ?? 0,
     });
-    if (data.attachments?.some((att) => att.new_learning)) {
-      track("learning_created", { source: "post" });
-    }
+    data.attachments?.forEach((att) => {
+      if (att.new_learning) track("learning_created", { source: "post" });
+    });
     set((state) => ({
       posts: [newPost, ...state.posts],
       total: state.total + 1,
@@ -291,6 +292,7 @@ export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
 
     try {
       const result = await toggleReactionApi(postId, reaction);
+      if (result.is_active) track("reaction_added", { type: reaction });
       set((state) =>
         mapPost(state, postId, (p) => ({
           ...p,

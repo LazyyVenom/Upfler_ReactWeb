@@ -51,7 +51,7 @@ function UserProfile({ username }: { username: string }) {
       prev ? { ...prev, followers: prev.followers + 1 } : prev,
     );
     try {
-      await followUser(username);
+      await followUser(username, "profile");
     } catch (err) {
       useToastStore.getState().push({ text: getApiError(err, "Could not follow user") });
       setYouFollow(false);

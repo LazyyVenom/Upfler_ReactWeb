@@ -95,7 +95,7 @@ export const useTasksStore = create<TasksState>((set, get) => {
         tasks: state.tasks.map((t) => (t.id === res.data.id ? res.data : t)),
       }));
       announceRewardsAndSyncXp(res.data.rewards);
-      if (completed) track("task_completed", { task_id: task_id });
+      if (completed) track("task_completed", { task_id });
       if (!completed) void usePetStore.getState().fetchWallet();
       void get().fetchTaskStats();
     } catch (err) {
@@ -159,7 +159,7 @@ export const useTasksStore = create<TasksState>((set, get) => {
       set({ error: null });
       try {
         const res = await api.post<TaskResponse>(endpoints.tasks, task);
-        track("task_created", { task_id: res.data.id });
+        track("task_created", { has_due_date: !!task.end_time });
         if (startEpoch !== epoch) return;
         set((state) => ({
           tasks: [...state.tasks, res.data],

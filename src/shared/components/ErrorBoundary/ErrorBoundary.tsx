@@ -1,4 +1,5 @@
-import { Component, type ReactNode } from "react";
+import { Component, type ErrorInfo, type ReactNode } from "react";
+import { reportError } from "@/lib/analytics";
 
 interface Props {
   children: ReactNode;
@@ -13,6 +14,13 @@ class ErrorBoundary extends Component<Props, State> {
 
   static getDerivedStateFromError(): State {
     return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    reportError(error, {
+      source: "error_boundary",
+      component_stack: info.componentStack?.slice(0, 2000) ?? null,
+    });
   }
 
   handleRetry = () => {

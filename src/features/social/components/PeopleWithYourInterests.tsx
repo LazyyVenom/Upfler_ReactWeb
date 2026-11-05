@@ -203,7 +203,7 @@ const PeopleWithYourInterestsChild: React.FC = () => {
       if (currentlyFollowing) {
         await unfollowUser(username);
       } else {
-        await followUser(username);
+        await followUser(username, "suggestions");
       }
       const feed = useSocialFeedStore.getState();
       if (feed.filter === "following") void feed.fetchFeed();
