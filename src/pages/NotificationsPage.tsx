@@ -99,7 +99,14 @@ function NotificationRow({ item }: { item: NotificationResponse }) {
     >
       <div className="flex items-center gap-2.5 min-w-0 flex-1">
         {item.actor ? (
-          <div className="relative shrink-0">
+          <Link
+            to={`/u/${item.actor.username}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleClick();
+            }}
+            className="relative shrink-0"
+          >
             <UserAvatar
               username={item.actor.username}
               name={item.actor.name}
@@ -109,7 +116,7 @@ function NotificationRow({ item }: { item: NotificationResponse }) {
             <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-ui-surface border border-ui-border flex items-center justify-center shadow-2xs">
               {notificationIcon(item.type)}
             </span>
-          </div>
+          </Link>
         ) : (
           <div className="w-8 h-8 rounded-lg bg-ui-surface-overlay/80 border border-ui-border/80 flex items-center justify-center shrink-0 shadow-2xs">
             {notificationIcon(item.type)}

@@ -146,12 +146,14 @@ function SavedMainSection() {
                 className="flex items-center gap-3 p-3"
               >
                 {isPost && item.author ? (
-                  <UserAvatar
-                    username={item.author.username}
-                    name={item.author.name}
-                    src={item.author.avatar_url}
-                    size={28}
-                  />
+                  <Link to={`/u/${item.author.username}`} className="shrink-0">
+                    <UserAvatar
+                      username={item.author.username}
+                      name={item.author.name}
+                      src={item.author.avatar_url}
+                      size={28}
+                    />
+                  </Link>
                 ) : (
                   <span className="w-7 h-7 shrink-0 rounded-lg bg-ui-surface-overlay flex items-center justify-center text-ui-text-muted">
                     <FaLeaf size={12} />
@@ -164,9 +166,18 @@ function SavedMainSection() {
                   >
                     {rowTitle(item)}
                   </Link>
-                  <span className="text-[11px] text-ui-text-muted truncate">
-                    {isPost ? item.author?.name : item.category_name}
-                  </span>
+                  {isPost && item.author ? (
+                    <Link
+                      to={`/u/${item.author.username}`}
+                      className="self-start max-w-full text-[11px] text-ui-text-muted truncate hover:text-ui-text transition-colors"
+                    >
+                      {item.author.name}
+                    </Link>
+                  ) : (
+                    <span className="text-[11px] text-ui-text-muted truncate">
+                      {isPost ? item.author?.name : item.category_name}
+                    </span>
+                  )}
                 </div>
                 <button
                   type="button"

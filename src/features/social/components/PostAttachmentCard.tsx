@@ -14,12 +14,17 @@ import { formatAmount } from "@/shared/utils/number";
 
 interface PostAttachmentCardProps {
   attachment: PostAttachment;
+  authorUsername: string;
+  isOwn: boolean;
 }
 
 export const PostAttachmentCard: React.FC<PostAttachmentCardProps> = ({
   attachment,
+  authorUsername,
+  isOwn,
 }) => {
   const { attachment_type, snapshot_data } = attachment;
+  const authorLink = `/u/${authorUsername}`;
 
   if (attachment_type === "HABIT_LOG") {
     const rawVal =
@@ -33,7 +38,7 @@ export const PostAttachmentCard: React.FC<PostAttachmentCardProps> = ({
     const habitId =
       snapshot_data?.habit_id ||
       (snapshot_data as { template_id?: string } | undefined)?.template_id;
-    const habitLink = habitId ? `/h/${habitId}` : "/habits";
+    const habitLink = habitId ? `/h/${habitId}` : authorLink;
     const habitName = snapshot_data?.habit_name || "Habit Log";
     const unit = snapshot_data?.unit || "";
 
@@ -91,8 +96,13 @@ export const PostAttachmentCard: React.FC<PostAttachmentCardProps> = ({
   }
 
   if (attachment_type === "LEARNING") {
+    const learningLink = attachment.learning_id
+      ? `/l/${attachment.learning_id}`
+      : isOwn
+        ? "/learnings"
+        : authorLink;
     return (
-      <Link to="/learnings" className="block group cursor-pointer">
+      <Link to={learningLink} className="block group cursor-pointer">
         <CardItem className="flex flex-col gap-1.5 group-hover:border-ui-border-bold transition-all">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
@@ -117,7 +127,7 @@ export const PostAttachmentCard: React.FC<PostAttachmentCardProps> = ({
 
   if (attachment_type === "GOAL") {
     return (
-      <Link to="/you" className="block group cursor-pointer">
+      <Link to={isOwn ? "/you" : authorLink} className="block group cursor-pointer">
         <CardItem className="flex items-center justify-between group-hover:border-ui-border-bold transition-all">
           <div className="flex items-center gap-2 min-w-0">
             <FaTrophy size={12} className="text-ui-accent shrink-0" />
@@ -135,7 +145,7 @@ export const PostAttachmentCard: React.FC<PostAttachmentCardProps> = ({
 
   if (attachment_type === "TASK") {
     return (
-      <Link to="/tasks" className="block group cursor-pointer">
+      <Link to={isOwn ? "/tasks" : authorLink} className="block group cursor-pointer">
         <CardItem className="flex items-center gap-2.5 min-w-0 group-hover:border-ui-border-bold transition-all">
           <FaCheckSquare size={13} className="text-ui-accent shrink-0" />
           <span className="font-semibold text-ui-text text-xs leading-tight truncate group-hover:text-ui-accent transition-colors">

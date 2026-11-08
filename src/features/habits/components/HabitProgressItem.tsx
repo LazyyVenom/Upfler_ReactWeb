@@ -37,7 +37,7 @@ export const HabitProgressItem: FC<HabitProgressItemProps> = ({
 
   return (
     <CardItem
-      to={template_id ? `/habits?highlight=${template_id}#habit-${template_id}` : undefined}
+      to={template_id ? `/h/${template_id}` : undefined}
       variant={isCompleted ? "completed" : "default"}
       className="flex flex-col gap-1.5"
     >
