@@ -82,6 +82,7 @@ function HabitProgress({
           streak={habit.streak}
           target_type={habit.target_type}
           publishing_type={is_owner ? habit.publishing_type : null}
+          linkable={is_owner}
         />
       ))}
     </div>

@@ -27,15 +27,11 @@ function SignupRedirect() {
   return <Navigate to={{ pathname: "/login", search }} state={state} replace />;
 }
 
-function ParamRedirect({ to, param }: { to: string; param: string }) {
+function AliasRedirect({ to, param }: { to: string; param?: string }) {
   const params = useParams();
-  const { search } = useLocation();
-  return (
-    <Navigate
-      to={{ pathname: `${to}/${params[param] ?? ""}`, search }}
-      replace
-    />
-  );
+  const { search, hash } = useLocation();
+  const pathname = param ? `${to}/${params[param] ?? ""}` : to;
+  return <Navigate to={{ pathname, search, hash }} replace />;
 }
 
 const HomePage = lazy(() => import("@/pages/HomePage"));
@@ -87,15 +83,15 @@ export function Router() {
             <Route path="/l/:learning_id" element={<LearningPage />} />
             <Route
               path="/posts/:post_id"
-              element={<ParamRedirect to="/p" param="post_id" />}
+              element={<AliasRedirect to="/p" param="post_id" />}
             />
             <Route
               path="/users/:username"
-              element={<ParamRedirect to="/u" param="username" />}
+              element={<AliasRedirect to="/u" param="username" />}
             />
             <Route
               path="/treasure"
-              element={<Navigate to="/treasures" replace />}
+              element={<AliasRedirect to="/treasures" />}
             />
             <Route element={<PublicOnlyRoute />}>
               <Route path="/login" element={<LoginPage />} />

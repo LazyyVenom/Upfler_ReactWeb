@@ -17,6 +17,7 @@ interface HabitProgressItemProps {
   streak?: number | null;
   publishing_type?: PublishingType | null;
   target_type?: TargetTypeApi;
+  linkable?: boolean;
 }
 
 export const HabitProgressItem: FC<HabitProgressItemProps> = ({
@@ -28,6 +29,7 @@ export const HabitProgressItem: FC<HabitProgressItemProps> = ({
   streak,
   publishing_type,
   target_type,
+  linkable = true,
 }) => {
   const percent =
     target_value > 0
@@ -37,7 +39,7 @@ export const HabitProgressItem: FC<HabitProgressItemProps> = ({
 
   return (
     <CardItem
-      to={template_id ? `/h/${template_id}` : undefined}
+      to={linkable && template_id ? `/h/${template_id}` : undefined}
       variant={isCompleted ? "completed" : "default"}
       className="flex flex-col gap-1.5"
     >
