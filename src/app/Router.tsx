@@ -1,5 +1,12 @@
 import { lazy, Suspense, useEffect } from "react";
-import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  useLocation,
+  useParams,
+  Navigate,
+} from "react-router-dom";
 import { PublicOnlyRoute } from "@/core/guards/PublicOnlyRoute";
 import { ProtectedRoute } from "@/core/guards/ProtectedRoute";
 import ErrorBoundary from "@/shared/components/ErrorBoundary/ErrorBoundary";
@@ -15,6 +22,22 @@ function ScrollToTop() {
   return null;
 }
 
+function SignupRedirect() {
+  const { search, state } = useLocation();
+  return <Navigate to={{ pathname: "/login", search }} state={state} replace />;
+}
+
+function ParamRedirect({ to, param }: { to: string; param: string }) {
+  const params = useParams();
+  const { search } = useLocation();
+  return (
+    <Navigate
+      to={{ pathname: `${to}/${params[param] ?? ""}`, search }}
+      replace
+    />
+  );
+}
+
 const HomePage = lazy(() => import("@/pages/HomePage"));
 const LoginPage = lazy(() => import("@/pages/LoginPage"));
 const GoogleCallbackPage = lazy(() => import("@/pages/GoogleCallbackPage"));
@@ -25,6 +48,7 @@ const NotificationsPage = lazy(() => import("@/pages/NotificationsPage"));
 // const LeaderboardsPage = lazy(() => import("@/pages/LeaderboardsPage"));
 const SavedPage = lazy(() => import("@/pages/SavedPage"));
 const PostPage = lazy(() => import("@/pages/PostPage"));
+const LearningPage = lazy(() => import("@/pages/LearningPage"));
 const ProgressPage = lazy(() => import("@/pages/ProgressPage"));
 const TimerPage = lazy(() => import("@/pages/TimerPage"));
 const LearningsPage = lazy(() => import("@/pages/LearningsPage"));
@@ -60,9 +84,22 @@ export function Router() {
             <Route path="/blogs/:slug" element={<BlogPostPage />} />
             <Route path="/google-callback" element={<GoogleCallbackPage />} />
             <Route path="/p/:post_id" element={<PostPage />} />
+            <Route path="/l/:learning_id" element={<LearningPage />} />
+            <Route
+              path="/posts/:post_id"
+              element={<ParamRedirect to="/p" param="post_id" />}
+            />
+            <Route
+              path="/users/:username"
+              element={<ParamRedirect to="/u" param="username" />}
+            />
+            <Route
+              path="/treasure"
+              element={<Navigate to="/treasures" replace />}
+            />
             <Route element={<PublicOnlyRoute />}>
               <Route path="/login" element={<LoginPage />} />
-              <Route path="/signup" element={<Navigate to="/login" replace />} />
+              <Route path="/signup" element={<SignupRedirect />} />
             </Route>
             <Route element={<ProtectedRoute />}>
               <Route element={<DashboardLayout />}>
