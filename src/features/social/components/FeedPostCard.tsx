@@ -22,7 +22,7 @@ import { PostAttachmentCard } from "./PostAttachmentCard";
 import { withoutNode } from "@/shared/utils/markdown";
 import ConfirmDialog from "@/shared/components/ConfirmDialog/ConfirmDialog";
 import { useAuthStore } from "@/features/auth/store/authStore";
-import { useToastStore } from "@/shared/store/toastStore";
+import { copyLink } from "@/shared/utils/copyLink";
 
 function formatRelativeTime(isoString: string): string {
   try {
@@ -99,18 +99,6 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
     void toggleReaction(post.id, type);
   };
 
-  const handleCopyLink = async () => {
-    const push = useToastStore.getState().push;
-    try {
-      await navigator.clipboard.writeText(
-        `${window.location.origin}${postPath}`,
-      );
-      push({ icon: <FaLink size={11} />, text: "Link copied" });
-    } catch {
-      push({ text: "Could not copy link" });
-    }
-  };
-
   const handleOpenPost = (e: React.MouseEvent) => {
     if (isDetail || isInteractiveTarget(e.target)) return;
     if (window.getSelection()?.toString()) return;
@@ -152,7 +140,12 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
               </span>
             </div>
             <div className="flex items-center gap-1.5 text-xs text-ui-text-muted">
-              <span>@{post.user.username}</span>
+              <Link
+                to={`/u/${post.user.username}`}
+                className="hover:text-ui-text transition-colors"
+              >
+                @{post.user.username}
+              </Link>
               <span>&middot;</span>
               <Link
                 to={postPath}
@@ -219,7 +212,12 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
       {post.attachments && post.attachments.length > 0 && (
         <div className="flex flex-col gap-2.5 pt-1">
           {post.attachments.map((att: PostAttachment, idx: number) => (
-            <PostAttachmentCard key={idx} attachment={att} />
+            <PostAttachmentCard
+              key={idx}
+              attachment={att}
+              authorUsername={post.user.username}
+              isOwn={isAuthor}
+            />
           ))}
         </div>
       )}
@@ -280,7 +278,7 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
         <div className="flex items-center gap-1">
           <button
             type="button"
-            onClick={() => void handleCopyLink()}
+            onClick={() => void copyLink(postPath)}
             title="Copy link"
             className="p-1.5 rounded-lg text-ui-text-muted hover:text-ui-text hover:bg-ui-hover transition-colors cursor-pointer"
           >

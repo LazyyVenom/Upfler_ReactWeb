@@ -76,7 +76,17 @@ export const useLearningsStore = create<LearningsState>((set, get) => ({
 
   deleteLearning: async (id) => {
     const index = get().learnings.findIndex((item) => item.id === id);
-    if (index === -1) return false;
+    if (index === -1) {
+      try {
+        await deleteLearningApi(id);
+        return true;
+      } catch (err: unknown) {
+        useToastStore
+          .getState()
+          .push({ text: getApiError(err, "Could not delete learning") });
+        return false;
+      }
+    }
     const target = get().learnings[index];
     const startEpoch = epoch;
     set((state) => ({

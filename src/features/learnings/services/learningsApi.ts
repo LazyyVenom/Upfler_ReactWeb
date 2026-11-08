@@ -14,6 +14,26 @@ export interface LearningItem {
   rewards?: RewardSummary | null;
 }
 
+export interface LearningAuthor {
+  username: string;
+  name: string;
+  avatar_url?: string | null;
+  level: number;
+  tier_name: string;
+}
+
+export interface LearningDetail {
+  id: string;
+  title: string;
+  takeaway: string;
+  category?: string | null;
+  publishing_type: PublishingType;
+  created_at: string;
+  updated_at: string;
+  author: LearningAuthor;
+  is_owner: boolean;
+}
+
 export interface CreateLearningData {
   title: string;
   takeaway: string;
@@ -24,6 +44,13 @@ export interface CreateLearningData {
 export async function fetchLearningsApi(): Promise<LearningItem[]> {
   const res = await api.get(endpoints.learnings);
   return res.data?.items || [];
+}
+
+export async function getLearning(id: string): Promise<LearningDetail> {
+  const res = await api.get<LearningDetail>(
+    `${endpoints.learnings}/${encodeURIComponent(id)}`,
+  );
+  return res.data;
 }
 
 export async function createLearningApi(data: CreateLearningData): Promise<LearningItem> {

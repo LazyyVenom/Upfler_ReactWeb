@@ -113,6 +113,9 @@ function UserProfile({ username }: { username: string }) {
   const user_habit_templates = userInfo.habit_templates;
   const goals = flattenPublished(userInfo.goals);
   const tasks = flattenPublished(userInfo.tasks);
+  const learnings = flattenPublished(userInfo.learnings ?? {}).sort(
+    (a, b) => b.created_at.localeCompare(a.created_at),
+  );
 
   return (
     <>
@@ -121,6 +124,7 @@ function UserProfile({ username }: { username: string }) {
         userInfo={userInfo}
         is_owner={is_owner}
         goals={goals}
+        learnings={learnings}
         youFollow={youFollow}
         followsYou={followsYou}
         onFollow={handleFollow}
