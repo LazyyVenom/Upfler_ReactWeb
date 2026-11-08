@@ -3,11 +3,22 @@ import { FollowButton } from "@/shared/components/Button";
 import XpBar from "@/features/gamification/components/XpBar";
 import InterestChips from "@/features/profile/components/InterestsChips";
 import { UserAvatar } from "@/features/avatar";
-import type { UserGoal, UserInfo } from "@/features/profile/types/userInfo";
+import type {
+  UserGoal,
+  UserInfo,
+  UserLearning,
+} from "@/features/profile/types/userInfo";
 import { UserPostsList } from "@/features/social/components/UserPostsList";
 import { Link } from "react-router-dom";
 import PublishingTypeBadge from "@/shared/components/Badge/PublishingTypeBadge";
-import { FaCheckCircle, FaBullseye, FaQuoteLeft, FaGem } from "react-icons/fa";
+import LearningCard from "@/features/learnings/components/LearningCard";
+import {
+  FaCheckCircle,
+  FaBullseye,
+  FaQuoteLeft,
+  FaGem,
+  FaLightbulb,
+} from "react-icons/fa";
 
 function countryName(code: string | null): string | null {
   if (!code) return null;
@@ -51,6 +62,7 @@ function UserPageMainSection({
   userInfo,
   is_owner,
   goals,
+  learnings,
   youFollow,
   followsYou,
   onFollow,
@@ -59,6 +71,7 @@ function UserPageMainSection({
   userInfo: UserInfo;
   is_owner: boolean;
   goals: UserGoal[];
+  learnings: UserLearning[];
   youFollow: boolean;
   followsYou: boolean;
   onFollow: () => Promise<void>;
@@ -189,6 +202,37 @@ function UserPageMainSection({
               </span>
             </div>
             <UserGoals goals={goals} is_owner={is_owner} />
+          </div>
+        )}
+
+        {learnings.length > 0 && (
+          <div className="flex flex-col p-5 gap-3.5 border border-ui-border rounded-2xl bg-ui-surface-raised shadow-2xs">
+            <div className="flex items-center gap-2">
+              <FaLightbulb className="text-ui-accent text-sm" />
+              <span className="text-sm font-semibold text-ui-text-heading">
+                Learnings
+              </span>
+            </div>
+            <div className="flex flex-col gap-2">
+              {learnings.map((item) => (
+                <LearningCard
+                  key={item.id}
+                  id={item.id}
+                  title={item.title}
+                  takeaway={item.takeaway}
+                  category={item.category}
+                  createdAt={item.created_at}
+                  clamp
+                  actions={
+                    is_owner && item.publishing_type ? (
+                      <PublishingTypeBadge
+                        publishing_type={item.publishing_type}
+                      />
+                    ) : undefined
+                  }
+                />
+              ))}
+            </div>
           </div>
         )}
 

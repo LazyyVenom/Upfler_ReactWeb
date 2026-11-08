@@ -25,6 +25,30 @@ export type UserTask = {
   publishing_type?: PublishingType;
 };
 
+export type UserLearning = {
+  id: string;
+  user_id: string;
+  title: string;
+  takeaway: string;
+  category?: string | null;
+  publishing_type?: PublishingType;
+  created_at: string;
+  updated_at: string;
+};
+
+export type UserProgressTracker = {
+  id: string;
+  title: string;
+  current_value: number;
+  target_value: number;
+  unit_label: string | null;
+  unit_position: string;
+  step: number;
+  color_theme: string | null;
+  publishing_type?: PublishingType;
+  created_at: string;
+};
+
 export type UserInfo = {
   name: string;
   username: string;
@@ -43,4 +67,6 @@ export type UserInfo = {
   user_progress: Record<string, UserHabitProgress[]>;
   goals: Record<string, UserGoal[]>;
   tasks: Record<string, UserTask[]>;
+  progress_trackers: Record<string, UserProgressTracker[]>;
+  learnings: Record<string, UserLearning[]>;
 };
