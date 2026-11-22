@@ -28,6 +28,7 @@ export function usePetActions() {
         notifyError();
         return;
       }
+      usePetStore.getState().playAnim(petId, "eating");
       notify("+50 Pet XP", FaHeart);
       notifyLevel(res);
     },
@@ -46,6 +47,7 @@ export function usePetActions() {
         useToastStore.getState().push({ text: "Resting, try again later" });
         return;
       }
+      usePetStore.getState().playAnim(petId, "happy");
       notify("+5 Bond", FaHeart);
       if (res.treats > before) notify("+1 treat", FaCoins);
       notifyLevel(res);
@@ -70,6 +72,7 @@ export function useDailyPetVisit() {
       await fetchPets();
       const res = await recordDailyVisit();
       if (res?.rewarded) {
+        usePetStore.getState().playAnim(res.pet.id, "happy");
         notify("+5 Bond", FaHeart);
         notifyLevel(res);
       }

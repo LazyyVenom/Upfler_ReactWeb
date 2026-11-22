@@ -4,6 +4,8 @@ export type PetStage = "baby" | "companion" | "awakened";
 
 export type PetMood = "sleepy" | "hungry" | "content" | "ecstatic";
 
+export type PetAnim = "idle" | "happy" | "eating" | "sleeping";
+
 export type PetQuoteCategory = "WISDOM" | "SPIRIT" | "GENERAL";
 
 export interface PetQuote {

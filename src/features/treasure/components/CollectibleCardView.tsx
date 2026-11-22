@@ -18,6 +18,7 @@ interface CollectibleCardViewProps {
   onFlip?: () => void;
   onClick?: () => void;
   size?: "sm" | "md" | "lg";
+  animatePet?: boolean;
   className?: string;
 }
 
@@ -30,6 +31,7 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
   onFlip,
   onClick,
   size = "md",
+  animatePet = true,
   className = "",
 }) => {
   const theme = useThemeStore((s) => s.theme);
@@ -141,6 +143,7 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
                   speciesId={(card.petSpeciesPreview || card.targetValue) as PetSpeciesId}
                   stage="baby"
                   mood="content"
+                  animated={animatePet}
                   size={petSize}
                 />
               ) : (

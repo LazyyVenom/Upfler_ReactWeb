@@ -26,6 +26,7 @@ export const FloatingPetCompanion: React.FC = () => {
   const treatsCount = usePetStore((s) => s.treatsCount);
   const species = usePetStore((s) => s.species);
   const quote = usePetStore((s) => s.quote);
+  const anim = usePetStore((s) => s.anim);
   const { feed, interact } = usePetActions();
   useDailyPetVisit();
 
@@ -54,6 +55,7 @@ export const FloatingPetCompanion: React.FC = () => {
   const speciesTitle = species.find((sp) => sp.id === primaryPet.speciesId)?.title;
   const cooldown = bondCooldownMinutes(primaryPet);
   const stage = getStageFromLevel(primaryPet.level);
+  const activeAnim = anim?.petId === primaryPet.id ? anim.kind : undefined;
   const requiredXp = getRequiredXpForLevel(primaryPet.level);
   const moodStatus = calculatePetMood(primaryPet);
   const xpPercent = Math.min(100, Math.round((primaryPet.xp / requiredXp) * 100));
@@ -89,7 +91,8 @@ export const FloatingPetCompanion: React.FC = () => {
               <PixelPetSvg
                 speciesId={primaryPet.speciesId}
                 stage={stage}
-                mood="content"
+                mood={moodStatus.mood}
+                anim={activeAnim}
                 size={56}
               />
             </div>
@@ -153,6 +156,7 @@ export const FloatingPetCompanion: React.FC = () => {
                   speciesId={primaryPet.speciesId}
                   stage={stage}
                   mood={moodStatus.mood}
+                  anim={activeAnim}
                   size={88}
                 />
               </button>

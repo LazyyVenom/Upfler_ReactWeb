@@ -194,6 +194,7 @@ export const CardAlbumView: React.FC = () => {
                   isInteractive={true}
                   onClick={() => setInspectCard(card)}
                   size="sm"
+                  animatePet={false}
                 />
               </div>
             );
