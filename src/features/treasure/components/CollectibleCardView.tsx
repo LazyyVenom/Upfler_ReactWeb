@@ -159,9 +159,6 @@ export const CollectibleCardView: React.FC<CollectibleCardViewProps> = ({
             <h4 className="text-xs font-bold leading-snug text-ui-text truncate w-full">
               {card.name}
             </h4>
-            <p className="text-[9.5px] sm:text-[10px] text-ui-text-muted leading-tight line-clamp-2 font-normal w-full">
-              {card.perkSummary || card.description}
-            </p>
           </div>
 
           <div className="mt-1 pt-1.5 border-t border-ui-border flex flex-col gap-1 z-10 w-full min-w-0">
