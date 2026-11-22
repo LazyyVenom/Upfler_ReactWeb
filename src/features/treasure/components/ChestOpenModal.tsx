@@ -111,19 +111,15 @@ export const ChestOpenModal: React.FC<ChestOpenModalProps> = ({
   return (
     <Modal
       onClose={onClose}
-      label={chestName}
+      title={chestName}
+      headerAction={
+        <span className="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-ui-surface-raised border border-ui-border text-ui-text">
+          x{availableChests}
+        </span>
+      }
       className="max-w-md w-full text-center"
     >
-      <div className="flex flex-col items-center justify-between p-2 min-h-[440px] w-full">
-        <div className="flex items-center justify-between w-full pb-2.5 border-b border-ui-border">
-          <span className="text-sm font-bold text-ui-text-heading">
-            {chestName}
-          </span>
-          <span className="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-ui-surface-raised border border-ui-border text-ui-text">
-            x{availableChests}
-          </span>
-        </div>
-
+      <div className="flex flex-col items-center justify-between min-h-[400px] w-full">
         {!isRevealing && (
           <div className="flex flex-col items-center justify-center flex-1 w-full gap-4 py-4">
             <div

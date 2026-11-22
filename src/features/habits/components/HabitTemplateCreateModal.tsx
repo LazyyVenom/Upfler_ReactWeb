@@ -87,9 +87,8 @@ function HabitTemplateCreateModal() {
     <Modal
       onClose={close}
       className="max-w-lg w-full"
-      label="Create habit template"
+      title="Create Habit Template"
     >
-      <h2 className="text-xl font-bold mb-4">Create Habit Template</h2>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="block mb-1">Name:</label>

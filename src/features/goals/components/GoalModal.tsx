@@ -68,14 +68,10 @@ export const GoalModal: React.FC<GoalModalProps> = ({ goal, onClose }) => {
   return (
     <Modal
       onClose={onClose}
-      label={goal ? "Edit goal" : "Add goal"}
+      title={goal ? "Edit Goal" : "Add Goal"}
       className="max-w-lg w-full text-left"
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <h2 className="text-lg font-bold text-ui-text pr-6">
-          {goal ? "Edit Goal" : "Add Goal"}
-        </h2>
-
         <div className="flex flex-col gap-1.5">
           <label htmlFor="goal-title" className="text-xs font-semibold text-ui-text">
             Title

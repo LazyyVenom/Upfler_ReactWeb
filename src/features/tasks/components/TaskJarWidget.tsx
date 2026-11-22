@@ -102,24 +102,16 @@ const TaskJarWidget: React.FC = () => {
       {showCollectionModal && (
         <Modal
           onClose={() => setShowCollectionModal(false)}
-          label="Jar Collection"
+          title="Jar Collection"
+          description={`Every ${JAR_CAPACITY} completed tasks seals a new jar into your collection.`}
+          icon={
+            <div className="p-2.5 rounded-xl bg-ui-accent/10 border border-ui-accent/20 text-ui-accent">
+              <FaLayerGroup size={18} />
+            </div>
+          }
           className="max-w-lg w-full text-left"
         >
           <div className="flex flex-col gap-5 text-left">
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-ui-accent/10 border border-ui-accent/20 text-ui-accent shrink-0">
-                <FaLayerGroup size={18} />
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-ui-text">
-                  Jar Collection
-                </h3>
-                <p className="text-xs text-ui-text-muted">
-                  Every {JAR_CAPACITY} completed tasks seals a new jar into your collection.
-                </p>
-              </div>
-            </div>
-
             <div className="grid grid-cols-2 gap-3">
               <div className="p-3 rounded-xl border border-ui-border bg-ui-surface flex flex-col gap-0.5">
                 <span className="text-[11px] font-medium text-ui-text-muted">Sealed Jars</span>

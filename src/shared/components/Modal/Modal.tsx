@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { IoClose } from "react-icons/io5";
 
@@ -6,7 +6,11 @@ interface ModalProps {
   onClose: () => void;
   children: React.ReactNode;
   className?: string;
-  label: string;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  icon?: React.ReactNode;
+  headerAction?: React.ReactNode;
+  headerClassName?: string;
   showCloseButton?: boolean;
 }
 
@@ -17,11 +21,17 @@ function Modal({
   onClose,
   children,
   className = "",
-  label,
+  title,
+  description,
+  icon,
+  headerAction,
+  headerClassName = "mb-5",
   showCloseButton = true,
 }: ModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
+  const titleId = useId();
+  const descriptionId = useId();
   useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
@@ -76,19 +86,43 @@ function Modal({
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label={label}
+        aria-labelledby={titleId}
+        aria-describedby={description ? descriptionId : undefined}
         className={`bg-ui-surface p-6 sm:p-7 rounded-2xl border border-ui-border shadow-2xl relative transition-all max-h-[90vh] overflow-y-auto ${className}`}
       >
-        {showCloseButton && (
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close dialog"
-            className="absolute top-4 right-4 p-2 text-ui-text-muted hover:text-ui-text hover:bg-ui-hover rounded-xl transition-colors cursor-pointer"
-          >
-            <IoClose size={20} />
-          </button>
-        )}
+        <div className={`flex items-center gap-3 text-left ${headerClassName}`}>
+          {icon && <div className="shrink-0">{icon}</div>}
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-3">
+              <h2
+                id={titleId}
+                className="flex-1 min-w-0 text-lg font-bold leading-snug text-ui-text-heading line-clamp-2 break-words"
+              >
+                {title}
+              </h2>
+              {headerAction && (
+                <div className="shrink-0 flex items-center gap-1.5">
+                  {headerAction}
+                </div>
+              )}
+              {showCloseButton && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close dialog"
+                  className="shrink-0 -my-1 -mr-2 p-2 text-ui-text-muted hover:text-ui-text hover:bg-ui-hover rounded-xl transition-colors cursor-pointer"
+                >
+                  <IoClose size={20} />
+                </button>
+              )}
+            </div>
+            {description && (
+              <p id={descriptionId} className="text-xs text-ui-text-muted mt-1">
+                {description}
+              </p>
+            )}
+          </div>
+        </div>
         {children}
       </div>
     </div>,

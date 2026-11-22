@@ -42,10 +42,10 @@ export const CardInspectModal: React.FC<CardInspectModalProps> = ({
   return (
     <Modal
       onClose={onClose}
-      label="Card Details"
+      title="Card Details"
       className="max-w-xl w-full text-left"
     >
-      <div className="flex flex-col md:flex-row items-center md:items-start gap-6 pt-2">
+      <div className="flex flex-col md:flex-row items-center md:items-start gap-6">
         <div className="shrink-0 flex flex-col items-center">
           <CollectibleCardView
             card={card}

@@ -286,33 +286,29 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
 
   if (!isOpen) return null;
 
+  const modeToggle = (
+    <SegmentedToggle<"write" | "preview">
+      options={[
+        { key: "write", label: "Write" },
+        { key: "preview", label: "Preview" },
+      ]}
+      activeKey={tabMode}
+      onChange={setTabMode}
+      size="sm"
+    />
+  );
+
   return (
     <Modal
       onClose={handleClose}
-      label="Create Post"
+      title="Create Community Post"
+      description="Share your milestones, habits, or learnings with the UpFler community."
+      headerAction={<div className="hidden sm:flex">{modeToggle}</div>}
+      headerClassName="mb-4 pb-3 border-b border-ui-border"
       className="max-w-2xl w-full text-left"
     >
       <div className="flex flex-col gap-4 text-left">
-        <div className="flex items-center justify-between border-b border-ui-border pb-3">
-          <div>
-            <h2 className="text-xl font-bold text-ui-text-heading">
-              Create Community Post
-            </h2>
-            <p className="text-sm text-ui-text-muted">
-              Share your milestones, habits, or learnings with the UpFler community.
-            </p>
-          </div>
-
-          <SegmentedToggle<"write" | "preview">
-            options={[
-              { key: "write", label: "Write" },
-              { key: "preview", label: "Preview" },
-            ]}
-            activeKey={tabMode}
-            onChange={setTabMode}
-            size="sm"
-          />
-        </div>
+        <div className="sm:hidden">{modeToggle}</div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
