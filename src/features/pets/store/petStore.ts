@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { UserPet, PetSpeciesId } from "../types/pet";
+import type { UserPet, PetSpeciesId, PetQuote } from "../types/pet";
 import {
   getPetSpecies,
   getPetsMe,
@@ -26,6 +26,7 @@ interface PetState {
   species: PetSpeciesResponse[];
   treatsCount: number;
   visitedToday: boolean;
+  quote: PetQuote | null;
   loading: boolean;
   error: string | null;
 
@@ -85,6 +86,7 @@ export const usePetStore = create<PetState>((set, get) => {
     species: [],
     treatsCount: 0,
     visitedToday: false,
+    quote: null,
     loading: false,
     error: null,
 
@@ -98,6 +100,7 @@ export const usePetStore = create<PetState>((set, get) => {
         species: [],
         treatsCount: 0,
         visitedToday: false,
+        quote: null,
         loading: false,
         error: null,
       });
@@ -120,6 +123,7 @@ export const usePetStore = create<PetState>((set, get) => {
           userPets: data.pets.map(mapPet),
           treatsCount: data.treats,
           visitedToday: data.visited_today,
+          quote: data.quote ?? null,
           loading: pendingFetches > 0,
           error: null,
         });

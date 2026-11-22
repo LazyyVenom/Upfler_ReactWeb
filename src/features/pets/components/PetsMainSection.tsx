@@ -16,6 +16,7 @@ import {
 } from "../data/petSpecies";
 import type { PetSpeciesId, UserPet } from "../types/pet";
 import PixelPetSvg from "./PixelPetSvg";
+import { PetQuoteBubble } from "./PetQuoteBubble";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
 import { Badge } from "@/shared/components/Badge";
 import {
@@ -99,6 +100,7 @@ export const PetsMainSection: React.FC = () => {
   const loading = usePetStore((s) => s.loading);
   const fetchPets = usePetStore((s) => s.fetchPets);
   const species = usePetStore((s) => s.species);
+  const quote = usePetStore((s) => s.quote);
   const fetchSpecies = usePetStore((s) => s.fetchSpecies);
   const adoptPet = usePetStore((s) => s.adoptPet);
   const cardCounts = useTreasureStore((s) => s.cardCounts);
@@ -238,6 +240,10 @@ export const PetsMainSection: React.FC = () => {
               />
             </button>
 
+            <div className="w-full mb-3">
+              <PetQuoteBubble quote={quote} />
+            </div>
+
             <span className="text-xs text-ui-text-muted mt-2 flex items-center gap-1.5 font-medium">
               <FaPaw size={11} className="text-ui-accent" />
               {cooldown > 0 ? `Bond again in ${cooldown}m` : "Tap to bond (+5 Bond)"}
@@ -259,6 +265,11 @@ export const PetsMainSection: React.FC = () => {
                   {[primaryMeta.title, primaryMeta.description]
                     .filter(Boolean)
                     .join(" \u2022 ")}
+                </p>
+              )}
+              {primaryMeta?.perk && (
+                <p className="text-xs text-ui-accent font-semibold mt-1">
+                  {primaryMeta.perk}
                 </p>
               )}
             </div>
