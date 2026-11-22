@@ -506,53 +506,45 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
   return (
     <Modal
       onClose={onClose}
-      label="Pixel Avatar Studio"
-      className="max-w-[740px] w-full p-0 overflow-hidden bg-ui-surface border border-ui-border rounded-2xl shadow-2xl"
+      title="Custom Pixel Avatar"
+      description="Customize your personal profile avatar"
+      headerAction={
+        <>
+          <Link
+            to="/treasures"
+            onClick={onClose}
+            className="flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-ui-accent/30 bg-ui-accent/10 hover:bg-ui-accent/20 text-ui-accent transition-colors"
+            title="Open Treasure Vault to collect skin cards"
+          >
+            <FaGem size={11} />
+            <span className="hidden sm:inline">Treasures</span>
+          </Link>
+          <button
+            type="button"
+            onClick={handleRandomize}
+            className={`flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border border-ui-border bg-ui-surface hover:bg-ui-hover text-ui-text transition-all cursor-pointer ${
+              isRolling ? "scale-95" : ""
+            }`}
+            title="Roll random avatar"
+          >
+            <FaDice className={`text-ui-accent ${isRolling ? "animate-spin" : ""}`} />
+            <span className="hidden sm:inline">Randomize</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleReset}
+            className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border border-ui-border bg-ui-surface hover:bg-ui-hover text-ui-text-muted hover:text-ui-text transition-colors cursor-pointer"
+            title="Reset avatar"
+          >
+            <FaRedo size={9} />
+            <span className="hidden sm:inline">Reset</span>
+          </button>
+        </>
+      }
+      headerClassName="px-5 py-3 border-b border-ui-border"
+      className="max-w-[740px] w-full p-0! overflow-hidden bg-ui-surface border border-ui-border rounded-2xl shadow-2xl"
     >
-      <div className="flex flex-col h-[500px] max-h-[85vh]">
-        <div className="flex items-center justify-between px-5 py-3 border-b border-ui-border bg-ui-surface shrink-0">
-          <div>
-            <h2 className="text-sm font-bold text-ui-text-heading">
-              Custom Pixel Avatar
-            </h2>
-            <p className="text-[11px] text-ui-text-muted">
-              Customize your personal profile avatar
-            </p>
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <Link
-              to="/treasures"
-              onClick={onClose}
-              className="flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-ui-accent/30 bg-ui-accent/10 hover:bg-ui-accent/20 text-ui-accent transition-colors"
-              title="Open Treasure Vault to collect skin cards"
-            >
-              <FaGem size={11} />
-              <span>Treasures</span>
-            </Link>
-            <button
-              type="button"
-              onClick={handleRandomize}
-              className={`flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border border-ui-border bg-ui-surface hover:bg-ui-hover text-ui-text transition-all cursor-pointer ${
-                isRolling ? "scale-95" : ""
-              }`}
-              title="Roll random avatar"
-            >
-              <FaDice className={`text-ui-accent ${isRolling ? "animate-spin" : ""}`} />
-              <span>Randomize</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleReset}
-              className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border border-ui-border bg-ui-surface hover:bg-ui-hover text-ui-text-muted hover:text-ui-text transition-colors cursor-pointer"
-              title="Reset avatar"
-            >
-              <FaRedo size={9} />
-              <span>Reset</span>
-            </button>
-          </div>
-        </div>
-
+      <div className="flex flex-col h-[440px] max-h-[calc(85vh-4rem)]">
         {lockNotice && (
           <div className="px-5 py-2 bg-ui-warning/10 border-b border-ui-warning/20 text-ui-warning text-xs flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2 min-w-0">

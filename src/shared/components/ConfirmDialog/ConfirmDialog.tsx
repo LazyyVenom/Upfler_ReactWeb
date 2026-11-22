@@ -19,26 +19,23 @@ function ConfirmDialog({
   return (
     <Modal
       onClose={onClose}
-      label={title}
-      showCloseButton={false}
+      title={title}
+      headerClassName="mb-4"
       className="max-w-sm w-full text-left"
     >
-      <div className="flex flex-col gap-4">
-        <h3 className="text-sm font-semibold text-ui-text-heading">{title}</h3>
-        <div className="flex items-center justify-end gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            variant="danger"
-            size="sm"
-            isLoading={busy}
-            onClick={onConfirm}
-          >
-            {confirmLabel}
-          </Button>
-        </div>
+      <div className="flex items-center justify-end gap-2">
+        <Button type="button" variant="outline" size="sm" onClick={onClose}>
+          Cancel
+        </Button>
+        <Button
+          type="button"
+          variant="danger"
+          size="sm"
+          isLoading={busy}
+          onClick={onConfirm}
+        >
+          {confirmLabel}
+        </Button>
       </div>
     </Modal>
   );

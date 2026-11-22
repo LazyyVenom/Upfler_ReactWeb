@@ -122,51 +122,44 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
   return (
     <Modal
       onClose={onClose}
-      label={`Log Progress: ${item.title}`}
+      title={
+        <>
+          <span
+            className="inline-block w-2.5 h-2.5 rounded-full mr-2 align-middle"
+            style={{ backgroundColor: activeThemeDef.hex }}
+          />
+          {item.title}
+        </>
+      }
+      description="Keep adding whenever you make progress at different times."
+      headerAction={
+        <>
+          {onEditItem && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onEditItem(item);
+              }}
+              className="p-1.5 rounded-lg text-ui-text-muted hover:text-ui-text hover:bg-ui-hover transition-colors cursor-pointer"
+              title="Edit tracker details"
+            >
+              <FaEdit size={13} />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setConfirmDelete(!confirmDelete)}
+            className="p-1.5 rounded-lg text-ui-text-muted hover:text-ui-danger hover:bg-ui-danger/10 transition-colors cursor-pointer"
+            title="Delete tracker"
+          >
+            <FaTrash size={12} />
+          </button>
+        </>
+      }
       className="max-w-lg w-full"
     >
       <div className="flex flex-col gap-4 text-left">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex flex-col min-w-0">
-            <div className="flex items-center gap-2">
-              <span
-                className="w-2.5 h-2.5 rounded-full shrink-0"
-                style={{ backgroundColor: activeThemeDef.hex }}
-              />
-              <h2 className="text-base font-bold text-ui-text truncate">
-                {item.title}
-              </h2>
-            </div>
-            <p className="text-xs text-ui-text-muted mt-0.5">
-              Keep adding whenever you make progress at different times.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-1 shrink-0">
-            {onEditItem && (
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onEditItem(item);
-                }}
-                className="p-1.5 rounded-lg text-ui-text-muted hover:text-ui-text hover:bg-ui-hover transition-colors cursor-pointer"
-                title="Edit tracker details"
-              >
-                <FaEdit size={13} />
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setConfirmDelete(!confirmDelete)}
-              className="p-1.5 rounded-lg text-ui-text-muted hover:text-ui-danger hover:bg-ui-danger/10 transition-colors cursor-pointer"
-              title="Delete tracker"
-            >
-              <FaTrash size={12} />
-            </button>
-          </div>
-        </div>
-
         {confirmDelete && (
           <div className="p-3 rounded-xl border border-ui-danger/30 bg-ui-danger/10 flex items-center justify-between gap-2">
             <span className="text-xs text-ui-danger font-medium">

@@ -129,19 +129,11 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
   return (
     <Modal
       onClose={onClose}
-      label={editItem ? "Edit Progress Tracker" : "New Progress Tracker"}
+      title={editItem ? "Edit Progress Tracker" : "Create Custom Progress"}
+      description="Track book chapters, savings goals, course modules, or any milestone at your own pace."
       className="max-w-md w-full"
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4 text-left">
-        <div>
-          <h2 className="text-base font-bold text-ui-text">
-            {editItem ? "Edit Progress Tracker" : "Create Custom Progress"}
-          </h2>
-          <p className="text-xs text-ui-text-muted mt-0.5">
-            Track book chapters, savings goals, course modules, or any milestone at your own pace.
-          </p>
-        </div>
-
         {error && (
           <div className="text-xs text-ui-danger bg-ui-danger/10 border border-ui-danger/30 rounded-xl px-3 py-2">
             {error}

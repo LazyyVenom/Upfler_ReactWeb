@@ -98,16 +98,10 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
   return (
     <Modal
       onClose={handleClose}
-      label={initialTask ? "Edit Task" : "Create New Task"}
+      title={initialTask ? "Edit Task" : "Add New Task"}
       className="max-w-lg w-full text-left"
     >
       <div className="flex flex-col gap-4 text-left">
-        <div className="pr-6">
-          <h2 className="text-lg font-bold text-ui-text">
-            {initialTask ? "Edit Task" : "Add New Task"}
-          </h2>
-        </div>
-
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-semibold text-ui-text">

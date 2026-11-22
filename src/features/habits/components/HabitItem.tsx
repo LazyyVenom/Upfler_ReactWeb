@@ -144,23 +144,16 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
       {showRemoveModal && (
         <Modal
           onClose={() => setShowRemoveModal(false)}
-          label={`Remove ${habit.name}`}
+          title={`Remove ${habit.name}?`}
+          description="Stop tracking this habit in your routine"
+          icon={
+            <div className="p-3 rounded-full bg-ui-danger/10 border border-ui-danger/20 text-ui-danger">
+              <FaTrash size={18} />
+            </div>
+          }
           className="max-w-md w-full text-left"
         >
           <div className="flex flex-col gap-4 text-left">
-            <div className="flex items-center gap-3 text-ui-danger">
-              <div className="p-3 rounded-full bg-ui-danger/10 border border-ui-danger/20 shrink-0">
-                <FaTrash size={18} />
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-ui-text">
-                  Remove {habit.name}?
-                </h3>
-                <p className="text-xs text-ui-text-muted">
-                  Stop tracking this habit in your routine
-                </p>
-              </div>
-            </div>
             <p className="text-sm text-ui-text leading-relaxed">
               Are you sure you want to remove <span className="font-semibold text-ui-text">{habit.name}</span> from your daily habits? Your streak and tracking for this habit will be removed.
             </p>
@@ -193,12 +186,9 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
       {showEditModal && (
         <Modal
           onClose={() => setShowEditModal(false)}
-          label={`Edit ${habit.name}`}
+          title={`Edit: ${habit.name}`}
           className="max-w-lg w-full text-left"
         >
-          <h2 className="text-base font-semibold text-ui-text mb-4 pr-6">
-            Edit: {habit.name}
-          </h2>
           <HabitTargetForm
             initial={{
               targetValue: habit.target_value,
@@ -214,10 +204,11 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
       )}
 
       {showModal && (
-        <Modal onClose={() => setShowModal(false)} label={`Log ${habit.name}`}>
-          <h2 className="text-base font-semibold text-ui-text mb-4">
-            Log: {habit.name}
-          </h2>
+        <Modal
+          onClose={() => setShowModal(false)}
+          title={`Log: ${habit.name}`}
+          className="max-w-md w-full"
+        >
           <div className="flex flex-col gap-3 text-left mb-2">
             <div>
               <label className="text-sm font-medium text-ui-text-muted mb-1 block">

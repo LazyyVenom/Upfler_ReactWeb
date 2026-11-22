@@ -113,24 +113,16 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
       {showRemoveModal && (
         <Modal
           onClose={() => setShowRemoveModal(false)}
-          label="Remove Habit Confirmation"
+          title={`Remove ${template.name}?`}
+          description="Remove this habit from your daily routine"
+          icon={
+            <div className="p-3 rounded-full bg-ui-danger/10 border border-ui-danger/20 text-ui-danger">
+              <FaTrash size={18} />
+            </div>
+          }
           className="max-w-md w-full text-left"
         >
           <div className="flex flex-col gap-4 text-left">
-            <div className="flex items-center gap-3 text-ui-danger">
-              <div className="p-3 rounded-full bg-ui-danger/10 border border-ui-danger/20 shrink-0">
-                <FaTrash size={18} />
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-ui-text">
-                  Remove {template.name}?
-                </h3>
-                <p className="text-xs text-ui-text-muted">
-                  Remove this habit from your daily routine
-                </p>
-              </div>
-            </div>
-
             <p className="text-sm text-ui-text leading-relaxed">
               Are you sure you want to remove <span className="font-semibold text-ui-text">{template.name}</span> from your tracked routine? This will stop tracking progress and reset your streak.
             </p>

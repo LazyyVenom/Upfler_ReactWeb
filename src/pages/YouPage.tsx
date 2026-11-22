@@ -620,24 +620,16 @@ function YouMainSection() {
       {showDeleteModal && (
         <Modal
           onClose={() => setShowDeleteModal(false)}
-          label="Delete Account Confirmation"
+          title="Delete UpFler Account?"
+          description="This action is permanent and cannot be undone."
+          icon={
+            <div className="p-3 rounded-full bg-ui-danger/10 border border-ui-danger/20 text-ui-danger">
+              <FaExclamationTriangle size={18} />
+            </div>
+          }
           className="max-w-md w-full text-left"
         >
           <div className="flex flex-col gap-4 text-left">
-            <div className="flex items-center gap-3 text-ui-danger">
-              <div className="p-3 rounded-full bg-ui-danger/10 border border-ui-danger/20 shrink-0">
-                <FaExclamationTriangle size={22} />
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-ui-text-heading">
-                  Delete UpFler Account?
-                </h3>
-                <p className="text-xs text-ui-text-muted">
-                  This action is permanent and cannot be undone.
-                </p>
-              </div>
-            </div>
-
             <p className="text-sm text-ui-text leading-relaxed">
               Are you sure you want to delete your account? All your habits, streaks, XP achievements, and posted logs will be permanently wiped.
             </p>
