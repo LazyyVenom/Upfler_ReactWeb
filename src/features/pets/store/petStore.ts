@@ -1,5 +1,6 @@
 import { create } from "zustand";
-import type { UserPet, PetSpeciesId, PetQuote } from "../types/pet";
+import type { UserPet, PetSpeciesId, PetQuote, PetAnim } from "../types/pet";
+import { PET_ANIM_DURATION_MS } from "../data/pixelPetFrame";
 import {
   getPetSpecies,
   getPetsMe,
@@ -27,9 +28,11 @@ interface PetState {
   treatsCount: number;
   visitedToday: boolean;
   quote: PetQuote | null;
+  anim: { petId: string; kind: PetAnim } | null;
   loading: boolean;
   error: string | null;
 
+  playAnim: (petId: string, kind: keyof typeof PET_ANIM_DURATION_MS) => void;
   clearPets: () => void;
   fetchPets: () => Promise<void>;
   fetchSpecies: () => Promise<void>;
@@ -58,6 +61,7 @@ function upsertPet(pets: UserPet[], pet: PetResponse): UserPet[] {
 }
 
 let visitInFlight = false;
+let animTimer: ReturnType<typeof setTimeout> | undefined;
 let epoch = 0;
 let fetchSeq = 0;
 let pendingFetches = 0;
@@ -87,11 +91,19 @@ export const usePetStore = create<PetState>((set, get) => {
     treatsCount: 0,
     visitedToday: false,
     quote: null,
+    anim: null,
     loading: false,
     error: null,
 
+    playAnim: (petId, kind) => {
+      clearTimeout(animTimer);
+      set({ anim: { petId, kind } });
+      animTimer = setTimeout(() => set({ anim: null }), PET_ANIM_DURATION_MS[kind]);
+    },
+
     clearPets: () => {
       epoch += 1;
+      clearTimeout(animTimer);
       fetchSeq += 1;
       visitInFlight = false;
       pendingFetches = 0;
@@ -101,6 +113,7 @@ export const usePetStore = create<PetState>((set, get) => {
         treatsCount: 0,
         visitedToday: false,
         quote: null,
+        anim: null,
         loading: false,
         error: null,
       });

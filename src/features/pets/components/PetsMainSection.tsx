@@ -101,6 +101,7 @@ export const PetsMainSection: React.FC = () => {
   const fetchPets = usePetStore((s) => s.fetchPets);
   const species = usePetStore((s) => s.species);
   const quote = usePetStore((s) => s.quote);
+  const anim = usePetStore((s) => s.anim);
   const fetchSpecies = usePetStore((s) => s.fetchSpecies);
   const adoptPet = usePetStore((s) => s.adoptPet);
   const cardCounts = useTreasureStore((s) => s.cardCounts);
@@ -236,13 +237,16 @@ export const PetsMainSection: React.FC = () => {
                 speciesId={primaryPet.speciesId}
                 stage={stage}
                 mood={moodStatus.mood}
+                anim={anim?.petId === primaryPet.id ? anim.kind : undefined}
                 size={140}
               />
             </button>
 
-            <div className="w-full mb-3">
-              <PetQuoteBubble quote={quote} />
-            </div>
+            {quote && (
+              <div className="w-full mb-3">
+                <PetQuoteBubble quote={quote} />
+              </div>
+            )}
 
             <span className="text-xs text-ui-text-muted mt-2 flex items-center gap-1.5 font-medium">
               <FaPaw size={11} className="text-ui-accent" />
@@ -396,6 +400,7 @@ export const PetsMainSection: React.FC = () => {
                     speciesId={pet.speciesId}
                     stage={petStage}
                     mood="content"
+                    animated={false}
                     size={72}
                   />
                 </div>
@@ -463,6 +468,7 @@ export const PetsMainSection: React.FC = () => {
                       speciesId={speciesId}
                       stage="baby"
                       mood="content"
+                      animated={false}
                       size={60}
                       className="opacity-40 grayscale"
                     />
