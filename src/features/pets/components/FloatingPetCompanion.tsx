@@ -91,7 +91,7 @@ export const FloatingPetCompanion: React.FC = () => {
               <PixelPetSvg
                 speciesId={primaryPet.speciesId}
                 stage={stage}
-                mood="content"
+                mood={moodStatus.mood}
                 anim={activeAnim}
                 size={56}
               />
