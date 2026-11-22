@@ -1,5 +1,5 @@
 import api, { endpoints } from "@/core/api/client";
-import type { PetSpeciesId, UserPet } from "../types/pet";
+import type { PetQuote, PetSpeciesId, UserPet } from "../types/pet";
 
 export interface PetResponse {
   id: string;
@@ -32,6 +32,7 @@ interface PetsMeResponse {
   pets: PetResponse[];
   treats: number;
   visited_today: boolean;
+  quote: PetQuote | null;
 }
 
 interface AdoptPetRequest {

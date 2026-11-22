@@ -11,11 +11,11 @@ export const CHEST_NAMES: Record<ChestTierApi, string> = {
 const PET_CARDS: CollectibleCard[] = [
   {
     id: "pet_dragon",
-    name: "Shenron Dragon Card",
+    name: "Ember Dragon Card",
     category: "pet",
     targetValue: "dragon",
     requiredCount: REQUIRED_CARDS_PER_UNLOCK,
-    description: "An ancient serpentine dragon summoned through unwavering discipline. Grants soaring vitality and celestial aura.",
+    description: "A steadfast flame of a dragon, kindled through unwavering discipline.",
     colorAccent: "#f59e0b",
     petSpeciesPreview: "dragon",
   },

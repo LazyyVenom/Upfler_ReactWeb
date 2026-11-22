@@ -9,6 +9,7 @@ import {
   bondCooldownMinutes,
 } from "../data/petSpecies";
 import PixelPetSvg from "./PixelPetSvg";
+import { PetQuoteBubble } from "./PetQuoteBubble";
 import { Badge } from "@/shared/components/Badge";
 import {
   FaHeart,
@@ -24,6 +25,7 @@ export const FloatingPetCompanion: React.FC = () => {
   const userPets = usePetStore((s) => s.userPets);
   const treatsCount = usePetStore((s) => s.treatsCount);
   const species = usePetStore((s) => s.species);
+  const quote = usePetStore((s) => s.quote);
   const { feed, interact } = usePetActions();
   useDailyPetVisit();
 
@@ -126,6 +128,8 @@ export const FloatingPetCompanion: React.FC = () => {
                 </button>
               </div>
             </div>
+
+            <PetQuoteBubble quote={quote} compact />
 
             <div className="flex items-center justify-between gap-1 px-1">
               <span
