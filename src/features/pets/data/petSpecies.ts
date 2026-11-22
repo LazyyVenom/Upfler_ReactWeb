@@ -90,6 +90,18 @@ export const PET_SPECIES_CATALOG: Record<PetSpeciesId, PetSpeciesConfig> = {
       aura: "#f97316",
     },
   },
+  tabby: {
+    id: "tabby",
+    palette: {
+      primary: "#f2a65a",
+      secondary: "#c8652b",
+      accent: "#fbcb8e",
+      dark: "#3a1a0a",
+      light: "#fff3df",
+      eye: "#84cc16",
+      aura: "#fde68a",
+    },
+  },
 };
 
 export function calculatePetMood(pet: UserPet): PetMoodStatus {
