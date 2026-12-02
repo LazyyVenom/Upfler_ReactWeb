@@ -24,7 +24,7 @@ export interface PetSpeciesResponse {
   description: string | null;
   perk: string | null;
   starter_available: boolean;
-  unlock_card_id: string | null;
+  unlock_level: number | null;
   is_unlocked: boolean;
 }
 
@@ -38,7 +38,6 @@ interface PetsMeResponse {
 interface AdoptPetRequest {
   species_id: PetSpeciesId;
   nickname?: string;
-  method: "TREATS" | "CARDS";
 }
 
 export interface PetActionResponse {

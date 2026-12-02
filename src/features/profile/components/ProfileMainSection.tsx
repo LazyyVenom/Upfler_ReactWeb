@@ -16,7 +16,6 @@ import {
   FaCheckCircle,
   FaBullseye,
   FaQuoteLeft,
-  FaGem,
   FaLightbulb,
 } from "react-icons/fa";
 
@@ -149,13 +148,6 @@ function UserPageMainSection({
             />
           ) : (
             <div className="flex items-center gap-2">
-              <Link
-                to="/treasures"
-                className="px-3.5 py-2 text-sm font-semibold rounded-xl border border-ui-accent/30 bg-ui-accent/10 hover:bg-ui-accent/20 text-ui-accent transition-colors shadow-2xs cursor-pointer flex items-center gap-1.5"
-              >
-                <FaGem size={13} />
-                <span>Treasures</span>
-              </Link>
               <Link
                 to="/you"
                 className="px-4 py-2 text-sm font-semibold rounded-xl border border-ui-border bg-ui-surface-raised hover:bg-ui-hover text-ui-text transition-colors shadow-2xs cursor-pointer"

@@ -49,7 +49,6 @@ const ProgressPage = lazy(() => import("@/pages/ProgressPage"));
 const TimerPage = lazy(() => import("@/pages/TimerPage"));
 const LearningsPage = lazy(() => import("@/pages/LearningsPage"));
 const PetsPage = lazy(() => import("@/pages/PetsPage"));
-const TreasurePage = lazy(() => import("@/pages/TreasurePage"));
 const YouPage = lazy(() => import("@/pages/YouPage"));
 const UserPage = lazy(() => import("@/pages/UserPage"));
 const FollowListPage = lazy(() => import("@/pages/FollowListPage"));
@@ -89,10 +88,6 @@ export function Router() {
               path="/users/:username"
               element={<AliasRedirect to="/u" param="username" />}
             />
-            <Route
-              path="/treasure"
-              element={<AliasRedirect to="/treasures" />}
-            />
             <Route element={<PublicOnlyRoute />}>
               <Route path="/login" element={<LoginPage />} />
               <Route path="/signup" element={<SignupRedirect />} />
@@ -128,7 +123,6 @@ export function Router() {
                 <Route path="/learnings" element={<LearningsPage />} />
                 <Route path="/tasks" element={<TasksPage />} />
                 <Route path="/pets" element={<PetsPage />} />
-                <Route path="/treasures" element={<TreasurePage />} />
                 <Route path="/you" element={<YouPage />} />
               </Route>
               <Route element={<OtherPageLayout />}>

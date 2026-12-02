@@ -124,7 +124,7 @@ interface AvatarManifestItem {
   slug: string;
   slot: string;
   name: string;
-  tier: "FREE" | "PREMIUM" | "STREAK" | "LEVEL" | "CARD";
+  tier: "FREE" | "PREMIUM" | "STREAK" | "LEVEL";
   required_value: number;
   color_channel?: string | null;
   is_unlocked: boolean;
