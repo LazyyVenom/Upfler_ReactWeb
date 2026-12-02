@@ -422,8 +422,8 @@ export const PetsMainSection: React.FC = () => {
             .map((meta) => {
               const speciesId = meta.id;
               const isStarter = meta.starter_available;
-              const unlocked = !isStarter && meta.is_unlocked;
-              const canAdoptWithTreats = treatsCount >= 3 && isStarter;
+              const unlocked = isStarter || meta.is_unlocked;
+              const canAdoptWithTreats = treatsCount >= 3;
               return (
                 <div
                   key={speciesId}
@@ -460,15 +460,6 @@ export const PetsMainSection: React.FC = () => {
 
                   <div className="pt-1 mt-auto flex flex-col gap-1.5">
                     {unlocked ? (
-                      <button
-                        type="button"
-                        onClick={() => void handleAdoptPet(speciesId)}
-                        className="w-full py-1.5 text-xs font-bold rounded-xl cursor-pointer flex items-center justify-center gap-1.5 bg-ui-accent text-ui-accent-contrast hover:bg-ui-accent-hover shadow-2xs"
-                      >
-                        <IoSparkles size={11} />
-                        <span>Summon</span>
-                      </button>
-                    ) : isStarter ? (
                       <button
                         type="button"
                         onClick={() => void handleAdoptPet(speciesId)}
