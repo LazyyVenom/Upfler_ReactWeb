@@ -23,9 +23,7 @@ export interface PetSpeciesResponse {
   title: string | null;
   description: string | null;
   perk: string | null;
-  starter_available: boolean;
-  unlock_level: number | null;
-  is_unlocked: boolean;
+  adopt_cost: number;
 }
 
 interface PetsMeResponse {

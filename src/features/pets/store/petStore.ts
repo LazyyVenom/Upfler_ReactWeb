@@ -206,7 +206,7 @@ export const usePetStore = create<PetState>((set, get) => {
         });
         if (startEpoch !== epoch) return null;
         upsert(pet);
-        await Promise.all([get().fetchPets(), get().fetchSpecies()]);
+        await get().fetchPets();
         return mapPet(pet);
       } catch (err) {
         fail(startEpoch, err, "Failed to adopt companion");

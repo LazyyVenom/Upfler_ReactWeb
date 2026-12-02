@@ -23,7 +23,6 @@ import {
   FaBrain,
   FaPaw,
   FaCheck,
-  FaLock,
   FaEgg,
   FaPen,
 } from "react-icons/fa6";
@@ -428,23 +427,16 @@ export const PetsMainSection: React.FC = () => {
             .filter((meta) => !userPets.some((up) => up.speciesId === meta.id))
             .map((meta) => {
               const speciesId = meta.id;
-              const isStarter = meta.starter_available;
-              const unlocked = isStarter || meta.is_unlocked;
-              const canAdoptWithTreats = treatsCount >= 3 && adoptingId === null;
+              const canAdopt = treatsCount >= meta.adopt_cost && adoptingId === null;
               return (
                 <div
                   key={speciesId}
                   className="flex flex-col gap-3 p-4 rounded-2xl border border-dashed border-ui-border bg-ui-surface-inset opacity-85"
                 >
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      {!unlocked && (
-                        <FaLock size={11} className="text-ui-text-muted" />
-                      )}
-                      <span className="text-sm font-semibold text-ui-text">
-                        {meta.name}
-                      </span>
-                    </div>
+                    <span className="text-sm font-semibold text-ui-text">
+                      {meta.name}
+                    </span>
                     <span className="text-[10px] text-ui-text-muted">
                       {meta.title}
                     </span>
@@ -468,27 +460,19 @@ export const PetsMainSection: React.FC = () => {
                   )}
 
                   <div className="pt-1 mt-auto flex flex-col gap-1.5">
-                    {unlocked ? (
-                      <button
-                        type="button"
-                        onClick={() => void handleAdoptPet(speciesId)}
-                        disabled={!canAdoptWithTreats}
-                        className={`w-full py-1.5 text-xs font-bold rounded-xl cursor-pointer flex items-center justify-center gap-1.5 ${
-                          canAdoptWithTreats
-                            ? "bg-ui-bold text-ui-text-inverse hover:opacity-90 shadow-2xs"
-                            : "bg-ui-surface border border-ui-border text-ui-text-muted opacity-50 cursor-not-allowed"
-                        }`}
-                      >
-                        <FaEgg size={11} />
-                        <span>Adopt (3 Treats)</span>
-                      </button>
-                    ) : (
-                      meta.unlock_level !== null && (
-                        <span className="text-[10px] text-ui-text-muted text-center">
-                          Reach level {meta.unlock_level}
-                        </span>
-                      )
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => void handleAdoptPet(speciesId)}
+                      disabled={!canAdopt}
+                      className={`w-full py-1.5 text-xs font-bold rounded-xl cursor-pointer flex items-center justify-center gap-1.5 ${
+                        canAdopt
+                          ? "bg-ui-bold text-ui-text-inverse hover:opacity-90 shadow-2xs"
+                          : "bg-ui-surface border border-ui-border text-ui-text-muted opacity-50 cursor-not-allowed"
+                      }`}
+                    >
+                      <FaEgg size={11} />
+                      <span>Adopt ({meta.adopt_cost} Treats)</span>
+                    </button>
                   </div>
                 </div>
               );
