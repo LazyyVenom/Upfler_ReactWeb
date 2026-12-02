@@ -41,7 +41,6 @@ interface PetState {
   renamePet: (petId: string, nickname: string) => Promise<boolean>;
   adoptPet: (
     speciesId: PetSpeciesId,
-    method: "TREATS" | "CARDS",
     nickname?: string,
   ) => Promise<UserPet | null>;
   feedPet: (petId: string) => Promise<PetActionResponse | null>;
@@ -198,13 +197,12 @@ export const usePetStore = create<PetState>((set, get) => {
       }
     },
 
-    adoptPet: async (speciesId, method, nickname) => {
+    adoptPet: async (speciesId, nickname) => {
       const startEpoch = epoch;
       try {
         const pet = await postAdoptPet({
           species_id: speciesId,
           nickname,
-          method,
         });
         if (startEpoch !== epoch) return null;
         upsert(pet);

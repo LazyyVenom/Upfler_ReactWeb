@@ -10,7 +10,6 @@ export interface RewardSummary {
   xp: number;
   treats: number;
   pet_xp: number;
-  chest_tier: string | null;
   leveled_up: boolean;
   new_level: number | null;
 }

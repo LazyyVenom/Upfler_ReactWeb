@@ -1,5 +1,5 @@
 import { createElement } from "react";
-import { FaBolt, FaBoxOpen, FaCoins, FaTrophy } from "react-icons/fa";
+import { FaBolt, FaCoins, FaTrophy } from "react-icons/fa";
 import type { RewardSummary } from "@/core/api/types";
 import { useToastStore } from "@/shared/store/toastStore";
 import { useXpDataStore } from "@/features/gamification/store/userXpStore";
@@ -23,7 +23,6 @@ export function announceRewards(
     rewards.xp === 0 &&
     rewards.treats === 0 &&
     rewards.pet_xp === 0 &&
-    rewards.chest_tier === null &&
     !rewards.leveled_up;
   if (empty) return false;
 
@@ -35,12 +34,6 @@ export function announceRewards(
     push({
       icon: createElement(FaCoins, { size: 12 }),
       text: `+${rewards.treats} treats`,
-    });
-  }
-  if (rewards.chest_tier) {
-    push({
-      icon: createElement(FaBoxOpen, { size: 12 }),
-      text: `${rewards.chest_tier} chest`,
     });
   }
   if (rewards.leveled_up && rewards.new_level !== null) {

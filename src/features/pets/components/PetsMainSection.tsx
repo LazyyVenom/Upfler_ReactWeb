@@ -1,10 +1,8 @@
 import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import React, { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import { usePetStore } from "../store/petStore";
 import { usePetActions } from "../hooks/usePetActions";
 import { useToastStore } from "@/shared/store/toastStore";
-import { useTreasureStore } from "@/features/treasure";
 import {
   getStageFromLevel,
   getRequiredXpForLevel,
@@ -27,7 +25,6 @@ import {
   FaCheck,
   FaLock,
   FaEgg,
-  FaGem,
   FaPen,
 } from "react-icons/fa6";
 import { IoSparkles } from "react-icons/io5";
@@ -104,17 +101,11 @@ export const PetsMainSection: React.FC = () => {
   const anim = usePetStore((s) => s.anim);
   const fetchSpecies = usePetStore((s) => s.fetchSpecies);
   const adoptPet = usePetStore((s) => s.adoptPet);
-  const cardCounts = useTreasureStore((s) => s.cardCounts);
-  const fetchTreasure = useTreasureStore((s) => s.fetchTreasure);
-  const cards = useTreasureStore((s) => s.cards);
-  const fetchCatalog = useTreasureStore((s) => s.fetchCatalog);
   const { feed, interact } = usePetActions();
 
   useEffect(() => {
     void fetchSpecies();
-    void fetchTreasure();
-    void fetchCatalog();
-  }, [fetchSpecies, fetchTreasure, fetchCatalog]);
+  }, [fetchSpecies]);
 
   const primaryPet = userPets.find((p) => p.isPrimary) || userPets[0];
 
@@ -165,11 +156,8 @@ export const PetsMainSection: React.FC = () => {
     void feed(primaryPet.id);
   };
 
-  const handleAdoptPet = async (
-    speciesId: PetSpeciesId,
-    method: "TREATS" | "CARDS",
-  ) => {
-    const pet = await adoptPet(speciesId, method);
+  const handleAdoptPet = async (speciesId: PetSpeciesId) => {
+    const pet = await adoptPet(speciesId);
     if (pet) {
       useToastStore.getState().push({ text: `Welcome, ${pet.nickname}` });
     } else {
@@ -184,13 +172,6 @@ export const PetsMainSection: React.FC = () => {
         title="Companions & Sanctuary"
         actions={
           <div className="flex items-center gap-2">
-            <Link
-              to="/treasures"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-ui-accent/30 bg-ui-accent/10 hover:bg-ui-accent/20 text-ui-accent text-xs font-bold transition-colors shadow-2xs"
-            >
-              <FaGem size={12} />
-              <span>Treasure Vault</span>
-            </Link>
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-ui-border bg-ui-surface-raised shadow-2xs">
               <FaDrumstickBite size={13} className="text-ui-warning" />
               <span className="text-xs font-bold text-ui-text">
@@ -443,9 +424,6 @@ export const PetsMainSection: React.FC = () => {
               const isStarter = meta.starter_available;
               const unlocked = !isStarter && meta.is_unlocked;
               const canAdoptWithTreats = treatsCount >= 3 && isStarter;
-              const cardId = meta.unlock_card_id;
-              const cardCount = cardId ? cardCounts[cardId] || 0 : 0;
-              const cardsRequired = cards.find((c) => c.id === cardId)?.requiredCount;
               return (
                 <div
                   key={speciesId}
@@ -484,35 +462,33 @@ export const PetsMainSection: React.FC = () => {
                     {unlocked ? (
                       <button
                         type="button"
-                        onClick={() => void handleAdoptPet(speciesId, "CARDS")}
+                        onClick={() => void handleAdoptPet(speciesId)}
                         className="w-full py-1.5 text-xs font-bold rounded-xl cursor-pointer flex items-center justify-center gap-1.5 bg-ui-accent text-ui-accent-contrast hover:bg-ui-accent-hover shadow-2xs"
                       >
                         <IoSparkles size={11} />
                         <span>Summon</span>
                       </button>
+                    ) : isStarter ? (
+                      <button
+                        type="button"
+                        onClick={() => void handleAdoptPet(speciesId)}
+                        disabled={!canAdoptWithTreats}
+                        className={`w-full py-1.5 text-xs font-bold rounded-xl cursor-pointer flex items-center justify-center gap-1.5 ${
+                          canAdoptWithTreats
+                            ? "bg-ui-bold text-ui-text-inverse hover:opacity-90 shadow-2xs"
+                            : "bg-ui-surface border border-ui-border text-ui-text-muted opacity-50 cursor-not-allowed"
+                        }`}
+                      >
+                        <FaEgg size={11} />
+                        <span>Adopt (3 Treats)</span>
+                      </button>
                     ) : (
-                      !isStarter &&
-                      cardId && (
+                      meta.unlock_level !== null && (
                         <span className="text-[10px] text-ui-text-muted text-center">
-                          {cardsRequired !== undefined
-                            ? `${cardCount}/${cardsRequired} Cards`
-                            : `${cardCount} Cards`}
+                          Reach level {meta.unlock_level}
                         </span>
                       )
                     )}
-                    <button
-                      type="button"
-                      onClick={() => void handleAdoptPet(speciesId, "TREATS")}
-                      disabled={!canAdoptWithTreats}
-                      className={`w-full py-1.5 text-xs font-bold rounded-xl cursor-pointer flex items-center justify-center gap-1.5 ${
-                        canAdoptWithTreats
-                          ? "bg-ui-bold text-ui-text-inverse hover:opacity-90 shadow-2xs"
-                          : "bg-ui-surface border border-ui-border text-ui-text-muted opacity-50 cursor-not-allowed"
-                      }`}
-                    >
-                      <FaEgg size={11} />
-                      <span>Adopt (3 Treats)</span>
-                    </button>
                   </div>
                 </div>
               );

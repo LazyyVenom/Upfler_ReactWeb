@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
 import Modal from "@/shared/components/Modal/Modal";
 import PixelAvatarSvg from "./PixelAvatarSvg";
 import type {
@@ -48,23 +47,11 @@ import {
   FaCheck,
   FaLock,
   FaExclamationCircle,
-  FaGem,
   FaTimes,
 } from "react-icons/fa";
 import { Button } from "@/shared/components/Button";
 import UnderlineTabs from "@/shared/components/Tabs/UnderlineTabs";
-import {
-  MASTER_CARD_CATALOG,
-  REQUIRED_CARDS_PER_UNLOCK,
-  useTreasureStore,
-} from "@/features/treasure";
 import { getApiError } from "@/core/api/errors";
-
-function hasLockedCardItems(manifest: AvatarManifestResponse): boolean {
-  return Object.values(manifest.items_by_slot).some((items) =>
-    items.some((i) => i.tier === "CARD" && !i.is_unlocked),
-  );
-}
 
 const SKIN_TONES: readonly SkinTone[] = ["peach", "light", "tan", "warmBrown", "deepBronze"];
 const EYE_COLORS: readonly EyeColor[] = ["dark", "darkBrown", "oceanBlue", "amber", "emerald", "crimson"];
@@ -243,8 +230,6 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
   const [lockNotice, setLockNotice] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const cardCounts = useTreasureStore((s) => s.cardCounts);
-  const fetchTreasure = useTreasureStore((s) => s.fetchTreasure);
 
   const [prevOpen, setPrevOpen] = useState(isOpen);
   if (isOpen !== prevOpen) {
@@ -261,15 +246,13 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
     let active = true;
     fetchAvatarManifest()
       .then((data) => {
-        if (!active) return;
-        setManifest(data);
-        if (hasLockedCardItems(data)) void fetchTreasure();
+        if (active) setManifest(data);
       })
       .catch(() => undefined);
     return () => {
       active = false;
     };
-  }, [isOpen, fetchTreasure]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -282,14 +265,7 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
 
     let badge = "Locked";
     let desc = "This item is currently locked.";
-    if (item.tier === "CARD") {
-      const cardId = `${slot}:${slug}`;
-      const cardCount = cardCounts[cardId] ?? 0;
-      const required =
-        MASTER_CARD_CATALOG[cardId]?.requiredCount ?? REQUIRED_CARDS_PER_UNLOCK;
-      badge = `${cardCount}/${required}`;
-      desc = `Collect ${required} cards from Treasure Chests to unlock (${cardCount}/${required} collected).`;
-    } else if (item.tier === "PREMIUM") {
+    if (item.tier === "PREMIUM") {
       badge = "Staff";
       desc = "Reserved for staff accounts.";
     } else if (item.tier === "LEVEL") {
@@ -386,10 +362,7 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
     } catch (err) {
       setSaveError(getApiError(err, "Could not save avatar"));
       fetchAvatarManifest()
-        .then((data) => {
-          setManifest(data);
-          if (hasLockedCardItems(data)) void fetchTreasure();
-        })
+        .then((data) => setManifest(data))
         .catch(() => undefined);
     } finally {
       setSaving(false);
@@ -510,15 +483,6 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
       description="Customize your personal profile avatar"
       headerAction={
         <>
-          <Link
-            to="/treasures"
-            onClick={onClose}
-            className="flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-ui-accent/30 bg-ui-accent/10 hover:bg-ui-accent/20 text-ui-accent transition-colors"
-            title="Open Treasure Vault to collect skin cards"
-          >
-            <FaGem size={11} />
-            <span className="hidden sm:inline">Treasures</span>
-          </Link>
           <button
             type="button"
             onClick={handleRandomize}
@@ -546,18 +510,9 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
     >
       <div className="flex flex-col h-[440px] max-h-[calc(85vh-4rem)]">
         {lockNotice && (
-          <div className="px-5 py-2 bg-ui-warning/10 border-b border-ui-warning/20 text-ui-warning text-xs flex items-center justify-between gap-2 shrink-0">
-            <div className="flex items-center gap-2 min-w-0">
-              <FaExclamationCircle className="shrink-0 text-ui-warning" />
-              <span className="font-medium truncate">{lockNotice}</span>
-            </div>
-            <Link
-              to="/treasures"
-              onClick={onClose}
-              className="text-[11px] font-bold text-ui-warning underline shrink-0 cursor-pointer"
-            >
-              Open Treasures &rarr;
-            </Link>
+          <div className="px-5 py-2 bg-ui-warning/10 border-b border-ui-warning/20 text-ui-warning text-xs flex items-center gap-2 shrink-0">
+            <FaExclamationCircle className="shrink-0 text-ui-warning" />
+            <span className="font-medium truncate">{lockNotice}</span>
           </div>
         )}
 

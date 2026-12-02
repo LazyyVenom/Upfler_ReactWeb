@@ -6,7 +6,6 @@ export interface RewardEvent {
   xp: number;
   treats: number;
   pet_xp: number;
-  chest_tier: string | null;
   created_at: string;
 }
 
