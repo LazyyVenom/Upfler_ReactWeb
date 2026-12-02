@@ -14,7 +14,6 @@ const SOURCE_LABELS: Record<string, string> = {
   LEARNING_CREATE: "Learning",
   FOCUS_SESSION: "Focus",
   LEVEL_UP: "Level up",
-  STARTER_PACK: "Starter pack",
 };
 
 const CAPPED_SOURCES = new Set([
