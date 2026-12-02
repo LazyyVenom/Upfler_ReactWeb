@@ -9,10 +9,9 @@ import {
   saveStoredAvatarConfig,
   pixelAvatarToDataUri,
   getRandomPixelAvatar,
-  createUnlockedPredicate,
   getDeterministicAvatarConfig,
 } from "../utils/avatarUtils";
-import { fetchAvatarManifest, fetchMyAvatar, saveMyAvatar } from "../services/avatarApi";
+import { fetchMyAvatar, saveMyAvatar } from "../services/avatarApi";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import {
   FaDice,
@@ -96,12 +95,7 @@ export const AvatarProfilePicker: React.FC<AvatarProfilePickerProps> = ({
   const handleQuickRandomize = async () => {
     setIsRandomizing(true);
     setTimeout(() => setIsRandomizing(false), 300);
-    const manifest = await fetchAvatarManifest().catch(() => null);
-    if (!manifest) {
-      useToastStore.getState().push({ text: "Could not load avatar items" });
-      return;
-    }
-    const random = getRandomPixelAvatar(createUnlockedPredicate(manifest));
+    const random = getRandomPixelAvatar();
     const dataUri = pixelAvatarToDataUri(random);
     try {
       await saveMyAvatar(random, dataUri);
