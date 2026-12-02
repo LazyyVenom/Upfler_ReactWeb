@@ -88,11 +88,6 @@ export function Router() {
               path="/users/:username"
               element={<AliasRedirect to="/u" param="username" />}
             />
-            <Route path="/treasure" element={<Navigate to="/home" replace />} />
-            <Route
-              path="/treasures"
-              element={<Navigate to="/home" replace />}
-            />
             <Route element={<PublicOnlyRoute />}>
               <Route path="/login" element={<LoginPage />} />
               <Route path="/signup" element={<SignupRedirect />} />

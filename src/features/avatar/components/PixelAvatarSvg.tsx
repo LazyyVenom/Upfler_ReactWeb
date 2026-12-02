@@ -16,7 +16,7 @@ interface PixelAvatarSvgProps {
   className?: string;
 }
 
-export const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
+const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
   config,
   size = 120,
   className = "",
