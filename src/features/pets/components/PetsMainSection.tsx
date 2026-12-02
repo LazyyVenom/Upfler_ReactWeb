@@ -101,6 +101,7 @@ export const PetsMainSection: React.FC = () => {
   const anim = usePetStore((s) => s.anim);
   const fetchSpecies = usePetStore((s) => s.fetchSpecies);
   const adoptPet = usePetStore((s) => s.adoptPet);
+  const [adoptingId, setAdoptingId] = useState<PetSpeciesId | null>(null);
   const { feed, interact } = usePetActions();
 
   useEffect(() => {
@@ -157,12 +158,18 @@ export const PetsMainSection: React.FC = () => {
   };
 
   const handleAdoptPet = async (speciesId: PetSpeciesId) => {
-    const pet = await adoptPet(speciesId);
-    if (pet) {
-      useToastStore.getState().push({ text: `Welcome, ${pet.nickname}` });
-    } else {
-      const message = usePetStore.getState().error;
-      if (message) useToastStore.getState().push({ text: message });
+    if (adoptingId !== null) return;
+    setAdoptingId(speciesId);
+    try {
+      const pet = await adoptPet(speciesId);
+      if (pet) {
+        useToastStore.getState().push({ text: `Welcome, ${pet.nickname}` });
+      } else {
+        const message = usePetStore.getState().error;
+        if (message) useToastStore.getState().push({ text: message });
+      }
+    } finally {
+      setAdoptingId(null);
     }
   };
 
@@ -423,7 +430,7 @@ export const PetsMainSection: React.FC = () => {
               const speciesId = meta.id;
               const isStarter = meta.starter_available;
               const unlocked = isStarter || meta.is_unlocked;
-              const canAdoptWithTreats = treatsCount >= 3;
+              const canAdoptWithTreats = treatsCount >= 3 && adoptingId === null;
               return (
                 <div
                   key={speciesId}
@@ -431,7 +438,9 @@ export const PetsMainSection: React.FC = () => {
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <FaLock size={11} className="text-ui-text-muted" />
+                      {!unlocked && (
+                        <FaLock size={11} className="text-ui-text-muted" />
+                      )}
                       <span className="text-sm font-semibold text-ui-text">
                         {meta.name}
                       </span>
