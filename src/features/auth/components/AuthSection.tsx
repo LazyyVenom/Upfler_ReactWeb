@@ -10,20 +10,28 @@ import { Button } from "@/shared/components/Button";
 import upflerIconDark from "@/assets/icons/upfler-icon.svg";
 import upflerIconLight from "@/assets/icons/upfler-icon-light.svg";
 import { GOOGLE_RETURN_KEY } from "@/features/auth/utils/googleReturn";
+import { createGoogleChallenge } from "@/features/auth/utils/googlePkce";
+import { useToastStore } from "@/shared/store/toastStore";
 
 function AuthPageGen() {
   const theme = useThemeStore((s) => s.theme);
   const notice = useAuthStore((state) => state.notice);
   const location = useLocation();
 
-  const handleGoogleAuth = useCallback(() => {
+  const handleGoogleAuth = useCallback(async () => {
     const from = (location.state as { from?: { pathname: string; search?: string } } | null)?.from;
     if (from) {
       sessionStorage.setItem(GOOGLE_RETURN_KEY, from.pathname + (from.search ?? ""));
     } else {
       sessionStorage.removeItem(GOOGLE_RETURN_KEY);
     }
-    window.open(getApiUrl(endpoints.google_auth), "_self");
+    try {
+      const challenge = await createGoogleChallenge();
+      const query = new URLSearchParams({ platform: "web", code_challenge: challenge });
+      window.location.assign(`${getApiUrl(endpoints.google_login)}?${query.toString()}`);
+    } catch {
+      useToastStore.getState().push({ text: "Could not start Google sign-in" });
+    }
   }, [location.state]);
 
   return (

@@ -49,6 +49,7 @@ export interface UserPatch {
   accent_color?: AccentId;
   theme?: ThemeMode;
   timezone?: string;
+  current_password?: string | null;
 }
 
 interface PasswordChange {
@@ -57,7 +58,7 @@ interface PasswordChange {
 }
 
 interface AccountDelete {
-  password?: string | null;
+  current_password?: string | null;
 }
 
 export function apiDetail(err: unknown, fallback: string): string {

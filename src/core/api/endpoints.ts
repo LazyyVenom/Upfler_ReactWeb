@@ -1,6 +1,8 @@
 export const endpoints = {
-  google_auth: "/auth/google",
+  google_login: "/auth/google/login",
+  google_exchange: "/auth/google/exchange",
   refresh: "/auth/refresh-token",
+  logout: "/auth/logout",
   users: "/users",
   username_available: "/users/username-available",
   user_profile: "/users/profile",

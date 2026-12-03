@@ -16,6 +16,8 @@ import {
   validateUsername,
 } from "@/features/auth/validation/authSchemas";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
+import ReauthNotice from "@/features/auth/components/ReauthNotice";
+import { isReauthRequired } from "@/core/api/errors";
 import {
   apiDetail,
   changePassword,
@@ -158,10 +160,13 @@ function YouMainSection() {
   const [saving, setSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveReauth, setSaveReauth] = useState(false);
+  const [emailPassword, setEmailPassword] = useState("");
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleteReauth, setDeleteReauth] = useState(false);
 
   useEffect(() => {
     setFormFirstName(firstName);
@@ -181,6 +186,7 @@ function YouMainSection() {
     usernameChanged && usernameError === null,
   );
   const timezones = timezoneOptions(timezone);
+  const emailChanged = formEmail.trim().toLowerCase() !== email.toLowerCase();
 
   useEffect(() => {
     const find = (platform: string) =>
@@ -216,6 +222,7 @@ function YouMainSection() {
   const handleSave = async () => {
     if (saving) return;
     setSaveError(null);
+    setSaveReauth(false);
     setSavedSuccess(false);
     const { items, error } = buildSocialItems({
       github: githubHandle,
@@ -240,6 +247,10 @@ function YouMainSection() {
       setSaveError("Username is taken");
       return;
     }
+    if (emailChanged && hasPassword && !emailPassword) {
+      setSaveError("Enter your current password to change your email");
+      return;
+    }
     setSaving(true);
     try {
       await updateProfile({
@@ -249,8 +260,9 @@ function YouMainSection() {
         ...(usernameChanged && {
           username: formUsername.trim().toLowerCase(),
         }),
-        ...(formEmail.trim().toLowerCase() !== email.toLowerCase() && {
+        ...(emailChanged && {
           email: formEmail.trim(),
+          current_password: hasPassword ? emailPassword : null,
         }),
         ...(formCountry !== (countryCode ?? "") && {
           country_code: formCountry || null,
@@ -277,10 +289,15 @@ function YouMainSection() {
         (r): r is PromiseRejectedResult => r.status === "rejected",
       );
       if (failed) throw failed.reason;
+      setEmailPassword("");
       setSavedSuccess(true);
       setTimeout(() => setSavedSuccess(false), 3000);
     } catch (err) {
-      setSaveError(apiDetail(err, "Could not save changes"));
+      if (isReauthRequired(err)) {
+        setSaveReauth(true);
+      } else {
+        setSaveError(apiDetail(err, "Could not save changes"));
+      }
     } finally {
       setSaving(false);
     }
@@ -288,13 +305,18 @@ function YouMainSection() {
 
   const handleDelete = async () => {
     setDeleteError(null);
+    setDeleteReauth(false);
     setDeleting(true);
     try {
-      await deleteAccount({ password: deletePassword || null });
+      await deleteAccount({ current_password: hasPassword ? deletePassword : null });
       logout();
       navigate("/");
     } catch (err) {
-      setDeleteError(apiDetail(err, "Could not delete account"));
+      if (isReauthRequired(err)) {
+        setDeleteReauth(true);
+      } else {
+        setDeleteError(apiDetail(err, "Could not delete account"));
+      }
       setDeleting(false);
     }
   };
@@ -316,6 +338,7 @@ function YouMainSection() {
       />
 
       {saveError && <div className="text-ui-danger text-sm">{saveError}</div>}
+      {saveReauth && <ReauthNotice />}
 
       <div className="p-5 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-4 shadow-2xs">
         <div className="flex items-center gap-2 border-b border-ui-border pb-3">
@@ -393,10 +416,20 @@ function YouMainSection() {
               onChange={(e) => setFormEmail(e.target.value)}
               className={inputClass}
             />
-            {formEmail.trim().toLowerCase() !== email.toLowerCase() && (
+            {emailChanged && (
               <span className="text-xs text-ui-text-muted">
                 Changing your email resets its verification.
               </span>
+            )}
+            {emailChanged && hasPassword && (
+              <input
+                type="password"
+                value={emailPassword}
+                onChange={(e) => setEmailPassword(e.target.value)}
+                placeholder="Current password"
+                autoComplete="current-password"
+                className={inputClass}
+              />
             )}
           </div>
 
@@ -648,6 +681,7 @@ function YouMainSection() {
             {deleteError && (
               <div className="text-ui-danger text-sm">{deleteError}</div>
             )}
+            {deleteReauth && <ReauthNotice />}
 
             <div className="flex items-center justify-end gap-2 pt-3 border-t border-ui-border">
               <Button
@@ -684,10 +718,12 @@ function YouRightSection() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [reauth, setReauth] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setReauth(false);
     setDone(false);
     const parsed = v.safeParse(PasswordSchema, next);
     if (!parsed.success) {
@@ -719,7 +755,11 @@ function YouRightSection() {
       setConfirm("");
       setDone(true);
     } catch (err) {
-      setError(apiDetail(err, "Could not update password"));
+      if (isReauthRequired(err)) {
+        setReauth(true);
+      } else {
+        setError(apiDetail(err, "Could not update password"));
+      }
     } finally {
       setBusy(false);
     }
@@ -759,6 +799,7 @@ function YouRightSection() {
             className={inputClass}
           />
           {error && <div className="text-ui-danger text-xs">{error}</div>}
+          {reauth && <ReauthNotice />}
           <Button
             type="submit"
             size="sm"

@@ -1,7 +1,19 @@
 import axios from "axios";
 
+export const RATE_LIMIT_MESSAGE = "Too many attempts, try again shortly";
+const REAUTH_DETAIL = "Please sign in again";
+
+export function isReauthRequired(err: unknown): boolean {
+  return (
+    axios.isAxiosError(err) &&
+    err.response?.status === 403 &&
+    (err.response.data as { detail?: unknown } | undefined)?.detail === REAUTH_DETAIL
+  );
+}
+
 export function getApiError(err: unknown, fallback: string): string {
   if (axios.isAxiosError(err)) {
+    if (err.response?.status === 429) return RATE_LIMIT_MESSAGE;
     const detail = (err.response?.data as { detail?: unknown } | undefined)
       ?.detail;
     if (typeof detail === "string") return detail;
