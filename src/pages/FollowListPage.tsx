@@ -17,6 +17,9 @@ import {
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import { getApiError } from "@/core/api/errors";
 import { useToastStore } from "@/shared/store/toastStore";
+import { useAuthStore } from "@/features/auth/store/authStore";
+import { useLoginRedirect } from "@/features/auth/hooks/useLoginRedirect";
+import { usePageMeta } from "@/shared/seo/usePageMeta";
 
 const TABS: TabItem<FollowListMode>[] = [
   { key: "followers", label: "Followers" },
@@ -31,6 +34,8 @@ function FollowListPage({ mode }: FollowListPageProps) {
   const { username = "" } = useParams<{ username: string }>();
   const navigate = useNavigate();
   const selfUsername = useUserDataStore((s) => s.username);
+  const isLoggedIn = useAuthStore((s) => Boolean(s.accessToken));
+  const requireLogin = useLoginRedirect();
   const [items, setItems] = useState<FollowListItem[]>([]);
   const [page, setPage] = useState(0);
   const [pages, setPages] = useState(0);
@@ -71,7 +76,14 @@ function FollowListPage({ mode }: FollowListPageProps) {
     setPage(0);
     setPages(0);
     load(1);
-  }, [load]);
+  }, [load, isLoggedIn]);
+
+  usePageMeta({
+    title: `${mode === "followers" ? "Followers of" : "People followed by"} @${username} \u00b7 UpFler`,
+    description: `${mode === "followers" ? "People following" : "People followed by"} @${username} on UpFler, the free habit tracker and progress-sharing app.`,
+    path: `/u/${username}/${mode}`,
+    type: "profile",
+  });
 
   const setFollowing = (target: string, value: boolean) =>
     setItems((prev) =>
@@ -79,6 +91,10 @@ function FollowListPage({ mode }: FollowListPageProps) {
     );
 
   const toggleFollow = async (item: FollowListItem) => {
+    if (!isLoggedIn) {
+      requireLogin();
+      return;
+    }
     const next = !item.you_follow;
     setFollowing(item.username, next);
     try {

@@ -31,6 +31,7 @@ import TemplateBookmarkButton from "@/features/social/components/TemplateBookmar
 import { templateIconSrc } from "@/features/habits/utils/habitIconHelper";
 import { getApiError } from "@/core/api/errors";
 import type { TargetTypeApi } from "@/core/api/types";
+import { JoinCta } from "@/features/auth/components/AuthLinks";
 
 const PERIOD_LABELS: Record<TargetTypeApi, string> = {
   DAILY: "Today",
@@ -41,11 +42,13 @@ const PERIOD_LABELS: Record<TargetTypeApi, string> = {
 interface HabitDetailMainSectionProps {
   template: HabitTemplateDetails;
   canAdopt: boolean;
+  isLoggedIn: boolean;
 }
 
 export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
   template,
   canAdopt,
+  isLoggedIn,
 }) => {
   const userHabits = useUserHabitDataStore((s) => s.user_habits);
   const removeHabitFromStore = useUserHabitDataStore((s) => s.removeHabit);
@@ -189,7 +192,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
-          <TemplateBookmarkButton templateId={template.id} />
+          {isLoggedIn && <TemplateBookmarkButton templateId={template.id} />}
           {activeUserHabit ? (
             <>
               <Badge variant="success" size="md" icon={<FaCheckCircle size={13} />} className="rounded-xl">
@@ -308,6 +311,10 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
 
       {activeUserHabit && statsError && (
         <p className="text-xs text-ui-danger">{statsError}</p>
+      )}
+
+      {!isLoggedIn && (
+        <JoinCta title={`Sign in to add ${template.name} to your habits`} />
       )}
 
       {canAdopt && !activeUserHabit && (

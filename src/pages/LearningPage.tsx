@@ -21,6 +21,8 @@ import { Button } from "@/shared/components/Button";
 import { copyLink } from "@/shared/utils/copyLink";
 import PublicPageLayout from "@/layout/PublicPageLayout/PublicPageLayout";
 import { usePublicFallback } from "@/layout/PublicPageLayout/usePublicFallback";
+import { usePageMeta } from "@/shared/seo/usePageMeta";
+import { absoluteUrl, summarize } from "@/shared/seo/site";
 
 type LoadState =
   | { id: string; status: "ready"; learning: LearningDetail }
@@ -61,6 +63,31 @@ function LearningView({ learningId }: { learningId: string }) {
   const current = state?.id === learningId ? state : null;
   const learning = current?.status === "ready" ? current.learning : null;
   const path = `/l/${learningId}`;
+
+  usePageMeta(
+    learning
+      ? {
+          title: `${learning.title} \u00b7 ${learning.author.name || `@${learning.author.username}`} on UpFler`,
+          description: summarize(learning.takeaway),
+          path,
+          type: "article",
+          jsonLd: {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            headline: learning.title,
+            description: summarize(learning.takeaway),
+            datePublished: learning.created_at,
+            dateModified: learning.updated_at,
+            url: absoluteUrl(path),
+            author: {
+              "@type": "Person",
+              name: learning.author.name || learning.author.username,
+              url: absoluteUrl(`/u/${learning.author.username}`),
+            },
+          },
+        }
+      : null,
+  );
 
   const handleSubmit = async (data: CreateLearningData) => {
     const updated = await updateLearning(learningId, data);
@@ -135,7 +162,6 @@ function LearningView({ learningId }: { learningId: string }) {
 
   return (
     <>
-      <title>{`${learning.title} · UpFler`}</title>
       {editing ? (
         <LearningForm
           initial={learning}

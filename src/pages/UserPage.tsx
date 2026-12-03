@@ -11,6 +11,17 @@ import { Button } from "@/shared/components/Button";
 import { followUser, unfollowUser } from "@/features/social/services/socialApi";
 import { useToastStore } from "@/shared/store/toastStore";
 import { getApiError } from "@/core/api/errors";
+import { useAuthStore } from "@/features/auth/store/authStore";
+import { useLoginRedirect } from "@/features/auth/hooks/useLoginRedirect";
+import { usePageMeta } from "@/shared/seo/usePageMeta";
+import { absoluteUrl } from "@/shared/seo/site";
+
+function profileDescription(userInfo: UserInfo, habitNames: string[]): string {
+  if (userInfo.bio) return userInfo.bio;
+  const level = userInfo.xp_status ? ` Level ${userInfo.xp_status.level}.` : "";
+  const habits = habitNames.length > 0 ? ` Tracking ${habitNames.slice(0, 3).join(", ")}.` : "";
+  return `See ${userInfo.name || `@${userInfo.username}`}'s habits, streaks and progress on UpFler.${level}${habits}`;
+}
 
 function UserProfile({ username }: { username: string }) {
   const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
@@ -19,6 +30,8 @@ function UserProfile({ username }: { username: string }) {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const isLoggedIn = useAuthStore((s) => Boolean(s.accessToken));
+  const requireLogin = useLoginRedirect();
 
   useEffect(() => {
     let isCancelled = false;
@@ -43,9 +56,45 @@ function UserProfile({ username }: { username: string }) {
     return () => {
       isCancelled = true;
     };
-  }, [username, attempt]);
+  }, [username, attempt, isLoggedIn]);
+
+  const user_habits = userInfo ? flattenPublished(userInfo.user_progress) : [];
+  const displayName = userInfo ? userInfo.name || userInfo.username : "";
+  usePageMeta(
+    userInfo
+      ? {
+          title: `${displayName} (@${userInfo.username}) \u00b7 UpFler`,
+          description: profileDescription(userInfo, user_habits.map((h) => h.name)),
+          path: `/u/${userInfo.username}`,
+          type: "profile",
+          jsonLd: {
+            "@context": "https://schema.org",
+            "@type": "ProfilePage",
+            url: absoluteUrl(`/u/${userInfo.username}`),
+            mainEntity: {
+              "@type": "Person",
+              name: displayName,
+              alternateName: `@${userInfo.username}`,
+              identifier: userInfo.username,
+              ...(userInfo.bio ? { description: userInfo.bio } : {}),
+              interactionStatistic: [
+                {
+                  "@type": "InteractionCounter",
+                  interactionType: "https://schema.org/FollowAction",
+                  userInteractionCount: userInfo.followers,
+                },
+              ],
+            },
+          },
+        }
+      : null,
+  );
 
   const handleFollow = useCallback(async () => {
+    if (!isLoggedIn) {
+      requireLogin();
+      return;
+    }
     setYouFollow(true);
     setUserInfo((prev) =>
       prev ? { ...prev, followers: prev.followers + 1 } : prev,
@@ -59,7 +108,7 @@ function UserProfile({ username }: { username: string }) {
         prev ? { ...prev, followers: prev.followers - 1 } : prev,
       );
     }
-  }, [username]);
+  }, [username, isLoggedIn, requireLogin]);
 
   const handleUnfollow = useCallback(async () => {
     setYouFollow(false);
@@ -109,7 +158,6 @@ function UserProfile({ username }: { username: string }) {
   }
 
   const is_owner = Boolean(userInfo.mine);
-  const user_habits = flattenPublished(userInfo.user_progress);
   const user_habit_templates = userInfo.habit_templates;
   const goals = flattenPublished(userInfo.goals);
   const tasks = flattenPublished(userInfo.tasks);
@@ -119,7 +167,6 @@ function UserProfile({ username }: { username: string }) {
 
   return (
     <>
-      <title>{`${userInfo.name || userInfo.username} (@${userInfo.username}) \u00b7 UpFler`}</title>
       <UserPageMainSection
         userInfo={userInfo}
         is_owner={is_owner}
@@ -131,6 +178,7 @@ function UserProfile({ username }: { username: string }) {
         onUnfollow={handleUnfollow}
       />
       <UserPageRightSection
+        username={userInfo.username}
         is_owner={is_owner}
         user_habits={user_habits}
         habit_templates={user_habit_templates}

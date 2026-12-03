@@ -11,9 +11,10 @@ const URL_KEY = /url|referrer|pathname/i;
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 const ROUTES: [RegExp, string][] = [
   [/^\/u\/[^/]+\/(followers|following)(?=\/|$)/, "/u/:username/$1"],
+  [/^\/u\/[^/]+\/h\/[^/]+(?=\/|$)/, "/u/:username/h/:id"],
   [/^\/u\/[^/]+(?=\/|$)/, "/u/:username"],
   [/^\/p\/[^/]+(?=\/|$)/, "/p/:id"],
-  [/^\/h\/[^/]+(?=\/|$)/, "/h/:id"],
+  [/^\/habits\/(?!create(?=\/|$))[^/]+(?=\/|$)/, "/habits/:id"],
   [/^\/l\/[^/]+(?=\/|$)/, "/l/:id"],
 ];
 

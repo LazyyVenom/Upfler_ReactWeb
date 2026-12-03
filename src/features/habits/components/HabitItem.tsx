@@ -128,7 +128,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
   }
 
   const handleShare = () => {
-    const url = `${window.location.origin}/h/${habit.template_id}`;
+    const url = `${window.location.origin}/habits/${habit.template_id}`;
     if (navigator.clipboard) {
       navigator.clipboard.writeText(url);
       setCopied(true);
@@ -284,7 +284,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
           <div className="flex-1 min-w-0 flex flex-col gap-1.5">
             <div className="flex items-center justify-between gap-2 min-w-0">
               <Link
-                to={`/h/${habit.template_id}`}
+                to={`/habits/${habit.template_id}`}
                 className="font-semibold text-xs sm:text-sm leading-snug transition-colors truncate text-ui-text hover:text-ui-accent group-hover:text-ui-accent"
                 title={habit.name}
               >

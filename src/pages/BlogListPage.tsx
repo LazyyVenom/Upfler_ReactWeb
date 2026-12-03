@@ -26,18 +26,7 @@ export function BlogListPage() {
 
   return (
     <div className="min-h-screen w-full flex flex-col justify-between bg-ui-base text-ui-text transition-colors duration-200">
-      <BlogSeoHelmet
-        title="UpFler Blog - Habit Tracking, Consistency & Productivity Systems"
-        description="Master your habits, build consistency, and understand productivity systems with practical guides from UpFler."
-        keywords={[
-          "Habit Tracker Blog",
-          "Atomic Habits Guide",
-          "Habit Tracking",
-          "Streak Psychology",
-          "Dopamine Detox Guide",
-          "UpFler Articles",
-        ]}
-      />
+      <BlogSeoHelmet />
 
       <LandingNavBar />
 

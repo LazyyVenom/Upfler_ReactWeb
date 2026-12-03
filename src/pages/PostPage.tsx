@@ -8,6 +8,8 @@ import { useSocialFeedStore } from "@/features/social/store/socialFeedStore";
 import { Button } from "@/shared/components/Button";
 import PublicPageLayout from "@/layout/PublicPageLayout/PublicPageLayout";
 import { usePublicFallback } from "@/layout/PublicPageLayout/usePublicFallback";
+import { usePageMeta } from "@/shared/seo/usePageMeta";
+import { absoluteUrl, summarize } from "@/shared/seo/site";
 
 function PostView({ postId }: { postId: string }) {
   const navigate = useNavigate();
@@ -22,12 +24,35 @@ function PostView({ postId }: { postId: string }) {
   }, [fetchPost, postId, isLoggedIn]);
 
   const current = post?.id === postId ? post : null;
+  const author = current ? current.user.displayName || `@${current.user.username}` : "";
+  const text = current ? summarize(current.content || current.title || "") : "";
+
+  usePageMeta(
+    current
+      ? {
+          title: `${current.title ? `${current.title} \u00b7 ` : ""}${author} on UpFler`,
+          description: text || `A progress update from ${author} on UpFler.`,
+          path: `/p/${current.id}`,
+          type: "article",
+          jsonLd: {
+            "@context": "https://schema.org",
+            "@type": "SocialMediaPosting",
+            headline: current.title || summarize(current.content, 100),
+            articleBody: current.content,
+            datePublished: current.createdAt,
+            url: absoluteUrl(`/p/${current.id}`),
+            author: {
+              "@type": "Person",
+              name: author,
+              url: absoluteUrl(`/u/${current.user.username}`),
+            },
+          },
+        }
+      : null,
+  );
 
   return (
     <>
-      <title>
-        {current ? `${current.user.displayName} on UpFler` : "Post · UpFler"}
-      </title>
       {current ? (
         <FeedPostCard
           post={current}

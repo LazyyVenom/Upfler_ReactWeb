@@ -27,7 +27,7 @@ export function HabitTemplateSmall({
   const iconSrc = templateIconSrc(icon_url);
   return (
     <Link
-      to={`/h/${template_id}`}
+      to={`/habits/${template_id}`}
       className="flex items-center gap-2.5 px-2.5 py-1.5 border border-ui-border/70 rounded-xl bg-ui-surface/60 hover:border-ui-border-bold hover:bg-ui-hover/60 transition-all group cursor-pointer shadow-2xs"
     >
       <div className="w-6.5 h-6.5 rounded-lg bg-ui-surface-raised border border-ui-border flex items-center justify-center shrink-0 overflow-hidden">

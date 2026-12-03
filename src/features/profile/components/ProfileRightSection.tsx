@@ -55,9 +55,11 @@ function UserTasks({
 }
 
 function HabitProgress({
+  username,
   user_habits,
   is_owner,
 }: {
+  username: string;
   user_habits: UserHabitProgress[];
   is_owner: boolean;
 }) {
@@ -74,7 +76,7 @@ function HabitProgress({
       {user_habits.map((habit: UserHabitProgress) => (
         <HabitProgressItem
           key={habit.template_id}
-          template_id={habit.template_id}
+          href={`/u/${username}/h/${habit.template_id}`}
           name={habit.name}
           value={habit.value}
           target_value={habit.target_value}
@@ -82,7 +84,6 @@ function HabitProgress({
           streak={habit.streak}
           target_type={habit.target_type}
           publishing_type={is_owner ? habit.publishing_type : null}
-          linkable={is_owner}
         />
       ))}
     </div>
@@ -118,11 +119,13 @@ function UserTemplates({
 }
 
 function UserPageRightSection({
+  username,
   user_habits,
   habit_templates,
   tasks,
   is_owner,
 }: {
+  username: string;
   user_habits: UserHabitProgress[];
   habit_templates: TemplateData[];
   tasks: UserTask[];
@@ -150,7 +153,7 @@ function UserPageRightSection({
         is_owner={is_owner}
         edit_redirect="/habits"
       >
-        <HabitProgress user_habits={user_habits} is_owner={is_owner} />
+        <HabitProgress username={username} user_habits={user_habits} is_owner={is_owner} />
       </RightSideWrapper>
 
       <RightSideWrapper

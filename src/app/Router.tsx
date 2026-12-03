@@ -53,6 +53,8 @@ const YouPage = lazy(() => import("@/pages/YouPage"));
 const UserPage = lazy(() => import("@/pages/UserPage"));
 const FollowListPage = lazy(() => import("@/pages/FollowListPage"));
 const HabitDetailPage = lazy(() => import("@/pages/HabitDetailPage"));
+const HabitCatalogPage = lazy(() => import("@/pages/HabitCatalogPage"));
+const UserHabitPage = lazy(() => import("@/pages/UserHabitPage"));
 const BlogListPage = lazy(() => import("@/pages/BlogListPage"));
 const BlogPostPage = lazy(() => import("@/pages/BlogPostPage"));
 const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
@@ -88,11 +90,37 @@ export function Router() {
               path="/users/:username"
               element={<AliasRedirect to="/u" param="username" />}
             />
+            <Route
+              path="/h/:habit_id"
+              element={<AliasRedirect to="/habits" param="habit_id" />}
+            />
+            <Route element={<OtherPageLayout />}>
+              <Route path="/u/:username" element={<UserPage />} />
+              <Route
+                path="/u/:username/followers"
+                element={<FollowListPage mode="followers" />}
+              />
+              <Route
+                path="/u/:username/following"
+                element={<FollowListPage mode="following" />}
+              />
+              <Route
+                path="/u/:username/h/:habit_id"
+                element={<UserHabitPage />}
+              />
+              <Route path="/habits/:habit_id" element={<HabitDetailPage />} />
+            </Route>
             <Route element={<PublicOnlyRoute />}>
               <Route path="/login" element={<LoginPage />} />
               <Route path="/signup" element={<SignupRedirect />} />
             </Route>
-            <Route element={<ProtectedRoute />}>
+            <Route
+              element={
+                <ProtectedRoute
+                  anonymous={{ path: "/habits", element: <HabitCatalogPage /> }}
+                />
+              }
+            >
               <Route element={<DashboardLayout />}>
                 <Route path="/home" element={<DashboardPage />} />
                 <Route
@@ -124,18 +152,6 @@ export function Router() {
                 <Route path="/tasks" element={<TasksPage />} />
                 <Route path="/pets" element={<PetsPage />} />
                 <Route path="/you" element={<YouPage />} />
-              </Route>
-              <Route element={<OtherPageLayout />}>
-                <Route path="/u/:username" element={<UserPage />} />
-                <Route
-                  path="/u/:username/followers"
-                  element={<FollowListPage mode="followers" />}
-                />
-                <Route
-                  path="/u/:username/following"
-                  element={<FollowListPage mode="following" />}
-                />
-                <Route path="/h/:habit_id" element={<HabitDetailPage />} />
               </Route>
             </Route>
             <Route path="*" element={<NotFoundPage />} />

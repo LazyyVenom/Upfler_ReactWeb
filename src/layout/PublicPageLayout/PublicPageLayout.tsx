@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { FaArrowLeft } from "react-icons/fa";
 import upflerIconDark from "@/assets/icons/upfler-icon.svg";
 import upflerIconLight from "@/assets/icons/upfler-icon-light.svg";
@@ -7,6 +7,7 @@ import { useThemeStore } from "@/shared/store/themeStore";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import { usePublicFallback } from "./usePublicFallback";
+import { AuthLinks } from "@/features/auth/components/AuthLinks";
 
 function hasHistory(): boolean {
   const state = window.history.state as { idx?: number } | null;
@@ -19,7 +20,6 @@ interface PublicPageLayoutProps {
 }
 
 function PublicPageLayout({ heading, children }: PublicPageLayoutProps) {
-  const location = useLocation();
   const navigate = useNavigate();
   const theme = useThemeStore((s) => s.theme);
   const isLoggedIn = useAuthStore((s) => Boolean(s.accessToken));
@@ -52,24 +52,7 @@ function PublicPageLayout({ heading, children }: PublicPageLayoutProps) {
               UpFler
             </span>
           </Link>
-          {!isLoggedIn && (
-            <div className="flex items-center gap-2">
-              <Link
-                to="/login"
-                state={{ from: location }}
-                className="text-xs font-medium px-3 py-1.5 text-ui-text-secondary hover:text-ui-text transition-colors"
-              >
-                Log In
-              </Link>
-              <Link
-                to="/signup"
-                state={{ from: location }}
-                className="text-xs font-medium px-3.5 py-1.5 rounded-xl bg-ui-bold text-ui-text-inverse hover:opacity-90 transition-all active:scale-95"
-              >
-                Join
-              </Link>
-            </div>
-          )}
+          {!isLoggedIn && <AuthLinks />}
         </header>
         <main className="w-full rounded-2xl border border-ui-border bg-ui-surface shadow-2xs p-4 sm:p-5 flex flex-col gap-4">
           <div className="flex items-center gap-2">

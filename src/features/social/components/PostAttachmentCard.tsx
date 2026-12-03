@@ -38,7 +38,7 @@ export const PostAttachmentCard: React.FC<PostAttachmentCardProps> = ({
     const habitId =
       snapshot_data?.habit_id ||
       (snapshot_data as { template_id?: string } | undefined)?.template_id;
-    const habitLink = habitId ? `/h/${habitId}` : authorLink;
+    const habitLink = habitId ? `/u/${authorUsername}/h/${habitId}` : authorLink;
     const habitName = snapshot_data?.habit_name || "Habit Log";
     const unit = snapshot_data?.unit || "";
 

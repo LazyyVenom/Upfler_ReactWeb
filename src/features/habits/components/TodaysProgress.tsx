@@ -52,7 +52,7 @@ const TodaysProgressChild: React.FC = () => {
       {user_habits.map((habit) => (
         <HabitProgressItem
           key={habit.template_id}
-          template_id={habit.template_id}
+          href={`/habits/${habit.template_id}`}
           name={habit.name}
           value={habit.value}
           target_value={habit.target_value}

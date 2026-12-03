@@ -11,6 +11,8 @@ import { HabitDetailRightSection } from "@/features/habits/components/HabitDetai
 import { useAuthStore } from "@/features/auth/store/authStore";
 import axios from "axios";
 import { getApiError } from "@/core/api/errors";
+import { usePageMeta } from "@/shared/seo/usePageMeta";
+import { absoluteUrl } from "@/shared/seo/site";
 
 function HabitDetailPage() {
   const { habit_id } = useParams<{ habit_id: string }>();
@@ -57,6 +59,29 @@ function HabitDetailPage() {
     };
   }, [habit_id]);
 
+  usePageMeta(
+    template
+      ? {
+          title: `${template.name} Habit Tracker \u00b7 Track ${template.name} Free on UpFler`,
+          description: `Track ${template.name} as a daily, weekly or monthly ${template.category_name.toLowerCase()} habit on UpFler, measured in ${template.unit_name.toLowerCase()}. Keep a streak, earn XP and share your progress for free.`,
+          path: `/habits/${template.id}`,
+          jsonLd: {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Habits", item: absoluteUrl("/habits") },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: template.name,
+                item: absoluteUrl(`/habits/${template.id}`),
+              },
+            ],
+          },
+        }
+      : null,
+  );
+
   if (loading) {
     return (
       <div className="flex-1 h-full">
@@ -75,11 +100,11 @@ function HabitDetailPage() {
 
   return (
     <>
-      <title>{`${template.name} \u00b7 UpFler Habits`}</title>
       <HabitDetailMainSection
         key={template.id}
         template={template}
         canAdopt={!!accessToken && habitsLoaded && !habitsError}
+        isLoggedIn={!!accessToken}
       />
       <HabitDetailRightSection
         currentTemplateId={template.id}
