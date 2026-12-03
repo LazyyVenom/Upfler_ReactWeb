@@ -391,7 +391,10 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
           ) : (
             <div className="w-full min-h-[160px] p-4 rounded-xl border border-ui-border bg-ui-surface overflow-y-auto max-h-64 prose prose-sm text-ui-text">
               {content.trim() ? (
-                <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                <ReactMarkdown
+                  remarkPlugins={[remarkGfm]}
+                  components={{ img: ({ alt }) => (alt ? <span>{alt}</span> : null) }}
+                >
                   {content}
                 </ReactMarkdown>
               ) : (

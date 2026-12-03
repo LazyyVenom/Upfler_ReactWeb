@@ -13,7 +13,7 @@ const PLATFORM_MAP: Record<string, { icon: IconType; label: string }> = {
 function SocialProfiles({ profiles }: { profiles: SocialProfile[] }) {
   return (
     <div className="flex flex-wrap gap-2.5">
-      {profiles.map((profile: SocialProfile) => {
+      {profiles.filter((profile) => /^https?:\/\//i.test(profile.url)).map((profile: SocialProfile) => {
         const key = profile.platform.toLowerCase();
         const entry = PLATFORM_MAP[key];
         const Icon = entry?.icon ?? FaStar;

@@ -2,11 +2,13 @@ import { create } from "zustand";
 import { resetAuthState } from "@/core/api/client";
 import { useAccentStore } from "@/shared/store/accentStore";
 import { resetUserScopedState } from "@/core/session/userScope";
+import { revokeSession } from "@/features/auth/services/sessionApi";
 
 interface AuthState {
   accessToken: string | null;
   notice: string | null;
   logout: () => void;
+  setNotice: (message: string | null) => void;
   setAccessToken: (token: string) => void;
   applyTokens: (accessToken: string, refreshToken: string) => void;
   expireSession: (message: string) => void;
@@ -22,8 +24,8 @@ export function tokenUserId(token: string | null): string | null {
   try {
     const payload = token.split(".")[1];
     const json = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
-    const id = (JSON.parse(json) as { id?: unknown }).id;
-    return typeof id === "string" ? id : null;
+    const sub = (JSON.parse(json) as { sub?: unknown }).sub;
+    return typeof sub === "string" ? sub : null;
   } catch {
     return null;
   }
@@ -39,6 +41,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   notice: null,
 
   logout: () => {
+    const refreshToken = localStorage.getItem("refresh_token");
+    if (refreshToken) revokeSession(refreshToken);
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
     resetAuthState();
@@ -47,13 +51,17 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     clearDeviceUserState();
   },
 
+  setNotice: (message) => {
+    set({ notice: message });
+  },
+
   setAccessToken: (token: string) => {
     set({ accessToken: token });
   },
 
   applyTokens: (accessToken, refreshToken) => {
     storeTokens(accessToken, refreshToken);
-    set({ accessToken });
+    set({ accessToken, notice: null });
   },
 
   expireSession: (message) => {

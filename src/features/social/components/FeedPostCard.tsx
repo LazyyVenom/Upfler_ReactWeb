@@ -186,6 +186,7 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             components={{
+              img: ({ alt }) => (alt ? <span>{alt}</span> : null),
               input: (props) => (
                 <input
                   {...withoutNode(props)}
