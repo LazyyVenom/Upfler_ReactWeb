@@ -2,8 +2,17 @@ import { Link } from "react-router-dom";
 import LandingNavBar from "@/layout/MarketingLayout/LandingNavBar";
 import LandingSection from "@/layout/MarketingLayout/LandingSection";
 import HeroBackground from "@/layout/MarketingLayout/components/HeroBackground";
+import { usePageMeta } from "@/shared/seo/usePageMeta";
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, HOME_JSON_LD } from "@/shared/seo/site";
 
 export function HomePage() {
+  usePageMeta({
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    path: "/",
+    jsonLd: HOME_JSON_LD,
+  });
+
   return (
     <div className="min-h-screen w-full flex flex-col justify-between items-center relative overflow-hidden bg-ui-base text-ui-text transition-colors duration-200">
       <HeroBackground />
@@ -18,6 +27,12 @@ export function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
           <span>© {new Date().getFullYear()} UpFler.</span>
           <div className="flex items-center gap-4">
+            <Link
+              to="/habits"
+              className="hover:text-ui-text-secondary transition-colors"
+            >
+              Habits
+            </Link>
             <Link
               to="/blogs"
               className="hover:text-ui-text-secondary transition-colors"

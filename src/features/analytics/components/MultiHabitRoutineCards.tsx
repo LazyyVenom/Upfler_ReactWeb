@@ -44,7 +44,7 @@ export const MultiHabitRoutineCards: React.FC<MultiHabitRoutineCardsProps> = ({
           return (
             <Link
               key={habit.template_id}
-              to={`/h/${habit.template_id}`}
+              to={`/habits/${habit.template_id}`}
               className="group relative rounded-2xl border border-ui-border bg-ui-surface hover:border-ui-border-bold p-3.5 sm:p-4 flex flex-col justify-between gap-3 transition-all shadow-2xs hover:shadow-xs"
             >
               <div className="flex items-center justify-between gap-2.5">

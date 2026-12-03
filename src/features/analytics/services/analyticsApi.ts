@@ -20,6 +20,16 @@ export async function fetchHabitStats(
   return res.data;
 }
 
+export async function fetchUserHabitStats(
+  username: string,
+  habitId: string,
+): Promise<HabitStatsResponse> {
+  const res = await api.get<HabitStatsResponse>(
+    `${endpoints.habits}/users/${encodeURIComponent(username)}/${habitId}/stats/processed`,
+  );
+  return res.data;
+}
+
 export async function fetchHabitsOverview(
   days: number,
 ): Promise<HabitOverviewResponse> {

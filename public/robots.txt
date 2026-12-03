@@ -1,0 +1,22 @@
+User-agent: *
+Allow: /
+Disallow: /home
+Disallow: /dashboard
+Disallow: /you
+Disallow: /notifications
+Disallow: /saved
+Disallow: /progress
+Disallow: /timer
+Disallow: /pomodoro
+Disallow: /focus
+Disallow: /tasks
+Disallow: /pets
+Disallow: /learnings
+Disallow: /leaderboards
+Disallow: /habits/create
+Disallow: /login
+Disallow: /signup
+Disallow: /google-callback
+Disallow: /shell.html
+
+Sitemap: https://upfler.com/sitemap.xml

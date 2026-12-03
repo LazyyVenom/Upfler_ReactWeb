@@ -9,7 +9,7 @@ import { FaCheck } from "react-icons/fa";
 import { formatAmount } from "@/shared/utils/number";
 
 interface HabitProgressItemProps {
-  template_id?: string;
+  href?: string;
   name: string;
   value: number;
   target_value: number;
@@ -17,11 +17,10 @@ interface HabitProgressItemProps {
   streak?: number | null;
   publishing_type?: PublishingType | null;
   target_type?: TargetTypeApi;
-  linkable?: boolean;
 }
 
 export const HabitProgressItem: FC<HabitProgressItemProps> = ({
-  template_id,
+  href,
   name,
   value,
   target_value,
@@ -29,7 +28,6 @@ export const HabitProgressItem: FC<HabitProgressItemProps> = ({
   streak,
   publishing_type,
   target_type,
-  linkable = true,
 }) => {
   const percent =
     target_value > 0
@@ -39,7 +37,7 @@ export const HabitProgressItem: FC<HabitProgressItemProps> = ({
 
   return (
     <CardItem
-      to={linkable && template_id ? `/h/${template_id}` : undefined}
+      to={href}
       variant={isCompleted ? "completed" : "default"}
       className="flex flex-col gap-1.5"
     >

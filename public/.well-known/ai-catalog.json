@@ -1,0 +1,26 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "UpFler",
+    "identifier": "did:web:upfler.com",
+    "documentationUrl": "https://upfler.com/llms.txt",
+    "logoUrl": "https://upfler.com/icon-light-512.png"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:upfler.com:docs:llms-txt",
+      "displayName": "UpFler site guide for language models",
+      "type": "text/markdown; profile=\"urn:air:agent-skills\"",
+      "url": "https://upfler.com/llms.txt",
+      "description": "Overview of UpFler, a free habit tracker and progress-sharing app for iPhone, Apple Watch and the web, with links to its pages, blog posts, public profiles and public habits.",
+      "tags": ["habit tracker", "streaks", "self-improvement", "productivity"],
+      "representativeQueries": [
+        "What is UpFler?",
+        "free habit tracker with streaks and XP",
+        "habit tracker for Apple Watch",
+        "habit building guides from UpFler"
+      ],
+      "updatedAt": "2026-12-04T00:00:00Z"
+    }
+  ]
+}

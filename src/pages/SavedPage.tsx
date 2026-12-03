@@ -139,7 +139,7 @@ function SavedMainSection() {
             const isPost = item.target_type === "POST";
             const link = isPost
               ? `/p/${item.target_id}`
-              : `/h/${item.target_id}`;
+              : `/habits/${item.target_id}`;
             return (
               <CardItem
                 key={item.id}
