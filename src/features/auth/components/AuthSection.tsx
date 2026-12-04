@@ -11,11 +11,12 @@ import upflerIconDark from "@/assets/icons/upfler-icon.svg";
 import upflerIconLight from "@/assets/icons/upfler-icon-light.svg";
 import { GOOGLE_RETURN_KEY } from "@/features/auth/utils/googleReturn";
 import { createGoogleChallenge } from "@/features/auth/utils/googlePkce";
-import { useToastStore } from "@/shared/store/toastStore";
+import { SignInFailureCard } from "@/features/auth/components/SignInFailureCard";
 
 function AuthPageGen() {
   const theme = useThemeStore((s) => s.theme);
   const notice = useAuthStore((state) => state.notice);
+  const signInFailure = useAuthStore((state) => state.signInFailure);
   const location = useLocation();
 
   const handleGoogleAuth = useCallback(async () => {
@@ -25,12 +26,15 @@ function AuthPageGen() {
     } else {
       sessionStorage.removeItem(GOOGLE_RETURN_KEY);
     }
+    useAuthStore.getState().setSignInFailure(null);
     try {
       const challenge = await createGoogleChallenge();
       const query = new URLSearchParams({ platform: "web", code_challenge: challenge });
       window.location.assign(`${getApiUrl(endpoints.google_login)}?${query.toString()}`);
     } catch {
-      useToastStore.getState().push({ text: "Could not start Google sign-in" });
+      useAuthStore
+        .getState()
+        .setSignInFailure({ kind: navigator.onLine ? "failed" : "offline" });
     }
   }, [location.state]);
 
@@ -67,6 +71,7 @@ function AuthPageGen() {
           </div>
 
           <div className="flex flex-col gap-5">
+            {signInFailure && <SignInFailureCard failure={signInFailure} />}
             {notice && (
               <div className="bg-ui-surface-inset border border-ui-border text-ui-text-secondary px-3.5 py-2.5 rounded-xl text-xs sm:text-sm">
                 {notice}

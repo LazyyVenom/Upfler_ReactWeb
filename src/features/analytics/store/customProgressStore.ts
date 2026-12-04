@@ -19,6 +19,10 @@ import type {
 import { formatAmount } from "@/shared/utils/number";
 import { PublishingType } from "@/shared/types/publishing_types";
 import { registerUserScopedReset } from "@/core/session/userScope";
+import {
+  failureKindFromError,
+  type FailureKind,
+} from "@/shared/components/Failure/failureKind";
 
 export type ColorThemeKey = "emerald" | "amber" | "rose" | "indigo" | "cyan";
 
@@ -156,6 +160,7 @@ interface CustomProgressState {
   entriesById: Record<string, CustomProgressLog[]>;
   loading: boolean;
   error: string | null;
+  loadFailure: FailureKind | null;
   clearError: () => void;
   clearProgress: () => void;
   fetchItems: () => Promise<boolean>;
@@ -213,13 +218,14 @@ export const useCustomProgressStore = create<CustomProgressState>((set, get) => 
     entriesById: {},
     loading: false,
     error: null,
+    loadFailure: null,
 
     clearError: () => set({ error: null }),
 
     fetchItems: async () => {
       const startEpoch = epoch;
       const seq = ++fetchSeq;
-      set({ loading: true, error: null });
+      set({ loading: true, error: null, loadFailure: null });
       try {
         const trackers = await getTrackers();
         if (startEpoch !== epoch) return false;
@@ -231,6 +237,7 @@ export const useCustomProgressStore = create<CustomProgressState>((set, get) => 
         set({
           loading: false,
           error: getApiError(err, "Failed to load trackers"),
+          loadFailure: failureKindFromError(err),
         });
         return false;
       }
@@ -380,7 +387,7 @@ export const useCustomProgressStore = create<CustomProgressState>((set, get) => 
     clearProgress: () => {
       epoch++;
       writeSeq.clear();
-      set({ items: [], entriesById: {}, loading: false, error: null });
+      set({ items: [], entriesById: {}, loading: false, error: null, loadFailure: null });
     },
   };
 });

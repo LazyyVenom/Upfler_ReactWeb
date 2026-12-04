@@ -6,6 +6,7 @@ import PublishingTypeBadge from "@/shared/components/Badge/PublishingTypeBadge";
 import { FaTrophy, FaPlus, FaEdit } from "react-icons/fa";
 import { CardItem } from "@/shared/components/Card";
 import GoalModal from "./GoalModal";
+import { FailureInline } from "@/shared/components/Failure";
 
 interface GoalRowProps {
   goal: GoalResponse;
@@ -81,7 +82,7 @@ const YourGoalsChild: React.FC<YourGoalsChildProps> = ({ onEdit }) => {
   }
 
   if (error) {
-    return <div className="text-xs text-ui-danger py-2">{error}</div>;
+    return <FailureInline compact error={error} onRetry={() => void fetchGoals()} />;
   }
 
   if (goals.length === 0) {

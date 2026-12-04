@@ -16,6 +16,7 @@ import type {
   NotificationResponse,
   NotificationType,
 } from "@/features/notifications/types/notification";
+import { FailureInline } from "@/shared/components/Failure";
 import {
   FaBell,
   FaRegHeart,
@@ -240,12 +241,7 @@ function NotificationsMainSection() {
       />
 
       {error && notifications.length === 0 ? (
-        <div className="w-full rounded-xl border border-dashed border-ui-border/70 bg-ui-surface/40 p-8 flex flex-col items-center gap-2 text-center">
-          <span className="text-xs text-ui-text-muted">{error}</span>
-          <Button size="xs" variant="outline" onClick={() => fetchPage(true)}>
-            Retry
-          </Button>
-        </div>
+        <FailureInline bordered error={error} onRetry={() => fetchPage(true)} />
       ) : loading && notifications.length === 0 ? (
         <SkeletonList count={5} lines={1} />
       ) : notifications.length > 0 ? (
@@ -253,7 +249,10 @@ function NotificationsMainSection() {
           {notifications.map((item) => (
             <NotificationRow key={item.id} item={item} />
           ))}
-          {hasMore && (
+          {error && (
+            <FailureInline compact error={error} onRetry={() => fetchPage()} />
+          )}
+          {hasMore && !error && (
             <Button
               size="xs"
               variant="outline"

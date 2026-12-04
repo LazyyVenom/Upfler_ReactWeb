@@ -11,7 +11,8 @@ import { BlogAuthorBio } from "@/features/blogs/components/author/BlogAuthorBio"
 import { BlogCtaBanner } from "@/features/blogs/components/banner/BlogCtaBanner";
 import { BlogRelatedPosts } from "@/features/blogs/components/card/BlogRelatedPosts";
 import { UserAvatar } from "@/features/avatar";
-import { FiClock, FiCalendar, FiChevronRight, FiArrowLeft } from "react-icons/fi";
+import { FiClock, FiCalendar, FiChevronRight } from "react-icons/fi";
+import { FailureView } from "@/shared/components/Failure";
 
 export function BlogPostPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -34,18 +35,16 @@ export function BlogPostPage() {
     return (
       <div className="min-h-screen w-full flex flex-col justify-between bg-ui-base text-ui-text">
         <LandingNavBar />
-        <div className="flex-1 flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto pt-24">
-          <h1 className="text-xl font-bold mb-2">Article Not Found</h1>
-          <p className="text-xs sm:text-sm text-ui-text-muted mb-5">
-            The article you are looking for does not exist or may have been moved.
-          </p>
-          <Link
-            to="/blogs"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-ui-bold text-ui-text-inverse text-xs sm:text-sm font-semibold hover:opacity-90 transition-all"
-          >
-            <FiArrowLeft />
-            <span>Return to All Blogs</span>
-          </Link>
+        <div className="flex-1 flex flex-col pt-20">
+          <FailureView
+            variant="bare"
+            kind="notFound"
+            title="This article wandered off"
+            actions={[
+              { label: "All articles", to: "/blogs", primary: true },
+              { label: "Go home", to: "/" },
+            ]}
+          />
         </div>
       </div>
     );

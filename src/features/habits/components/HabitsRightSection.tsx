@@ -8,6 +8,7 @@ import { fetchCategories } from "@/features/profile/services/categoriesApi";
 import { Link } from "react-router-dom";
 import { FaLeaf, FaPlus, FaCompass } from "react-icons/fa";
 import { templateIconSrc } from "@/features/habits/utils/habitIconHelper";
+import { FailureInline } from "@/shared/components/Failure";
 
 const SEARCH_DEBOUNCE_MS = 250;
 
@@ -69,9 +70,9 @@ function YourHabitTemplates() {
         <span>Create New Template</span>
       </Link>
 
-      {error && <div className="text-ui-danger text-xs">{error}</div>}
-
-      {error ? null : yourTemplates.length === 0 && loading ? (
+      {error ? (
+        <FailureInline compact error={error} onRetry={() => void fetchYourTemplates()} />
+      ) : yourTemplates.length === 0 && loading ? (
         <SkeletonList count={2} lines={2} />
       ) : yourTemplates.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-3 text-center gap-1 border border-dashed border-ui-border rounded-xl p-2.5">
@@ -152,9 +153,13 @@ function HabitTemplatesYouTaken() {
         />
       )}
 
-      {error && <div className="text-ui-danger text-xs">{error}</div>}
-
-      {templates.length === 0 && loading ? (
+      {error ? (
+        <FailureInline
+          compact
+          error={error}
+          onRetry={() => void fetchTemplates(categoryId || undefined, search)}
+        />
+      ) : templates.length === 0 && loading ? (
         <SkeletonList count={2} lines={2} />
       ) : templates.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-3 text-center gap-1 border border-dashed border-ui-border rounded-xl p-2.5">

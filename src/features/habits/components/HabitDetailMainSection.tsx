@@ -29,9 +29,13 @@ import HabitHeatmapCalendar from "@/features/analytics/components/HabitHeatmapCa
 import { formatAmount } from "@/shared/utils/number";
 import TemplateBookmarkButton from "@/features/social/components/TemplateBookmarkButton";
 import { templateIconSrc } from "@/features/habits/utils/habitIconHelper";
-import { getApiError } from "@/core/api/errors";
 import type { TargetTypeApi } from "@/core/api/types";
 import { JoinCta } from "@/features/auth/components/AuthLinks";
+import {
+  FailureInline,
+  failureKindFromError,
+  type FailureKind,
+} from "@/shared/components/Failure";
 
 const PERIOD_LABELS: Record<TargetTypeApi, string> = {
   DAILY: "Today",
@@ -64,7 +68,8 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
   const [removeError, setRemoveError] = useState<string | null>(null);
 
   const [habitStats, setHabitStats] = useState<HabitStatsResponse | null>(null);
-  const [statsError, setStatsError] = useState<string | null>(null);
+  const [statsFailure, setStatsFailure] = useState<FailureKind | null>(null);
+  const [statsAttempt, setStatsAttempt] = useState(0);
 
   React.useEffect(() => {
     if (!activeUserHabit || !template.id) return;
@@ -73,17 +78,17 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
       .then((data) => {
         if (isCancelled) return;
         setHabitStats(data);
-        setStatsError(null);
+        setStatsFailure(null);
       })
       .catch((err: unknown) => {
         if (isCancelled) return;
         setHabitStats(null);
-        setStatsError(getApiError(err, "Failed to load activity history"));
+        setStatsFailure(failureKindFromError(err));
       });
     return () => {
       isCancelled = true;
     };
-  }, [activeUserHabit, template.id]);
+  }, [activeUserHabit, template.id, statsAttempt]);
 
   const submitTarget = (values: HabitTargetValues) =>
     saveHabit({
@@ -309,8 +314,13 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
         </div>
       )}
 
-      {activeUserHabit && statsError && (
-        <p className="text-xs text-ui-danger">{statsError}</p>
+      {activeUserHabit && statsFailure && (
+        <FailureInline
+          compact
+          bordered
+          kind={statsFailure}
+          onRetry={() => setStatsAttempt((n) => n + 1)}
+        />
       )}
 
       {!isLoggedIn && (

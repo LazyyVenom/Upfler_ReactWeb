@@ -7,6 +7,7 @@ import HabitHeatmapCalendar from "@/features/analytics/components/HabitHeatmapCa
 import HabitTrendChart from "@/features/analytics/components/HabitTrendChart";
 import StatSummaryCards from "@/features/analytics/components/StatSummaryCards";
 import { FaLeaf } from "react-icons/fa";
+import { FailureInline } from "@/shared/components/Failure";
 
 function HabitsAnalyticsSection() {
   const user_habits = useUserHabitDataStore((s) => s.user_habits);
@@ -55,9 +56,7 @@ function HabitsAnalyticsSection() {
       </div>
 
       {error && (
-        <div className="text-xs text-ui-danger px-3 py-2 rounded-xl border border-ui-danger/30 bg-ui-danger/10">
-          {error}
-        </div>
+        <FailureInline bordered error={error} onRetry={() => void fetchStats()} />
       )}
 
       {loading && (

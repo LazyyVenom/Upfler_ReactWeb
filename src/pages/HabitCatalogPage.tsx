@@ -7,13 +7,17 @@ import { JoinCta } from "@/features/auth/components/AuthLinks";
 import PublicPageLayout from "@/layout/PublicPageLayout/PublicPageLayout";
 import SearchInput from "@/shared/components/Input/SearchInput";
 import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
-import { Button } from "@/shared/components/Button";
+import {
+  FailureInline,
+  failureKindFromError,
+  type FailureKind,
+} from "@/shared/components/Failure";
 import { usePageMeta } from "@/shared/seo/usePageMeta";
 import { HABITS_DESCRIPTION, HABITS_TITLE, absoluteUrl } from "@/shared/seo/site";
 
 type LoadState =
   | { status: "loading" }
-  | { status: "error" }
+  | { status: "error"; kind: FailureKind }
   | { status: "ready"; templates: TemplateData[] };
 
 function groupByCategory(templates: TemplateData[]): [string, TemplateData[]][] {
@@ -37,8 +41,8 @@ function HabitCatalogPage() {
       .then((templates) => {
         if (!cancelled) setState({ status: "ready", templates });
       })
-      .catch(() => {
-        if (!cancelled) setState({ status: "error" });
+      .catch((err: unknown) => {
+        if (!cancelled) setState({ status: "error", kind: failureKindFromError(err) });
       });
     return () => {
       cancelled = true;
@@ -97,19 +101,13 @@ function HabitCatalogPage() {
       {state.status === "loading" ? (
         <SkeletonList count={4} lines={2} />
       ) : state.status === "error" ? (
-        <div className="py-8 flex flex-col items-center gap-2 text-xs text-ui-text-muted">
-          <span>Could not load habits.</span>
-          <Button
-            size="xs"
-            variant="outline"
-            onClick={() => {
-              setState({ status: "loading" });
-              setAttempt((n) => n + 1);
-            }}
-          >
-            Retry
-          </Button>
-        </div>
+        <FailureInline
+          kind={state.kind}
+          onRetry={() => {
+            setState({ status: "loading" });
+            setAttempt((n) => n + 1);
+          }}
+        />
       ) : groups.length === 0 ? (
         <div className="py-8 text-center text-xs text-ui-text-muted">
           No habit templates found.

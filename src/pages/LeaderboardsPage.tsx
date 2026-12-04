@@ -26,6 +26,7 @@ import type {
   LeaderboardRow,
   LeaderboardScope,
 } from "@/features/leaderboards/types/leaderboard";
+import { FailureInline } from "@/shared/components/Failure";
 
 const CATEGORY_TABS: TabItem<LeaderboardCategory>[] = [
   { key: "XP", label: "XP" },
@@ -173,16 +174,7 @@ function LeaderboardsMainSection() {
       </div>
 
       {error && (
-        <CardItem className="flex items-center justify-between gap-3">
-          <span className="text-xs text-ui-text-muted">{error}</span>
-          <Button
-            variant="secondary"
-            size="xs"
-            onClick={() => void fetchLeaderboard()}
-          >
-            Retry
-          </Button>
-        </CardItem>
+        <FailureInline bordered error={error} onRetry={() => void fetchLeaderboard()} />
       )}
 
       {!error && loading && !data && (

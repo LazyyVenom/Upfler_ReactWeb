@@ -9,8 +9,12 @@ import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgress
 import { HabitDetailMainSection } from "@/features/habits/components/HabitDetailMainSection";
 import { HabitDetailRightSection } from "@/features/habits/components/HabitDetailRightSection";
 import { useAuthStore } from "@/features/auth/store/authStore";
-import axios from "axios";
-import { getApiError } from "@/core/api/errors";
+import {
+  FailureView,
+  failureKindFromError,
+  isMissingError,
+  type FailureKind,
+} from "@/shared/components/Failure";
 import { usePageMeta } from "@/shared/seo/usePageMeta";
 import { absoluteUrl } from "@/shared/seo/site";
 
@@ -19,11 +23,12 @@ function HabitDetailPage() {
   const [result, setResult] = useState<{
     id: string;
     template: HabitTemplateDetails | null;
-    error: string | null;
+    failure: FailureKind | null;
   } | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const loading = !result || result.id !== habit_id;
   const template = loading ? null : result.template;
-  const error = loading ? null : result.error;
+  const failure = loading ? null : result.failure;
 
   const fetchUserHabit = useUserHabitDataStore((s) => s.fetchUserHabit);
   const habitsLoaded = useUserHabitDataStore((s) => s.loaded);
@@ -40,24 +45,21 @@ function HabitDetailPage() {
 
     fetchHabitTemplate(habit_id)
       .then((data) => {
-        if (!isCancelled) setResult({ id: habit_id, template: data, error: null });
+        if (!isCancelled) setResult({ id: habit_id, template: data, failure: null });
       })
       .catch((err: unknown) => {
         if (isCancelled) return;
-        const notFound = axios.isAxiosError(err) && err.response?.status === 404;
         setResult({
           id: habit_id,
           template: null,
-          error: notFound
-            ? "Habit template not found."
-            : getApiError(err, "Failed to load habit template."),
+          failure: isMissingError(err) ? "notFound" : failureKindFromError(err),
         });
       });
 
     return () => {
       isCancelled = true;
     };
-  }, [habit_id]);
+  }, [habit_id, attempt]);
 
   usePageMeta(
     template
@@ -90,11 +92,16 @@ function HabitDetailPage() {
     );
   }
 
-  if (error || !template) {
+  if (!template) {
     return (
-      <div className="flex-1 h-full rounded-2xl border border-ui-border bg-ui-surface flex items-center justify-center text-xs text-ui-text-muted">
-        {error || "Habit template not found."}
-      </div>
+      <FailureView
+        variant="panel"
+        kind={failure ?? "notFound"}
+        onRetry={() => {
+          setResult(null);
+          setAttempt((n) => n + 1);
+        }}
+      />
     );
   }
 

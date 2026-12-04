@@ -27,6 +27,7 @@ import {
   FaPen,
 } from "react-icons/fa6";
 import { IoSparkles } from "react-icons/io5";
+import { FailureInline } from "@/shared/components/Failure";
 
 const PetNickname: React.FC<{ pet: UserPet }> = ({ pet }) => {
   const renamePet = usePetStore((s) => s.renamePet);
@@ -92,7 +93,7 @@ export const PetsMainSection: React.FC = () => {
   const userPets = usePetStore((s) => s.userPets);
   const treatsCount = usePetStore((s) => s.treatsCount);
   const setPrimaryPet = usePetStore((s) => s.setPrimaryPet);
-  const error = usePetStore((s) => s.error);
+  const loadFailure = usePetStore((s) => s.loadFailure);
   const loading = usePetStore((s) => s.loading);
   const fetchPets = usePetStore((s) => s.fetchPets);
   const species = usePetStore((s) => s.species);
@@ -109,6 +110,12 @@ export const PetsMainSection: React.FC = () => {
 
   const primaryPet = userPets.find((p) => p.isPrimary) || userPets[0];
 
+  if (!primaryPet && loadFailure && !loading) {
+    return (
+      <FailureInline bordered kind={loadFailure} onRetry={() => void fetchPets()} className="my-8" />
+    );
+  }
+
   if (!primaryPet) {
     return (
       <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
@@ -116,7 +123,7 @@ export const PetsMainSection: React.FC = () => {
           <SkeletonList count={2} lines={3} className="max-w-md" />
         ) : (
           <span className="text-xs text-ui-text-muted">
-            {error ?? "No companions yet"}
+            No companions yet
           </span>
         )}
         {!loading && (

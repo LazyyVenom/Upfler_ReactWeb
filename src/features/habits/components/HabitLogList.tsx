@@ -11,6 +11,11 @@ import { getApiError } from "@/core/api/errors";
 import { shiftDateKey } from "@/shared/utils/date";
 import { profileDateKey, useProfileTimeZone } from "@/features/profile/utils/profileDate";
 import { formatAmount } from "@/shared/utils/number";
+import {
+  FailureInline,
+  failureKindFromError,
+  type FailureKind,
+} from "@/shared/components/Failure";
 
 interface HabitLogListProps {
   templateId: string;
@@ -37,6 +42,8 @@ export const HabitLogList: React.FC<HabitLogListProps> = ({
 
   const [logs, setLogs] = useState<HabitLogListItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loadFailure, setLoadFailure] = useState<FailureKind | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -50,15 +57,15 @@ export const HabitLogList: React.FC<HabitLogListProps> = ({
       .then((data) => {
         if (cancelled) return;
         setLogs(data);
-        setError(null);
+        setLoadFailure(null);
       })
       .catch((err) => {
-        if (!cancelled) setError(getApiError(err, "Failed to load logs"));
+        if (!cancelled) setLoadFailure(failureKindFromError(err));
       });
     return () => {
       cancelled = true;
     };
-  }, [templateId, days, userHabits, timeZone]);
+  }, [templateId, days, userHabits, timeZone, attempt]);
 
   const handleDelete = async (logId: string) => {
     if (deletingId) return;
@@ -75,11 +82,21 @@ export const HabitLogList: React.FC<HabitLogListProps> = ({
     }
   };
 
-  if (error) return <p className="text-xs text-ui-danger">{error}</p>;
+  if (loadFailure && !logs) {
+    return (
+      <FailureInline
+        compact
+        bordered
+        kind={loadFailure}
+        onRetry={() => setAttempt((n) => n + 1)}
+      />
+    );
+  }
   if (!logs || logs.length === 0) return null;
 
   return (
     <ul className="flex flex-col gap-1.5">
+      {error && <li className="text-xs text-ui-danger">{error}</li>}
       {logs.map((log) => (
         <CardItem
           key={log.id}

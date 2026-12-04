@@ -5,6 +5,7 @@ import MultiHabitKpiBar from "@/features/analytics/components/MultiHabitKpiBar";
 import MultiHabitConsistencyMatrix from "@/features/analytics/components/MultiHabitConsistencyMatrix";
 import MultiHabitRoutineCards from "@/features/analytics/components/MultiHabitRoutineCards";
 import { FaLeaf } from "react-icons/fa";
+import { FailureInline } from "@/shared/components/Failure";
 
 export function MultiHabitAnalyticsSection() {
   const overview = useMultiHabitAnalyticsStore((s) => s.overview);
@@ -46,16 +47,7 @@ export function MultiHabitAnalyticsSection() {
 
   if (overview === null && error) {
     return (
-      <div className="flex items-center justify-between gap-2 text-xs text-ui-danger px-3 py-2 rounded-xl border border-ui-danger/30 bg-ui-danger/10">
-        <span>{error}</span>
-        <button
-          type="button"
-          onClick={() => void fetchOverview()}
-          className="text-[11px] font-semibold text-ui-text hover:text-ui-accent cursor-pointer shrink-0"
-        >
-          Retry
-        </button>
-      </div>
+      <FailureInline bordered error={error} onRetry={() => void fetchOverview()} />
     );
   }
 
@@ -80,9 +72,7 @@ export function MultiHabitAnalyticsSection() {
   return (
     <div className="flex flex-col gap-5 w-full">
       {error && (
-        <div className="text-xs text-ui-danger px-3 py-2 rounded-xl border border-ui-danger/30 bg-ui-danger/10">
-          {error}
-        </div>
+        <FailureInline compact bordered error={error} onRetry={() => void fetchOverview()} />
       )}
 
       <MultiHabitKpiBar data={multiData} />

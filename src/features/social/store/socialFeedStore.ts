@@ -16,6 +16,11 @@ import {
 } from "../services/socialApi";
 import { addBookmark, removeBookmark } from "../services/bookmarksApi";
 import { getApiError } from "@/core/api/errors";
+import {
+  failureKindFromError,
+  isMissingError,
+  type FailureKind,
+} from "@/shared/components/Failure/failureKind";
 import { useToastStore } from "@/shared/store/toastStore";
 import { useLearningsStore } from "@/features/learnings/store/learningsStore";
 import { useXpDataStore } from "@/features/gamification/store/userXpStore";
@@ -28,7 +33,7 @@ const PAGE_SIZE = 20;
 interface SocialFeedState {
   posts: FeedPost[];
   currentPost: FeedPost | null;
-  currentPostError: string | null;
+  currentPostFailure: FailureKind | null;
   userPosts: FeedPost[];
   userPostsKey: string;
   userPostsTotal: number;
@@ -117,7 +122,7 @@ function applyReaction(post: FeedPost, reaction: ReactionType): FeedPost {
 export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
   posts: [],
   currentPost: null,
-  currentPostError: null,
+  currentPostFailure: null,
   userPosts: [],
   userPostsKey: "",
   userPostsTotal: 0,
@@ -183,7 +188,7 @@ export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
         state.currentPost?.id === postId
           ? state.currentPost
           : (state.posts.find((p) => p.id === postId) ?? null),
-      currentPostError: null,
+      currentPostFailure: null,
     }));
     try {
       const post = await fetchPostApi(postId);
@@ -193,7 +198,7 @@ export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
       if (id !== postRequestId) return;
       set({
         currentPost: null,
-        currentPostError: getApiError(err, "Post not found"),
+        currentPostFailure: isMissingError(err) ? "notFound" : failureKindFromError(err),
       });
     }
   },
@@ -377,7 +382,7 @@ export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
     set({
       posts: [],
       currentPost: null,
-      currentPostError: null,
+      currentPostFailure: null,
       userPosts: [],
       userPostsKey: "",
       userPostsTotal: 0,

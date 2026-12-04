@@ -11,6 +11,7 @@ import {
   isTodayTask,
 } from "@/features/tasks/utils/taskDateHelper";
 import { useProfileTimeZone } from "@/features/profile/utils/profileDate";
+import { FailureInline } from "@/shared/components/Failure";
 
 const isHomeTask = (task: TaskResponse, timeZone: string) =>
   isTodayTask(task, timeZone) || isOverdueTask(task, timeZone);
@@ -20,6 +21,7 @@ const YourTodaysTaskChild: React.FC = () => {
   const timeZone = useProfileTimeZone();
   const loading = useTasksStore((s) => s.loading);
   const error = useTasksStore((s) => s.error);
+  const loadFailure = useTasksStore((s) => s.loadFailure);
   const fetchTasks = useTasksStore((s) => s.fetchTasks);
   const completeTask = useTasksStore((s) => s.completeTask);
   const uncompleteTask = useTasksStore((s) => s.uncompleteTask);
@@ -67,7 +69,9 @@ const YourTodaysTaskChild: React.FC = () => {
       )}
       {error && <div className="text-xs text-ui-danger">{error}</div>}
 
-      {todaysTasks.length > 0 ? (
+      {loadFailure && tasks.length === 0 ? (
+        <FailureInline compact kind={loadFailure} onRetry={() => void fetchTasks({})} />
+      ) : todaysTasks.length > 0 ? (
         <TaskList
           tasks={todaysTasks}
           onToggle={(id, completed) => handleCheck(id, completed)}

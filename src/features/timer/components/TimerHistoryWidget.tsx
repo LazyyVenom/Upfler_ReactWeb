@@ -8,6 +8,7 @@ import type { FocusSessionResponse } from "../types/focus";
 import { getHabitIconComponent } from "@/features/habits/utils/habitIconHelper";
 import { FaClock, FaStopwatch, FaHistory, FaTrash } from "react-icons/fa";
 import { formatDuration } from "../utils/duration";
+import { FailureInline } from "@/shared/components/Failure";
 
 type HistoryFilter = "ALL" | "TIMER" | "STOPWATCH";
 
@@ -94,16 +95,7 @@ export const TimerHistoryWidget: React.FC = () => {
         {records.length === 0 && loading ? (
           <SkeletonList count={3} lines={1} />
         ) : records.length === 0 && error ? (
-          <div className="p-4 rounded-xl border border-dashed border-ui-border text-center flex flex-col items-center gap-1.5 text-xs text-ui-text-muted">
-            <span>{error}</span>
-            <button
-              type="button"
-              onClick={() => void fetchSessions()}
-              className="text-[11px] font-semibold text-ui-text hover:text-ui-accent cursor-pointer"
-            >
-              Retry
-            </button>
-          </div>
+          <FailureInline compact bordered error={error} onRetry={() => void fetchSessions()} />
         ) : filteredRecords.length === 0 ? (
           <div className="p-4 rounded-xl border border-dashed border-ui-border text-center flex flex-col items-center gap-1.5 text-xs text-ui-text-muted">
             <FaHistory size={13} className="text-ui-text-muted/60" />

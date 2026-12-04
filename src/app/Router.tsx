@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
 import {
   BrowserRouter,
   Routes,
@@ -21,6 +21,11 @@ function ScrollToTop() {
   }, [pathname]);
 
   return null;
+}
+
+function RouteErrorBoundary({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  return <ErrorBoundary resetKey={pathname}>{children}</ErrorBoundary>;
 }
 
 function SignupRedirect() {
@@ -77,7 +82,7 @@ export function Router() {
   return (
     <BrowserRouter>
       <ScrollToTop />
-      <ErrorBoundary>
+      <RouteErrorBoundary>
         <Suspense fallback={<PageSkeleton />}>
           <Routes>
             <Route path="/" element={<HomePage />} />
@@ -175,7 +180,7 @@ export function Router() {
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
-      </ErrorBoundary>
+      </RouteErrorBoundary>
     </BrowserRouter>
   );
 }

@@ -17,6 +17,7 @@ import {
   FaTimes,
   FaSun,
 } from "react-icons/fa";
+import { FailureInline } from "@/shared/components/Failure";
 
 type TaskFilterType = "ALL" | "TODAY" | "PENDING" | "COMPLETED";
 
@@ -31,6 +32,7 @@ export const TasksMainSection: React.FC = () => {
   const tasks = useTasksStore((s) => s.tasks);
   const loading = useTasksStore((s) => s.loading);
   const error = useTasksStore((s) => s.error);
+  const loadFailure = useTasksStore((s) => s.loadFailure);
   const fetchTasks = useTasksStore((s) => s.fetchTasks);
   const completeTask = useTasksStore((s) => s.completeTask);
   const uncompleteTask = useTasksStore((s) => s.uncompleteTask);
@@ -288,6 +290,9 @@ export const TasksMainSection: React.FC = () => {
       {loading && tasks.length === 0 && (
         <SkeletonList count={4} lines={1} />
       )}
+      {loadFailure && tasks.length === 0 && (
+        <FailureInline bordered kind={loadFailure} onRetry={() => void fetchTasks()} />
+      )}
       {error && (
         <div className="p-3 rounded-xl bg-ui-danger/10 border border-ui-danger/30 text-sm text-ui-danger">
           {error}
@@ -306,7 +311,7 @@ export const TasksMainSection: React.FC = () => {
           ))}
         </div>
       ) : (
-        !error && !(loading && tasks.length === 0) && (
+        !error && !(loadFailure && tasks.length === 0) && !(loading && tasks.length === 0) && (
           <div className="w-full rounded-2xl border border-ui-border bg-ui-surface-raised p-10 flex flex-col items-center justify-center text-center gap-3 shadow-2xs">
             <div className="w-12 h-12 rounded-2xl bg-ui-surface border border-ui-border flex items-center justify-center text-xl text-ui-text-muted">
               {activeTab === "COMPLETED" ? (

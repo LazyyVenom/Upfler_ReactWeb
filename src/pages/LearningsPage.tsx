@@ -14,6 +14,7 @@ import LearningActions from "@/features/learnings/components/LearningActions";
 import LearningDeleteDialog from "@/features/learnings/components/LearningDeleteDialog";
 import { Button } from "@/shared/components/Button";
 import { FaLightbulb, FaPlus, FaTimes } from "react-icons/fa";
+import { FailureInline } from "@/shared/components/Failure";
 
 function LearningsMainSection() {
   const learnings = useLearningsStore((s) => s.learnings);
@@ -124,12 +125,7 @@ function LearningsMainSection() {
       {loading && learnings.length === 0 ? (
         <SkeletonList count={3} lines={3} />
       ) : error && learnings.length === 0 ? (
-        <div className="w-full rounded-xl border border-dashed border-ui-border/70 bg-ui-surface/40 p-8 flex flex-col items-center gap-2 text-center">
-          <span className="text-xs text-ui-text-muted">{error}</span>
-          <Button size="xs" variant="outline" onClick={() => void fetchLearnings()}>
-            Retry
-          </Button>
-        </div>
+        <FailureInline bordered error={error} onRetry={() => void fetchLearnings()} />
       ) : filteredLearnings.length > 0 ? (
         <div className="grid grid-cols-1 gap-2.5">
           {filteredLearnings.map((item) => (
