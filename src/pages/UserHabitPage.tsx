@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import { Link, useParams } from "react-router-dom";
 import { FaArrowRight, FaLeaf } from "react-icons/fa";
 import fetchUserInfo from "@/features/profile/services/userProfileApi";
@@ -20,7 +19,12 @@ import { useAuthStore } from "@/features/auth/store/authStore";
 import { JoinCta } from "@/features/auth/components/AuthLinks";
 import { flattenPublished } from "@/shared/utils/publishTypeHandler";
 import { Badge, StreakBadge } from "@/shared/components/Badge";
-import { Button } from "@/shared/components/Button";
+import {
+  FailureView,
+  failureKindFromError,
+  isMissingError,
+  type FailureKind,
+} from "@/shared/components/Failure";
 import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import { usePageMeta } from "@/shared/seo/usePageMeta";
@@ -28,7 +32,7 @@ import { absoluteUrl } from "@/shared/seo/site";
 
 type LoadState =
   | { key: string; status: "missing" }
-  | { key: string; status: "error" }
+  | { key: string; status: "error"; kind: FailureKind }
   | {
       key: string;
       status: "ready";
@@ -44,17 +48,11 @@ const PERIOD: Record<string, string> = {
   MONTHLY: "month",
 };
 
-function isNotFound(err: unknown): boolean {
-  if (!axios.isAxiosError(err)) return false;
-  const status = err.response?.status;
-  return status === 403 || status === 404 || status === 422;
-}
-
 async function loadHabit(username: string, habitId: string) {
   const [profile, stats, template] = await Promise.all([
     fetchUserInfo(username),
     fetchUserHabitStats(username, habitId).catch((err: unknown) => {
-      if (isNotFound(err)) return null;
+      if (isMissingError(err)) return null;
       throw err;
     }),
     fetchHabitTemplate(habitId).catch(() => null),
@@ -88,7 +86,11 @@ function UserHabitPage() {
       })
       .catch((err: unknown) => {
         if (cancelled) return;
-        setState({ key, status: isNotFound(err) ? "missing" : "error" });
+        setState(
+          isMissingError(err)
+            ? { key, status: "missing" }
+            : { key, status: "error", kind: failureKindFromError(err) },
+        );
       });
     return () => {
       cancelled = true;
@@ -136,24 +138,26 @@ function UserHabitPage() {
     );
   }
 
-  if (current.status !== "ready") {
+  if (current.status === "missing") {
     return (
-      <div className="flex-1 h-full rounded-2xl border border-ui-border bg-ui-surface flex flex-col gap-2 items-center justify-center text-xs text-ui-text-muted">
-        <span>
-          {current.status === "missing"
-            ? "This habit is not public."
-            : "Could not load this habit."}
-        </span>
-        {current.status === "error" ? (
-          <Button size="xs" variant="outline" onClick={() => setAttempt((n) => n + 1)}>
-            Retry
-          </Button>
-        ) : (
-          <Link to={`/u/${username}`} className="text-ui-accent hover:underline">
-            View @{username}
-          </Link>
-        )}
-      </div>
+      <FailureView
+        variant="panel"
+        kind="notFound"
+        actions={[
+          { label: `View @${username}`, to: `/u/${username}`, primary: true },
+          { label: "Browse habits", to: "/habits" },
+        ]}
+      />
+    );
+  }
+
+  if (current.status === "error") {
+    return (
+      <FailureView
+        variant="panel"
+        kind={current.kind}
+        onRetry={() => setAttempt((n) => n + 1)}
+      />
     );
   }
 

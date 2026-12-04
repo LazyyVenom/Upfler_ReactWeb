@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { FaLink } from "react-icons/fa";
+import {
+  FailureView,
+  failureKindFromError,
+  isMissingError,
+  type FailureKind,
+} from "@/shared/components/Failure";
 import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { UserAvatar } from "@/features/avatar";
@@ -17,24 +22,21 @@ import LearningDeleteDialog from "@/features/learnings/components/LearningDelete
 import LearningTakeaway from "@/features/learnings/components/LearningTakeaway";
 import { formatLearningDate } from "@/features/learnings/utils/formatLearningDate";
 import { Badge, PublishingTypeBadge } from "@/shared/components/Badge";
-import { Button } from "@/shared/components/Button";
 import { copyLink } from "@/shared/utils/copyLink";
 import PublicPageLayout from "@/layout/PublicPageLayout/PublicPageLayout";
-import { usePublicFallback } from "@/layout/PublicPageLayout/usePublicFallback";
 import { usePageMeta } from "@/shared/seo/usePageMeta";
 import { absoluteUrl, summarize } from "@/shared/seo/site";
 
 type LoadState =
   | { id: string; status: "ready"; learning: LearningDetail }
   | { id: string; status: "missing" }
-  | { id: string; status: "error" };
+  | { id: string; status: "error"; kind: FailureKind };
 
 function LearningView({ learningId }: { learningId: string }) {
   const navigate = useNavigate();
   const isLoggedIn = useAuthStore((s) => Boolean(s.accessToken));
   const updateLearning = useLearningsStore((s) => s.updateLearning);
   const deleteLearning = useLearningsStore((s) => s.deleteLearning);
-  const fallback = usePublicFallback();
   const [state, setState] = useState<LoadState | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [editing, setEditing] = useState(false);
@@ -49,11 +51,11 @@ function LearningView({ learningId }: { learningId: string }) {
       })
       .catch((err) => {
         if (cancelled) return;
-        const status = axios.isAxiosError(err) ? err.response?.status : null;
-        setState({
-          id: learningId,
-          status: status === 404 || status === 422 ? "missing" : "error",
-        });
+        setState(
+          isMissingError(err)
+            ? { id: learningId, status: "missing" }
+            : { id: learningId, status: "error", kind: failureKindFromError(err) },
+        );
       });
     return () => {
       cancelled = true;
@@ -122,38 +124,15 @@ function LearningView({ learningId }: { learningId: string }) {
   }
 
   if (current.status !== "ready" || !learning) {
-    const missing = current.status === "missing";
     return (
-      <>
-        <title>Learning · UpFler</title>
-        <div className="w-full rounded-2xl border border-dashed border-ui-border p-10 flex flex-col items-center gap-3 text-center">
-          <span className="text-sm font-semibold text-ui-text-heading">
-            {missing
-              ? "This learning is not available"
-              : "Could not load learning"}
-          </span>
-          {missing ? (
-            <Button
-              size="xs"
-              variant="outline"
-              onClick={() => navigate(fallback)}
-            >
-              {isLoggedIn ? "Go home" : "Go to UpFler"}
-            </Button>
-          ) : (
-            <Button
-              size="xs"
-              variant="outline"
-              onClick={() => {
-                setState(null);
-                setAttempt((n) => n + 1);
-              }}
-            >
-              Retry
-            </Button>
-          )}
-        </div>
-      </>
+      <FailureView
+        variant="bare"
+        kind={current.status === "error" ? current.kind : "notFound"}
+        onRetry={() => {
+          setState(null);
+          setAttempt((n) => n + 1);
+        }}
+      />
     );
   }
 

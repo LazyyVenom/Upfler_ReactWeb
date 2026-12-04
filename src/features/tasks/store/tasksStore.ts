@@ -9,6 +9,7 @@ import { useXpDataStore } from "@/features/gamification/store/userXpStore";
 import { usePetStore } from "@/features/pets/store/petStore";
 import type { RewardSummary } from "@/core/api/types";
 import { registerUserScopedReset } from "@/core/session/userScope";
+import { failureKindFromError, type FailureKind } from "@/shared/components/Failure/failureKind";
 
 interface TaskBase {
   title: string;
@@ -44,6 +45,7 @@ interface TasksState {
   openTotal: number | null;
   loading: boolean;
   error: string | null;
+  loadFailure: FailureKind | null;
   fetchTasks: (params?: {
     uncompleted_only?: boolean;
     start_time?: string;
@@ -120,21 +122,19 @@ export const useTasksStore = create<TasksState>((set, get) => {
     openTotal: null,
     loading: false,
     error: null,
+    loadFailure: null,
 
     fetchTasks: async (params = {}) => {
       const startEpoch = epoch;
       const seq = ++fetchSeq;
-      set({ loading: true, error: null });
+      set({ loading: true, error: null, loadFailure: null });
       try {
         const tasks = await fetchAllPages<TaskResponse>(endpoints.tasks_me, params);
         if (startEpoch !== epoch || seq !== fetchSeq) return;
         set({ tasks, loading: false });
       } catch (err) {
         if (startEpoch !== epoch || seq !== fetchSeq) return;
-        set({
-          error: getApiError(err, "Failed to load tasks"),
-          loading: false,
-        });
+        set({ loadFailure: failureKindFromError(err), loading: false });
       }
     },
 
@@ -254,6 +254,7 @@ export const useTasksStore = create<TasksState>((set, get) => {
         openTotal: null,
         loading: false,
         error: null,
+        loadFailure: null,
       });
     },
   };

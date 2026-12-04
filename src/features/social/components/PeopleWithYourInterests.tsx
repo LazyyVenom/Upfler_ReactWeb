@@ -12,6 +12,11 @@ import { FollowButton } from "@/shared/components/Button";
 import { FaSearch, FaUserCheck } from "react-icons/fa";
 import { useToastStore } from "@/shared/store/toastStore";
 import { getApiError } from "@/core/api/errors";
+import {
+  FailureInline,
+  failureKindFromError,
+  type FailureKind,
+} from "@/shared/components/Failure";
 
 interface SuggestedUser {
   username: string;
@@ -46,8 +51,9 @@ function UserSearchBox() {
   const [state, setState] = useState<{
     query: string;
     results: SearchResult[];
-    failed: boolean;
+    failed: FailureKind | null;
   } | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const term = query.trim().slice(0, 25);
 
   useEffect(() => {
@@ -63,7 +69,7 @@ function UserSearchBox() {
           const items = Array.isArray(res.data?.items) ? res.data.items : [];
           setState({
             query: term,
-            failed: false,
+            failed: null,
             results: items.map((u) => ({
               username: u.username,
               name: [u.first_name, u.last_name].filter(Boolean).join(" "),
@@ -71,9 +77,9 @@ function UserSearchBox() {
             })),
           });
         })
-        .catch(() => {
+        .catch((err: unknown) => {
           if (!controller.signal.aborted) {
-            setState({ query: term, results: [], failed: true });
+            setState({ query: term, results: [], failed: failureKindFromError(err) });
           }
         });
     }, SEARCH_DEBOUNCE_MS);
@@ -81,7 +87,7 @@ function UserSearchBox() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [term]);
+  }, [term, attempt]);
 
   const current = state?.query === term ? state : null;
 
@@ -110,8 +116,16 @@ function UserSearchBox() {
             </li>
           )}
           {current?.failed && (
-            <li className="text-xs text-ui-text-faded py-2 text-center">
-              Could not search
+            <li>
+              <FailureInline
+                compact
+                kind={current.failed}
+                title={current.failed === "server" ? "Couldn't search" : undefined}
+                onRetry={() => {
+                  setState(null);
+                  setAttempt((n) => n + 1);
+                }}
+              />
             </li>
           )}
           {current && !current.failed && current.results.length === 0 && (
@@ -151,7 +165,8 @@ function UserSearchBox() {
 const PeopleWithYourInterestsChild: React.FC = () => {
   const [users, setUsers] = useState<SuggestedUser[]>([]);
   const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<FailureKind | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const myUsername = useUserDataStore((s) => s.username);
 
   useEffect(() => {
@@ -172,8 +187,8 @@ const PeopleWithYourInterestsChild: React.FC = () => {
           })),
         );
       })
-      .catch(() => {
-        if (isMounted) setFailed(true);
+      .catch((err: unknown) => {
+        if (isMounted) setFailed(failureKindFromError(err));
       })
       .finally(() => {
         if (isMounted) setLoading(false);
@@ -181,7 +196,7 @@ const PeopleWithYourInterestsChild: React.FC = () => {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [attempt]);
 
   const visibleUsers = users
     .filter((u) => u.username.toLowerCase() !== myUsername?.toLowerCase())
@@ -229,8 +244,16 @@ const PeopleWithYourInterestsChild: React.FC = () => {
           </li>
         )}
         {!loading && failed && (
-          <li className="text-xs text-ui-text-faded py-3 text-center">
-            Could not load members
+          <li>
+            <FailureInline
+              compact
+              kind={failed}
+              onRetry={() => {
+                setFailed(null);
+                setLoading(true);
+                setAttempt((n) => n + 1);
+              }}
+            />
           </li>
         )}
         {!loading && !failed && visibleUsers.length === 0 && (

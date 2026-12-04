@@ -12,13 +12,14 @@ import LogCustomProgressModal from "@/features/analytics/components/LogCustomPro
 import { useCustomUnitsStore } from "@/features/analytics/store/customUnitsStore";
 import { FaPlus, FaCheck, FaBullseye } from "react-icons/fa";
 import { useToastStore } from "@/shared/store/toastStore";
+import { FailureInline } from "@/shared/components/Failure";
 
 export function ProgressBarsWidget() {
   const items = useCustomProgressStore((s) => s.items);
   const addProgress = useCustomProgressStore((s) => s.addProgress);
   const fetchItems = useCustomProgressStore((s) => s.fetchItems);
   const loading = useCustomProgressStore((s) => s.loading);
-  const error = useCustomProgressStore((s) => s.error);
+  const loadFailure = useCustomProgressStore((s) => s.loadFailure);
   const fetchUnits = useCustomUnitsStore((s) => s.fetchUnits);
 
   useEffect(() => {
@@ -75,17 +76,8 @@ export function ProgressBarsWidget() {
         <div className="flex flex-col gap-2 w-full">
           {loading && items.length === 0 ? (
             <SkeletonList count={3} lines={2} />
-          ) : error && items.length === 0 ? (
-            <div className="w-full flex flex-col items-center gap-2 p-5 rounded-xl border border-ui-danger/30 bg-ui-danger/10 text-center">
-              <p className="text-xs text-ui-danger">{error}</p>
-              <button
-                type="button"
-                onClick={() => void fetchItems()}
-                className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-ui-surface border border-ui-border text-ui-text hover:bg-ui-hover cursor-pointer"
-              >
-                Retry
-              </button>
-            </div>
+          ) : loadFailure && items.length === 0 ? (
+            <FailureInline compact bordered kind={loadFailure} onRetry={() => void fetchItems()} />
           ) : items.length === 0 ? (
             <div className="w-full flex flex-col items-center justify-center p-5 rounded-xl border border-dashed border-ui-border text-center gap-2 bg-ui-surface">
               <div className="w-7 h-7 rounded-lg bg-ui-accent/10 border border-ui-accent/20 flex items-center justify-center text-ui-accent">

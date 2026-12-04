@@ -16,6 +16,11 @@ import {
 } from "@/features/habits/services/habitsApi";
 import { useNavigate } from "react-router-dom";
 import { validateHabitTemplate } from "@/features/habits/validation/habitTemplateSchema";
+import {
+  FailureInline,
+  failureKindFromError,
+  type FailureKind,
+} from "@/shared/components/Failure";
 
 const HABIT_TYPE_OPTIONS: { value: HabitType; label: string }[] = [
   { value: "POSITIVE", label: "Positive" },
@@ -32,7 +37,8 @@ function HabitTemplateCreateModal() {
   const [categories, setCategories] = useState<CategoryResponse[]>([]);
   const [units, setUnits] = useState<HabitUnit[]>([]);
   const [optionsLoading, setOptionsLoading] = useState(true);
-  const [optionsError, setOptionsError] = useState<string | null>(null);
+  const [optionsFailure, setOptionsFailure] = useState<FailureKind | null>(null);
+  const [optionsAttempt, setOptionsAttempt] = useState(0);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -43,8 +49,8 @@ function HabitTemplateCreateModal() {
         setCategories(cats);
         setUnits(unitItems);
       })
-      .catch(() => {
-        if (active) setOptionsError("Failed to load categories and units");
+      .catch((err: unknown) => {
+        if (active) setOptionsFailure(failureKindFromError(err));
       })
       .finally(() => {
         if (active) setOptionsLoading(false);
@@ -52,7 +58,7 @@ function HabitTemplateCreateModal() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [optionsAttempt]);
   const createTemplate = useTemplateDataStore((s) => s.createTemplate);
   const loading = useTemplateDataStore((s) => s.creating);
   const close = () => navigate("/habits");
@@ -107,7 +113,7 @@ function HabitTemplateCreateModal() {
             value={categoryId}
             onChange={setCategoryId}
             placeholder={optionsLoading ? "Loading..." : "Select a category"}
-            disabled={optionsLoading || optionsError !== null}
+            disabled={optionsLoading || optionsFailure !== null}
           />
         </div>
         <div>
@@ -130,18 +136,27 @@ function HabitTemplateCreateModal() {
             value={unitId}
             onChange={setUnitId}
             placeholder={optionsLoading ? "Loading..." : "Select a unit"}
-            disabled={optionsLoading || optionsError !== null}
+            disabled={optionsLoading || optionsFailure !== null}
           />
         </div>
-        {optionsError && (
-          <div className="text-ui-danger text-sm">{optionsError}</div>
+        {optionsFailure && (
+          <FailureInline
+            compact
+            bordered
+            kind={optionsFailure}
+            onRetry={() => {
+              setOptionsFailure(null);
+              setOptionsLoading(true);
+              setOptionsAttempt((n) => n + 1);
+            }}
+          />
         )}
         {errorMsg && <div className="text-ui-danger text-sm">{errorMsg}</div>}
         <div className="flex justify-center gap-4 mt-4">
           <Button
             type="submit"
             isLoading={loading}
-            disabled={optionsLoading || optionsError !== null}
+            disabled={optionsLoading || optionsFailure !== null}
           >
             Create
           </Button>

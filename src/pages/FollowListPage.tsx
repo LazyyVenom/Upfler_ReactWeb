@@ -14,6 +14,12 @@ import {
   followUser,
   unfollowUser,
 } from "@/features/social/services/socialApi";
+import {
+  FailureInline,
+  FailureView,
+  failureKindFromError,
+  type FailureKind,
+} from "@/shared/components/Failure";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import { getApiError } from "@/core/api/errors";
 import { useToastStore } from "@/shared/store/toastStore";
@@ -41,7 +47,7 @@ function FollowListPage({ mode }: FollowListPageProps) {
   const [pages, setPages] = useState(0);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<FailureKind | null>(null);
   const requestId = useRef(0);
 
   const load = useCallback(
@@ -49,7 +55,7 @@ function FollowListPage({ mode }: FollowListPageProps) {
       const id = ++requestId.current;
       if (nextPage === 1) setLoading(true);
       else setLoadingMore(true);
-      setError(null);
+      setFailure(null);
       try {
         const res = await listFollows(username, mode, nextPage);
         if (id !== requestId.current) return;
@@ -60,7 +66,7 @@ function FollowListPage({ mode }: FollowListPageProps) {
         setPages(res.pages);
       } catch (err) {
         if (id !== requestId.current) return;
-        setError(getApiError(err, "Failed to load users"));
+        setFailure(failureKindFromError(err));
       } finally {
         if (id === requestId.current) {
           setLoading(false);
@@ -106,6 +112,10 @@ function FollowListPage({ mode }: FollowListPageProps) {
     }
   };
 
+  if (failure === "notFound" && items.length === 0) {
+    return <FailureView variant="panel" kind="notFound" />;
+  }
+
   return (
     <div className="flex-1 min-w-0 h-full rounded-2xl border border-ui-border bg-ui-surface p-4 sm:p-5 overflow-y-auto shadow-2xs flex flex-col gap-3.5">
       <div className="flex items-center gap-2 border-b border-ui-border pb-3">
@@ -126,20 +136,14 @@ function FollowListPage({ mode }: FollowListPageProps) {
 
       {loading ? (
         <SkeletonList count={5} lines={1} />
+      ) : items.length === 0 && failure ? (
+        <FailureInline kind={failure} onRetry={() => load(1)} />
       ) : items.length === 0 ? (
         <div className="py-10 flex flex-col items-center gap-2 text-center text-xs text-ui-text-muted">
-          <span>{error ?? "No users"}</span>
-          {error && (
-            <Button size="xs" variant="outline" onClick={() => load(1)}>
-              Retry
-            </Button>
-          )}
+          <span>No users</span>
         </div>
       ) : (
         <ul className="flex flex-col gap-2">
-          {error && (
-            <li className="text-xs text-ui-danger text-center">{error}</li>
-          )}
           {items.map((item) => (
             <CardItem
               key={item.username}
@@ -175,7 +179,12 @@ function FollowListPage({ mode }: FollowListPageProps) {
               )}
             </CardItem>
           ))}
-          {page < pages && (
+          {failure && (
+            <li>
+              <FailureInline compact kind={failure} onRetry={() => load(page + 1)} />
+            </li>
+          )}
+          {page < pages && !failure && (
             <Button
               size="xs"
               variant="outline"

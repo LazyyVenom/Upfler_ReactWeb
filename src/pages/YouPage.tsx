@@ -45,6 +45,7 @@ import {
   FaCheck,
   FaExclamationTriangle,
 } from "react-icons/fa";
+import { FailureInline } from "@/shared/components/Failure";
 
 const inputClass =
   "px-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors";
@@ -816,12 +817,22 @@ function YouRightSection() {
 }
 
 const YouPage: React.FC = () => {
+  const loadError = useUserDataStore((s) => s.error);
+  const loaded = useUserDataStore((s) => Boolean(s.username));
+  const fetchUserData = useUserDataStore((s) => s.fetchUserData);
+
   return (
     <>
       <title>You &middot; UpFler</title>
       <DashboardBase
-        main={<YouMainSection />}
-        right={<YouRightSection />}
+        main={
+          loadError && !loaded ? (
+            <FailureInline bordered error={loadError} onRetry={() => void fetchUserData()} />
+          ) : (
+            <YouMainSection />
+          )
+        }
+        right={loadError && !loaded ? undefined : <YouRightSection />}
       />
     </>
   );

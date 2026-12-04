@@ -5,6 +5,7 @@ import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import HabitProgressItem from "@/features/habits/components/HabitProgressItem";
 import { FaPlus, FaBullseye } from "react-icons/fa";
+import { FailureInline } from "@/shared/components/Failure";
 
 const TodaysProgressChild: React.FC = () => {
   const user_habits = useUserHabitDataStore((s) => s.user_habits);
@@ -22,7 +23,7 @@ const TodaysProgressChild: React.FC = () => {
     );
   }
   if (error) {
-    return <div className="text-ui-danger text-sm py-2">{error}</div>;
+    return <FailureInline compact error={error} onRetry={() => void fetchUserHabit()} />;
   }
 
   if (!user_habits || user_habits.length === 0) {

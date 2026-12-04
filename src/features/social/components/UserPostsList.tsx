@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useSocialFeedStore } from "../store/socialFeedStore";
 import { FeedPostCard } from "./FeedPostCard";
 import { Button } from "@/shared/components/Button";
+import { FailureInline } from "@/shared/components/Failure";
 
 const PAGE_SIZE = 10;
 
@@ -36,20 +37,16 @@ export function UserPostsList({ username }: { username: string }) {
         </div>
       )}
       {error && (
-        <div className="py-3 flex flex-col items-center gap-2 text-xs text-ui-text-muted">
-          <span>{error}</span>
-          <Button
-            size="xs"
-            variant="outline"
-            onClick={() =>
-              void (visible.length === 0
-                ? fetchUserPosts(username, PAGE_SIZE)
-                : loadMore())
-            }
-          >
-            Retry
-          </Button>
-        </div>
+        <FailureInline
+          compact={visible.length > 0}
+          bordered={visible.length === 0}
+          error={error}
+          onRetry={() =>
+            void (visible.length === 0
+              ? fetchUserPosts(username, PAGE_SIZE)
+              : loadMore())
+          }
+        />
       )}
       {!error && visible.length > 0 && visible.length < total && (
         <Button

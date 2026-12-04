@@ -7,6 +7,7 @@ import HabitStoriesTray from "@/features/habits/components/HabitStoriesTray";
 import HabitsAnalyticsSection from "@/features/habits/components/HabitsAnalyticsSection";
 import { UnderlineTabs, SegmentedToggle, type TabItem, type SegmentedToggleOption } from "@/shared/components/Tabs";
 import { FaLeaf, FaChartBar } from "react-icons/fa";
+import { FailureInline } from "@/shared/components/Failure";
 
 type ViewMode = "TRACKER" | "ANALYTICS";
 type TabFilter = "ALL" | "DAILY" | "WEEKLY" | "MONTHLY";
@@ -113,7 +114,7 @@ function HabitTemplateMainSectionChild() {
             <SkeletonList count={4} lines={2} />
           )}
           {error && (
-            <div className="text-xs text-ui-danger py-2">{error}</div>
+            <FailureInline bordered error={error} onRetry={() => void fetchUserHabit()} />
           )}
           {!loading && !error && filtered.length === 0 && (
             <div className="flex flex-col items-center justify-center py-10 px-4 text-center gap-2.5 border border-dashed border-ui-border rounded-2xl bg-ui-surface/40 my-2">

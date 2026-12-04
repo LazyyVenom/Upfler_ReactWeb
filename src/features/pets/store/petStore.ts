@@ -21,6 +21,10 @@ import { getApiError } from "@/core/api/errors";
 import { getWallet } from "@/features/gamification/services/rewardsApi";
 import { subscribeRewards } from "@/features/gamification/store/rewardStore";
 import { registerUserScopedReset } from "@/core/session/userScope";
+import {
+  failureKindFromError,
+  type FailureKind,
+} from "@/shared/components/Failure/failureKind";
 
 interface PetState {
   userPets: UserPet[];
@@ -31,6 +35,7 @@ interface PetState {
   anim: { petId: string; kind: PetAnim } | null;
   loading: boolean;
   error: string | null;
+  loadFailure: FailureKind | null;
 
   playAnim: (petId: string, kind: keyof typeof PET_ANIM_DURATION_MS) => void;
   clearPets: () => void;
@@ -93,6 +98,7 @@ export const usePetStore = create<PetState>((set, get) => {
     anim: null,
     loading: false,
     error: null,
+    loadFailure: null,
 
     playAnim: (petId, kind) => {
       clearTimeout(animTimer);
@@ -115,6 +121,7 @@ export const usePetStore = create<PetState>((set, get) => {
         anim: null,
         loading: false,
         error: null,
+        loadFailure: null,
       });
     },
 
@@ -138,6 +145,7 @@ export const usePetStore = create<PetState>((set, get) => {
           quote: data.quote ?? null,
           loading: pendingFetches > 0,
           error: null,
+          loadFailure: null,
         });
       } catch (err) {
         if (startEpoch !== epoch) return;
@@ -145,7 +153,10 @@ export const usePetStore = create<PetState>((set, get) => {
         set({
           loading: pendingFetches > 0,
           ...(seq === fetchSeq
-            ? { error: getApiError(err, "Failed to load companions") }
+            ? {
+                error: getApiError(err, "Failed to load companions"),
+                loadFailure: failureKindFromError(err),
+              }
             : {}),
         });
       }

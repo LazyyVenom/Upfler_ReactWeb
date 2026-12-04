@@ -4,6 +4,7 @@ import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import { identifyUser } from "@/lib/analytics";
 import { Router } from "@/app/Router";
 import { ToastViewport } from "@/shared/components/Toast";
+import { OfflineBanner } from "@/shared/components/Failure";
 
 setAuthHandlers({
   onRefresh: (accessToken) => useAuthStore.getState().setAccessToken(accessToken),
@@ -32,6 +33,7 @@ function App() {
     <>
       <Router />
       <ToastViewport />
+      <OfflineBanner />
     </>
   );
 }

@@ -6,6 +6,11 @@ import {
   getRewardHistory,
   type RewardEvent,
 } from "@/features/gamification/services/rewardsApi";
+import {
+  FailureInline,
+  failureKindFromError,
+  type FailureKind,
+} from "@/shared/components/Failure";
 
 const SOURCE_LABELS: Record<string, string> = {
   TASK_COMPLETE: "Task",
@@ -38,7 +43,8 @@ function summary(event: RewardEvent): string {
 
 function RecentRewardsWidget() {
   const [events, setEvents] = useState<RewardEvent[] | null>(null);
-  const [error, setError] = useState(false);
+  const [failure, setFailure] = useState<FailureKind | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -47,10 +53,10 @@ function RecentRewardsWidget() {
         .then((data) => {
           if (!active) return;
           setEvents(data);
-          setError(false);
+          setFailure(null);
         })
-        .catch(() => {
-          if (active) setError(true);
+        .catch((err: unknown) => {
+          if (active) setFailure(failureKindFromError(err));
         });
     };
     load();
@@ -59,13 +65,13 @@ function RecentRewardsWidget() {
       active = false;
       unsubscribe();
     };
-  }, []);
+  }, [attempt]);
 
   return (
     <RightSideWrapper heading="Recent Rewards">
       {events === null ? (
-        error ? (
-          <span className="text-xs text-ui-text-muted py-1">Could not load rewards</span>
+        failure ? (
+          <FailureInline compact kind={failure} onRetry={() => setAttempt((n) => n + 1)} />
         ) : (
           <SkeletonList count={3} lines={1} />
         )

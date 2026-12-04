@@ -7,6 +7,7 @@ import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgress
 import { getHabitIconComponent } from "@/features/habits/utils/habitIconHelper";
 import { profileDateKey, useProfileTimeZone } from "@/features/profile/utils/profileDate";
 import { formatDuration } from "../utils/duration";
+import { FailureInline } from "@/shared/components/Failure";
 
 export const FocusStatsWidget: React.FC = () => {
   const stats = useFocusSessionsStore((s) => s.stats);
@@ -35,16 +36,7 @@ export const FocusStatsWidget: React.FC = () => {
     return (
       <RightSideWrapper heading="Focus Time">
         {statsError && !statsLoading ? (
-          <div className="p-4 rounded-xl border border-dashed border-ui-border text-center flex flex-col items-center gap-1.5 text-xs text-ui-text-muted w-full">
-            <span>{statsError}</span>
-            <button
-              type="button"
-              onClick={() => void fetchStats()}
-              className="text-[11px] font-semibold text-ui-text hover:text-ui-accent cursor-pointer"
-            >
-              Retry
-            </button>
-          </div>
+          <FailureInline compact bordered error={statsError} onRetry={() => void fetchStats()} />
         ) : (
           <SkeletonList count={1} lines={3} />
         )}

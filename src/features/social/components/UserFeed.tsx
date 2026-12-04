@@ -9,6 +9,7 @@ import { CreatePostModal } from "./CreatePostModal";
 import { Button } from "@/shared/components/Button";
 import { UnderlineTabs, type TabItem } from "@/shared/components/Tabs";
 import { FaPlus, FaCompass } from "react-icons/fa";
+import { FailureInline } from "@/shared/components/Failure";
 
 function UserFeed() {
   const posts = useSocialFeedStore((s) => s.posts);
@@ -44,18 +45,16 @@ function UserFeed() {
       {loading && posts.length === 0 ? (
         <SkeletonList count={3} lines={3} />
       ) : error && posts.length === 0 ? (
-        <div className="w-full rounded-xl border border-dashed border-ui-border/70 bg-ui-surface/40 p-8 flex flex-col items-center gap-2 text-center">
-          <span className="text-xs text-ui-text-muted">{error}</span>
-          <Button size="xs" variant="outline" onClick={() => void fetchFeed()}>
-            Retry
-          </Button>
-        </div>
+        <FailureInline bordered error={error} onRetry={() => void fetchFeed()} />
       ) : posts.length > 0 ? (
         <div className="w-full flex flex-col gap-4">
           {posts.map((post) => (
             <FeedPostCard key={post.id} post={post} />
           ))}
-          {posts.length < total && (
+          {error && (
+            <FailureInline compact error={error} onRetry={() => void loadMore()} />
+          )}
+          {posts.length < total && !error && (
             <Button
               size="xs"
               variant="outline"

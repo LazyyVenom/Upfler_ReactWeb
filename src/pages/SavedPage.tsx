@@ -15,6 +15,12 @@ import {
 } from "@/features/social/services/bookmarksApi";
 import { useTemplateBookmarksStore } from "@/features/social/store/templateBookmarksStore";
 import { getApiError } from "@/core/api/errors";
+import { useToastStore } from "@/shared/store/toastStore";
+import {
+  FailureInline,
+  failureKindFromError,
+  type FailureKind,
+} from "@/shared/components/Failure";
 import { FaBookmark, FaLeaf, FaTrash } from "react-icons/fa";
 
 type SavedTab = "all" | "posts" | "templates";
@@ -53,7 +59,7 @@ function SavedMainSection() {
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<FailureKind | null>(null);
   const requestId = useRef(0);
 
   const load = useCallback(async (nextTab: SavedTab, offset: number) => {
@@ -61,7 +67,7 @@ function SavedMainSection() {
     const append = offset > 0;
     if (!append) setLoading(true);
     else setLoadingMore(true);
-    setError(null);
+    setFailure(null);
     try {
       const res = await listBookmarks({
         type: TAB_TYPE[nextTab],
@@ -77,7 +83,7 @@ function SavedMainSection() {
       setHasMore(res.page < res.pages);
     } catch (err) {
       if (id !== requestId.current) return;
-      setError(getApiError(err, "Failed to load saved items"));
+      setFailure(failureKindFromError(err));
     } finally {
       if (id === requestId.current) {
         setLoading(false);
@@ -99,11 +105,11 @@ function SavedMainSection() {
       if (item.target_type === "HABIT_TEMPLATE") {
         useTemplateBookmarksStore.getState().clear();
       }
-    } catch {
+    } catch (err) {
       setItems((prev) =>
         prev.some((i) => i.id === item.id) ? prev : [item, ...prev],
       );
-      setError("Failed to remove bookmark");
+      useToastStore.getState().push({ text: getApiError(err, "Could not remove bookmark") });
     }
   };
 
@@ -120,21 +126,15 @@ function SavedMainSection() {
 
       {loading ? (
         <SkeletonList count={3} lines={3} />
+      ) : items.length === 0 && failure ? (
+        <FailureInline bordered kind={failure} onRetry={() => load(tab, 0)} />
       ) : items.length === 0 ? (
         <div className="w-full rounded-xl border border-dashed border-ui-border/70 p-8 flex flex-col items-center gap-2 text-center">
           <FaBookmark className="text-ui-text-muted" />
-          <span className="text-xs text-ui-text-muted">
-            {error ?? "No saved items"}
-          </span>
-          {error && (
-            <Button size="xs" variant="outline" onClick={() => load(tab, 0)}>
-              Retry
-            </Button>
-          )}
+          <span className="text-xs text-ui-text-muted">No saved items</span>
         </div>
       ) : (
         <div className="flex flex-col gap-2 w-full">
-          {error && <span className="text-xs text-ui-danger">{error}</span>}
           {items.map((item) => {
             const isPost = item.target_type === "POST";
             const link = isPost
@@ -190,7 +190,10 @@ function SavedMainSection() {
               </CardItem>
             );
           })}
-          {hasMore && (
+          {failure && (
+            <FailureInline compact kind={failure} onRetry={() => load(tab, items.length)} />
+          )}
+          {hasMore && !failure && (
             <Button
               size="xs"
               variant="outline"

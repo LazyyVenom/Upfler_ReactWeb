@@ -4,9 +4,24 @@ import { useAccentStore } from "@/shared/store/accentStore";
 import { resetUserScopedState } from "@/core/session/userScope";
 import { revokeSession } from "@/features/auth/services/sessionApi";
 
+export type SignInFailureKind =
+  | "cancelled"
+  | "expired"
+  | "exists"
+  | "rateLimited"
+  | "offline"
+  | "failed";
+
+export interface SignInFailure {
+  kind: SignInFailureKind;
+  detail?: string;
+}
+
 interface AuthState {
   accessToken: string | null;
   notice: string | null;
+  signInFailure: SignInFailure | null;
+  setSignInFailure: (failure: SignInFailure | null) => void;
   logout: () => void;
   setNotice: (message: string | null) => void;
   setAccessToken: (token: string) => void;
@@ -39,6 +54,11 @@ function storeTokens(accessToken: string, refreshToken: string) {
 export const useAuthStore = create<AuthState>((set, get) => ({
   accessToken: localStorage.getItem("access_token"),
   notice: null,
+  signInFailure: null,
+
+  setSignInFailure: (failure) => {
+    set({ signInFailure: failure });
+  },
 
   logout: () => {
     const refreshToken = localStorage.getItem("refresh_token");
@@ -61,7 +81,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   applyTokens: (accessToken, refreshToken) => {
     storeTokens(accessToken, refreshToken);
-    set({ accessToken, notice: null });
+    set({ accessToken, notice: null, signInFailure: null });
   },
 
   expireSession: (message) => {
