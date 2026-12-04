@@ -160,7 +160,7 @@ export default function LandingSection() {
           initial={reduce ? false : { opacity: 0, x: 32 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.8, delay: 0.25, ease: EASE }}
-          className="absolute right-0 top-1/2 -translate-y-1/2 mt-6 z-10 scale-[0.84] min-[1400px]:scale-[0.94] 2xl:scale-100 origin-right"
+          className="absolute right-4 xl:right-8 2xl:right-14 top-1/2 -translate-y-1/2 mt-6 z-10 scale-[0.8] min-[1400px]:scale-[0.9] 2xl:scale-100 origin-right"
         >
           <HeroAvatarOrbit />
         </m.div>
