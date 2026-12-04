@@ -5,9 +5,11 @@ export const HeroBackground: React.FC = () => {
 
   useEffect(() => {
     const handlePointerMove = (e: PointerEvent) => {
-      if (!containerRef.current) return;
-      containerRef.current.style.setProperty("--mouse-x", `${e.clientX}px`);
-      containerRef.current.style.setProperty("--mouse-y", `${e.clientY}px`);
+      const el = containerRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      el.style.setProperty("--mouse-x", `${e.clientX - rect.left}px`);
+      el.style.setProperty("--mouse-y", `${e.clientY - rect.top}px`);
     };
 
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
@@ -21,8 +23,8 @@ export const HeroBackground: React.FC = () => {
     <div
       ref={containerRef}
       style={{
-        ["--mouse-x" as string]: "50vw",
-        ["--mouse-y" as string]: "50vh",
+        ["--mouse-x" as string]: "50%",
+        ["--mouse-y" as string]: "45%",
       }}
       className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none z-0 select-none text-ui-text"
     >

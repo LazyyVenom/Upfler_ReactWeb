@@ -33,7 +33,7 @@ export default function LandingNavBar() {
 
             <Link
               to="/blogs"
-              className="text-xs sm:text-sm font-medium px-3 py-1.5 text-ui-text-secondary hover:text-ui-text transition-colors"
+              className="hidden sm:inline whitespace-nowrap text-xs sm:text-sm font-medium px-2 sm:px-3 py-1.5 text-ui-text-secondary hover:text-ui-text transition-colors"
             >
               Blogs
             </Link>
@@ -41,7 +41,7 @@ export default function LandingNavBar() {
             {isAuthenticated ? (
               <Link
                 to="/home"
-                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-ui-bold text-ui-text-inverse hover:opacity-90 transition-all shadow-sm active:scale-95"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs sm:text-sm font-medium px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-ui-bold text-ui-text-inverse hover:opacity-90 transition-all shadow-sm active:scale-95"
               >
                 <span>Open app</span>
                 <FiArrowRight className="w-3.5 h-3.5" />
@@ -50,14 +50,14 @@ export default function LandingNavBar() {
               <>
                 <Link
                   to="/login"
-                  className="text-xs sm:text-sm font-medium px-3 py-1.5 text-ui-text-secondary hover:text-ui-text transition-colors"
+                  className="whitespace-nowrap text-xs sm:text-sm font-medium px-2 sm:px-3 py-1.5 text-ui-text-secondary hover:text-ui-text transition-colors"
                 >
                   Log In
                 </Link>
 
                 <Link
                   to="/signup"
-                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-ui-bold text-ui-text-inverse hover:opacity-90 transition-all shadow-sm active:scale-95"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs sm:text-sm font-medium px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-ui-bold text-ui-text-inverse hover:opacity-90 transition-all shadow-sm active:scale-95"
                 >
                   <span>Join</span>
                   <FiArrowRight className="w-3.5 h-3.5" />
