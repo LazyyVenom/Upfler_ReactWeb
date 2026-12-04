@@ -32,7 +32,7 @@ export default function FinalCta() {
               Start your streak today.
             </h2>
             <p className="relative mt-5 text-base sm:text-lg text-ui-text-muted">
-              Free to join. No ads, ever.
+              Free to join.
             </p>
             <Link
               to={isAuthenticated ? "/home" : "/signup"}
