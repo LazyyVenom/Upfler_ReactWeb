@@ -62,7 +62,7 @@ const NAV = `<nav>${[
 ].join(" · ")}</nav>`;
 
 function wrap(content: string): string {
-  return `<main class="max-w-2xl mx-auto px-5 py-16 flex flex-col gap-4 text-sm text-ui-text">${NAV}${content}</main>`;
+  return `<main data-seo-fallback class="max-w-2xl mx-auto px-5 py-16 flex flex-col gap-4 text-sm text-ui-text">${NAV}${content}</main>`;
 }
 
 export function prerenderedPages(posts: BlogPost[]): PrerenderedPage[] {

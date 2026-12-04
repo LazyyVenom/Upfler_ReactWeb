@@ -67,12 +67,6 @@ export default function LandingSection() {
     }
   };
 
-  const enter = (delay: number) => ({
-    initial: reduce ? false : { opacity: 0, y: 14 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.7, delay, ease: EASE },
-  });
-
   return (
     <section
       ref={sectionRef}
@@ -97,35 +91,24 @@ export default function LandingSection() {
           className="lp-glow absolute left-1/2 top-[34%] -translate-x-1/2 -translate-y-1/2 w-[46rem] h-[30rem] max-w-[200vw] rounded-full pointer-events-none -z-10"
         />
 
-        <m.div
-          initial={reduce ? false : { opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.7, ease: EASE }}
-          className="w-[4.5rem] h-[4.5rem] sm:w-24 sm:h-24 rounded-[1.4rem] sm:rounded-[1.7rem] border border-ui-border bg-ui-surface p-2 shadow-[0_20px_50px_-18px_rgb(0_0_0/0.45)]"
-        >
+        <div className="w-[4.5rem] h-[4.5rem] sm:w-24 sm:h-24 rounded-[1.4rem] sm:rounded-[1.7rem] border border-ui-border bg-ui-surface p-2 shadow-[0_20px_50px_-18px_rgb(0_0_0/0.45)]">
           <img
             src={theme === "dark" ? upflerIconLight : upflerIconDark}
             alt="UpFler logo"
             className="w-full h-full object-contain"
           />
-        </m.div>
+        </div>
 
-        <m.h1
-          {...enter(0.08)}
-          className="mt-8 sm:mt-10 text-[clamp(2.6rem,11.6vw,3.6rem)] sm:text-7xl lg:text-8xl xl:text-[5rem] 2xl:text-[6rem] font-extrabold tracking-[-0.05em] leading-[0.92] text-ui-text whitespace-nowrap"
-        >
+        <h1 className="mt-8 sm:mt-10 text-[clamp(2.6rem,11.6vw,3.6rem)] sm:text-7xl lg:text-8xl xl:text-[5rem] 2xl:text-[6rem] font-extrabold tracking-[-0.05em] leading-[0.92] text-ui-text whitespace-nowrap">
           Only progress.
-        </m.h1>
+        </h1>
 
-        <m.p
-          {...enter(0.16)}
-          className="mt-5 sm:mt-6 text-base sm:text-xl text-ui-text-muted max-w-[22rem] sm:max-w-[30rem] leading-relaxed text-balance"
-        >
+        <p className="mt-5 sm:mt-6 text-base sm:text-xl text-ui-text-muted max-w-[22rem] sm:max-w-[30rem] leading-relaxed text-balance">
           Build daily habits, keep streaks and grow with friends. No brainrot,
           no doomscrolling.
-        </m.p>
+        </p>
 
-        <m.form {...enter(0.24)} onSubmit={handleClaim} className="w-full max-w-md mt-8 sm:mt-10">
+        <form onSubmit={handleClaim} className="w-full max-w-md mt-8 sm:mt-10">
           <div className="flex items-center h-[3.75rem] rounded-2xl bg-ui-surface border border-ui-border-bold/80 p-1.5 pl-4 shadow-[0_20px_50px_-24px_rgb(0_0_0/0.5)] transition-[border-color,box-shadow] duration-200 ease-out focus-within:border-ui-accent/70 focus-within:ring-4 focus-within:ring-ui-accent/15">
             <span className="pr-1 text-base font-semibold text-ui-text-muted select-none font-mono">
               u/
@@ -135,7 +118,7 @@ export default function LandingSection() {
               value={claimUsername}
               onChange={(e) =>
                 setClaimUsername(
-                  e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "")
+                  e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""),
                 )
               }
               placeholder="yourname"
@@ -154,26 +137,21 @@ export default function LandingSection() {
               <FiArrowRight className="lp-arrow w-4 h-4" />
             </button>
           </div>
-        </m.form>
+        </form>
 
-        <m.ul
-          initial={reduce ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.7, delay: 0.36 }}
-          className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] font-medium text-ui-text-muted"
-        >
+        <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] font-medium text-ui-text-muted">
           {PLATFORMS.map(({ label, Icon }) => (
             <li key={label} className="inline-flex items-center gap-1.5">
               <Icon className="w-3.5 h-3.5" />
               {label}
             </li>
           ))}
-        </m.ul>
+        </ul>
 
         {!isWide && (
-          <m.div {...enter(0.42)} className="w-full flex justify-center mt-10 sm:mt-12">
+          <div className="w-full flex justify-center mt-10 sm:mt-12">
             <HeroMobileVisuals />
-          </m.div>
+          </div>
         )}
       </div>
 
