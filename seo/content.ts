@@ -11,6 +11,7 @@ export const FEATURES = [
   "Learnings: short notes on what you learned, shareable as public pages",
   "A social feed of progress posts with reactions, follows, bookmarks and notifications",
   "Public, friends-only or private visibility for every habit, goal, task and learning",
+  "Works on iPhone, Apple Watch and the web, with one-tap logging and streak complications on the watch face",
 ];
 
 function latest(posts: BlogPost[]): string {
