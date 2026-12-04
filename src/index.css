@@ -452,3 +452,14 @@ body,
 .animate-float-up {
   animation: floatUp 1.2s ease-out forwards;
 }
+
+[data-seo-fallback] {
+  opacity: 0;
+  animation: seo-fallback-reveal 0s linear 4s forwards;
+}
+
+@keyframes seo-fallback-reveal {
+  to {
+    opacity: 1;
+  }
+}

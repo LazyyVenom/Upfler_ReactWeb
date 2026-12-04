@@ -11,6 +11,7 @@ import { PublicOnlyRoute } from "@/core/guards/PublicOnlyRoute";
 import { ProtectedRoute } from "@/core/guards/ProtectedRoute";
 import ErrorBoundary from "@/shared/components/ErrorBoundary/ErrorBoundary";
 import PageSkeleton from "@/shared/components/PageSkeleton/PageSkeleton";
+import HomePage from "@/pages/HomePage";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -34,7 +35,6 @@ function AliasRedirect({ to, param }: { to: string; param?: string }) {
   return <Navigate to={{ pathname, search, hash }} replace />;
 }
 
-const HomePage = lazy(() => import("@/pages/HomePage"));
 const LoginPage = lazy(() => import("@/pages/LoginPage"));
 const GoogleCallbackPage = lazy(() => import("@/pages/GoogleCallbackPage"));
 const DashboardPage = lazy(() => import("@/pages/DashboardPage"));
@@ -69,6 +69,10 @@ const HabitTemplateCreateModal = lazy(
   () => import("@/features/habits/components/HabitTemplateCreateModal"),
 );
 
+function BlankPage() {
+  return <div className="min-h-screen bg-ui-base" />;
+}
+
 export function Router() {
   return (
     <BrowserRouter>
@@ -77,8 +81,22 @@ export function Router() {
         <Suspense fallback={<PageSkeleton />}>
           <Routes>
             <Route path="/" element={<HomePage />} />
-            <Route path="/blogs" element={<BlogListPage />} />
-            <Route path="/blogs/:slug" element={<BlogPostPage />} />
+            <Route
+              path="/blogs"
+              element={
+                <Suspense fallback={<BlankPage />}>
+                  <BlogListPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/blogs/:slug"
+              element={
+                <Suspense fallback={<BlankPage />}>
+                  <BlogPostPage />
+                </Suspense>
+              }
+            />
             <Route path="/google-callback" element={<GoogleCallbackPage />} />
             <Route path="/p/:post_id" element={<PostPage />} />
             <Route path="/l/:learning_id" element={<LearningPage />} />
