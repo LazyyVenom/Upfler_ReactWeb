@@ -43,8 +43,8 @@ const ACTIVE_PULSE_CONNECTIONS = [
 ];
 
 export const HeroAvatarOrbit: React.FC = () => {
-  const RADIUS = 280;
-  const AVATAR_SIZE = 108;
+  const RADIUS = 270;
+  const AVATAR_SIZE = 96;
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   const nodePositions = useMemo(() => {
@@ -61,6 +61,7 @@ export const HeroAvatarOrbit: React.FC = () => {
   return (
     <div
       style={{ width: `${RADIUS}px`, height: `${RADIUS * 2}px` }}
+      aria-hidden="true"
       className="relative flex items-center justify-end select-none pointer-events-none"
     >
       <style>{`
@@ -86,11 +87,20 @@ export const HeroAvatarOrbit: React.FC = () => {
         .animate-hero-counter-orbit {
           animation: heroCounterOrbit 50s linear infinite;
         }
+        @media (prefers-reduced-motion: reduce) {
+          .animate-hero-orbit,
+          .animate-hero-counter-orbit {
+            animation: none;
+          }
+          .hero-orbit-pulse {
+            display: none;
+          }
+        }
       `}</style>
 
       <div
         style={{ width: `${RADIUS}px`, height: `${RADIUS * 2}px` }}
-        className="absolute right-0 top-0 rounded-l-full border-l-2 border-t-2 border-b-2 border-ui-border-bold/50 pointer-events-none"
+        className="absolute right-0 top-0 rounded-l-full border-l border-t border-b border-ui-text/15 pointer-events-none"
       />
 
       <div
@@ -125,24 +135,18 @@ export const HeroAvatarOrbit: React.FC = () => {
                 y1={posA.y}
                 x2={posB.x}
                 y2={posB.y}
-                stroke={
-                  isConnectedToHovered
-                    ? "var(--ui-accent)"
-                    : hasPulse
-                    ? "var(--ui-accent)"
-                    : "var(--ui-border-bold)"
-                }
-                strokeWidth={isConnectedToHovered ? 2.5 : isCross ? 1.6 : 2}
+                stroke="var(--ui-text)"
+                strokeWidth={isConnectedToHovered ? 1.75 : isCross ? 1 : 1.25}
                 strokeOpacity={
                   isConnectedToHovered
-                    ? 1
+                    ? 0.7
                     : hoveredIndex !== null
-                    ? 0.18
+                    ? 0.06
                     : hasPulse
-                    ? 0.55
+                    ? 0.22
                     : isCross
-                    ? 0.45
-                    : 0.75
+                    ? 0.12
+                    : 0.18
                 }
                 strokeDasharray={isCross ? "5 4" : undefined}
                 className="transition-all duration-300"
@@ -158,9 +162,10 @@ export const HeroAvatarOrbit: React.FC = () => {
             return (
               <circle
                 key={`pulse-${idx}`}
-                r="3.5"
+                r="2.5"
                 fill="var(--ui-accent)"
-                opacity={0.9}
+                opacity={0.85}
+                className="hero-orbit-pulse"
               >
                 <animateMotion
                   dur={`${dur}s`}
@@ -192,8 +197,8 @@ export const HeroAvatarOrbit: React.FC = () => {
                 <UserAvatar
                   username={seed}
                   size={AVATAR_SIZE}
-                  className={`border-2 transition-colors duration-300 bg-ui-surface shadow-md rounded-full overflow-hidden ${
-                    hoveredIndex === index ? "border-ui-accent" : "border-ui-border"
+                  className={`border-2 grayscale contrast-110 transition-colors duration-300 bg-ui-surface shadow-lg rounded-full overflow-hidden ${
+                    hoveredIndex === index ? "border-ui-accent" : "border-ui-border-bold"
                   }`}
                 />
               </div>

@@ -123,6 +123,45 @@ body,
   --ui-series-coral-text: #e38554;
 }
 
+.landing-mono,
+.landing-mono .dark {
+  --color-ui-accent: var(--ui-accent);
+  --color-ui-accent-contrast: var(--ui-accent-contrast);
+  --color-ui-accent-hover: var(--ui-accent-hover);
+  --color-ui-accent-muted: var(--ui-accent-muted);
+}
+
+.landing-mono .dark {
+  color: var(--ui-text);
+  --color-ui-base: var(--ui-base);
+  --color-ui-surface: var(--ui-surface);
+  --color-ui-surface-raised: var(--ui-surface-raised);
+  --color-ui-surface-overlay: var(--ui-surface-overlay);
+  --color-ui-surface-inset: var(--ui-surface-inset);
+  --color-ui-text: var(--ui-text);
+  --color-ui-text-secondary: var(--ui-text-secondary);
+  --color-ui-text-muted: var(--ui-text-muted);
+  --color-ui-text-faded: var(--ui-text-faded);
+  --color-ui-border: var(--ui-border);
+  --color-ui-border-subtle: var(--ui-border-subtle);
+  --color-ui-border-bold: var(--ui-border-bold);
+}
+
+.landing-mono {
+  --ui-accent: #0a0a0a;
+  --ui-accent-contrast: #fafafa;
+  --ui-accent-hover: #27272a;
+  --ui-accent-muted: rgb(10 10 10 / 0.08);
+}
+
+.dark .landing-mono,
+.landing-mono .dark {
+  --ui-accent: #fafafa;
+  --ui-accent-contrast: #0a0a0a;
+  --ui-accent-hover: #e4e4e7;
+  --ui-accent-muted: rgb(250 250 250 / 0.1);
+}
+
 * {
   scrollbar-width: none;
   -ms-overflow-style: none;
