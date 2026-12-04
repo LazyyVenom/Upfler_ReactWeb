@@ -11,12 +11,12 @@ export default function LandingNavBar() {
   const isAuthenticated = useAuthStore((s) => Boolean(s.accessToken));
 
   return (
-    <header className="w-full fixed top-0 left-0 right-0 z-50 px-4 sm:px-6 pt-4">
+    <header className="w-full fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 pt-3 sm:pt-4">
       <div className="max-w-6xl mx-auto">
-        <div className="flex items-center justify-between px-4 sm:px-6 py-2.5 rounded-2xl bg-ui-surface border border-ui-border transition-colors duration-200">
+        <div className="flex items-center justify-between pl-3 pr-1.5 sm:px-4 py-1 sm:py-1.5 rounded-2xl bg-ui-surface border border-ui-border transition-colors duration-200">
           <Link
             to="/"
-            className="flex items-center gap-2.5 text-ui-text font-bold tracking-tight text-lg"
+            className="flex items-center gap-2 sm:gap-2.5 h-11 text-ui-text font-bold tracking-tight text-lg"
           >
             <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center shadow-xs">
               <img
@@ -28,12 +28,12 @@ export default function LandingNavBar() {
             <span>UpFler</span>
           </Link>
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            <ThemeToggle />
+          <div className="flex items-center gap-0.5 sm:gap-1.5">
+            <ThemeToggle className="w-11 h-11 inline-flex items-center justify-center" />
 
             <Link
               to="/blogs"
-              className="hidden sm:inline whitespace-nowrap text-xs sm:text-sm font-medium px-2 sm:px-3 py-1.5 text-ui-text-secondary hover:text-ui-text transition-colors"
+              className="lp-link hidden sm:inline-flex items-center h-11 whitespace-nowrap text-sm font-medium px-3 text-ui-text-secondary"
             >
               Blogs
             </Link>
@@ -41,26 +41,26 @@ export default function LandingNavBar() {
             {isAuthenticated ? (
               <Link
                 to="/home"
-                className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs sm:text-sm font-medium px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-ui-bold text-ui-text-inverse hover:opacity-90 transition-all shadow-sm active:scale-95"
+                className="lp-btn inline-flex items-center gap-1.5 h-11 whitespace-nowrap text-sm font-semibold px-4 rounded-xl bg-ui-bold text-ui-text-inverse shadow-sm"
               >
                 <span>Open app</span>
-                <FiArrowRight className="w-3.5 h-3.5" />
+                <FiArrowRight className="lp-arrow w-3.5 h-3.5" />
               </Link>
             ) : (
               <>
                 <Link
                   to="/login"
-                  className="whitespace-nowrap text-xs sm:text-sm font-medium px-2 sm:px-3 py-1.5 text-ui-text-secondary hover:text-ui-text transition-colors"
+                  className="lp-link inline-flex items-center h-11 whitespace-nowrap text-sm font-medium px-3 text-ui-text-secondary"
                 >
                   Log In
                 </Link>
 
                 <Link
                   to="/signup"
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs sm:text-sm font-medium px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-ui-bold text-ui-text-inverse hover:opacity-90 transition-all shadow-sm active:scale-95"
+                  className="lp-btn inline-flex items-center gap-1.5 h-11 whitespace-nowrap text-sm font-semibold px-4 rounded-xl bg-ui-bold text-ui-text-inverse shadow-sm"
                 >
                   <span>Join</span>
-                  <FiArrowRight className="w-3.5 h-3.5" />
+                  <FiArrowRight className="lp-arrow w-3.5 h-3.5" />
                 </Link>
               </>
             )}
