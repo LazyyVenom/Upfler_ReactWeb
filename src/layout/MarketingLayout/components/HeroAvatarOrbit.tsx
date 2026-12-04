@@ -149,7 +149,10 @@ export const HeroAvatarOrbit: React.FC = () => {
                     : 0.18
                 }
                 strokeDasharray={isCross ? "5 4" : undefined}
-                className="transition-all duration-300"
+                className={`transition-all duration-300 ${
+                  hoveredIndex === null ? "lp-line-pulse" : ""
+                }`}
+                style={{ animationDelay: `${(idx * 0.37) % 5}s` }}
               />
             );
           })}
@@ -193,14 +196,21 @@ export const HeroAvatarOrbit: React.FC = () => {
               onMouseEnter={() => setHoveredIndex(index)}
               onMouseLeave={() => setHoveredIndex(null)}
             >
-              <div className="animate-hero-counter-orbit relative transition-transform duration-300 hover:scale-108 cursor-pointer">
-                <UserAvatar
-                  username={seed}
-                  size={AVATAR_SIZE}
-                  className={`border-2 grayscale contrast-110 transition-colors duration-300 bg-ui-surface shadow-lg rounded-full overflow-hidden ${
-                    hoveredIndex === index ? "border-ui-accent" : "border-ui-border-bold"
-                  }`}
-                />
+              <div className="animate-hero-counter-orbit relative">
+                <div
+                  className="lp-float"
+                  style={{ animationDelay: `${-index * 0.9}s` }}
+                >
+                  <div className="rounded-full ring-0 ring-ui-accent/20 transition-[scale,box-shadow] duration-200 ease-out hover:scale-108 hover:ring-4 cursor-pointer">
+                    <UserAvatar
+                      username={seed}
+                      size={AVATAR_SIZE}
+                      className={`border-2 transition-colors duration-200 bg-ui-surface shadow-lg rounded-full overflow-hidden ${
+                        hoveredIndex === index ? "border-ui-accent" : "border-ui-border-bold"
+                      }`}
+                    />
+                  </div>
+                </div>
               </div>
             </div>
           );

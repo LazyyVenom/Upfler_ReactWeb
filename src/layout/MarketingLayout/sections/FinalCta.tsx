@@ -11,10 +11,10 @@ export default function FinalCta() {
   const isAuthenticated = useAuthStore((s) => Boolean(s.accessToken));
 
   return (
-    <section className="relative w-full border-t border-ui-border-subtle py-24 sm:py-32">
+    <section className="relative w-full border-t border-ui-border-subtle py-20 sm:py-32">
       <div className="max-w-6xl mx-auto px-5 sm:px-6">
         <Reveal>
-          <div className="relative overflow-hidden rounded-[2rem] border border-ui-border bg-ui-surface px-6 py-16 sm:py-24 flex flex-col items-center text-center">
+          <div className="lp-card overflow-hidden rounded-[2rem] border border-ui-border bg-ui-surface px-6 py-16 sm:py-24 flex flex-col items-center text-center">
             <svg className="absolute inset-0 w-full h-full text-ui-text pointer-events-none" aria-hidden="true">
               <defs>
                 <pattern id="cta-grid" width="32" height="32" patternUnits="userSpaceOnUse">
@@ -36,10 +36,10 @@ export default function FinalCta() {
             </p>
             <Link
               to={isAuthenticated ? "/home" : "/signup"}
-              className="relative mt-9 inline-flex items-center gap-2 rounded-2xl bg-ui-accent px-6 py-3.5 text-sm sm:text-base font-semibold text-ui-accent-contrast hover:bg-ui-accent-hover active:scale-[0.98] transition-all"
+              className="lp-btn relative mt-9 inline-flex items-center justify-center gap-2 min-h-12 rounded-2xl bg-ui-accent px-7 py-3.5 text-[15px] sm:text-base font-semibold text-ui-accent-contrast"
             >
               <span>{isAuthenticated ? "Open app" : "Join free"}</span>
-              <FiArrowRight className="w-4 h-4" />
+              <FiArrowRight className="lp-arrow w-4 h-4" />
             </Link>
           </div>
         </Reveal>

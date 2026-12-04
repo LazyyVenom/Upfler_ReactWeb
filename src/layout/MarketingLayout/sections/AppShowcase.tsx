@@ -89,7 +89,7 @@ function PhoneMock() {
             {HABITS.map(({ name, meta, pct, Icon }) => (
               <div
                 key={name}
-                className="flex items-center gap-3 rounded-2xl border border-ui-border bg-ui-surface px-3 py-2.5"
+                className="flex items-center gap-3 rounded-2xl border border-ui-border bg-ui-surface px-3 py-2.5 transition-colors duration-200 ease-out hover:border-ui-border-bold"
               >
                 <span className="w-7 h-7 rounded-lg bg-ui-surface-inset border border-ui-border-subtle inline-flex items-center justify-center text-ui-text-secondary shrink-0">
                   <Icon className="w-3.5 h-3.5" />
@@ -165,7 +165,7 @@ const POINTS = ["One-tap logging from the watch face", "Streak complications", "
 
 export default function AppShowcase() {
   return (
-    <section className="relative w-full border-t border-ui-border-subtle py-24 sm:py-32 overflow-hidden">
+    <section className="relative w-full border-t border-ui-border-subtle py-20 sm:py-32 overflow-hidden">
       <div className="max-w-6xl mx-auto px-5 sm:px-6 grid gap-16 lg:gap-12 lg:grid-cols-2 items-center">
         <Reveal className="order-2 lg:order-1 flex justify-center">
           <div className="relative pr-20 sm:pr-28 pb-6">

@@ -24,7 +24,7 @@ export const HeroBackground: React.FC = () => {
       ref={containerRef}
       style={{
         ["--mouse-x" as string]: "50%",
-        ["--mouse-y" as string]: "45%",
+        ["--mouse-y" as string]: "36%",
       }}
       className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none z-0 select-none text-ui-text"
     >
@@ -83,7 +83,7 @@ export const HeroBackground: React.FC = () => {
 
       <div
         style={{
-          clipPath: "circle(240px at var(--mouse-x) var(--mouse-y))",
+          clipPath: "circle(clamp(140px, 28vw, 240px) at var(--mouse-x) var(--mouse-y))",
         }}
         className="absolute inset-0 w-full h-full"
       >
