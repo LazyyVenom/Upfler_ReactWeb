@@ -115,7 +115,30 @@ function TrendChart() {
 }
 
 const CARD =
-  "rounded-2xl bg-ui-surface/90 backdrop-blur-sm border border-ui-border shadow-[0_24px_48px_-24px_rgb(0_0_0/0.35)] transition-transform duration-300";
+  "rounded-2xl bg-ui-surface/90 backdrop-blur-sm border border-ui-border shadow-[0_24px_48px_-24px_rgb(0_0_0/0.35)] lp-card";
+
+function Floating({
+  delay,
+  depth,
+  className = "",
+  children,
+}: {
+  delay: number;
+  depth: number;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className={`lp-float ${className}`}
+      style={{ animationDelay: `${delay}s` }}
+    >
+      <div className="lp-tilt" style={{ ["--depth" as string]: `${depth}px` }}>
+        {children}
+      </div>
+    </div>
+  );
+}
 
 function TargetRow({
   label,
@@ -161,74 +184,85 @@ export const HeroOverlappingGraphs: React.FC = () => {
       aria-hidden="true"
       className="relative w-[380px] flex flex-col gap-5 select-none"
     >
-      <div className={`${CARD} w-[330px] p-5 -rotate-2 hover:rotate-0`}>
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-ui-surface-inset border border-ui-border flex items-center justify-center text-ui-text">
-              <FiActivity className="w-4 h-4" />
+      <Floating delay={0} depth={14} className="w-[330px]">
+        <div className={`${CARD} p-5 -rotate-2`}>
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-ui-surface-inset border border-ui-border flex items-center justify-center text-ui-text">
+                <FiActivity className="w-4 h-4" />
+              </div>
+              <span className="text-sm font-semibold text-ui-text">
+                Daily targets
+              </span>
             </div>
-            <span className="text-sm font-semibold text-ui-text">
-              Daily targets
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-ui-border bg-ui-surface-inset px-2.5 py-1 text-[11px] font-semibold text-ui-text tabular-nums">
+              <FaFireAlt className="w-3 h-3" />
+              28d
             </span>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-ui-border bg-ui-surface-inset px-2.5 py-1 text-[11px] font-semibold text-ui-text tabular-nums">
-            <FaFireAlt className="w-3 h-3" />
-            28d
-          </span>
-        </div>
-        <div className="space-y-3.5">
-          <TargetRow label="Deep Work" value="45 / 45m" pct={100} done />
-          <TargetRow label="Read 20 pages" value="18 / 20" pct={90} done={false} />
-        </div>
-      </div>
-
-      <div className={`${CARD} w-[360px] ml-5 p-6 hover:scale-[1.02]`}>
-        <div className="flex items-start justify-between mb-5">
-          <div>
-            <div className="flex items-center gap-2 text-xs text-ui-text-muted font-medium mb-1.5">
-              <FiTrendingUp className="w-3.5 h-3.5 text-ui-text" />
-              <span>Consistency</span>
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-4xl font-bold tracking-tight text-ui-text tabular-nums">
-                94.2%
-              </span>
-              <span className="text-xs font-medium text-ui-text-muted">
-                +18%
-              </span>
-            </div>
+          <div className="space-y-3.5">
+            <TargetRow label="Deep Work" value="45 / 45m" pct={100} done />
+            <TargetRow
+              label="Read 20 pages"
+              value="18 / 20"
+              pct={90}
+              done={false}
+            />
           </div>
-          <span className="rounded-md border border-ui-border px-2 py-0.5 text-[11px] font-medium text-ui-text-muted">
-            7 days
-          </span>
         </div>
-        <div className="w-full h-32">
-          <TrendChart />
-        </div>
-      </div>
+      </Floating>
 
-      <div className={`${CARD} w-[290px] ml-auto -mr-2 p-4 rotate-1 hover:rotate-0`}>
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-ui-accent text-ui-accent-contrast flex items-center justify-center">
-              <FiAward className="w-3.5 h-3.5" />
+      <Floating delay={-2.3} depth={8} className="w-[360px] ml-5">
+        <div className={`${CARD} p-6`}>
+          <div className="flex items-start justify-between mb-5">
+            <div>
+              <div className="flex items-center gap-2 text-xs text-ui-text-muted font-medium mb-1.5">
+                <FiTrendingUp className="w-3.5 h-3.5 text-ui-text" />
+                <span>Consistency</span>
+              </div>
+              <div className="flex items-baseline gap-2">
+                <span className="text-4xl font-bold tracking-tight text-ui-text tabular-nums">
+                  94.2%
+                </span>
+                <span className="text-xs font-medium text-ui-text-muted">
+                  +18%
+                </span>
+              </div>
             </div>
-            <div className="leading-tight">
-              <div className="text-sm font-bold text-ui-text">Level 14</div>
-              <div className="text-[11px] text-ui-text-muted">Commander</div>
-            </div>
+            <span className="rounded-md border border-ui-border px-2 py-0.5 text-[11px] font-medium text-ui-text-muted">
+              7 days
+            </span>
           </div>
-          <span className="text-[11px] font-semibold text-ui-text tabular-nums">
-            +150 XP
-          </span>
+          <div className="w-full h-32">
+            <TrendChart />
+          </div>
         </div>
-        <div className="w-full h-1.5 rounded-full bg-ui-surface-overlay/60 overflow-hidden mb-1.5">
-          <div className="h-full bg-ui-accent rounded-full w-[62%]" />
+      </Floating>
+
+      <Floating delay={-4.6} depth={18} className="w-[290px] ml-auto -mr-2">
+        <div className={`${CARD} p-4 rotate-1`}>
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-2.5">
+              <div className="w-7 h-7 rounded-lg bg-ui-accent text-ui-accent-contrast flex items-center justify-center">
+                <FiAward className="w-3.5 h-3.5" />
+              </div>
+              <div className="leading-tight">
+                <div className="text-sm font-bold text-ui-text">Level 14</div>
+                <div className="text-[11px] text-ui-text-muted">Commander</div>
+              </div>
+            </div>
+            <span className="text-[11px] font-semibold text-ui-text tabular-nums">
+              +150 XP
+            </span>
+          </div>
+          <div className="w-full h-1.5 rounded-full bg-ui-surface-overlay/60 overflow-hidden mb-1.5">
+            <div className="h-full bg-ui-accent rounded-full w-[62%]" />
+          </div>
+          <div className="flex justify-end text-[11px] text-ui-text-faded tabular-nums">
+            2,480 / 4,000 XP
+          </div>
         </div>
-        <div className="flex justify-end text-[11px] text-ui-text-faded tabular-nums">
-          2,480 / 4,000 XP
-        </div>
-      </div>
+      </Floating>
     </div>
   );
 };

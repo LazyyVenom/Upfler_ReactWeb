@@ -21,9 +21,9 @@ const WEEK = ["M", "T", "W", "T", "F", "S", "S"];
 
 const HEAT_LEVEL = [
   "bg-ui-surface-overlay/50",
-  "bg-ui-accent/15",
-  "bg-ui-accent/40",
-  "bg-ui-accent/80",
+  "bg-ui-accent/15 group-hover:bg-ui-accent/25",
+  "bg-ui-accent/40 group-hover:bg-ui-accent/55",
+  "bg-ui-accent/80 group-hover:bg-ui-accent",
 ];
 
 function Tile({
@@ -43,7 +43,7 @@ function Tile({
 }) {
   return (
     <Reveal delay={delay} className={className}>
-      <div className="h-full flex flex-col gap-6 rounded-3xl border border-ui-border bg-ui-surface p-6 sm:p-7 transition-colors hover:border-ui-border-bold">
+      <div className="lp-card group h-full flex flex-col gap-6 rounded-3xl border border-ui-border bg-ui-surface p-6 sm:p-7">
         <div>
           <div className="flex items-center gap-2.5">
             <span className="w-8 h-8 rounded-lg border border-ui-border bg-ui-surface-inset inline-flex items-center justify-center text-ui-text">
@@ -114,7 +114,10 @@ function StreakVisual() {
           style={{ gridTemplateColumns: `repeat(${HEAT_WEEKS}, minmax(0, 1fr))` }}
         >
           {HEAT_CELLS.map((level, i) => (
-            <span key={i} className={`aspect-square rounded-[3px] ${HEAT_LEVEL[level]}`} />
+            <span
+              key={i}
+              className={`aspect-square rounded-[3px] transition-[background-color,scale] duration-200 ease-out hover:scale-125 ${HEAT_LEVEL[level]}`}
+            />
           ))}
         </div>
         <div className="mt-3 flex items-center justify-end gap-1.5 text-[10px] text-ui-text-muted">
@@ -154,23 +157,23 @@ function XpVisual() {
 
 function PetVisual() {
   const pets = [
+    { id: "fox", name: "Fox", stage: "baby" as const },
     { id: "owl", name: "Owl", stage: "companion" as const },
     { id: "dragon", name: "Dragon", stage: "awakened" as const },
   ];
   return (
-    <div className="grid grid-cols-2 gap-2">
-      {pets.map((pet) => (
+    <div className="grid grid-cols-3 gap-2">
+      {pets.map((pet, i) => (
         <div
           key={pet.id}
-          className="flex flex-col items-center gap-1 rounded-2xl border border-ui-border-subtle bg-ui-surface-inset pt-3 pb-2.5"
+          className="flex flex-col items-center gap-1 rounded-2xl border border-ui-border-subtle bg-ui-surface-inset pt-2.5 pb-2"
         >
-          <PixelPetSvg
-            speciesId={pet.id}
-            stage={pet.stage}
-            size={60}
-            animated={false}
-            className="grayscale"
-          />
+          <span
+            className="block transition-[translate] duration-200 ease-out group-hover:-translate-y-1.5"
+            style={{ transitionDelay: `${i * 50}ms` }}
+          >
+            <PixelPetSvg speciesId={pet.id} stage={pet.stage} size={52} animated={false} />
+          </span>
           <span className="text-[11px] font-medium text-ui-text-secondary">{pet.name}</span>
         </div>
       ))}
@@ -195,7 +198,11 @@ function FocusVisual() {
             strokeWidth="5"
             strokeLinecap="round"
             strokeDasharray={c}
-            strokeDashoffset={c * 0.32}
+            className="lp-ring"
+            style={{
+              ["--lp-off" as string]: `${c * 0.32}`,
+              ["--lp-off-hover" as string]: `${c * 0.08}`,
+            }}
           />
         </svg>
         <span className="absolute inset-0 flex items-center justify-center text-xl font-semibold text-ui-text tabular-nums">
@@ -220,11 +227,16 @@ function TasksVisual() {
       {tasks.map((task) => (
         <div key={task.label} className="flex items-center gap-2.5 rounded-xl border border-ui-border bg-ui-surface-inset px-3 py-2">
           <span
-            className={`w-4 h-4 rounded-md inline-flex items-center justify-center shrink-0 ${
-              task.done ? "bg-ui-accent text-ui-accent-contrast" : "border border-ui-border-bold"
+            className={`w-4 h-4 rounded-md inline-flex items-center justify-center shrink-0 transition-colors duration-200 ease-out ${
+              task.done
+                ? "bg-ui-accent text-ui-accent-contrast"
+                : "border border-ui-border-bold text-ui-accent-contrast group-hover:bg-ui-accent group-hover:border-transparent"
             }`}
           >
-            {task.done && <FiCheck className="w-2.5 h-2.5" strokeWidth={3.5} />}
+            <FiCheck
+              className={`w-2.5 h-2.5 transition-opacity duration-200 ${task.done ? "" : "opacity-0 group-hover:opacity-100"}`}
+              strokeWidth={3.5}
+            />
           </span>
           <span
             className={`text-xs font-medium truncate ${
@@ -245,7 +257,7 @@ function TasksVisual() {
 
 export default function FeatureBento() {
   return (
-    <section className="relative w-full border-t border-ui-border-subtle py-24 sm:py-32">
+    <section className="relative w-full border-t border-ui-border-subtle py-20 sm:py-32">
       <div className="max-w-6xl mx-auto px-5 sm:px-6">
         <SectionHeading
           eyebrow="Everything in one place"

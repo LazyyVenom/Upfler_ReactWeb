@@ -162,6 +162,177 @@ body,
   --ui-accent-muted: rgb(250 250 250 / 0.1);
 }
 
+.landing-mono {
+  --lp-glow: 255 255 255;
+  --lp-spot: 0 0 0 / 0.04;
+}
+
+.dark .landing-mono {
+  --lp-glow: 255 255 255;
+  --lp-spot: 255 255 255 / 0.08;
+}
+
+.lp-glow {
+  background: radial-gradient(closest-side, rgb(var(--lp-glow) / 0.75), rgb(var(--lp-glow) / 0) 100%);
+}
+
+.dark .lp-glow {
+  background: radial-gradient(closest-side, rgb(var(--lp-glow) / 0.09), rgb(var(--lp-glow) / 0.03) 55%, rgb(var(--lp-glow) / 0) 100%);
+}
+
+.lp-card {
+  position: relative;
+  isolation: isolate;
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease-out,
+    box-shadow 220ms ease-out;
+}
+
+.lp-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), rgb(var(--lp-spot)), transparent 70%);
+}
+
+@media (hover: hover) {
+  .lp-card:hover {
+    border-color: var(--ui-border-bold);
+    box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.45);
+  }
+  .lp-card:hover::before {
+    opacity: 1;
+  }
+  .lp-btn:hover {
+    filter: brightness(1.06);
+  }
+  .lp-btn:hover .lp-arrow {
+    translate: 3px 0;
+  }
+  .lp-link:hover::after {
+    transform: scaleX(1);
+  }
+  .lp-link:hover {
+    color: var(--ui-text);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .lp-card:hover {
+    translate: 0 -2px;
+  }
+  .lp-btn:hover {
+    scale: 1.02;
+  }
+}
+
+.lp-btn {
+  transition:
+    scale 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 200ms ease-out,
+    background-color 200ms ease-out;
+}
+
+.lp-btn:active {
+  scale: 0.98;
+}
+
+.lp-arrow {
+  transition: translate 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lp-link {
+  position: relative;
+  transition: color 200ms ease-out;
+}
+
+.lp-link::after {
+  content: "";
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 0.4rem;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lp-ring {
+  stroke-dashoffset: var(--lp-off);
+  transition: stroke-dashoffset 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .group:hover .lp-ring {
+    stroke-dashoffset: var(--lp-off-hover);
+  }
+}
+
+@keyframes lpFloat {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -8px;
+  }
+}
+
+@keyframes lpLinePulse {
+  0%,
+  100% {
+    stroke-opacity: 0.1;
+  }
+  50% {
+    stroke-opacity: 0.38;
+  }
+}
+
+@keyframes lpCue {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  80% {
+    translate: 0 10px;
+    opacity: 0;
+  }
+  100% {
+    translate: 0 10px;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lp-float {
+    animation: lpFloat 7s ease-in-out infinite;
+  }
+  .lp-line-pulse {
+    animation: lpLinePulse 5s ease-in-out infinite;
+  }
+  .lp-cue-dot {
+    animation: lpCue 2s ease-out infinite;
+  }
+}
+
+.lp-tilt {
+  transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: perspective(1200px)
+    rotateX(calc(var(--py, 0) * -5deg))
+    rotateY(calc(var(--px, 0) * 7deg))
+    translate3d(calc(var(--px, 0) * var(--depth, 10px)), calc(var(--py, 0) * var(--depth, 10px)), 0);
+}
+
 * {
   scrollbar-width: none;
   -ms-overflow-style: none;
