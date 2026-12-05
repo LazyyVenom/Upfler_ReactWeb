@@ -3,6 +3,7 @@ import { FailureActions, type FailureAction } from "./FailureActions";
 import { FAILURE_COPY } from "./failureCopy";
 import { failureKindFromError, type FailureKind } from "./failureKind";
 import { useRetryOnReconnect } from "./useOnlineStatus";
+import { useFailureShown } from "./useFailureShown";
 
 interface FailureInlineProps {
   kind?: FailureKind;
@@ -29,6 +30,7 @@ export function FailureInline({
 }: FailureInlineProps) {
   const resolvedKind = kind ?? failureKindFromError(error);
   useRetryOnReconnect(onRetry);
+  useFailureShown(resolvedKind);
   const copy = FAILURE_COPY[resolvedKind];
   const resolvedActions =
     actions ?? (onRetry ? [{ label: "Try again", onClick: onRetry, primary: !compact }] : []);

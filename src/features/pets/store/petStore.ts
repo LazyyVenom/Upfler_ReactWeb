@@ -1,3 +1,4 @@
+import { track } from "@/lib/analytics";
 import { create } from "zustand";
 import type { UserPet, PetSpeciesId, PetQuote, PetAnim } from "../types/pet";
 import { PET_ANIM_DURATION_MS } from "../data/pixelPetFrame";
@@ -215,6 +216,7 @@ export const usePetStore = create<PetState>((set, get) => {
           species_id: speciesId,
           nickname,
         });
+        track("pet_adopted", { species_id: speciesId });
         if (startEpoch !== epoch) return null;
         upsert(pet);
         await get().fetchPets();

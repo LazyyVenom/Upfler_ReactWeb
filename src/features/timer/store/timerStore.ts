@@ -8,6 +8,7 @@ import {
   useFocusSessionsStore,
 } from "./focusSessionsStore";
 import { registerUserScopedReset } from "@/core/session/userScope";
+import { track } from "@/lib/analytics";
 
 type TimerMode = "FOCUS" | "SHORT_BREAK" | "LONG_BREAK";
 
@@ -149,7 +150,7 @@ export const useTimerStore = create<TimerState>((set, get) => ({
   lastCelebration: null,
 
   start: () => {
-    const { isRunning, timeLeftSeconds, sessionStartedAt } = get();
+    const { isRunning, timeLeftSeconds, sessionStartedAt, mode, selectedHabitId } = get();
     if (isRunning) return;
 
     const targetEndTime = Date.now() + timeLeftSeconds * 1000;
@@ -160,6 +161,9 @@ export const useTimerStore = create<TimerState>((set, get) => ({
         sessionStartedAt: new Date().toISOString(),
         clientSessionId: crypto.randomUUID(),
       });
+      if (mode === "FOCUS") {
+        track("focus_session_started", { mode: "timer", has_habit: !!selectedHabitId });
+      }
       return;
     }
     set({ isRunning: true, targetEndTime });

@@ -1,3 +1,4 @@
+import { track } from "@/lib/analytics";
 import api, { endpoints } from "@/core/api/client";
 import type {
   AvatarManifestResponse,
@@ -25,5 +26,6 @@ export async function saveMyAvatar(
     loadout,
     svg_data: svgData,
   });
+  track("avatar_saved");
   return response.data;
 }
