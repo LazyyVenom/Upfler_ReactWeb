@@ -7,6 +7,7 @@ interface ConfirmDialogProps {
   onConfirm: () => void;
   onClose: () => void;
   busy?: boolean;
+  description?: string;
 }
 
 function ConfirmDialog({
@@ -15,11 +16,13 @@ function ConfirmDialog({
   onConfirm,
   onClose,
   busy = false,
+  description,
 }: ConfirmDialogProps) {
   return (
     <Modal
       onClose={onClose}
       title={title}
+      description={description}
       headerClassName="mb-4"
       className="max-w-sm w-full text-left"
     >

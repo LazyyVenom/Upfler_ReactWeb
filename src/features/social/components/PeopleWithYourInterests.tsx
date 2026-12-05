@@ -7,6 +7,7 @@ import api, { endpoints } from "@/core/api/client";
 import { followUser, unfollowUser } from "../services/socialApi";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import { useSocialFeedStore } from "../store/socialFeedStore";
+import { useBlockStore } from "@/features/moderation/store/blockStore";
 import { UserAvatar } from "@/features/avatar";
 import { FollowButton } from "@/shared/components/Button";
 import { FaSearch, FaUserCheck } from "react-icons/fa";
@@ -54,6 +55,7 @@ function UserSearchBox() {
     failed: FailureKind | null;
   } | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const blockVersion = useBlockStore((s) => s.version);
   const term = query.trim().slice(0, 25);
 
   useEffect(() => {
@@ -87,7 +89,7 @@ function UserSearchBox() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [term, attempt]);
+  }, [term, attempt, blockVersion]);
 
   const current = state?.query === term ? state : null;
 
@@ -167,6 +169,7 @@ const PeopleWithYourInterestsChild: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState<FailureKind | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const blockVersion = useBlockStore((s) => s.version);
   const myUsername = useUserDataStore((s) => s.username);
 
   useEffect(() => {
@@ -196,7 +199,7 @@ const PeopleWithYourInterestsChild: React.FC = () => {
     return () => {
       isMounted = false;
     };
-  }, [attempt]);
+  }, [attempt, blockVersion]);
 
   const visibleUsers = users
     .filter((u) => u.username.toLowerCase() !== myUsername?.toLowerCase())

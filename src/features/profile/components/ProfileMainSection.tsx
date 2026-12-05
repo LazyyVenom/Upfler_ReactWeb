@@ -10,6 +10,8 @@ import type {
 } from "@/features/profile/types/userInfo";
 import { UserPostsList } from "@/features/social/components/UserPostsList";
 import { Link } from "react-router-dom";
+import { useAuthStore } from "@/features/auth/store/authStore";
+import SafetyMenu from "@/features/moderation/components/SafetyMenu";
 import PublishingTypeBadge from "@/shared/components/Badge/PublishingTypeBadge";
 import LearningCard from "@/features/learnings/components/LearningCard";
 import {
@@ -76,6 +78,7 @@ function UserPageMainSection({
   onFollow: () => Promise<void>;
   onUnfollow: () => Promise<void>;
 }) {
+  const isLoggedIn = useAuthStore((s) => Boolean(s.accessToken));
   return (
     <div className="flex-1 min-w-0 h-full rounded-2xl border border-ui-border bg-ui-surface p-6 sm:p-7 overflow-y-auto shadow-2xs flex flex-col gap-5">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-5 border-b border-ui-border">
@@ -141,11 +144,14 @@ function UserPageMainSection({
 
         <div className="flex flex-col items-start sm:items-end gap-2.5 shrink-0">
           {!is_owner ? (
-            <FollowButton
-              isFollowing={youFollow}
-              followsYou={followsYou}
-              onToggle={youFollow ? onUnfollow : onFollow}
-            />
+            <div className="flex items-center gap-2">
+              <FollowButton
+                isFollowing={youFollow}
+                followsYou={followsYou}
+                onToggle={youFollow ? onUnfollow : onFollow}
+              />
+              {isLoggedIn && <SafetyMenu username={userInfo.username} variant="outline" />}
+            </div>
           ) : (
             <div className="flex items-center gap-2">
               <Link

@@ -26,6 +26,7 @@ import { useToastStore } from "@/shared/store/toastStore";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { useLoginRedirect } from "@/features/auth/hooks/useLoginRedirect";
 import { usePageMeta } from "@/shared/seo/usePageMeta";
+import { useBlockStore } from "@/features/moderation/store/blockStore";
 
 const TABS: TabItem<FollowListMode>[] = [
   { key: "followers", label: "Followers" },
@@ -42,6 +43,7 @@ function FollowListPage({ mode }: FollowListPageProps) {
   const selfUsername = useUserDataStore((s) => s.username);
   const isLoggedIn = useAuthStore((s) => Boolean(s.accessToken));
   const requireLogin = useLoginRedirect();
+  const blockVersion = useBlockStore((s) => s.version);
   const [items, setItems] = useState<FollowListItem[]>([]);
   const [page, setPage] = useState(0);
   const [pages, setPages] = useState(0);
@@ -82,7 +84,7 @@ function FollowListPage({ mode }: FollowListPageProps) {
     setPage(0);
     setPages(0);
     load(1);
-  }, [load, isLoggedIn]);
+  }, [load, isLoggedIn, blockVersion]);
 
   usePageMeta({
     title: `${mode === "followers" ? "Followers of" : "People followed by"} @${username} \u00b7 UpFler`,

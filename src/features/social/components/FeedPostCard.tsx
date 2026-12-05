@@ -23,6 +23,7 @@ import { withoutNode } from "@/shared/utils/markdown";
 import ConfirmDialog from "@/shared/components/ConfirmDialog/ConfirmDialog";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { copyLink } from "@/shared/utils/copyLink";
+import SafetyMenu from "@/features/moderation/components/SafetyMenu";
 
 function formatRelativeTime(isoString: string): string {
   try {
@@ -168,6 +169,9 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
             >
               <FaTrash size={11} />
             </button>
+          )}
+          {isLoggedIn && Boolean(myUsername) && !isAuthor && (
+            <SafetyMenu username={post.user.username} postId={post.id} />
           )}
         </div>
       </div>
