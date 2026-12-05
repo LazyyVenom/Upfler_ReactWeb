@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
 import { LazyMotion, MotionConfig, domAnimation } from "motion/react";
 import LandingNavBar from "@/layout/MarketingLayout/LandingNavBar";
+import LandingFooter from "@/layout/MarketingLayout/LandingFooter";
 import LandingSection from "@/layout/MarketingLayout/LandingSection";
 import HowItWorks from "@/layout/MarketingLayout/sections/HowItWorks";
 import FeatureBento from "@/layout/MarketingLayout/sections/FeatureBento";
@@ -9,13 +9,6 @@ import AppShowcase from "@/layout/MarketingLayout/sections/AppShowcase";
 import FinalCta from "@/layout/MarketingLayout/sections/FinalCta";
 import { usePageMeta } from "@/shared/seo/usePageMeta";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, HOME_JSON_LD } from "@/shared/seo/site";
-
-const FOOTER_LINKS = [
-  { to: "/habits", label: "Habits" },
-  { to: "/blogs", label: "Blogs" },
-  { to: "/login", label: "Log In" },
-  { to: "/signup", label: "Get Started" },
-];
 
 export function HomePage() {
   usePageMeta({
@@ -55,22 +48,7 @@ export function HomePage() {
             <FinalCta />
           </main>
 
-          <footer className="w-full py-8 text-sm text-ui-text-muted border-t border-ui-border-subtle relative z-10">
-            <div className="max-w-6xl mx-auto px-5 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <span>© {new Date().getFullYear()} UpFler.</span>
-              <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-                {FOOTER_LINKS.map((link) => (
-                  <Link
-                    key={link.to}
-                    to={link.to}
-                    className="lp-link inline-flex items-center h-11 px-2"
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </footer>
+          <LandingFooter />
         </div>
       </MotionConfig>
     </LazyMotion>

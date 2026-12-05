@@ -1,5 +1,6 @@
 import type { BlogPost } from "../src/features/blogs/types/blog";
 import { blogPostPath } from "../src/features/blogs/seo/blogSeo";
+import { LEGAL_DOC_LIST, LEGAL_UPDATED } from "../src/features/legal/content/legalDocs";
 import { DEFAULT_DESCRIPTION, SITE_URL, absoluteUrl } from "../src/shared/seo/site";
 
 export const FEATURES = [
@@ -33,6 +34,7 @@ export function sitemapPages(posts: BlogPost[]): string {
     { loc: absoluteUrl("/habits") },
     { loc: absoluteUrl("/blogs"), lastmod: newest },
     ...posts.map((post) => ({ loc: absoluteUrl(blogPostPath(post)), lastmod: post.publishedAt })),
+    ...LEGAL_DOC_LIST.map((doc) => ({ loc: absoluteUrl(doc.path), lastmod: LEGAL_UPDATED })),
   ];
   const urls = entries
     .map(({ loc, lastmod }) =>
@@ -65,6 +67,7 @@ export function llmsTxt(posts: BlogPost[]): string {
     `- [Habit templates](${absoluteUrl("/habits")}): Public catalog of habits you can start tracking`,
     `- [Blog](${absoluteUrl("/blogs")}): Articles on habit systems, streaks, focus and gamified self-improvement`,
     `- [Sign in](${absoluteUrl("/login")}): Join or sign in with Google`,
+    ...LEGAL_DOC_LIST.map((doc) => `- [${doc.heading}](${absoluteUrl(doc.path)}): ${doc.description}`),
     "",
     "## Blog posts",
     "",
