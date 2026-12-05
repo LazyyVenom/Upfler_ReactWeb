@@ -62,6 +62,7 @@ const HabitCatalogPage = lazy(() => import("@/pages/HabitCatalogPage"));
 const UserHabitPage = lazy(() => import("@/pages/UserHabitPage"));
 const BlogListPage = lazy(() => import("@/pages/BlogListPage"));
 const BlogPostPage = lazy(() => import("@/pages/BlogPostPage"));
+const LegalPage = lazy(() => import("@/pages/LegalPage"));
 const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
 
 const DashboardLayout = lazy(
@@ -99,6 +100,30 @@ export function Router() {
               element={
                 <Suspense fallback={<BlankPage />}>
                   <BlogPostPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/privacy"
+              element={
+                <Suspense fallback={<BlankPage />}>
+                  <LegalPage docKey="privacy" />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/terms"
+              element={
+                <Suspense fallback={<BlankPage />}>
+                  <LegalPage docKey="terms" />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/support"
+              element={
+                <Suspense fallback={<BlankPage />}>
+                  <LegalPage docKey="support" />
                 </Suspense>
               }
             />

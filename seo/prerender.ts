@@ -17,6 +17,15 @@ import {
   JSON_LD_ID,
   absoluteUrl,
 } from "../src/shared/seo/site";
+import {
+  LEGAL_DOC_LIST,
+  LEGAL_UPDATED,
+  LEGAL_UPDATED_LABEL,
+  inlineParts,
+  type LegalBlock,
+  type LegalDoc,
+} from "../src/features/legal/content/legalDocs";
+import { legalJsonLd } from "../src/features/legal/seo/legalSeo";
 import { FEATURES } from "./content";
 
 export interface PrerenderedPage {
@@ -61,8 +70,48 @@ const NAV = `<nav>${[
   link("/login", "Join UpFler"),
 ].join(" · ")}</nav>`;
 
+const FOOTER = `<footer>${[
+  link("/support", "Support"),
+  link("/privacy", "Privacy Policy"),
+  link("/terms", "Terms of Use"),
+].join(" · ")}</footer>`;
+
+function inline(text: string): string {
+  return inlineParts(text)
+    .map((part) => (part.href ? link(part.href, part.text) : esc(part.text)))
+    .join("");
+}
+
+function legalBlock(block: LegalBlock): string {
+  if (block.kind === "h3") return `<h3>${esc(block.text)}</h3>`;
+  if (block.kind === "list") return `<ul>${block.items.map((item) => `<li>${inline(item)}</li>`).join("")}</ul>`;
+  return `<p>${inline(block.text)}</p>`;
+}
+
+function legalPage(doc: LegalDoc): PrerenderedPage {
+  return {
+    path: doc.path,
+    title: doc.title,
+    description: doc.description,
+    type: "website",
+    jsonLd: legalJsonLd(doc),
+    body: wrap(
+      `<article><h1>${esc(doc.heading)}</h1>` +
+        `<p>Last updated <time datetime="${LEGAL_UPDATED}">${LEGAL_UPDATED_LABEL}</time></p>` +
+        doc.intro.map((text) => `<p>${inline(text)}</p>`).join("") +
+        doc.sections
+          .map(
+            (section) =>
+              `<section id="${esc(section.id)}"><h2>${esc(section.heading)}</h2>${section.blocks.map(legalBlock).join("")}</section>`,
+          )
+          .join("") +
+        `</article>`,
+    ),
+  };
+}
+
 function wrap(content: string): string {
-  return `<main data-seo-fallback class="max-w-2xl mx-auto px-5 py-16 flex flex-col gap-4 text-sm text-ui-text">${NAV}${content}</main>`;
+  return `<main data-seo-fallback class="max-w-2xl mx-auto px-5 py-16 flex flex-col gap-4 text-sm text-ui-text">${NAV}${content}${FOOTER}</main>`;
 }
 
 export function prerenderedPages(posts: BlogPost[]): PrerenderedPage[] {
@@ -125,7 +174,7 @@ export function prerenderedPages(posts: BlogPost[]): PrerenderedPage[] {
     ),
   }));
 
-  return [home, habits, blogList, ...articles];
+  return [home, habits, blogList, ...articles, ...LEGAL_DOC_LIST.map(legalPage)];
 }
 
 function replaceOnce(html: string, pattern: RegExp, replacement: string): string {
