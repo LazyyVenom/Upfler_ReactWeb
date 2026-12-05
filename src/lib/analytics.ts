@@ -5,6 +5,7 @@ import type { AnalyticsEventName, AnalyticsEvents } from "@/lib/analyticsEvents"
 
 const KEY = import.meta.env.VITE_POSTHOG_KEY ?? "phc_v7Z9LqjgmfqeSzQrqzFoU2nW8aa2Rdaf958hHvGqzmxj";
 const HOST = import.meta.env.VITE_POSTHOG_HOST ?? "https://us.i.posthog.com";
+const APP_VERSION = import.meta.env.VITE_APP_VERSION || __APP_VERSION__;
 
 const SENSITIVE_PARAMS = ["access_token", "refresh_token", "code", "token", "id_token", "state"];
 const URL_KEY = /url|referrer|pathname/i;
@@ -120,6 +121,7 @@ export function initAnalytics() {
     posthog.register({
       environment: environmentFromApi(),
       platform: "web",
+      app_version: APP_VERSION,
     });
     enabled = true;
   });

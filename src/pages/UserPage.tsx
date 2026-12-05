@@ -120,7 +120,7 @@ function UserProfile({ username }: { username: string }) {
       prev ? { ...prev, followers: Math.max(0, prev.followers - 1) } : prev,
     );
     try {
-      await unfollowUser(username);
+      await unfollowUser(username, "profile");
     } catch (err) {
       useToastStore.getState().push({ text: getApiError(err, "Could not unfollow user") });
       setYouFollow(true);

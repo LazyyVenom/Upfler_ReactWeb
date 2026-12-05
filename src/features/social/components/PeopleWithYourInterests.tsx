@@ -219,7 +219,7 @@ const PeopleWithYourInterestsChild: React.FC = () => {
 
     try {
       if (currentlyFollowing) {
-        await unfollowUser(username);
+        await unfollowUser(username, "suggestions");
       } else {
         await followUser(username, "suggestions");
       }

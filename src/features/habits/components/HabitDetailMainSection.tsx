@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { track } from "@/lib/analytics";
 import type { HabitTemplateDetails } from "../services/habitsApi";
 import { useUserHabitDataStore } from "../store/userHabitProgressStore";
 import { Button } from "@/shared/components/Button";
@@ -97,6 +98,11 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
       target_type: values.targetType,
       publishing_type: values.publishingType,
     });
+
+  const handleAdopt = async (values: HabitTargetValues) => {
+    await submitTarget(values);
+    track("habit_adopted", { template_id: template.id, source: "detail" });
+  };
 
   const handleEdit = async (values: HabitTargetValues) => {
     await submitTarget(values);
@@ -343,7 +349,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
             unitSuffix={unitSuffix}
             submitLabel="Add to My Habits"
             submitIcon={<FaArrowRight size={12} />}
-            onSubmit={submitTarget}
+            onSubmit={handleAdopt}
           />
         </div>
       )}

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { FaTrash } from "react-icons/fa";
+import { track } from "@/lib/analytics";
 import {
   deleteHabitLog,
   listHabitLogs,
@@ -73,6 +74,7 @@ export const HabitLogList: React.FC<HabitLogListProps> = ({
     setError(null);
     try {
       await deleteHabitLog(logId);
+      track("habit_log_undone", { template_id: templateId });
       setLogs((prev) => prev?.filter((l) => l.id !== logId) ?? null);
       void fetchUserHabit();
     } catch (err) {

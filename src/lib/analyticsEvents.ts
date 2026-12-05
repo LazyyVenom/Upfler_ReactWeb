@@ -4,17 +4,31 @@ export type HabitLogSource = "ring" | "row" | "sheet" | "web";
 export type FocusSessionMode = "timer" | "stopwatch";
 export type LearningSource = "form" | "post";
 export type FollowSource = "profile" | "follow_list" | "suggestions";
+export type HabitAdoptSource = "detail";
+export type FailureShownKind =
+  | "not_found"
+  | "server"
+  | "offline"
+  | "rate_limited"
+  | "crash"
+  | "update";
 
 export interface AnalyticsEvents {
   user_logged_in: { method: "google" };
+  user_logged_out: Record<string, never>;
+  habit_adopted: { template_id: string; source: HabitAdoptSource };
   habit_logged: { template_id: string; source: HabitLogSource };
+  habit_log_undone: { template_id: string };
   task_created: { has_due_date: boolean };
   task_completed: { task_id: string };
+  focus_session_started: { mode: FocusSessionMode; has_habit: boolean };
   focus_session_completed: {
     mode: FocusSessionMode;
     duration_min: number;
-    habit_attached: boolean;
+    early_stop: boolean;
+    has_habit: boolean;
   };
+  habit_attached: { surface: "focus"; template_id: string };
   post_created: {
     has_attachment: boolean;
     attachment_count: number;
@@ -23,7 +37,11 @@ export interface AnalyticsEvents {
   learning_created: { source: LearningSource };
   goal_created: Record<string, never>;
   user_followed: { source: FollowSource };
+  user_unfollowed: { source: FollowSource };
   reaction_added: { type: string };
+  pet_adopted: { species_id: string };
+  avatar_saved: Record<string, never>;
+  failure_shown: { kind: FailureShownKind };
 }
 
 export type AnalyticsEventName = keyof AnalyticsEvents;

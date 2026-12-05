@@ -17,8 +17,12 @@ export async function followUser(
   track("user_followed", { source });
 }
 
-export async function unfollowUser(username: string): Promise<void> {
+export async function unfollowUser(
+  username: string,
+  source: FollowSource,
+): Promise<void> {
   await api.delete(`${endpoints.follow_unfollow}/${username}`);
+  track("user_unfollowed", { source });
 }
 
 interface RawPostResponse {

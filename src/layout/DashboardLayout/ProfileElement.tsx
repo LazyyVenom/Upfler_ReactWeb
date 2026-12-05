@@ -1,6 +1,7 @@
 import { MdLogout } from "react-icons/md";
 import { FaDrumstickBite } from "react-icons/fa6";
 import { useAuthStore } from "@/features/auth/store/authStore";
+import { track } from "@/lib/analytics";
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
@@ -21,6 +22,7 @@ function Profile({ name, avatar_url, username }: ProfileProps) {
   const navigate = useNavigate();
 
   function handleLogout() {
+    track("user_logged_out");
     logout();
     navigate("/login", { replace: true });
   }

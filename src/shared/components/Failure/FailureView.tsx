@@ -10,6 +10,7 @@ import { FailurePet } from "./FailurePet";
 import { FAILURE_COPY } from "./failureCopy";
 import type { FailureKind } from "./failureKind";
 import { useRetryOnReconnect } from "./useOnlineStatus";
+import { useFailureShown } from "./useFailureShown";
 
 export type FailureViewVariant = "page" | "panel" | "bare";
 
@@ -40,6 +41,7 @@ export function FailureView({
   const theme = useThemeStore((s) => s.theme);
   const reduce = useReducedMotion();
   useRetryOnReconnect(kind === "offline" || kind === "server" ? onRetry : undefined);
+  useFailureShown(kind);
   const copy = FAILURE_COPY[kind];
   const page = variant === "page";
   const resolved = actions ?? defaultFailureActions(kind, isLoggedIn, onRetry);

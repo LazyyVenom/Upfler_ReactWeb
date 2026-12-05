@@ -4,6 +4,7 @@ import { buildCelebration } from "../utils/celebration";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import { ownedHabitId, useFocusSessionsStore } from "./focusSessionsStore";
 import { registerUserScopedReset } from "@/core/session/userScope";
+import { track } from "@/lib/analytics";
 
 interface PersistedStopwatch {
   elapsedMs: number;
@@ -113,7 +114,7 @@ export const useStopwatchStore = create<StopwatchState>((set, get) => ({
   lastCelebration: null,
 
   start: () => {
-    const { isRunning, elapsedMs, clientSessionId } = get();
+    const { isRunning, elapsedMs, clientSessionId, selectedHabitId } = get();
     if (isRunning) return;
     set({
       isRunning: true,
@@ -121,6 +122,9 @@ export const useStopwatchStore = create<StopwatchState>((set, get) => ({
       pausedAt: null,
       clientSessionId: clientSessionId ?? crypto.randomUUID(),
     });
+    if (!clientSessionId) {
+      track("focus_session_started", { mode: "stopwatch", has_habit: !!selectedHabitId });
+    }
   },
 
   pause: () => {

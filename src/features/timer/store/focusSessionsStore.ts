@@ -157,13 +157,12 @@ async function submitSession(
       ),
     }));
     void store.getState().fetchStats();
-    if (res.completed) {
-      track("focus_session_completed", {
-        mode: res.kind === "STOPWATCH" ? "stopwatch" : "timer",
-        duration_min: Math.round(res.duration_seconds / 60),
-        habit_attached: !!res.template_id,
-      });
-    }
+    track("focus_session_completed", {
+      mode: res.kind === "STOPWATCH" ? "stopwatch" : "timer",
+      duration_min: Math.round(res.duration_seconds / 60),
+      early_stop: res.kind === "TIMER" && !res.completed,
+      has_habit: !!res.template_id,
+    });
     if (res.habit_log_id) {
       announceRewardsAndSyncXp(res.rewards);
       void useUserHabitDataStore.getState().fetchUserHabit();
@@ -274,7 +273,17 @@ export const useFocusSessionsStore = create<FocusSessionsState>((set, get) => ({
         if (!isNotFound(err) || !merged.default_template_id) throw err;
         return putFocusSettings({ ...merged, default_template_id: null });
       });
-      if (startEpoch !== epoch || seq !== settingsSeq) return;
+      if (startEpoch !== epoch) return;
+      if (
+        saved.default_template_id &&
+        saved.default_template_id !== previous.default_template_id
+      ) {
+        track("habit_attached", {
+          surface: "focus",
+          template_id: saved.default_template_id,
+        });
+      }
+      if (seq !== settingsSeq) return;
       set({ settings: saved });
     } catch {
       if (startEpoch !== epoch || seq !== settingsSeq) return;
