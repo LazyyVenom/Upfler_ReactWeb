@@ -46,6 +46,7 @@ import {
   FaExclamationTriangle,
 } from "react-icons/fa";
 import { FailureInline } from "@/shared/components/Failure";
+import BlockedUsersSection from "@/features/moderation/components/BlockedUsersSection";
 
 const inputClass =
   "px-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors";
@@ -812,6 +813,7 @@ function YouRightSection() {
           </Button>
         </form>
       </RightSideWrapper>
+      <BlockedUsersSection />
     </div>
   );
 }

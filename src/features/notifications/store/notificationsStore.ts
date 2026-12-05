@@ -41,6 +41,7 @@ interface NotificationsState {
   remove: (id: string) => Promise<void>;
   fetchPreferences: () => Promise<void>;
   updatePreferences: (patch: Partial<NotificationPreferences>) => Promise<void>;
+  removeActor: (username: string) => void;
   clearNotifications: () => void;
 }
 
@@ -224,6 +225,20 @@ export const useNotificationsStore = create<NotificationsState>((set, get) => ({
           : s,
       );
     }
+  },
+
+  removeActor: (username) => {
+    const target = username.toLowerCase();
+    const hadNotifications = get().notifications.length > 0 || get().loading;
+    requestId++;
+    set((s) => ({
+      notifications: s.notifications.filter(
+        (n) => n.actor?.username.toLowerCase() !== target,
+      ),
+      loading: false,
+    }));
+    void get().fetchUnreadCount();
+    if (hadNotifications) void get().fetchPage(true);
   },
 
   clearNotifications: () => {

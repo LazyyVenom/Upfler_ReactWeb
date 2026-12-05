@@ -57,6 +57,7 @@ interface SocialFeedState {
   toggleReaction: (postId: string, reaction: ReactionType) => Promise<void>;
   deletePost: (postId: string) => Promise<boolean>;
   toggleBookmark: (postId: string) => Promise<void>;
+  removeAuthor: (username: string) => void;
   clearFeed: () => void;
 }
 
@@ -371,6 +372,25 @@ export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
     } finally {
       bookmarkingPosts.delete(postId);
     }
+  },
+
+  removeAuthor: (username) => {
+    const target = username.toLowerCase();
+    const byOther = (p: FeedPost) => p.user.username.toLowerCase() !== target;
+    const hadPosts = get().posts.length > 0 || get().loading;
+    set((state) => {
+      const posts = state.posts.filter(byOther);
+      return {
+        posts,
+        total: Math.max(0, state.total - (state.posts.length - posts.length)),
+        userPosts: state.userPosts.filter(byOther),
+        userPostsTotal:
+          state.userPostsKey.toLowerCase() === target ? 0 : state.userPostsTotal,
+        currentPost:
+          state.currentPost && !byOther(state.currentPost) ? null : state.currentPost,
+      };
+    });
+    if (hadPosts) void get().fetchFeed();
   },
 
   clearFeed: () => {
