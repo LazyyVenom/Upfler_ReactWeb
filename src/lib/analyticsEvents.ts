@@ -16,6 +16,7 @@ export type FailureShownKind =
 export interface AnalyticsEvents {
   user_logged_in: { method: "google" };
   user_logged_out: Record<string, never>;
+  app_update_accepted: Record<string, never>;
   habit_adopted: { template_id: string; source: HabitAdoptSource };
   habit_logged: { template_id: string; source: HabitLogSource };
   habit_log_undone: { template_id: string };
