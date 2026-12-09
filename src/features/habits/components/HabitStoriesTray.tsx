@@ -18,7 +18,7 @@ export const HabitStoriesTray: React.FC<HabitStoriesTrayProps> = ({
 
   return (
     <div className="w-full flex flex-col gap-2 py-1">
-      <div className="flex items-center gap-4 overflow-x-auto pb-2 pt-1 px-1 scroll-smooth">
+      <div className="flex items-start gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-4 -mx-4 px-4 sm:-mx-6 sm:px-6 sm:scroll-px-6 pb-2 pt-1 lg:items-center lg:snap-none lg:mx-0 lg:px-1 lg:gap-4 scroll-smooth">
         {habits.map((habit) => {
           const percent =
             habit.target_value > 0
@@ -33,7 +33,7 @@ export const HabitStoriesTray: React.FC<HabitStoriesTrayProps> = ({
               type="button"
               onClick={() => onLogHabit?.(habit)}
               title={`${habit.name} - ${formatAmount(habit.value)}/${formatAmount(habit.target_value)} ${habit.unit_abbreviation ?? ""} (${percent}%). Click to log.`}
-              className="flex flex-col items-center gap-1.5 shrink-0 group cursor-pointer focus:outline-hidden"
+              className="flex flex-col items-center gap-1.5 shrink-0 snap-start w-16 lg:w-auto group cursor-pointer focus:outline-hidden"
             >
               <StoryProgressRing
                 percent={percent}
@@ -51,7 +51,7 @@ export const HabitStoriesTray: React.FC<HabitStoriesTrayProps> = ({
                 }
               />
 
-              <span className="text-[10px] text-ui-text-muted tabular-nums truncate max-w-[64px] text-center font-medium">
+              <span className="text-[10px] text-ui-text-muted tabular-nums truncate max-w-16 text-center font-medium">
                 {isComplete ? (
                   <FaCheck size={9} className="inline text-ui-accent" />
                 ) : (

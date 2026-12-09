@@ -37,9 +37,9 @@ function PublicPageLayout({ heading, children }: PublicPageLayoutProps) {
   };
 
   return (
-    <div className="bg-ui-base text-ui-text min-h-dvh w-full p-3 sm:p-4 lg:p-5 flex justify-center">
-      <div className="w-full max-w-2xl flex flex-col gap-4">
-        <header className="w-full flex items-center justify-between gap-2 px-3 sm:px-5 py-2.5 rounded-2xl border border-ui-border bg-ui-surface shadow-2xs">
+    <div className="bg-ui-base text-ui-text min-h-dvh w-full sm:p-4 lg:p-5 pb-safe flex justify-center">
+      <div className="w-full max-w-2xl flex flex-col sm:gap-4">
+        <header className="sticky top-0 z-30 sm:static w-full flex items-center justify-between gap-2 px-3 sm:px-5 pt-[calc(0.625rem+env(safe-area-inset-top))] pb-2.5 sm:py-2.5 border-b sm:border border-ui-border bg-ui-base/85 backdrop-blur-xl sm:bg-ui-surface sm:rounded-2xl sm:shadow-2xs">
           <Link to={fallback} className="flex items-center gap-2 shrink-0 group">
             <img
               src={theme === "dark" ? upflerIconLight : upflerIconDark}
@@ -54,7 +54,7 @@ function PublicPageLayout({ heading, children }: PublicPageLayoutProps) {
           </Link>
           {!isLoggedIn && <AuthLinks />}
         </header>
-        <main className="w-full rounded-2xl border border-ui-border bg-ui-surface shadow-2xs p-4 sm:p-5 flex flex-col gap-4">
+        <main className="w-full sm:rounded-2xl sm:border sm:border-ui-border sm:bg-ui-surface sm:shadow-2xs px-4 pt-3 pb-6 sm:p-5 flex flex-col gap-4">
           <div className="flex items-center gap-2">
             <button
               type="button"

@@ -25,9 +25,13 @@ export function UserPostsList({ username }: { username: string }) {
   return (
     <div className="flex flex-col gap-3.5">
       <span className="text-sm font-semibold text-ui-text-heading">Posts</span>
-      {visible.map((post) => (
-        <FeedPostCard key={post.id} post={post} />
-      ))}
+      {visible.length > 0 && (
+        <div className="flex flex-col divide-y divide-ui-border lg:divide-y-0 lg:gap-3.5">
+          {visible.map((post) => (
+            <FeedPostCard key={post.id} post={post} />
+          ))}
+        </div>
+      )}
       {loading && visible.length === 0 && (
         <SkeletonList count={3} lines={3} />
       )}

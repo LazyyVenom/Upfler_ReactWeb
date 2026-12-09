@@ -12,6 +12,7 @@ interface LearningCardProps {
   createdAt: string;
   actions?: ReactNode;
   clamp?: boolean;
+  flush?: boolean;
 }
 
 function isInteractiveTarget(target: EventTarget | null): boolean {
@@ -29,6 +30,7 @@ function LearningCard({
   createdAt,
   actions,
   clamp = false,
+  flush = false,
 }: LearningCardProps) {
   const navigate = useNavigate();
   const path = `/l/${id}`;
@@ -42,7 +44,11 @@ function LearningCard({
   return (
     <div
       onClick={handleClick}
-      className="p-4 rounded-2xl border border-ui-border bg-ui-surface-raised hover:border-ui-border-bold transition-all flex flex-col gap-2 shadow-2xs group cursor-pointer"
+      className={`p-4 rounded-2xl border border-ui-border bg-ui-surface-raised hover:border-ui-border-bold transition-all flex flex-col gap-2 shadow-2xs group cursor-pointer ${
+        flush
+          ? "max-lg:px-0 max-lg:rounded-none max-lg:border-0 max-lg:border-b max-lg:last:border-b-0 max-lg:bg-transparent max-lg:shadow-none"
+          : ""
+      }`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2 flex-wrap min-w-0">

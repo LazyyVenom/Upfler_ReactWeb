@@ -29,9 +29,9 @@ export function HabitTemplateSmall({
   return (
     <Link
       to={`/habits/${template_id}`}
-      className="flex items-center gap-2.5 px-2.5 py-1.5 border border-ui-border/70 rounded-xl bg-ui-surface/60 hover:border-ui-border-bold hover:bg-ui-hover/60 transition-all group cursor-pointer shadow-2xs"
+      className="flex items-center gap-3 py-2.5 transition-all group cursor-pointer lg:gap-2.5 lg:px-2.5 lg:py-1.5 lg:border lg:border-ui-border/70 lg:rounded-xl lg:bg-ui-surface/60 lg:hover:border-ui-border-bold lg:hover:bg-ui-hover/60 lg:shadow-2xs"
     >
-      <div className="w-6.5 h-6.5 rounded-lg bg-ui-surface-raised border border-ui-border flex items-center justify-center shrink-0 overflow-hidden">
+      <div className="w-9 h-9 lg:w-6.5 lg:h-6.5 rounded-lg bg-ui-surface-raised border border-ui-border flex items-center justify-center shrink-0 overflow-hidden">
         {iconSrc ? (
           <img src={iconSrc} alt={name} className="w-3.5 h-3.5 object-contain" />
         ) : (
@@ -39,7 +39,7 @@ export function HabitTemplateSmall({
         )}
       </div>
       <div className="flex flex-col min-w-0 flex-1">
-        <span className="font-semibold text-xs text-ui-text group-hover:text-ui-accent transition-colors truncate leading-tight">
+        <span className="font-semibold text-sm lg:text-xs text-ui-text group-hover:text-ui-accent transition-colors truncate leading-tight">
           {name}
         </span>
         <span className="text-[11px] text-ui-text-muted truncate leading-tight mt-0.5">
@@ -82,7 +82,7 @@ function YourHabitTemplates() {
           </p>
         </div>
       ) : (
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col divide-y divide-ui-border/60 lg:divide-y-0 lg:gap-1.5">
           {yourTemplates.map((tpl) => (
             <HabitTemplateSmall
               key={tpl.id}
@@ -169,7 +169,7 @@ function HabitTemplatesYouTaken() {
           </p>
         </div>
       ) : (
-        <div className="flex flex-col gap-1.5 max-h-60 overflow-y-auto pr-1">
+        <div className="flex flex-col divide-y divide-ui-border/60 max-h-72 overflow-y-auto lg:divide-y-0 lg:gap-1.5 lg:max-h-60 lg:pr-1">
           {templates.map((tpl) => (
             <HabitTemplateSmall
               key={tpl.id}
@@ -191,7 +191,7 @@ function HabitTemplateRightSection() {
       <RightSideWrapper heading="Start New Habit" maxHeight="none">
         <HabitTemplatesYouTaken />
       </RightSideWrapper>
-      <RightSideWrapper heading="Your Templates">
+      <RightSideWrapper heading="Your Templates" maxHeight="lg:max-h-72">
         <YourHabitTemplates />
       </RightSideWrapper>
     </div>

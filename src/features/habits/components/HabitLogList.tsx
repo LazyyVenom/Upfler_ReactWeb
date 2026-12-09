@@ -97,14 +97,14 @@ export const HabitLogList: React.FC<HabitLogListProps> = ({
   if (!logs || logs.length === 0) return null;
 
   return (
-    <ul className="flex flex-col gap-1.5">
+    <ul className="flex flex-col divide-y divide-ui-border/60 lg:divide-y-0 lg:gap-1.5">
       {error && <li className="text-xs text-ui-danger">{error}</li>}
       {logs.map((log) => (
         <CardItem
           key={log.id}
           as="li"
           size="sm"
-          className="flex items-center justify-between gap-3"
+          className="flex items-center justify-between gap-3 max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:shadow-none max-lg:px-0 max-lg:py-0.5"
         >
           <div className="flex items-center gap-3 min-w-0 text-xs">
             <span className="text-ui-text-muted tabular-nums shrink-0 w-14">
@@ -125,7 +125,7 @@ export const HabitLogList: React.FC<HabitLogListProps> = ({
             disabled={deletingId !== null}
             title="Delete log"
             aria-label="Delete log"
-            className="p-1 text-ui-text-muted hover:text-ui-danger transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+            className="w-10 h-10 -mr-3 flex items-center justify-center lg:w-auto lg:h-auto lg:mr-0 lg:p-1 text-ui-text-muted hover:text-ui-danger transition-colors cursor-pointer disabled:opacity-50 shrink-0"
           >
             <FaTrash size={10} />
           </button>

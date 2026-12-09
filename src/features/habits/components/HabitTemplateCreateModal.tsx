@@ -99,7 +99,7 @@ function HabitTemplateCreateModal() {
         <div>
           <label className="block mb-1">Name:</label>
           <input
-            className="w-full border rounded px-2 py-1"
+            className="w-full border border-ui-border rounded-xl px-3.5 py-2.5 bg-ui-surface lg:border-current lg:rounded lg:px-2 lg:py-1 lg:bg-transparent"
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
@@ -155,6 +155,7 @@ function HabitTemplateCreateModal() {
         <div className="flex justify-center gap-4 mt-4">
           <Button
             type="submit"
+            className="w-full lg:w-auto"
             isLoading={loading}
             disabled={optionsLoading || optionsFailure !== null}
           >

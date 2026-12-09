@@ -170,7 +170,7 @@ function UserHabitPage() {
 
   return (
     <>
-      <div className="w-full lg:flex-1 min-w-0 lg:h-full rounded-2xl border border-ui-border bg-ui-surface p-4 sm:p-6 lg:p-8 lg:overflow-y-auto shadow-2xs flex flex-col gap-6">
+      <div className="w-full lg:flex-1 min-w-0 lg:h-full px-4 pt-4 pb-6 sm:px-6 lg:p-8 lg:rounded-2xl lg:border lg:border-ui-border lg:bg-ui-surface lg:overflow-y-auto lg:shadow-2xs flex flex-col gap-6">
         <Link
           to={`/u/${profile.username}`}
           className="flex items-center gap-2.5 min-w-0 self-start group/user"
@@ -245,9 +245,9 @@ function UserHabitPage() {
         {!isLoggedIn && <JoinCta title={`Track ${habit.name} with UpFler`} />}
       </div>
 
-      <div className="w-full lg:w-80 xl:w-88 shrink-0 lg:h-full rounded-2xl border border-ui-border bg-ui-surface p-4 flex flex-col gap-4 shadow-2xs lg:overflow-y-auto">
-        <RightSideWrapper heading={`More from @${profile.username}`}>
-          <div className="flex flex-col gap-1.5 w-full">
+      <div className="w-full lg:w-80 xl:w-88 shrink-0 lg:h-full border-t border-ui-border px-4 pt-5 pb-6 sm:px-6 lg:p-4 lg:rounded-2xl lg:border lg:bg-ui-surface flex flex-col gap-4 lg:shadow-2xs lg:overflow-y-auto">
+        <RightSideWrapper heading={`More from @${profile.username}`} maxHeight="lg:max-h-72">
+          <div className="flex flex-col divide-y divide-ui-border/60 w-full lg:divide-y-0 lg:gap-1.5">
             {otherHabits.length === 0 ? (
               <div className="text-xs text-ui-text-muted text-center py-2">
                 No other public habits.
@@ -263,6 +263,7 @@ function UserHabitPage() {
                   unit_abbreviation={h.unit_abbreviation ?? ""}
                   streak={h.streak}
                   target_type={h.target_type}
+                  className="max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:shadow-none max-lg:px-0 max-lg:py-3"
                 />
               ))
             )}

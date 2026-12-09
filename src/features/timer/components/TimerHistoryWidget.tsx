@@ -79,7 +79,7 @@ export const TimerHistoryWidget: React.FC = () => {
                   key={tab.key}
                   type="button"
                   onClick={() => setFilter(tab.key)}
-                  className={`px-2 py-0.5 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 lg:px-2 lg:py-0.5 rounded-lg text-xs lg:text-[11px] font-semibold transition-all cursor-pointer ${
                     filter === tab.key
                       ? "bg-ui-surface-overlay text-ui-text font-bold shadow-2xs"
                       : "text-ui-text-muted hover:text-ui-text"
@@ -180,7 +180,7 @@ export const TimerHistoryWidget: React.FC = () => {
                       void deleteSession(item.id);
                     }}
                     title="Delete record"
-                    className="opacity-60 hover:opacity-100 p-1 text-ui-text-muted hover:text-ui-danger rounded transition-all cursor-pointer"
+                    className="opacity-60 hover:opacity-100 size-10 -my-2 -mr-2 flex items-center justify-center lg:size-auto lg:my-0 lg:mr-0 lg:p-1 text-ui-text-muted hover:text-ui-danger rounded transition-all cursor-pointer"
                   >
                     <FaTrash size={9} />
                   </button>

@@ -116,7 +116,7 @@ function HabitCatalogPage() {
         groups.map(([category, items]) => (
           <section key={category} className="flex flex-col gap-2">
             <h2 className="text-sm font-semibold text-ui-text-heading">{category}</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            <div className="flex flex-col divide-y divide-ui-border/60 lg:grid lg:grid-cols-2 lg:gap-1.5 lg:divide-y-0">
               {items.map((template) => (
                 <HabitTemplateSmall
                   key={template.id}

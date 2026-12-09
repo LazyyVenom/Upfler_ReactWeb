@@ -25,6 +25,11 @@ import { useAuthStore } from "@/features/auth/store/authStore";
 import { copyLink } from "@/shared/utils/copyLink";
 import SafetyMenu from "@/features/moderation/components/SafetyMenu";
 
+const ICON_BUTTON =
+  "size-10 lg:size-auto lg:p-1.5 flex items-center justify-center rounded-full lg:rounded-lg transition-colors cursor-pointer";
+const ICON = "size-3.5 lg:size-[11px]";
+const REACTION_ICON = "size-4 lg:size-3";
+
 function formatRelativeTime(isoString: string): string {
   try {
     const diffMs = Date.now() - new Date(isoString).getTime();
@@ -112,7 +117,7 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
     post.user.username.toLowerCase() === myUsername?.toLowerCase();
 
   return (
-    <article className="w-full p-4.5 sm:p-5 rounded-2xl border border-ui-border bg-ui-surface-raised hover:border-ui-border-bold transition-all shadow-2xs flex flex-col gap-3.5">
+    <article className="w-full min-w-0 py-4 lg:p-5 lg:rounded-2xl lg:border lg:border-ui-border lg:bg-ui-surface-raised lg:hover:border-ui-border-bold transition-all lg:shadow-2xs flex flex-col gap-3 lg:gap-3.5">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <Link to={`/u/${post.user.username}`} className="shrink-0">
@@ -159,15 +164,15 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1 lg:gap-2 shrink-0 -mr-2 lg:mr-0">
           <PublishingTypeBadge publishing_type={post.publishingType} />
           {isAuthor && (
             <button
               onClick={() => setConfirmingDelete(true)}
-              className="p-1.5 rounded-lg text-ui-text-muted hover:text-ui-danger hover:bg-ui-hover transition-colors cursor-pointer"
+              className={`${ICON_BUTTON} text-ui-text-muted hover:text-ui-danger hover:bg-ui-hover`}
               title="Delete post"
             >
-              <FaTrash size={11} />
+              <FaTrash className={ICON} />
             </button>
           )}
           {isLoggedIn && Boolean(myUsername) && !isAuthor && (
@@ -186,11 +191,17 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
           </h3>
         )}
 
-        <div className="text-sm text-ui-text leading-relaxed prose max-w-none text-left break-words space-y-2.5">
+        <div className="text-[15px] lg:text-sm text-ui-text leading-relaxed prose max-w-none text-left break-words space-y-2.5">
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             components={{
               img: ({ alt }) => (alt ? <span>{alt}</span> : null),
+              pre: (props) => (
+                <pre
+                  {...withoutNode(props)}
+                  className="max-w-full overflow-x-auto text-[13px] lg:text-sm"
+                />
+              ),
               input: (props) => (
                 <input
                   {...withoutNode(props)}
@@ -227,30 +238,30 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-        <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex items-center justify-between gap-1 lg:flex-wrap lg:gap-2 -mx-2 lg:mx-0 lg:pt-1">
+        <div className="flex items-center lg:flex-wrap lg:gap-1.5">
           {(
             [
               {
                 type: "fire",
-                icon: <IoFlame size={12} />,
+                icon: <IoFlame className={REACTION_ICON} />,
                 activeClass:
                   "bg-ui-warning/15 text-ui-warning border-ui-warning/30",
               },
               {
                 type: "clap",
-                icon: <FaHandsClapping size={12} />,
+                icon: <FaHandsClapping className={REACTION_ICON} />,
                 activeClass:
                   "bg-ui-accent/15 text-ui-accent border-ui-accent/30",
               },
               {
                 type: "rocket",
-                icon: <FaRocket size={12} />,
+                icon: <FaRocket className={REACTION_ICON} />,
                 activeClass: "bg-ui-info/15 text-ui-info border-ui-info/30",
               },
               {
                 type: "inspired",
-                icon: <FaLightbulb size={12} />,
+                icon: <FaLightbulb className={REACTION_ICON} />,
                 activeClass:
                   "bg-ui-success/15 text-ui-success border-ui-success/30",
               },
@@ -267,40 +278,40 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
               <button
                 key={type}
                 onClick={() => handleReact(type)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition-colors cursor-pointer ${
+                className={`flex items-center gap-1.5 h-10 lg:h-auto px-2.5 lg:px-3 lg:py-1.5 rounded-full lg:rounded-xl border text-xs font-medium transition-colors cursor-pointer ${
                   isActive
                     ? activeClass
-                    : "bg-ui-surface/60 border-ui-border/70 text-ui-text-muted hover:border-ui-border-bold hover:bg-ui-hover/60 hover:text-ui-text"
+                    : "border-transparent lg:bg-ui-surface/60 lg:border-ui-border/70 text-ui-text-muted lg:hover:border-ui-border-bold hover:bg-ui-hover/60 hover:text-ui-text"
                 }`}
               >
                 <span>{icon}</span>
-                <span className="text-xs font-semibold">{count}</span>
+                <span className="text-sm lg:text-xs font-semibold tabular-nums">{count}</span>
               </button>
             );
           })}
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center lg:gap-1">
           <button
             type="button"
             onClick={() => void copyLink(postPath)}
             title="Copy link"
-            className="p-1.5 rounded-lg text-ui-text-muted hover:text-ui-text hover:bg-ui-hover transition-colors cursor-pointer"
+            className={`${ICON_BUTTON} text-ui-text-muted hover:text-ui-text hover:bg-ui-hover`}
           >
-            <FaLink size={11} />
+            <FaLink className={ICON} />
           </button>
           {isLoggedIn && (
             <button
               type="button"
               onClick={() => toggleBookmark(post.id)}
               title={saved ? "Saved" : "Save post"}
-              className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+              className={`${ICON_BUTTON} ${
                 saved
                   ? "text-ui-accent hover:text-ui-accent"
                   : "text-ui-text-muted hover:text-ui-text hover:bg-ui-hover"
               }`}
             >
-              {saved ? <FaBookmark size={11} /> : <FaRegBookmark size={11} />}
+              {saved ? <FaBookmark className={ICON} /> : <FaRegBookmark className={ICON} />}
             </button>
           )}
         </div>

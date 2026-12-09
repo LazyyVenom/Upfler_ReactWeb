@@ -123,7 +123,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
   };
 
   return (
-    <div className="w-full lg:flex-1 min-w-0 lg:h-full rounded-2xl border border-ui-border bg-ui-surface p-4 sm:p-6 lg:p-8 lg:overflow-y-auto shadow-2xs flex flex-col gap-6">
+    <div className="w-full lg:flex-1 min-w-0 lg:h-full px-4 pt-4 pb-6 sm:px-6 lg:p-8 lg:rounded-2xl lg:border lg:border-ui-border lg:bg-ui-surface lg:overflow-y-auto lg:shadow-2xs flex flex-col gap-6">
       {showRemoveModal && (
         <Modal
           onClose={() => setShowRemoveModal(false)}
@@ -239,7 +239,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
       </div>
 
       {activeUserHabit && (
-        <div className="flex flex-col gap-4 p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
+        <div className="flex flex-col gap-4 p-4 lg:p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold text-ui-text flex items-center gap-2">
               <FaCalendarCheck className="text-ui-accent text-base" />
@@ -272,7 +272,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
       )}
 
       {activeUserHabit && isEditing && (
-        <div className="flex flex-col gap-4 p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
+        <div className="flex flex-col gap-4 p-4 lg:p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
           <h2 className="text-base font-semibold text-ui-text flex items-center gap-2">
             <FaEdit className="text-ui-accent text-sm" />
             <span>Edit Habit</span>
@@ -292,7 +292,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
       )}
 
       {activeUserHabit && (
-        <div className="flex flex-col gap-3 p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
+        <div className="flex flex-col gap-3 p-4 lg:p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
           <h2 className="text-base font-semibold text-ui-text flex items-center gap-2">
             <FaHistory className="text-ui-accent text-base" />
             <span>Recent Logs</span>
@@ -306,7 +306,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
       )}
 
       {activeUserHabit && habitStats && (
-        <div className="flex flex-col gap-3 p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
+        <div className="flex flex-col gap-3 p-4 lg:p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold text-ui-text flex items-center gap-2">
               <FaChartBar className="text-ui-accent text-base" />
@@ -334,7 +334,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
       )}
 
       {canAdopt && !activeUserHabit && (
-        <div className="flex flex-col gap-5 p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
+        <div className="flex flex-col gap-5 p-4 lg:p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
           <div className="flex flex-col gap-1">
             <h2 className="text-base font-semibold text-ui-text flex items-center gap-2">
               <FaPlus className="text-ui-accent text-sm" />
@@ -354,9 +354,9 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="p-4 rounded-xl border border-ui-border bg-ui-surface-raised flex flex-col gap-1">
-          <div className="flex items-center gap-2 text-ui-text-muted text-xs">
+      <div className="flex flex-col rounded-2xl bg-ui-surface-raised divide-y divide-ui-border/60 lg:grid lg:grid-cols-3 lg:gap-3 lg:rounded-none lg:bg-transparent lg:divide-y-0">
+        <div className="px-4 py-3 flex items-center justify-between gap-3 min-w-0 lg:p-4 lg:flex-col lg:items-stretch lg:justify-start lg:gap-1 lg:rounded-xl lg:border lg:border-ui-border lg:bg-ui-surface-raised">
+          <div className="flex items-center gap-2 text-ui-text-muted text-xs shrink-0">
             <FaLayerGroup className="text-ui-accent" />
             <span>Category</span>
           </div>
@@ -365,8 +365,8 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
           </span>
         </div>
 
-        <div className="p-4 rounded-xl border border-ui-border bg-ui-surface-raised flex flex-col gap-1">
-          <div className="flex items-center gap-2 text-ui-text-muted text-xs">
+        <div className="px-4 py-3 flex items-center justify-between gap-3 min-w-0 lg:p-4 lg:flex-col lg:items-stretch lg:justify-start lg:gap-1 lg:rounded-xl lg:border lg:border-ui-border lg:bg-ui-surface-raised">
+          <div className="flex items-center gap-2 text-ui-text-muted text-xs shrink-0">
             <FaRuler className="text-ui-accent" />
             <span>Unit of Measure</span>
           </div>
@@ -375,8 +375,8 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
           </span>
         </div>
 
-        <div className="p-4 rounded-xl border border-ui-border bg-ui-surface-raised flex flex-col gap-1">
-          <div className="flex items-center gap-2 text-ui-text-muted text-xs">
+        <div className="px-4 py-3 flex items-center justify-between gap-3 min-w-0 lg:p-4 lg:flex-col lg:items-stretch lg:justify-start lg:gap-1 lg:rounded-xl lg:border lg:border-ui-border lg:bg-ui-surface-raised">
+          <div className="flex items-center gap-2 text-ui-text-muted text-xs shrink-0">
             <FaShieldAlt className="text-ui-accent" />
             <span>Habit Type</span>
           </div>

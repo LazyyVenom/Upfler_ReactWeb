@@ -20,9 +20,9 @@ function OtherPageLayout() {
   }, [isLoggedIn, selfUsername, fetchUserData]);
 
   return (
-    <div className="bg-ui-base text-ui-text min-h-dvh lg:h-dvh w-full overflow-x-clip lg:overflow-hidden p-3 sm:p-4 lg:p-5 flex justify-center">
-      <div className="w-full max-w-[1380px] lg:h-full flex flex-col gap-3 min-w-0">
-        <header className="w-full shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 py-2.5 rounded-2xl border border-ui-border bg-ui-surface shadow-2xs">
+    <div className="bg-ui-base text-ui-text min-h-dvh lg:h-dvh w-full overflow-x-clip lg:overflow-hidden lg:p-5 pb-safe flex justify-center">
+      <div className="w-full max-w-[1380px] lg:h-full flex flex-col lg:gap-3 min-w-0">
+        <header className="sticky top-0 z-30 lg:static w-full shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 pt-[calc(0.625rem+env(safe-area-inset-top))] pb-2.5 lg:py-2.5 border-b lg:border border-ui-border bg-ui-base/85 backdrop-blur-xl lg:bg-ui-surface lg:rounded-2xl lg:shadow-2xs">
           <Link
             to={home}
             aria-label="Home"
@@ -48,7 +48,7 @@ function OtherPageLayout() {
           {!isLoggedIn && <AuthLinks />}
         </header>
 
-        <div className="flex-1 min-w-0 lg:h-full flex flex-col lg:flex-row gap-3.5 lg:gap-4.5 lg:overflow-hidden">
+        <div className="flex-1 min-w-0 lg:h-full flex flex-col lg:flex-row lg:gap-4.5 lg:overflow-hidden">
           <Outlet />
         </div>
       </div>

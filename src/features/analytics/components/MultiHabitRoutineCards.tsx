@@ -30,7 +30,7 @@ export const MultiHabitRoutineCards: React.FC<MultiHabitRoutineCardsProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+      <div className="flex flex-col divide-y divide-ui-border/60 w-full lg:grid lg:grid-cols-2 lg:gap-3 lg:divide-y-0">
         {rows.map((row) => {
           const { habit, theme, streak, days } = row;
           const periodValue = habit.value;
@@ -45,7 +45,7 @@ export const MultiHabitRoutineCards: React.FC<MultiHabitRoutineCardsProps> = ({
             <Link
               key={habit.template_id}
               to={`/habits/${habit.template_id}`}
-              className="group relative rounded-2xl border border-ui-border bg-ui-surface hover:border-ui-border-bold p-3.5 sm:p-4 flex flex-col justify-between gap-3 transition-all shadow-2xs hover:shadow-xs"
+              className="group relative py-3 flex flex-col justify-between gap-2.5 transition-all lg:rounded-2xl lg:border lg:border-ui-border lg:bg-ui-surface lg:hover:border-ui-border-bold lg:p-4 lg:gap-3 lg:shadow-2xs lg:hover:shadow-xs"
             >
               <div className="flex items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -60,7 +60,7 @@ export const MultiHabitRoutineCards: React.FC<MultiHabitRoutineCardsProps> = ({
                   </div>
 
                   <h3
-                    className="text-xs sm:text-sm font-semibold text-ui-text group-hover:text-ui-accent transition-colors truncate"
+                    className="text-sm font-semibold text-ui-text group-hover:text-ui-accent transition-colors line-clamp-2 lg:line-clamp-1"
                     title={habit.name}
                   >
                     {habit.name}
@@ -95,7 +95,7 @@ export const MultiHabitRoutineCards: React.FC<MultiHabitRoutineCardsProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-2 border-t border-ui-border/60">
+              <div className="flex items-center justify-between lg:pt-2 lg:border-t lg:border-ui-border/60">
                 <div className="flex items-center gap-1">
                   {last7Days.map((d, i) => (
                     <div

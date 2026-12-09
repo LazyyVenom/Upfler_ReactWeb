@@ -119,6 +119,7 @@ function LearningsMainSection() {
           activeKey={activeCategory}
           onChange={setSelectedCategory}
           size="sm"
+          bleed
         />
       )}
 
@@ -127,7 +128,7 @@ function LearningsMainSection() {
       ) : error && learnings.length === 0 ? (
         <FailureInline bordered error={error} onRetry={() => void fetchLearnings()} />
       ) : filteredLearnings.length > 0 ? (
-        <div className="grid grid-cols-1 gap-2.5">
+        <div className="flex flex-col max-lg:-mt-4 lg:grid lg:grid-cols-1 lg:gap-2.5">
           {filteredLearnings.map((item) => (
             <LearningCard
               key={item.id}
@@ -136,6 +137,7 @@ function LearningsMainSection() {
               takeaway={item.takeaway}
               category={item.category}
               createdAt={item.created_at}
+              flush
               actions={
                 <LearningActions
                   onEdit={() => openEdit(item)}

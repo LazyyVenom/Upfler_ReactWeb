@@ -79,12 +79,12 @@ export const FloatingPetCompanion: React.FC = () => {
 
   return (
     <>
-      <div ref={cardRef} className="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-40 select-none">
+      <div ref={cardRef} className="hidden lg:block fixed bottom-5 right-5 z-30 select-none">
         {!isExpanded && (
           <button
             type="button"
             onClick={() => setIsExpanded(true)}
-            className="w-14 h-14 sm:w-18 sm:h-18 rounded-2xl border-2 border-ui-accent bg-ui-surface-raised shadow-xl hover:shadow-2xl cursor-pointer flex items-center justify-center p-2 select-none"
+            className="w-18 h-18 rounded-2xl border-2 border-ui-accent bg-ui-surface-raised shadow-xl hover:shadow-2xl cursor-pointer flex items-center justify-center p-2 select-none"
             title={primaryPet.nickname}
           >
             <div className="w-full h-full flex items-center justify-center overflow-hidden">

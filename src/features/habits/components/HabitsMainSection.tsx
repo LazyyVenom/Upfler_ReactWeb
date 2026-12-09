@@ -107,6 +107,7 @@ function HabitTemplateMainSectionChild() {
             tabs={tabsWithCounts}
             activeKey={activeTab}
             onChange={setActiveTab}
+            bleed
             className="mb-1"
           />
 
@@ -132,7 +133,7 @@ function HabitTemplateMainSectionChild() {
             </div>
           )}
           {filtered.length > 0 && (
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-col divide-y divide-ui-border/60 lg:divide-y-0 lg:gap-2">
               {filtered.map((habit) => (
                 <HabitItem
                   key={habit.template_id}

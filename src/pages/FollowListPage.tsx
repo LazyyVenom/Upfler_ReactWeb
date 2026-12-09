@@ -119,7 +119,7 @@ function FollowListPage({ mode }: FollowListPageProps) {
   }
 
   return (
-    <div className="w-full flex-1 min-w-0 lg:h-full rounded-2xl border border-ui-border bg-ui-surface p-4 sm:p-5 lg:overflow-y-auto shadow-2xs flex flex-col gap-3.5">
+    <div className="w-full flex-1 min-w-0 lg:h-full px-4 pt-4 pb-6 sm:px-5 lg:p-5 lg:rounded-2xl lg:border lg:border-ui-border lg:bg-ui-surface lg:overflow-y-auto lg:shadow-2xs flex flex-col gap-3.5">
       <div className="flex items-center gap-2 border-b border-ui-border pb-3">
         <Link
           to={`/u/${username}`}
@@ -163,10 +163,10 @@ function FollowListPage({ mode }: FollowListPageProps) {
                   size={32}
                 />
                 <div className="flex flex-col min-w-0">
-                  <span className="text-xs font-semibold text-ui-text-heading group-hover/user:text-ui-accent transition-colors truncate">
+                  <span className="text-sm lg:text-xs font-semibold text-ui-text-heading group-hover/user:text-ui-accent transition-colors truncate">
                     {item.name}
                   </span>
-                  <span className="text-[11px] text-ui-text-muted truncate">
+                  <span className="text-xs lg:text-[11px] text-ui-text-muted truncate">
                     @{item.username}
                   </span>
                 </div>

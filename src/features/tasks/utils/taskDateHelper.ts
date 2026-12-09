@@ -2,6 +2,7 @@ import { dateKeyInTimeZone, daysBetweenKeys } from "@/shared/utils/date";
 
 interface DueDateStatus {
   label: string;
+  shortLabel: string;
   isOverdue: boolean;
   isToday: boolean;
   statusClass: string;
@@ -40,6 +41,7 @@ export function getDueDateStatus(
     }
     return {
       label,
+      shortLabel: label,
       isOverdue: false,
       isToday: false,
       statusClass: "text-ui-text-muted/60 bg-transparent border-transparent",
@@ -50,7 +52,9 @@ export function getDueDateStatus(
     label = "Today";
   } else if (isTomorrow) {
     label = "Tomorrow";
-  } else if (isOverdue) {
+  }
+  const shortLabel = label;
+  if (isOverdue) {
     label = `Overdue (${dateLabel})`;
   }
 
@@ -62,7 +66,7 @@ export function getDueDateStatus(
     statusClass = "text-ui-accent bg-ui-accent/10 border-ui-accent/25 font-semibold";
   }
 
-  return { label, isOverdue, isToday, statusClass };
+  return { label, shortLabel, isOverdue, isToday, statusClass };
 }
 
 interface TaskDates {

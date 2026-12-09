@@ -50,8 +50,8 @@ function ActionMenu({
 
   const triggerStyle =
     variant === "outline"
-      ? "p-1.5 rounded-lg border border-ui-border bg-ui-surface hover:border-ui-border-bold"
-      : "p-1.5 rounded-lg";
+      ? "size-10 lg:size-auto lg:p-1.5 flex items-center justify-center rounded-full lg:rounded-lg border border-ui-border bg-ui-surface hover:border-ui-border-bold"
+      : "size-10 lg:size-auto lg:p-1.5 flex items-center justify-center rounded-full lg:rounded-lg";
 
   return (
     <div ref={containerRef} className={`relative inline-flex ${className}`}>
@@ -81,7 +81,7 @@ function ActionMenu({
                 setOpen(false);
                 item.onSelect();
               }}
-              className={`w-full px-3 py-1.5 rounded-lg text-left text-xs sm:text-sm flex items-center gap-2 transition-colors cursor-pointer select-none hover:bg-ui-hover focus:outline-hidden focus:bg-ui-hover ${
+              className={`w-full px-3 py-2.5 lg:py-1.5 rounded-lg text-left text-sm lg:text-xs xl:text-sm flex items-center gap-2 transition-colors cursor-pointer select-none hover:bg-ui-hover focus:outline-hidden focus:bg-ui-hover ${
                 item.danger ? "text-ui-danger" : "text-ui-text"
               }`}
             >
