@@ -14,6 +14,7 @@ export interface CardItemProps {
   className?: string;
   title?: string;
   id?: string;
+  mobileRow?: boolean;
 }
 
 const SIZE_CLASSES: Record<CardItemSize, string> = {
@@ -21,6 +22,9 @@ const SIZE_CLASSES: Record<CardItemSize, string> = {
   md: "px-3 py-2",
   lg: "px-3.5 py-2.5",
 };
+
+const MOBILE_ROW_CLASSES =
+  "max-lg:rounded-none max-lg:border-0 max-lg:border-b max-lg:border-ui-border/60 max-lg:last:border-b-0 max-lg:bg-transparent max-lg:hover:bg-transparent max-lg:shadow-none max-lg:px-0 max-lg:py-3";
 
 export const CardItem = forwardRef<HTMLElement, CardItemProps>(
   (
@@ -34,6 +38,7 @@ export const CardItem = forwardRef<HTMLElement, CardItemProps>(
       className = "",
       title,
       id,
+      mobileRow = false,
     },
     ref,
   ) => {
@@ -46,7 +51,7 @@ export const CardItem = forwardRef<HTMLElement, CardItemProps>(
       variantClasses = "border-ui-accent/35 bg-ui-accent/[0.03] hover:border-ui-accent/50";
     }
 
-    const baseClasses = `w-full rounded-xl border transition-all duration-200 group shadow-2xs ${SIZE_CLASSES[size]} ${variantClasses} ${className}`;
+    const baseClasses = `w-full rounded-xl border transition-all duration-200 group shadow-2xs ${SIZE_CLASSES[size]} ${variantClasses} ${mobileRow ? MOBILE_ROW_CLASSES : ""} ${className}`;
 
     if (to) {
       return (

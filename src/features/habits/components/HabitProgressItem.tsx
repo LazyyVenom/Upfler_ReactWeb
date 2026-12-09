@@ -17,7 +17,6 @@ interface HabitProgressItemProps {
   streak?: number | null;
   publishing_type?: PublishingType | null;
   target_type?: TargetTypeApi;
-  className?: string;
 }
 
 export const HabitProgressItem: FC<HabitProgressItemProps> = ({
@@ -29,7 +28,6 @@ export const HabitProgressItem: FC<HabitProgressItemProps> = ({
   streak,
   publishing_type,
   target_type,
-  className = "",
 }) => {
   const percent =
     target_value > 0
@@ -40,8 +38,9 @@ export const HabitProgressItem: FC<HabitProgressItemProps> = ({
   return (
     <CardItem
       to={href}
+      mobileRow
       variant={isCompleted ? "completed" : "default"}
-      className={`flex flex-col gap-1.5 ${className}`}
+      className="flex flex-col gap-1.5"
     >
       <div className="flex items-center justify-between gap-2 min-w-0">
         <div className="flex items-center gap-1.5 min-w-0">

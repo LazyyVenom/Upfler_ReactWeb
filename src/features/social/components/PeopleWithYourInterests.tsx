@@ -107,11 +107,11 @@ function UserSearchBox() {
           maxLength={25}
           placeholder="Search people"
           aria-label="Search people"
-          className="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
+          className="w-full h-11 lg:h-auto pl-9 lg:pl-8 pr-3 lg:py-2 text-sm lg:text-xs rounded-xl border border-ui-border bg-ui-surface-inset lg:bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
         />
       </div>
       {term && (
-        <ul className="flex flex-col gap-1.5">
+        <ul className="flex flex-col lg:gap-1.5">
           {!current && (
             <li className="text-xs text-ui-text-faded py-2 text-center">
               Searching...
@@ -136,7 +136,7 @@ function UserSearchBox() {
             </li>
           )}
           {current?.results.map((person) => (
-            <CardItem key={person.username} as="li">
+            <CardItem key={person.username} as="li" mobileRow>
               <Link
                 to={`/u/${person.username}`}
                 className="flex items-center gap-2.5 min-w-0 group/user"
@@ -148,10 +148,10 @@ function UserSearchBox() {
                   size={32}
                 />
                 <div className="flex flex-col min-w-0">
-                  <span className="text-xs font-semibold text-ui-text-heading group-hover/user:text-ui-accent transition-colors truncate">
+                  <span className="text-sm lg:text-xs font-semibold text-ui-text-heading group-hover/user:text-ui-accent transition-colors truncate">
                     {person.name || `@${person.username}`}
                   </span>
-                  <span className="text-[11px] text-ui-text-muted truncate">
+                  <span className="text-xs lg:text-[11px] text-ui-text-muted truncate">
                     @{person.username}
                   </span>
                 </div>
@@ -240,7 +240,7 @@ const PeopleWithYourInterestsChild: React.FC = () => {
   return (
     <div className="w-full flex flex-col">
       <UserSearchBox />
-      <ul className="text-ui-text-secondary w-full flex flex-col gap-1.5">
+      <ul className="text-ui-text-secondary w-full flex flex-col lg:gap-1.5">
         {loading && (
           <li>
             <SkeletonList count={3} lines={1} />
@@ -260,7 +260,7 @@ const PeopleWithYourInterestsChild: React.FC = () => {
           </li>
         )}
         {!loading && !failed && visibleUsers.length === 0 && (
-          <li className="flex flex-col items-center justify-center p-4 text-center gap-2 rounded-xl border border-dashed border-ui-border/70 bg-ui-surface/40">
+          <li className="flex flex-col items-center justify-center py-6 lg:p-4 text-center gap-2 lg:rounded-xl lg:border lg:border-dashed lg:border-ui-border/70 lg:bg-ui-surface/40">
             <div className="w-8 h-8 rounded-lg bg-ui-accent/10 border border-ui-accent/20 flex items-center justify-center text-ui-accent shadow-2xs">
               <FaUserCheck size={13} />
             </div>
@@ -273,6 +273,7 @@ const PeopleWithYourInterestsChild: React.FC = () => {
         )}
         {visibleUsers.map((person) => (
           <CardItem
+            mobileRow
             key={person.username}
             as="li"
             className="flex items-center justify-between"
@@ -288,10 +289,10 @@ const PeopleWithYourInterestsChild: React.FC = () => {
                 size={32}
               />
               <div className="flex flex-col min-w-0">
-                <span className="text-xs font-semibold text-ui-text-heading group-hover/user:text-ui-accent transition-colors truncate">
+                <span className="text-sm lg:text-xs font-semibold text-ui-text-heading group-hover/user:text-ui-accent transition-colors truncate">
                   {person.name}
                 </span>
-                <span className="text-[11px] text-ui-text-muted truncate">
+                <span className="text-xs lg:text-[11px] text-ui-text-muted truncate">
                   @{person.username}
                 </span>
               </div>
