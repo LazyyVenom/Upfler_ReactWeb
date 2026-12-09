@@ -97,7 +97,7 @@ export function ProgressBarsWidget() {
               </div>
             </div>
           ) : (
-            <div className="flex flex-col gap-1.5 w-full">
+            <div className="flex flex-col divide-y divide-ui-border/60 w-full lg:divide-y-0 lg:gap-1.5">
               {items.map((item) => {
                 const themeDef =
                   COLOR_THEMES[item.colorTheme] || COLOR_THEMES.emerald;
@@ -110,14 +110,14 @@ export function ProgressBarsWidget() {
                   <div
                     key={item.id}
                     onClick={() => setActiveLogItem(item)}
-                    className="relative w-full rounded-xl border border-ui-border bg-ui-surface hover:border-ui-border-bold p-2.5 sm:px-3 sm:py-2.5 flex flex-col gap-1.5 transition-all cursor-pointer group shadow-2xs overflow-hidden"
+                    className="relative w-full py-3 flex flex-col gap-2 transition-all cursor-pointer group overflow-hidden lg:rounded-xl lg:border lg:border-ui-border lg:bg-ui-surface lg:hover:border-ui-border-bold lg:px-3 lg:py-2.5 lg:gap-1.5 lg:shadow-2xs"
                   >
                     <div className="relative z-10 flex items-center justify-between gap-2 min-w-0">
                       <div className="flex items-center gap-2 min-w-0 flex-1">
                         <span
                           className={`w-1.5 h-1.5 rounded-full shrink-0 ${themeDef.dotColor}`}
                         />
-                        <span className="text-xs font-semibold text-ui-text group-hover:text-ui-accent transition-colors truncate">
+                        <span className="text-sm lg:text-xs font-semibold text-ui-text group-hover:text-ui-accent transition-colors truncate">
                           {item.title}
                         </span>
                         {isCompleted && (
@@ -141,7 +141,7 @@ export function ProgressBarsWidget() {
                           onClick={(e) => handleQuickIncrement(e, item)}
                           title={`Quick add +${item.step || 1} ${item.unit || ""}`}
                           aria-label={`Quick add +${item.step || 1} ${item.unit || ""}`}
-                          className={`px-1.5 py-0.5 rounded-md text-[10px] font-semibold tabular-nums tracking-tight shadow-2xs transition-all flex items-center gap-0.5 cursor-pointer ${
+                          className={`h-8 px-2.5 lg:h-auto lg:px-1.5 lg:py-0.5 rounded-md text-[10px] font-semibold tabular-nums tracking-tight shadow-2xs transition-all flex items-center gap-0.5 cursor-pointer ${
                             isRecentlyUpdated
                               ? "bg-ui-accent text-ui-accent-contrast scale-105"
                               : "bg-ui-surface-overlay/80 hover:bg-ui-hover border border-ui-border text-ui-text-muted hover:text-ui-text"

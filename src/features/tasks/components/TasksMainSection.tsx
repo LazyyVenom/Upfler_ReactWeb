@@ -136,14 +136,14 @@ export const TasksMainSection: React.FC = () => {
   return (
     <div className="w-full flex flex-col gap-4 pb-6">
       <div className="w-full rounded-2xl border border-ui-border bg-ui-surface-raised p-2.5 sm:p-3 flex flex-col gap-2 shadow-2xs">
-        <form onSubmit={handleQuickAdd} className="flex items-center gap-2 w-full">
-          <div className="flex items-center gap-2 flex-1 px-3 py-2 rounded-xl bg-ui-surface border border-ui-border focus-within:border-ui-accent transition-colors">
+        <form onSubmit={handleQuickAdd} className="flex flex-wrap lg:flex-nowrap items-center gap-2 w-full">
+          <div className="flex items-center gap-2 basis-full lg:basis-auto flex-1 min-w-0 px-3 py-2.5 lg:py-2 rounded-xl bg-ui-surface border border-ui-border focus-within:border-ui-accent transition-colors">
             <input
               type="text"
               placeholder="What needs to be done?"
               value={quickTitle}
               onChange={(e) => setQuickTitle(e.target.value)}
-              className="flex-1 text-sm text-ui-text placeholder:text-ui-text-muted bg-transparent outline-none"
+              className="flex-1 min-w-0 text-sm text-ui-text placeholder:text-ui-text-muted bg-transparent outline-none"
             />
 
             {quickDueDate && (
@@ -162,12 +162,12 @@ export const TasksMainSection: React.FC = () => {
             )}
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1.5 w-full lg:w-auto shrink-0">
             <div ref={dueDropdownRef} className="relative">
               <button
                 type="button"
                 onClick={() => setIsDueDropdownOpen(!isDueDropdownOpen)}
-                className={`p-2.5 rounded-xl border text-xs transition-colors cursor-pointer ${
+                className={`size-10 flex items-center justify-center lg:size-auto lg:p-2.5 rounded-xl border text-xs transition-colors cursor-pointer ${
                   quickDueDate
                     ? "border-ui-accent/40 bg-ui-accent/10 text-ui-accent"
                     : "border-ui-border bg-ui-surface text-ui-text-muted hover:text-ui-text hover:bg-ui-hover"
@@ -178,7 +178,7 @@ export const TasksMainSection: React.FC = () => {
               </button>
 
               {isDueDropdownOpen && (
-                <div className="absolute right-0 top-full mt-2 z-50 w-44 rounded-xl border border-ui-border bg-ui-surface-raised shadow-xl p-1.5 flex flex-col gap-1 backdrop-blur-md">
+                <div className="absolute left-0 lg:left-auto lg:right-0 top-full mt-2 z-50 w-44 rounded-xl border border-ui-border bg-ui-surface-raised shadow-xl p-1.5 flex flex-col gap-1 backdrop-blur-md">
                   <span className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-ui-text-muted border-b border-ui-border/60">
                     Quick Due Date
                   </span>
@@ -239,7 +239,7 @@ export const TasksMainSection: React.FC = () => {
                     : PublishingType.PRIVATE
                 )
               }
-              className={`p-2.5 rounded-xl border text-xs transition-colors cursor-pointer ${
+              className={`size-10 flex items-center justify-center lg:size-auto lg:p-2.5 rounded-xl border text-xs transition-colors cursor-pointer ${
                 quickPublishing === PublishingType.PUBLIC
                   ? "border-ui-success/40 bg-ui-success/10 text-ui-success"
                   : "border-ui-border bg-ui-surface text-ui-text-muted hover:text-ui-text hover:bg-ui-hover"
@@ -257,11 +257,13 @@ export const TasksMainSection: React.FC = () => {
               )}
             </button>
 
+            <span className="flex-1 lg:hidden" />
+
             {quickTitle.trim() && (
               <button
                 type="submit"
                 disabled={isQuickAdding}
-                className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-ui-accent hover:opacity-90 text-ui-accent-contrast text-xs font-bold transition-all shadow-xs active:scale-95 disabled:opacity-50 cursor-pointer shrink-0"
+                className="flex items-center gap-1.5 px-4 py-2.5 max-lg:h-10 rounded-xl bg-ui-accent hover:opacity-90 text-ui-accent-contrast text-xs font-bold transition-all shadow-xs active:scale-95 disabled:opacity-50 cursor-pointer shrink-0"
               >
                 <FaPlus size={10} />
                 <span>Add</span>
@@ -271,7 +273,7 @@ export const TasksMainSection: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsModalOpen(true)}
-              className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-ui-border bg-ui-surface hover:bg-ui-hover text-xs font-semibold text-ui-text transition-all cursor-pointer shrink-0"
+              className="flex items-center justify-center gap-1.5 px-3 py-2.5 max-lg:h-10 rounded-xl border border-ui-border bg-ui-surface hover:bg-ui-hover text-xs font-semibold text-ui-text transition-all cursor-pointer shrink-0"
               title="Open full options modal"
             >
               <FaPlus size={10} className="text-ui-accent" />
@@ -285,6 +287,7 @@ export const TasksMainSection: React.FC = () => {
         tabs={tabsWithCounts}
         activeKey={activeTab}
         onChange={setActiveTab}
+        bleed
       />
 
       {loading && tasks.length === 0 && (
@@ -300,7 +303,7 @@ export const TasksMainSection: React.FC = () => {
       )}
 
       {filteredTasks.length > 0 ? (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col max-lg:-mt-2 lg:gap-2">
           {filteredTasks.map((task) => (
             <TaskItem
               key={task.id}

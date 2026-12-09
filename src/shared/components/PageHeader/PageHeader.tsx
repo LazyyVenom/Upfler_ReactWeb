@@ -15,10 +15,10 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
 }) => {
   return (
     <div
-      className={`flex flex-wrap items-center justify-between gap-3 border-b border-ui-border pb-3 w-full ${className}`}
+      className={`flex flex-wrap items-center justify-between gap-3 lg:border-b lg:border-ui-border lg:pb-3 w-full ${className}`}
     >
       <div className="flex items-center gap-2 min-w-0">
-        <h1 className="text-lg sm:text-xl font-bold text-ui-text-heading truncate">
+        <h1 className="text-2xl lg:text-xl font-bold tracking-tight lg:tracking-normal text-ui-text-heading truncate">
           {title}
         </h1>
         {badge}

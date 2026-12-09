@@ -166,10 +166,10 @@ function LearningView({ learningId }: { learningId: string }) {
                 >
                   {author.name || `@${author.username}`}
                 </Link>
-                <div className="flex items-center gap-1.5 text-xs text-ui-text-muted">
+                <div className="flex items-center gap-1.5 text-xs text-ui-text-muted min-w-0 whitespace-nowrap">
                   <Link
                     to={authorPath}
-                    className="hover:text-ui-text transition-colors"
+                    className="hover:text-ui-text transition-colors truncate"
                   >
                     @{author.username}
                   </Link>
@@ -178,7 +178,7 @@ function LearningView({ learningId }: { learningId: string }) {
                 </div>
               </div>
             </div>
-            <div className="flex items-center gap-1 shrink-0">
+            <div className="flex items-center gap-1 shrink-0 max-lg:-my-1.5">
               {learning.is_owner && (
                 <PublishingTypeBadge
                   publishing_type={learning.publishing_type}
@@ -188,7 +188,7 @@ function LearningView({ learningId }: { learningId: string }) {
                 type="button"
                 onClick={() => void copyLink(path)}
                 title="Copy link"
-                className="p-1.5 rounded-lg text-ui-text-muted hover:text-ui-text hover:bg-ui-hover transition-colors cursor-pointer"
+                className="size-10 flex items-center justify-center lg:size-auto lg:p-1.5 rounded-lg text-ui-text-muted hover:text-ui-text hover:bg-ui-hover transition-colors cursor-pointer"
               >
                 <FaLink size={11} />
               </button>

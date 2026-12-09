@@ -10,7 +10,10 @@ export interface UnderlineTabsProps<T extends string = string> {
   onChange: (key: T) => void;
   className?: string;
   size?: "sm" | "md";
+  bleed?: boolean;
 }
+
+const BLEED_CLASS = "-mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0";
 
 export function UnderlineTabs<T extends string = string>({
   tabs,
@@ -18,11 +21,12 @@ export function UnderlineTabs<T extends string = string>({
   onChange,
   className = "",
   size = "md",
+  bleed = false,
 }: UnderlineTabsProps<T>) {
   const isSmall = size === "sm";
 
   return (
-    <div className={`flex gap-1 border-b border-ui-border max-w-full overflow-x-auto ${className}`}>
+    <div className={`flex gap-1 border-b border-ui-border overflow-x-auto ${bleed ? BLEED_CLASS : ""} ${className}`}>
       {tabs.map((tab) => {
         const isActive = activeKey === tab.key;
         return (

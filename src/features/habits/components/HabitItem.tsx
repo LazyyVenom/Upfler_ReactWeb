@@ -254,12 +254,12 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
       <li
         ref={itemRef}
         id={`habit-${habit.template_id}`}
-        className={`w-full rounded-xl border transition-all duration-200 group shadow-2xs px-3 sm:px-3.5 py-2.5 flex items-center justify-between gap-2.5 sm:gap-4 ${
+        className={`w-full py-3 flex items-center justify-between gap-3 transition-all duration-200 group lg:rounded-xl lg:border lg:shadow-2xs lg:px-3.5 lg:py-2.5 lg:gap-4 ${
           isHighlighted
-            ? "border-ui-accent/50 bg-ui-accent/[0.04] ring-1 ring-ui-accent/30"
+            ? "-mx-2 px-2 rounded-xl bg-ui-accent/[0.04] ring-1 ring-ui-accent/30 lg:mx-0 lg:border-ui-accent/50"
             : isComplete
-            ? "border-ui-border/60 bg-ui-surface/40 hover:border-ui-border-bold"
-            : "border-ui-border/70 bg-ui-surface/60 hover:bg-ui-hover/60 hover:border-ui-border-bold"
+            ? "lg:border-ui-border/60 lg:bg-ui-surface/40 lg:hover:border-ui-border-bold"
+            : "lg:border-ui-border/70 lg:bg-ui-surface/60 lg:hover:bg-ui-hover/60 lg:hover:border-ui-border-bold"
         }`}
       >
         <div className="flex-1 min-w-0 flex items-center gap-3">
@@ -285,7 +285,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
             <div className="flex items-center justify-between gap-2 min-w-0">
               <Link
                 to={`/habits/${habit.template_id}`}
-                className="font-semibold text-xs sm:text-sm leading-snug transition-colors truncate text-ui-text hover:text-ui-accent group-hover:text-ui-accent"
+                className="font-semibold text-sm leading-snug line-clamp-1 transition-colors text-ui-text hover:text-ui-accent group-hover:text-ui-accent"
                 title={habit.name}
               >
                 {habit.name}
@@ -326,7 +326,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
             size="xs"
             variant="secondary"
             onClick={openLogModal}
-            className="font-medium text-xs px-3 py-1.5"
+            className="font-medium text-xs h-10 px-4 lg:h-auto lg:px-3 lg:py-1.5"
           >
             Log
           </Button>
@@ -338,7 +338,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
               title="Habit options"
               aria-label="Habit options"
               aria-expanded={menuOpen}
-              className={`p-1.5 text-ui-text-muted hover:text-ui-text hover:bg-ui-hover rounded-lg transition-colors cursor-pointer ${
+              className={`w-10 h-10 flex items-center justify-center lg:w-auto lg:h-auto lg:p-1.5 text-ui-text-muted hover:text-ui-text hover:bg-ui-hover rounded-lg transition-colors cursor-pointer ${
                 menuOpen ? "bg-ui-hover text-ui-text" : ""
               }`}
             >

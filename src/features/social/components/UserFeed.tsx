@@ -35,11 +35,12 @@ function UserFeed() {
   ];
 
   return (
-    <div className="w-full flex flex-col gap-4 pb-6">
+    <div className="w-full flex flex-col gap-2 lg:gap-4 pb-6">
       <UnderlineTabs<FeedFilterType>
         tabs={filterTabs}
         activeKey={filter}
         onChange={setFilter}
+        bleed
       />
 
       {loading && posts.length === 0 ? (
@@ -48,9 +49,11 @@ function UserFeed() {
         <FailureInline bordered error={error} onRetry={() => void fetchFeed()} />
       ) : posts.length > 0 ? (
         <div className="w-full flex flex-col gap-4">
-          {posts.map((post) => (
-            <FeedPostCard key={post.id} post={post} />
-          ))}
+          <div className="w-full flex flex-col divide-y divide-ui-border lg:divide-y-0 lg:gap-4">
+            {posts.map((post) => (
+              <FeedPostCard key={post.id} post={post} />
+            ))}
+          </div>
           {error && (
             <FailureInline compact error={error} onRetry={() => void loadMore()} />
           )}

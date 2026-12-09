@@ -21,6 +21,9 @@ import {
   FaLightbulb,
 } from "react-icons/fa";
 
+const SECTION_CLASS =
+  "flex flex-col pt-5 border-t border-ui-border lg:p-5 lg:border lg:rounded-2xl lg:bg-ui-surface-raised lg:shadow-2xs";
+
 function countryName(code: string | null): string | null {
   if (!code) return null;
   try {
@@ -80,8 +83,8 @@ function UserPageMainSection({
 }) {
   const isLoggedIn = useAuthStore((s) => Boolean(s.accessToken));
   return (
-    <div className="w-full lg:flex-1 min-w-0 lg:h-full rounded-2xl border border-ui-border bg-ui-surface p-4 sm:p-6 lg:p-7 lg:overflow-y-auto shadow-2xs flex flex-col gap-5">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-5 border-b border-ui-border">
+    <div className="w-full lg:flex-1 min-w-0 lg:h-full px-4 pt-5 pb-6 sm:px-6 lg:p-7 lg:rounded-2xl lg:border lg:border-ui-border lg:bg-ui-surface lg:overflow-y-auto lg:shadow-2xs flex flex-col gap-5">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 lg:pb-5 lg:border-b lg:border-ui-border">
         <div className="flex items-center gap-4 min-w-0 w-full sm:w-auto sm:flex-1">
           <UserAvatar
             src={userInfo.avatar_url}
@@ -142,7 +145,7 @@ function UserPageMainSection({
           </div>
         </div>
 
-        <div className="flex flex-col items-start sm:items-end gap-2.5 shrink-0">
+        <div className="flex flex-col items-stretch sm:items-end gap-3 sm:gap-2.5 w-full sm:w-auto shrink-0">
           {!is_owner ? (
             <div className="flex items-center gap-2">
               <FollowButton
@@ -156,7 +159,7 @@ function UserPageMainSection({
             <div className="flex items-center gap-2">
               <Link
                 to="/you"
-                className="px-4 py-2 text-sm font-semibold rounded-xl border border-ui-border bg-ui-surface-raised hover:bg-ui-hover text-ui-text transition-colors shadow-2xs cursor-pointer"
+                className="flex-1 sm:flex-none text-center min-h-10 flex items-center justify-center px-4 py-2 text-sm font-semibold rounded-xl border border-ui-border bg-ui-surface-raised hover:bg-ui-hover text-ui-text transition-colors shadow-2xs cursor-pointer"
               >
                 Edit Profile
               </Link>
@@ -169,9 +172,9 @@ function UserPageMainSection({
         </div>
       </div>
 
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-5 lg:gap-4">
         {userInfo.bio && (
-          <div className="p-5 border border-ui-border rounded-2xl bg-ui-surface-raised flex flex-col gap-2 shadow-2xs">
+          <section className={`${SECTION_CLASS} gap-2`}>
             <div className="flex items-center gap-2 text-sm font-semibold text-ui-text-heading">
               <FaQuoteLeft className="text-ui-accent text-xs" />
               <span>About</span>
@@ -179,20 +182,20 @@ function UserPageMainSection({
             <p className="text-sm text-ui-text leading-relaxed">
               {userInfo.bio}
             </p>
-          </div>
+          </section>
         )}
 
         {userInfo.interests && userInfo.interests.length > 0 && (
-          <div className="flex flex-col p-5 gap-3 border border-ui-border rounded-2xl bg-ui-surface-raised shadow-2xs">
+          <section className={`${SECTION_CLASS} gap-3`}>
             <span className="text-sm font-semibold text-ui-text-heading">
               Interests & Focus Areas
             </span>
             <InterestChips interests={userInfo.interests} />
-          </div>
+          </section>
         )}
 
         {goals && goals.length > 0 && (
-          <div className="flex flex-col p-5 gap-3.5 border border-ui-border rounded-2xl bg-ui-surface-raised shadow-2xs">
+          <section className={`${SECTION_CLASS} gap-3.5`}>
             <div className="flex items-center gap-2">
               <FaBullseye className="text-ui-accent text-sm" />
               <span className="text-sm font-semibold text-ui-text-heading">
@@ -200,11 +203,11 @@ function UserPageMainSection({
               </span>
             </div>
             <UserGoals goals={goals} is_owner={is_owner} />
-          </div>
+          </section>
         )}
 
         {learnings.length > 0 && (
-          <div className="flex flex-col p-5 gap-3.5 border border-ui-border rounded-2xl bg-ui-surface-raised shadow-2xs">
+          <section className={`${SECTION_CLASS} gap-3.5`}>
             <div className="flex items-center gap-2">
               <FaLightbulb className="text-ui-accent text-sm" />
               <span className="text-sm font-semibold text-ui-text-heading">
@@ -231,7 +234,7 @@ function UserPageMainSection({
                 />
               ))}
             </div>
-          </div>
+          </section>
         )}
 
         <UserPostsList username={userInfo.username} />

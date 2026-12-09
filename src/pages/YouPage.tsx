@@ -48,6 +48,11 @@ import {
 import { FailureInline } from "@/shared/components/Failure";
 import BlockedUsersSection from "@/features/moderation/components/BlockedUsersSection";
 
+const sectionClass =
+  "flex flex-col gap-4 pb-6 border-b border-ui-border lg:p-5 lg:border lg:rounded-2xl lg:bg-ui-surface-raised lg:shadow-2xs";
+
+const sectionHeadClass = "flex items-center gap-2 lg:border-b lg:border-ui-border lg:pb-3";
+
 const inputClass =
   "px-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors";
 
@@ -323,27 +328,31 @@ function YouMainSection() {
     }
   };
 
+  const renderSaveButton = (mobile: boolean) => (
+    <Button
+      size={mobile ? "md" : "sm"}
+      fullWidth={mobile}
+      icon={savedSuccess ? <FaCheck className="text-ui-success" /> : undefined}
+      isLoading={saving}
+      onClick={handleSave}
+      className={mobile ? "min-h-12 shadow-xl" : ""}
+    >
+      {savedSuccess ? "Saved" : "Save Changes"}
+    </Button>
+  );
+
   return (
     <div className="w-full flex flex-col gap-6">
       <PageHeader
         title="You"
-        actions={
-          <Button
-            size="sm"
-            icon={savedSuccess ? <FaCheck className="text-ui-success" /> : undefined}
-            isLoading={saving}
-            onClick={handleSave}
-          >
-            {savedSuccess ? "Saved" : "Save Changes"}
-          </Button>
-        }
+        actions={<div className="hidden lg:block">{renderSaveButton(false)}</div>}
       />
 
       {saveError && <div className="text-ui-danger text-sm">{saveError}</div>}
       {saveReauth && <ReauthNotice />}
 
-      <div className="p-5 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-4 shadow-2xs">
-        <div className="flex items-center gap-2 border-b border-ui-border pb-3">
+      <div className={sectionClass}>
+        <div className={sectionHeadClass}>
           <FaUser className="text-ui-accent text-base" />
           <h2 className="text-base font-semibold text-ui-text-heading">
             Public Profile Details
@@ -486,8 +495,8 @@ function YouMainSection() {
         </div>
       </div>
 
-      <div className="p-5 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-4 shadow-2xs">
-        <div className="flex items-center justify-between border-b border-ui-border pb-3">
+      <div className={sectionClass}>
+        <div className={`${sectionHeadClass} justify-between`}>
           <div className="flex items-center gap-2">
             <FaTags className="text-ui-accent text-base" />
             <h2 className="text-base font-semibold text-ui-text-heading">
@@ -507,7 +516,7 @@ function YouMainSection() {
                 key={category.id}
                 type="button"
                 onClick={() => toggleInterest(category.id)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer flex items-center gap-1.5 ${
+                className={`min-h-9 lg:min-h-0 px-3.5 py-1.5 rounded-xl text-sm lg:text-xs font-medium border transition-all cursor-pointer flex items-center gap-1.5 ${
                   isSelected
                     ? "bg-ui-accent text-ui-accent-contrast border-ui-accent shadow-2xs font-semibold"
                     : "bg-ui-surface border-ui-border text-ui-text-muted hover:text-ui-text hover:border-ui-border-bold"
@@ -521,8 +530,8 @@ function YouMainSection() {
         </div>
       </div>
 
-      <div className="p-5 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-4 shadow-2xs">
-        <div className="flex items-center gap-2 border-b border-ui-border pb-3">
+      <div className={sectionClass}>
+        <div className={sectionHeadClass}>
           <FaGlobe className="text-ui-accent text-base" />
           <h2 className="text-base font-semibold text-ui-text-heading">
             Social Profiles & Links
@@ -584,8 +593,8 @@ function YouMainSection() {
         </div>
       </div>
 
-      <div className="p-5 rounded-2xl border border-ui-border bg-ui-surface-raised flex flex-col gap-4 shadow-2xs">
-        <div className="flex items-center gap-2 border-b border-ui-border pb-3">
+      <div className={sectionClass}>
+        <div className={sectionHeadClass}>
           <FaPalette className="text-ui-accent text-base" />
           <h2 className="text-base font-semibold text-ui-text-heading">
             Appearance & Theme
@@ -617,8 +626,8 @@ function YouMainSection() {
         </div>
       </div>
 
-      <div className="p-5 rounded-2xl border border-ui-danger/30 bg-ui-danger/5 flex flex-col gap-4 shadow-2xs">
-        <div className="flex items-center gap-2 border-b border-ui-danger/20 pb-3">
+      <div className="flex flex-col gap-4 lg:p-5 lg:rounded-2xl lg:border lg:border-ui-danger/30 lg:bg-ui-danger/5 lg:shadow-2xs">
+        <div className="flex items-center gap-2 lg:border-b lg:border-ui-danger/20 lg:pb-3">
           <FaExclamationTriangle className="text-ui-danger text-base" />
           <h2 className="text-base font-semibold text-ui-danger">
             Danger Zone
@@ -650,6 +659,10 @@ function YouMainSection() {
             Delete Account
           </Button>
         </div>
+      </div>
+
+      <div className="lg:hidden sticky bottom-above-tabbar z-20">
+        {renderSaveButton(true)}
       </div>
 
       {showDeleteModal && (

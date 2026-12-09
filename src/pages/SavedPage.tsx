@@ -4,9 +4,10 @@ import { Link } from "react-router-dom";
 import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
 import UserAvatar from "@/features/avatar/components/UserAvatar";
 import { Button } from "@/shared/components/Button";
-import UnderlineTabs, { type TabItem } from "@/shared/components/Tabs/UnderlineTabs";
+import UnderlineTabs, {
+  type TabItem,
+} from "@/shared/components/Tabs/UnderlineTabs";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
-import { CardItem } from "@/shared/components/Card/CardItem";
 import {
   listBookmarks,
   removeBookmark,
@@ -109,7 +110,9 @@ function SavedMainSection() {
       setItems((prev) =>
         prev.some((i) => i.id === item.id) ? prev : [item, ...prev],
       );
-      useToastStore.getState().push({ text: getApiError(err, "Could not remove bookmark") });
+      useToastStore
+        .getState()
+        .push({ text: getApiError(err, "Could not remove bookmark") });
     }
   };
 
@@ -122,6 +125,7 @@ function SavedMainSection() {
         activeKey={tab}
         onChange={setTab}
         size="sm"
+        bleed
       />
 
       {loading ? (
@@ -135,63 +139,72 @@ function SavedMainSection() {
         </div>
       ) : (
         <div className="flex flex-col gap-2 w-full">
-          {items.map((item) => {
-            const isPost = item.target_type === "POST";
-            const link = isPost
-              ? `/p/${item.target_id}`
-              : `/habits/${item.target_id}`;
-            return (
-              <CardItem
-                key={item.id}
-                className="flex items-center gap-3 p-3"
-              >
-                {isPost && item.author ? (
-                  <Link to={`/u/${item.author.username}`} className="shrink-0">
-                    <UserAvatar
-                      username={item.author.username}
-                      name={item.author.name}
-                      src={item.author.avatar_url}
-                      size={28}
-                    />
-                  </Link>
-                ) : (
-                  <span className="w-7 h-7 shrink-0 rounded-lg bg-ui-surface-overlay flex items-center justify-center text-ui-text-muted">
-                    <FaLeaf size={12} />
-                  </span>
-                )}
-                <div className="flex-1 min-w-0 flex flex-col">
-                  <Link
-                    to={link}
-                    className="text-sm font-semibold text-ui-text truncate hover:text-ui-accent transition-colors"
-                  >
-                    {rowTitle(item)}
-                  </Link>
+          <div className="flex flex-col w-full divide-y divide-ui-border lg:divide-y-0 lg:gap-2">
+            {items.map((item) => {
+              const isPost = item.target_type === "POST";
+              const link = isPost
+                ? `/p/${item.target_id}`
+                : `/habits/${item.target_id}`;
+              return (
+                <div
+                  key={item.id}
+                  className="w-full flex items-center gap-3 py-3 lg:p-3 lg:rounded-xl lg:border lg:border-ui-border/70 lg:bg-ui-surface/60 lg:hover:bg-ui-hover/60 lg:hover:border-ui-border-bold lg:shadow-2xs transition-all duration-200"
+                >
                   {isPost && item.author ? (
                     <Link
                       to={`/u/${item.author.username}`}
-                      className="self-start max-w-full text-[11px] text-ui-text-muted truncate hover:text-ui-text transition-colors"
+                      className="shrink-0"
                     >
-                      {item.author.name}
+                      <UserAvatar
+                        username={item.author.username}
+                        name={item.author.name}
+                        src={item.author.avatar_url}
+                        size={28}
+                      />
                     </Link>
                   ) : (
-                    <span className="text-[11px] text-ui-text-muted truncate">
-                      {isPost ? item.author?.name : item.category_name}
+                    <span className="w-7 h-7 shrink-0 rounded-lg bg-ui-surface-overlay flex items-center justify-center text-ui-text-muted">
+                      <FaLeaf size={12} />
                     </span>
                   )}
+                  <div className="flex-1 min-w-0 flex flex-col">
+                    <Link
+                      to={link}
+                      className="text-[15px] lg:text-sm font-semibold text-ui-text truncate hover:text-ui-accent transition-colors"
+                    >
+                      {rowTitle(item)}
+                    </Link>
+                    {isPost && item.author ? (
+                      <Link
+                        to={`/u/${item.author.username}`}
+                        className="self-start max-w-full min-h-4 lg:min-h-0 text-xs lg:text-[11px] text-ui-text-muted truncate hover:text-ui-text transition-colors"
+                      >
+                        {item.author.name}
+                      </Link>
+                    ) : (
+                      <span className="min-h-4 lg:min-h-0 text-xs lg:text-[11px] text-ui-text-muted truncate">
+                        {isPost ? item.author?.name : item.category_name}
+                      </span>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleRemove(item)}
+                    className="size-10 lg:size-auto lg:p-1.5 -mr-2 lg:mr-0 shrink-0 flex items-center justify-center rounded-full lg:rounded-md text-ui-text-muted hover:text-ui-danger hover:bg-ui-hover transition-colors cursor-pointer"
+                    title="Remove bookmark"
+                  >
+                    <FaTrash className="size-3.5 lg:size-[11px]" />
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleRemove(item)}
-                  className="p-1.5 rounded-md text-ui-text-muted hover:text-ui-danger hover:bg-ui-hover transition-colors cursor-pointer"
-                  title="Remove bookmark"
-                >
-                  <FaTrash size={11} />
-                </button>
-              </CardItem>
-            );
-          })}
+              );
+            })}
+          </div>
           {failure && (
-            <FailureInline compact kind={failure} onRetry={() => load(tab, items.length)} />
+            <FailureInline
+              compact
+              kind={failure}
+              onRetry={() => load(tab, items.length)}
+            />
           )}
           {hasMore && !failure && (
             <Button

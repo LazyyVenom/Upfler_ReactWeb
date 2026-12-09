@@ -195,7 +195,7 @@ export const PetsMainSection: React.FC = () => {
         }
       />
 
-      <section className="flex flex-col gap-5 p-5 sm:p-6 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-xs relative">
+      <section className="flex flex-col gap-5 relative lg:p-6 lg:rounded-2xl lg:border lg:border-ui-border lg:bg-ui-surface-raised lg:shadow-xs">
         <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-ui-border">
           <div className="flex items-center gap-2.5">
             <div
@@ -305,7 +305,7 @@ export const PetsMainSection: React.FC = () => {
                 <span className="text-xs font-bold text-ui-text">
                   {primaryPet.bondPoints}
                 </span>
-                <span className="text-[9px] text-ui-text-muted uppercase">Bond</span>
+                <span className="text-[10px] lg:text-[9px] text-ui-text-muted uppercase">Bond</span>
               </div>
 
               <div className="p-2.5 rounded-xl border border-ui-border bg-ui-surface flex flex-col items-center text-center gap-0.5 shadow-2xs">
@@ -313,7 +313,7 @@ export const PetsMainSection: React.FC = () => {
                 <span className="text-xs font-bold text-ui-text">
                   {primaryPet.vitality}%
                 </span>
-                <span className="text-[9px] text-ui-text-muted uppercase">Vitality</span>
+                <span className="text-[10px] lg:text-[9px] text-ui-text-muted uppercase">Vitality</span>
               </div>
 
               <div className="p-2.5 rounded-xl border border-ui-border bg-ui-surface flex flex-col items-center text-center gap-0.5 shadow-2xs">
@@ -321,7 +321,7 @@ export const PetsMainSection: React.FC = () => {
                 <span className="text-xs font-bold text-ui-text">
                   {primaryPet.wisdomPoints}
                 </span>
-                <span className="text-[9px] text-ui-text-muted uppercase">Wisdom</span>
+                <span className="text-[10px] lg:text-[9px] text-ui-text-muted uppercase">Wisdom</span>
               </div>
 
               <div className="p-2.5 rounded-xl border border-ui-border bg-ui-surface flex flex-col items-center text-center gap-0.5 shadow-2xs">
@@ -329,7 +329,7 @@ export const PetsMainSection: React.FC = () => {
                 <span className="text-xs font-bold text-ui-text">
                   {primaryPet.spiritPoints}
                 </span>
-                <span className="text-[9px] text-ui-text-muted uppercase">Spirit</span>
+                <span className="text-[10px] lg:text-[9px] text-ui-text-muted uppercase">Spirit</span>
               </div>
             </div>
 
@@ -338,7 +338,7 @@ export const PetsMainSection: React.FC = () => {
                 type="button"
                 onClick={handleFeed}
                 disabled={treatsCount <= 0 || primaryPet.vitality >= 100}
-                className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-xs select-none ${
+                className={`flex-1 min-h-11 lg:min-h-0 py-2.5 px-4 rounded-xl text-sm lg:text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-xs select-none ${
                   treatsCount > 0 && primaryPet.vitality < 100
                     ? "bg-ui-bold text-ui-text-inverse hover:opacity-90"
                     : "bg-ui-surface border border-ui-border text-ui-text-muted cursor-not-allowed opacity-60"
@@ -357,7 +357,7 @@ export const PetsMainSection: React.FC = () => {
       </section>
 
       <section className="flex flex-col gap-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
           <h3 className="text-sm font-bold text-ui-text-heading uppercase tracking-wider">
             Your Sanctuary Roster ({userPets.length}/{species.length || userPets.length})
           </h3>
@@ -366,7 +366,7 @@ export const PetsMainSection: React.FC = () => {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
           {userPets.map((pet) => {
             const petStage = getStageFromLevel(pet.level);
             const isPrimary = pet.isPrimary;
@@ -374,7 +374,7 @@ export const PetsMainSection: React.FC = () => {
             return (
               <div
                 key={pet.id}
-                className={`flex flex-col gap-3 p-4 rounded-2xl border ${
+                className={`flex flex-col gap-3 p-3 lg:p-4 rounded-2xl border ${
                   isPrimary
                     ? "border-ui-accent bg-ui-surface-raised shadow-xs ring-1 ring-ui-accent/30"
                     : "border-ui-border bg-ui-surface hover:border-ui-border-bold"
@@ -389,7 +389,7 @@ export const PetsMainSection: React.FC = () => {
                   </Badge>
                 </div>
 
-                <div className="w-full h-28 rounded-xl bg-ui-surface-inset border border-ui-border flex items-center justify-center p-2">
+                <div className="w-full h-28 rounded-xl bg-ui-surface-inset lg:border lg:border-ui-border flex items-center justify-center p-2">
                   <PixelPetSvg
                     speciesId={pet.speciesId}
                     stage={petStage}
@@ -412,7 +412,7 @@ export const PetsMainSection: React.FC = () => {
 
                 <div className="pt-1 mt-auto">
                   {isPrimary ? (
-                    <div className="w-full py-1.5 rounded-xl bg-ui-accent/10 border border-ui-accent/20 text-ui-accent text-xs font-bold text-center flex items-center justify-center gap-1.5 select-none">
+                    <div className="w-full min-h-10 lg:min-h-0 py-1.5 rounded-xl bg-ui-accent/10 border border-ui-accent/20 text-ui-accent text-xs font-bold text-center flex items-center justify-center gap-1.5 select-none">
                       <FaCheck size={11} />
                       <span>Active Companion</span>
                     </div>
@@ -420,7 +420,7 @@ export const PetsMainSection: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => void setPrimaryPet(pet.id)}
-                      className="w-full py-1.5 rounded-xl border border-ui-border bg-ui-surface hover:bg-ui-hover hover:border-ui-border-bold text-ui-text text-xs font-semibold cursor-pointer shadow-2xs"
+                      className="w-full min-h-10 lg:min-h-0 py-1.5 rounded-xl border border-ui-border bg-ui-surface hover:bg-ui-hover hover:border-ui-border-bold text-ui-text text-xs font-semibold cursor-pointer shadow-2xs"
                     >
                       Make Primary
                     </button>
@@ -438,10 +438,10 @@ export const PetsMainSection: React.FC = () => {
               return (
                 <div
                   key={speciesId}
-                  className="flex flex-col gap-3 p-4 rounded-2xl border border-dashed border-ui-border bg-ui-surface-inset opacity-85"
+                  className="flex flex-col gap-3 p-3 lg:p-4 rounded-2xl border border-dashed border-ui-border bg-ui-surface-inset opacity-85"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-semibold text-ui-text">
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-0.5">
+                    <span className="text-sm font-semibold text-ui-text truncate">
                       {meta.name}
                     </span>
                     <span className="text-[10px] text-ui-text-muted">
@@ -449,7 +449,7 @@ export const PetsMainSection: React.FC = () => {
                     </span>
                   </div>
 
-                  <div className="w-full h-28 rounded-xl bg-ui-surface border border-ui-border flex items-center justify-center p-2">
+                  <div className="w-full h-28 rounded-xl bg-ui-surface lg:border lg:border-ui-border flex items-center justify-center p-2">
                     <PixelPetSvg
                       speciesId={speciesId}
                       stage="baby"
@@ -471,7 +471,7 @@ export const PetsMainSection: React.FC = () => {
                       type="button"
                       onClick={() => void handleAdoptPet(speciesId)}
                       disabled={!canAdopt}
-                      className={`w-full py-1.5 text-xs font-bold rounded-xl cursor-pointer flex items-center justify-center gap-1.5 ${
+                      className={`w-full min-h-10 lg:min-h-0 py-1.5 text-xs font-bold rounded-xl cursor-pointer flex items-center justify-center gap-1.5 ${
                         canAdopt
                           ? "bg-ui-bold text-ui-text-inverse hover:opacity-90 shadow-2xs"
                           : "bg-ui-surface border border-ui-border text-ui-text-muted opacity-50 cursor-not-allowed"

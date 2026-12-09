@@ -25,10 +25,10 @@ function RightSideWrapper({
 }: RightSideWrapperProps) {
   return (
     <div
-      className={`w-full flex flex-col items-start p-3.5 rounded-2xl border border-ui-border bg-ui-surface-raised transition-colors hover:border-ui-border-bold shadow-2xs ${className}`}
+      className={`w-full flex flex-col items-start lg:p-3.5 lg:rounded-2xl lg:border lg:border-ui-border lg:bg-ui-surface-raised transition-colors lg:hover:border-ui-border-bold lg:shadow-2xs ${className}`}
     >
       <div className="flex items-center justify-between w-full mb-2.5 shrink-0">
-        <h3 className="text-sm font-semibold text-ui-text-heading tracking-tight flex items-center gap-2">
+        <h3 className="text-[15px] lg:text-sm font-semibold text-ui-text-heading tracking-tight flex items-center gap-2">
           {typeof heading === "string" ? <span>{heading}</span> : heading}
           {count !== undefined && count !== null && (
             <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-ui-surface-overlay/70 border border-ui-border/80 text-ui-text-muted tabular-nums">

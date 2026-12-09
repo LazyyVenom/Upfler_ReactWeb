@@ -19,6 +19,11 @@ interface HoveredCellInfo {
   y: number;
 }
 
+const MOBILE_DAYS = 7;
+
+const mobileHidden = (idx: number, total: number) =>
+  idx < total - MOBILE_DAYS ? "max-lg:hidden" : "";
+
 export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixProps> = ({
   data,
 }) => {
@@ -26,27 +31,27 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
   const [hoveredCell, setHoveredCell] = useState<HoveredCellInfo | null>(null);
 
   return (
-    <div className="flex flex-col gap-4 p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
+    <div className="flex flex-col gap-3 lg:gap-4 lg:p-5 lg:rounded-2xl lg:border lg:border-ui-border lg:bg-ui-surface-raised lg:shadow-2xs">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-sm sm:text-base font-bold text-ui-text">
           Consistency Matrix
         </h2>
       </div>
 
-      <div className="w-full overflow-x-auto pb-2">
-        <div className="min-w-[540px] flex flex-col gap-1.5">
-          <div className="flex items-center gap-2 pb-1.5 border-b border-ui-border/70 px-1.5">
-            <div className="w-48 sm:w-56 shrink-0 text-xs font-semibold text-ui-text-muted pr-2 min-w-0">
+      <div className="w-full lg:overflow-x-auto lg:pb-2">
+        <div className="lg:min-w-[540px] flex flex-col gap-1.5">
+          <div className="flex items-center gap-2 pb-1.5 border-b border-ui-border/70 lg:px-1.5">
+            <div className="w-28 lg:w-56 shrink-0 text-xs font-semibold text-ui-text-muted pr-2 min-w-0">
               Habit
             </div>
 
-            <div className="flex-1 grid grid-cols-10 gap-2">
+            <div className="flex-1 grid grid-cols-7 gap-1.5 lg:grid-cols-10 lg:gap-2">
               {dailySynergy.map((col, idx) => {
                 const isToday = idx === dailySynergy.length - 1;
                 return (
                   <div
                     key={col.date}
-                    className={`aspect-square w-full max-w-[27px] mx-auto rounded-md flex flex-col items-center justify-center text-[9px] tabular-nums font-medium ${
+                    className={`${mobileHidden(idx, dailySynergy.length)} aspect-square w-full max-w-[27px] mx-auto rounded-md flex flex-col items-center justify-center text-[9px] tabular-nums font-medium ${
                       isToday
                         ? "bg-ui-accent/15 text-ui-accent font-bold border border-ui-accent/30"
                         : "text-ui-text-muted border border-transparent"
@@ -68,19 +73,19 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
             return (
               <div
                 key={row.habit.template_id}
-                className="flex items-center gap-2 py-1 px-1.5 rounded-xl hover:bg-ui-hover/60 transition-colors group"
+                className="flex items-center gap-2 py-1 lg:px-1.5 rounded-xl lg:hover:bg-ui-hover/60 transition-colors group"
               >
-                <div className="w-48 sm:w-56 shrink-0 flex items-center pr-2 min-w-0">
+                <div className="w-28 lg:w-56 shrink-0 flex items-center pr-2 min-w-0">
                   <span
-                    className="text-xs font-semibold text-ui-text truncate group-hover:text-ui-accent transition-colors"
+                    className="text-xs leading-tight font-semibold text-ui-text line-clamp-1 group-hover:text-ui-accent transition-colors"
                     title={row.habit.name}
                   >
                     {row.habit.name}
                   </span>
                 </div>
 
-                <div className="flex-1 grid grid-cols-10 gap-2">
-                  {row.days.map((day) => {
+                <div className="flex-1 grid grid-cols-7 gap-1.5 lg:grid-cols-10 lg:gap-2">
+                  {row.days.map((day, idx) => {
                     const isFull = day.isCompleted;
                     const isPartial = day.hasLog && !day.isCompleted;
 
@@ -102,7 +107,7 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
                           });
                         }}
                         onMouseLeave={() => setHoveredCell(null)}
-                        className={`aspect-square w-full max-w-[27px] mx-auto rounded-md transition-all duration-200 flex items-center justify-center shadow-2xs relative ${
+                        className={`${mobileHidden(idx, row.days.length)} aspect-square w-full max-w-[27px] mx-auto rounded-md transition-all duration-200 flex items-center justify-center shadow-2xs relative ${
                           isFull
                             ? "bg-ui-accent text-ui-accent-contrast hover:scale-105"
                             : isPartial
@@ -129,19 +134,19 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
             );
           })}
 
-          <div className="flex items-center gap-2 pt-2 mt-1 border-t border-ui-border px-1.5">
-            <div className="w-48 sm:w-56 shrink-0 flex items-center gap-2 pr-2 min-w-0 text-xs font-semibold text-ui-text">
+          <div className="flex items-center gap-2 pt-2 mt-1 border-t border-ui-border lg:px-1.5">
+            <div className="w-28 lg:w-56 shrink-0 flex items-center gap-2 pr-2 min-w-0 text-xs font-semibold text-ui-text">
               <FaFire size={12} className="text-ui-text-muted shrink-0" />
-              <span className="truncate">Routine Synergy</span>
+              <span className="leading-tight line-clamp-2 lg:line-clamp-1">Routine Synergy</span>
             </div>
 
-            <div className="flex-1 grid grid-cols-10 gap-2">
-              {dailySynergy.map((col) => {
+            <div className="flex-1 grid grid-cols-7 gap-1.5 lg:grid-cols-10 lg:gap-2">
+              {dailySynergy.map((col, idx) => {
                 return (
                   <div
                     key={`synergy-${col.date}`}
                     title={`${col.completedCount} of ${col.totalHabits} completed (${col.percentage}%) on ${col.date}`}
-                    className={`aspect-square w-full max-w-[27px] mx-auto rounded-md flex flex-col items-center justify-center transition-all font-bold text-[9px] tabular-nums ${
+                    className={`${mobileHidden(idx, dailySynergy.length)} aspect-square w-full max-w-[27px] mx-auto rounded-md flex flex-col items-center justify-center transition-all font-bold text-[9px] tabular-nums ${
                       col.isPerfectDay
                         ? "bg-ui-accent text-ui-accent-contrast shadow-xs font-bold hover:scale-105"
                         : col.percentage >= 50
@@ -166,7 +171,7 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
         </div>
       </div>
 
-      <div className="flex items-center gap-4 pt-2 border-t border-ui-border/60 text-[11px] text-ui-text-muted flex-wrap px-1.5">
+      <div className="flex items-center gap-x-4 gap-y-2 pt-2 border-t border-ui-border/60 text-[11px] text-ui-text-muted flex-wrap lg:gap-4 lg:px-1.5">
         <div className="flex items-center gap-1.5">
           <div className="w-3 h-3 rounded-sm bg-ui-surface-overlay/60 border border-ui-border" />
           <span>Empty</span>

@@ -223,7 +223,12 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
         </div>
       </div>
 
-      <div className="overflow-x-auto pb-1">
+      <div
+        ref={(el) => {
+          if (el) el.scrollLeft = el.scrollWidth;
+        }}
+        className="overflow-x-auto pb-1"
+      >
         <div style={{ position: "relative", minWidth: Math.max(svgWidth + LABEL_LEFT + 8, 280) }}>
           <svg
             width={LABEL_LEFT}

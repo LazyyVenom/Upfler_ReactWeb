@@ -1,9 +1,7 @@
 import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import { useEffect } from "react";
-import { Link } from "react-router-dom";
 import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
 import { CardItem, RightSideWrapper } from "@/shared/components";
-import UserAvatar from "@/features/avatar/components/UserAvatar";
 import { Button } from "@/shared/components/Button";
 import UnderlineTabs, {
   type TabItem,
@@ -11,22 +9,10 @@ import UnderlineTabs, {
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
 import { Badge } from "@/shared/components/Badge";
 import { useNotificationsStore } from "@/features/notifications/store/notificationsStore";
-import type {
-  NotificationFilter,
-  NotificationResponse,
-  NotificationType,
-} from "@/features/notifications/types/notification";
+import type { NotificationFilter } from "@/features/notifications/types/notification";
+import NotificationRow from "@/features/notifications/components/NotificationRow";
 import { FailureInline } from "@/shared/components/Failure";
-import {
-  FaBell,
-  FaRegHeart,
-  FaTrophy,
-  FaUserPlus,
-  FaTrash,
-  FaCheckDouble,
-  FaRegEnvelope,
-  FaRegEnvelopeOpen,
-} from "react-icons/fa";
+import { FaBell, FaRegHeart, FaCheckDouble } from "react-icons/fa";
 
 const TABS: TabItem<NotificationFilter>[] = [
   { key: "all", label: "All" },
@@ -35,163 +21,6 @@ const TABS: TabItem<NotificationFilter>[] = [
   { key: "PROGRESS", label: "Progress" },
   { key: "SYSTEM", label: "System" },
 ];
-
-function relativeTime(iso: string): string {
-  const diffMin = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
-  if (diffMin < 1) return "now";
-  if (diffMin < 60) return `${diffMin}m ago`;
-  const diffHr = Math.floor(diffMin / 60);
-  if (diffHr < 24) return `${diffHr}h ago`;
-  const diffDays = Math.floor(diffHr / 24);
-  if (diffDays < 7) return `${diffDays}d ago`;
-  return new Date(iso).toLocaleDateString();
-}
-
-function notificationText(n: NotificationResponse): string {
-  const name = n.actor?.name ?? "Someone";
-  switch (n.type) {
-    case "FOLLOW":
-      return `${name} followed you`;
-    case "REACTION":
-      return `${name} reacted to your post`;
-    case "LEVEL_UP":
-      return `You reached level ${String(n.payload?.level ?? "")}`.trim();
-    default: {
-      const title = n.payload?.title;
-      return typeof title === "string" ? title : "Notification";
-    }
-  }
-}
-
-function notificationLink(n: NotificationResponse): string | null {
-  if (n.type === "FOLLOW" && n.actor) return `/u/${n.actor.username}`;
-  if (n.type === "REACTION" && n.entity_id) return `/p/${n.entity_id}`;
-  return null;
-}
-
-function notificationIcon(type: NotificationType) {
-  switch (type) {
-    case "FOLLOW":
-      return <FaUserPlus className="text-ui-text-muted" size={11} />;
-    case "REACTION":
-      return <FaRegHeart className="text-ui-text-muted" size={11} />;
-    case "LEVEL_UP":
-      return <FaTrophy className="text-ui-text-muted" size={11} />;
-    default:
-      return <FaBell className="text-ui-text-muted" size={11} />;
-  }
-}
-
-function NotificationRow({ item }: { item: NotificationResponse }) {
-  const markRead = useNotificationsStore((s) => s.markRead);
-  const remove = useNotificationsStore((s) => s.remove);
-  const link = notificationLink(item);
-
-  const handleClick = () => {
-    if (!item.read) markRead(item.id, true);
-  };
-
-  return (
-    <CardItem
-      as="div"
-      variant={item.read ? "completed" : "default"}
-      onClick={handleClick}
-      className="flex items-center justify-between gap-3 cursor-pointer"
-    >
-      <div className="flex items-center gap-2.5 min-w-0 flex-1">
-        {item.actor ? (
-          <Link
-            to={`/u/${item.actor.username}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              handleClick();
-            }}
-            className="relative shrink-0"
-          >
-            <UserAvatar
-              username={item.actor.username}
-              name={item.actor.name}
-              src={item.actor.avatar_url}
-              size={32}
-            />
-            <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-ui-surface border border-ui-border flex items-center justify-center shadow-2xs">
-              {notificationIcon(item.type)}
-            </span>
-          </Link>
-        ) : (
-          <div className="w-8 h-8 rounded-lg bg-ui-surface-overlay/80 border border-ui-border/80 flex items-center justify-center shrink-0 shadow-2xs">
-            {notificationIcon(item.type)}
-          </div>
-        )}
-
-        <div className="flex items-center gap-1.5 min-w-0 flex-1">
-          {link ? (
-            <Link
-              to={link}
-              onClick={(e) => {
-                e.stopPropagation();
-                handleClick();
-              }}
-              className={`text-xs truncate hover:underline ${
-                item.read
-                  ? "font-medium text-ui-text-secondary"
-                  : "font-semibold text-ui-text"
-              }`}
-            >
-              {notificationText(item)}
-            </Link>
-          ) : (
-            <span
-              className={`text-xs truncate ${
-                item.read
-                  ? "font-medium text-ui-text-secondary"
-                  : "font-semibold text-ui-text"
-              }`}
-            >
-              {notificationText(item)}
-            </span>
-          )}
-          {!item.read && (
-            <span className="w-1.5 h-1.5 rounded-full bg-ui-accent shrink-0" />
-          )}
-          <span className="text-[11px] text-ui-text-muted shrink-0 font-normal">
-            {relativeTime(item.created_at)}
-          </span>
-        </div>
-      </div>
-
-      <div className="flex items-center gap-0.5 shrink-0">
-        <button
-          type="button"
-          aria-label={item.read ? "Mark as unread" : "Mark as read"}
-          title={item.read ? "Mark as unread" : "Mark as read"}
-          onClick={(e) => {
-            e.stopPropagation();
-            markRead(item.id, !item.read);
-          }}
-          className="p-1.5 text-ui-text-muted hover:text-ui-text hover:bg-ui-surface-overlay/80 rounded-lg transition-colors cursor-pointer"
-        >
-          {item.read ? (
-            <FaRegEnvelope size={10} />
-          ) : (
-            <FaRegEnvelopeOpen size={10} />
-          )}
-        </button>
-        <button
-          type="button"
-          aria-label="Delete notification"
-          onClick={(e) => {
-            e.stopPropagation();
-            remove(item.id);
-          }}
-          className="p-1.5 text-ui-text-muted hover:text-ui-danger hover:bg-ui-surface-overlay/80 rounded-lg transition-colors cursor-pointer"
-        >
-          <FaTrash size={10} />
-        </button>
-      </div>
-    </CardItem>
-  );
-}
 
 function NotificationsMainSection() {
   const notifications = useNotificationsStore((s) => s.notifications);
@@ -238,6 +67,7 @@ function NotificationsMainSection() {
         activeKey={filter}
         onChange={setFilter}
         size="sm"
+        bleed
       />
 
       {error && notifications.length === 0 ? (
@@ -246,9 +76,11 @@ function NotificationsMainSection() {
         <SkeletonList count={5} lines={1} />
       ) : notifications.length > 0 ? (
         <div className="flex flex-col gap-1.5">
-          {notifications.map((item) => (
-            <NotificationRow key={item.id} item={item} />
-          ))}
+          <div className="flex flex-col divide-y divide-ui-border lg:divide-y-0 lg:gap-1.5">
+            {notifications.map((item) => (
+              <NotificationRow key={item.id} item={item} />
+            ))}
+          </div>
           {error && (
             <FailureInline compact error={error} onRetry={() => fetchPage()} />
           )}
