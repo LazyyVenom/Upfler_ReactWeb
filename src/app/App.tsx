@@ -5,6 +5,7 @@ import { identifyUser } from "@/lib/analytics";
 import { Router } from "@/app/Router";
 import { ToastViewport } from "@/shared/components/Toast";
 import { OfflineBanner } from "@/shared/components/Failure";
+import { UpdatePrompt } from "@/shared/components/UpdatePrompt";
 
 setAuthHandlers({
   onRefresh: (accessToken) => useAuthStore.getState().setAccessToken(accessToken),
@@ -34,6 +35,7 @@ function App() {
       <Router />
       <ToastViewport />
       <OfflineBanner />
+      <UpdatePrompt />
     </>
   );
 }

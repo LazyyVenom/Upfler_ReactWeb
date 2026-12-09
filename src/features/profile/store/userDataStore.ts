@@ -4,6 +4,7 @@ import { getApiError } from "@/core/api/errors";
 import { useAccentStore } from "@/shared/store/accentStore";
 import { useThemeStore } from "@/shared/store/themeStore";
 import { browserTimeZone } from "@/shared/utils/date";
+import { inferCountryCode } from "@/shared/utils/timezoneCountry";
 import {
   patchMe,
   type SocialProfileResponse,
@@ -72,7 +73,8 @@ function fromResponse(data: UserResponse): UserData {
   };
 }
 
-let timezoneSyncing = false;
+const COUNTRY_UNSET_KEY = "upfler-country-unset";
+let profileSyncing = false;
 
 export const useUserDataStore = create<UserDataState>((set) => ({
   ...emptyUser,
@@ -91,13 +93,28 @@ export const useUserDataStore = create<UserDataState>((set) => ({
       }
       const zone = browserTimeZone();
       const isDefaultZone = !data.timezone || data.timezone === "UTC";
-      if (zone && isDefaultZone && data.timezone !== zone && !timezoneSyncing) {
-        timezoneSyncing = true;
-        patchMe({ timezone: zone })
-          .then((updated) => set({ timezone: updated.timezone }))
+      const nextTimezone =
+        zone && isDefaultZone && data.timezone !== zone ? zone : undefined;
+      const canAutoCountry =
+        !data.country_code && !localStorage.getItem(COUNTRY_UNSET_KEY);
+      const nextCountry = canAutoCountry
+        ? (inferCountryCode(zone) ?? undefined)
+        : undefined;
+      if ((nextTimezone || nextCountry) && !profileSyncing) {
+        profileSyncing = true;
+        patchMe({
+          ...(nextTimezone && { timezone: nextTimezone }),
+          ...(nextCountry && { country_code: nextCountry }),
+        })
+          .then((updated) =>
+            set({
+              timezone: updated.timezone,
+              country_code: updated.country_code ?? null,
+            }),
+          )
           .catch(() => undefined)
           .finally(() => {
-            timezoneSyncing = false;
+            profileSyncing = false;
           });
       }
     } catch (err) {
@@ -110,12 +127,22 @@ export const useUserDataStore = create<UserDataState>((set) => ({
 
   updateProfile: async (patch) => {
     const updated = await patchMe(patch);
+    if ("country_code" in patch) {
+      if (patch.country_code === null) {
+        localStorage.setItem(COUNTRY_UNSET_KEY, "1");
+      } else if (patch.country_code) {
+        localStorage.removeItem(COUNTRY_UNSET_KEY);
+      }
+    }
     set(fromResponse(updated));
   },
 
   setSocialProfiles: (items) => set({ social_profiles: items }),
 
-  clearUserData: () => set({ ...emptyUser, loading: false, error: null }),
+  clearUserData: () => {
+    localStorage.removeItem(COUNTRY_UNSET_KEY);
+    set({ ...emptyUser, loading: false, error: null });
+  },
   setAvatarUrl: (url: string) => set({ avatar_url: url }),
 }));
 

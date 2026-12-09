@@ -45,6 +45,7 @@ import {
   FaCheck,
   FaExclamationTriangle,
 } from "react-icons/fa";
+import { canonicalizeTimeZone } from "@/shared/utils/date";
 import { FailureInline } from "@/shared/components/Failure";
 import BlockedUsersSection from "@/features/moderation/components/BlockedUsersSection";
 
@@ -122,9 +123,10 @@ function timezoneOptions(current: string): string[] {
   const supported =
     (Intl as unknown as { supportedValuesOf?: (key: string) => string[] })
       .supportedValuesOf?.("timeZone") ?? [];
-  return current && !supported.includes(current)
-    ? [current, ...supported]
-    : supported;
+  const zones = Array.from(
+    new Set(supported.map((tz) => canonicalizeTimeZone(tz))),
+  ).sort((a, b) => a.localeCompare(b));
+  return current && !zones.includes(current) ? [current, ...zones] : zones;
 }
 
 const PasswordSchema = v.pipe(
