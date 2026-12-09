@@ -16,9 +16,9 @@ function getInitialTheme(): Theme {
   try {
     const stored = localStorage.getItem("theme");
     if (stored === "light" || stored === "dark") return stored;
-    return "dark";
+    return "light";
   } catch {
-    return "dark";
+    return "light";
   }
 }
 
