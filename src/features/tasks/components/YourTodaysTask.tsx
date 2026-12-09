@@ -6,6 +6,7 @@ import TaskList from "@/features/tasks/components/TaskList";
 import { PublishingType } from "@/shared/types/publishing_types";
 import { FaPlus, FaTasks } from "react-icons/fa";
 import { Button } from "@/shared/components/Button";
+import { EmptyRow } from "@/shared/components/EmptyRow";
 import {
   isOverdueTask,
   isTodayTask,
@@ -79,20 +80,17 @@ const YourTodaysTaskChild: React.FC = () => {
         />
       ) : (
         !loading && (
-          <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-ui-border/70 bg-ui-surface/60 text-xs text-ui-text-muted">
-            <FaTasks size={11} className="text-ui-accent shrink-0" />
-            <span className="truncate">All clear for today</span>
-          </div>
+          <EmptyRow icon={<FaTasks size={12} />} text="All clear for today" />
         )
       )}
 
       <form onSubmit={handleQuickAdd} className="flex items-center gap-1.5 pt-0.5">
         <input
           type="text"
-          placeholder="+ Add a quick task..."
+          placeholder="Add a quick task"
           value={newTaskTitle}
           onChange={(e) => setNewTaskTitle(e.target.value)}
-          className="flex-1 px-3 py-1.5 text-xs bg-ui-surface/60 border border-ui-border/70 rounded-xl text-ui-text placeholder:text-ui-text-muted focus:outline-hidden focus:border-ui-accent transition-colors"
+          className="flex-1 min-w-0 h-11 lg:h-auto px-3.5 lg:px-3 lg:py-1.5 text-sm lg:text-xs bg-ui-surface-inset lg:bg-ui-surface/60 border border-ui-border/70 rounded-xl text-ui-text placeholder:text-ui-text-muted focus:outline-hidden focus:border-ui-accent transition-colors"
         />
         {newTaskTitle.trim() && (
           <Button

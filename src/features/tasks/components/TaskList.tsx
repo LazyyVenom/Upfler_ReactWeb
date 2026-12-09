@@ -27,7 +27,7 @@ function TaskList({
     return <p className="text-xs text-ui-text-muted italic py-1">{emptyText}</p>;
 
   return (
-    <div className="w-full flex flex-col gap-1.5">
+    <div className="w-full flex flex-col lg:gap-1.5">
       {tasks.map((task, i) => {
         const isCompleted = Boolean(task.completed);
         const handleToggle = () => {
@@ -40,6 +40,7 @@ function TaskList({
           <CardItem
             key={task.id ?? i}
             as="div"
+            mobileRow
             variant={isCompleted ? "completed" : "default"}
             onClick={handleToggle}
             className="flex items-center justify-between cursor-pointer select-none"

@@ -5,6 +5,7 @@ import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import PublishingTypeBadge from "@/shared/components/Badge/PublishingTypeBadge";
 import { FaTrophy, FaPlus, FaEdit } from "react-icons/fa";
 import { CardItem } from "@/shared/components/Card";
+import { EmptyRow } from "@/shared/components/EmptyRow";
 import GoalModal from "./GoalModal";
 import { FailureInline } from "@/shared/components/Failure";
 
@@ -18,7 +19,7 @@ const GoalRow: React.FC<GoalRowProps> = ({ goal, onEdit }) => {
   const hasDetails = !!(goal.description || goal.quote);
 
   return (
-    <CardItem className="flex flex-col gap-1.5">
+    <CardItem mobileRow className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between gap-2">
         <button
           type="button"
@@ -28,7 +29,7 @@ const GoalRow: React.FC<GoalRowProps> = ({ goal, onEdit }) => {
         >
           <FaTrophy className="text-ui-accent shrink-0 text-xs" />
           <span
-            className="text-xs font-semibold text-ui-text group-hover:text-ui-accent transition-colors truncate"
+            className="text-sm lg:text-xs font-semibold text-ui-text group-hover:text-ui-accent transition-colors truncate"
             title={goal.title}
           >
             {goal.title}
@@ -87,15 +88,12 @@ const YourGoalsChild: React.FC<YourGoalsChildProps> = ({ onEdit }) => {
 
   if (goals.length === 0) {
     return (
-      <div className="w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-ui-border/70 bg-ui-surface/60">
-        <FaTrophy size={11} className="text-ui-accent shrink-0" />
-        <span className="text-xs text-ui-text-muted truncate">No long-term goals set</span>
-      </div>
+      <EmptyRow icon={<FaTrophy size={12} />} text="No long-term goals set" />
     );
   }
 
   return (
-    <div className="w-full flex flex-col gap-1.5">
+    <div className="w-full flex flex-col lg:gap-1.5">
       {goals.map((goal) => (
         <GoalRow key={goal.id} goal={goal} onEdit={onEdit} />
       ))}

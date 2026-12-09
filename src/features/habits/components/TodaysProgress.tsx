@@ -6,6 +6,7 @@ import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgress
 import HabitProgressItem from "@/features/habits/components/HabitProgressItem";
 import { FaPlus, FaBullseye } from "react-icons/fa";
 import { FailureInline } from "@/shared/components/Failure";
+import { EmptyRow } from "@/shared/components/EmptyRow";
 
 const TodaysProgressChild: React.FC = () => {
   const user_habits = useUserHabitDataStore((s) => s.user_habits);
@@ -28,28 +29,24 @@ const TodaysProgressChild: React.FC = () => {
 
   if (!user_habits || user_habits.length === 0) {
     return (
-      <div className="w-full flex items-center justify-between p-2.5 rounded-xl border border-ui-border bg-ui-surface gap-2.5">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="w-7 h-7 rounded-lg bg-ui-accent/10 border border-ui-accent/20 flex items-center justify-center text-ui-accent shrink-0">
-            <FaBullseye size={12} />
-          </div>
-          <span className="text-xs font-medium text-ui-text-muted truncate">
-            No habits adopted yet
-          </span>
-        </div>
-        <Link
-          to="/habits"
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-ui-surface-raised hover:bg-ui-hover border border-ui-border text-ui-text hover:text-ui-accent text-xs font-semibold shrink-0 transition-colors shadow-2xs"
-        >
-          <FaPlus size={9} className="text-ui-accent" />
-          <span>Adopt</span>
-        </Link>
-      </div>
+      <EmptyRow
+        icon={<FaBullseye size={13} />}
+        text="No habits adopted yet"
+        action={
+          <Link
+            to="/habits"
+            className="inline-flex items-center gap-1.5 h-9 lg:h-auto px-3.5 lg:px-2.5 lg:py-1 rounded-full lg:rounded-lg bg-ui-bold lg:bg-ui-surface-raised text-ui-text-inverse lg:text-ui-text lg:border lg:border-ui-border lg:hover:bg-ui-hover lg:hover:text-ui-accent text-sm lg:text-xs font-semibold transition-colors"
+          >
+            <FaPlus size={10} className="lg:text-ui-accent" />
+            <span>Adopt</span>
+          </Link>
+        }
+      />
     );
   }
 
   return (
-    <div className="w-full flex flex-col gap-1.5">
+    <div className="w-full flex flex-col lg:gap-1.5">
       {user_habits.map((habit) => (
         <HabitProgressItem
           key={habit.template_id}

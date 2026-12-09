@@ -263,7 +263,6 @@ function UserHabitPage() {
                   unit_abbreviation={h.unit_abbreviation ?? ""}
                   streak={h.streak}
                   target_type={h.target_type}
-                  className="max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:shadow-none max-lg:px-0 max-lg:py-3"
                 />
               ))
             )}

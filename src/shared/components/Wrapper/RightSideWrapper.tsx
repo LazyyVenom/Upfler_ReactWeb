@@ -53,7 +53,7 @@ function RightSideWrapper({
       <div
         className={`w-full ${
           maxHeight && maxHeight !== "none"
-            ? `${maxHeight} overflow-y-auto pr-1 flex flex-col gap-1.5`
+            ? `${maxHeight} max-lg:max-h-none overflow-y-auto max-lg:overflow-visible lg:pr-1 flex flex-col gap-1.5`
             : ""
         }`}
       >
