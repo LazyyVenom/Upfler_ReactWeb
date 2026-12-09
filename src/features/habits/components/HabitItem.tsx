@@ -254,7 +254,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
       <li
         ref={itemRef}
         id={`habit-${habit.template_id}`}
-        className={`w-full rounded-xl border transition-all duration-200 group shadow-2xs px-3.5 py-2.5 flex items-center justify-between gap-4 ${
+        className={`w-full rounded-xl border transition-all duration-200 group shadow-2xs px-3 sm:px-3.5 py-2.5 flex items-center justify-between gap-2.5 sm:gap-4 ${
           isHighlighted
             ? "border-ui-accent/50 bg-ui-accent/[0.04] ring-1 ring-ui-accent/30"
             : isComplete

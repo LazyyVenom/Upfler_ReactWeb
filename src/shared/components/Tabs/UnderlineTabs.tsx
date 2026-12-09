@@ -22,7 +22,7 @@ export function UnderlineTabs<T extends string = string>({
   const isSmall = size === "sm";
 
   return (
-    <div className={`flex gap-1 border-b border-ui-border ${className}`}>
+    <div className={`flex gap-1 border-b border-ui-border max-w-full overflow-x-auto ${className}`}>
       {tabs.map((tab) => {
         const isActive = activeKey === tab.key;
         return (

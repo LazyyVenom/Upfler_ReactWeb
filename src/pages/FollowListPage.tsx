@@ -119,7 +119,7 @@ function FollowListPage({ mode }: FollowListPageProps) {
   }
 
   return (
-    <div className="flex-1 min-w-0 h-full rounded-2xl border border-ui-border bg-ui-surface p-4 sm:p-5 overflow-y-auto shadow-2xs flex flex-col gap-3.5">
+    <div className="w-full flex-1 min-w-0 lg:h-full rounded-2xl border border-ui-border bg-ui-surface p-4 sm:p-5 lg:overflow-y-auto shadow-2xs flex flex-col gap-3.5">
       <div className="flex items-center gap-2 border-b border-ui-border pb-3">
         <Link
           to={`/u/${username}`}

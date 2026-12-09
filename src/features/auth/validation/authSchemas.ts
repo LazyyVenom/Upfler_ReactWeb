@@ -19,6 +19,16 @@ const usernameSchema = v.pipe(
   ),
 );
 
+export function sanitizeUsernameInput(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/^u\//i, "")
+    .replace(/^@/, "")
+    .replace(/[^a-z0-9_]/g, "")
+    .slice(0, 25);
+}
+
 export function validateUsername(value: string): string | null {
   const result = v.safeParse(usernameSchema, value, { abortPipeEarly: true });
   return result.success ? null : result.issues[0].message;

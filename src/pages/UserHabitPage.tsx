@@ -132,7 +132,7 @@ function UserHabitPage() {
 
   if (!current) {
     return (
-      <div className="flex-1 h-full">
+      <div className="w-full flex-1 lg:h-full">
         <SkeletonList count={4} lines={3} />
       </div>
     );
@@ -170,7 +170,7 @@ function UserHabitPage() {
 
   return (
     <>
-      <div className="flex-1 min-w-0 h-full rounded-2xl border border-ui-border bg-ui-surface p-6 sm:p-8 overflow-y-auto shadow-2xs flex flex-col gap-6">
+      <div className="w-full lg:flex-1 min-w-0 lg:h-full rounded-2xl border border-ui-border bg-ui-surface p-4 sm:p-6 lg:p-8 lg:overflow-y-auto shadow-2xs flex flex-col gap-6">
         <Link
           to={`/u/${profile.username}`}
           className="flex items-center gap-2.5 min-w-0 self-start group/user"
@@ -192,7 +192,7 @@ function UserHabitPage() {
         </Link>
 
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 pb-6 border-b border-ui-border">
-          <div className="flex items-center gap-4 min-w-0 flex-1">
+          <div className="flex items-center gap-4 min-w-0 w-full sm:w-auto sm:flex-1">
             <div className="w-16 h-16 rounded-2xl border-2 border-ui-border bg-ui-surface-raised flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
               {iconSrc ? (
                 <img src={iconSrc} alt={habit.name} className="w-10 h-10 object-contain" />
@@ -236,7 +236,7 @@ function UserHabitPage() {
         {stats && <StatSummaryCards stats={stats} />}
 
         {stats && (
-          <div className="flex flex-col gap-3 p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
+          <div className="flex flex-col gap-3 p-3.5 sm:p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
             <h2 className="text-base font-semibold text-ui-text">Activity</h2>
             <HabitHeatmapCalendar stats={stats} unitAbbreviation={unit} />
           </div>
@@ -245,7 +245,7 @@ function UserHabitPage() {
         {!isLoggedIn && <JoinCta title={`Track ${habit.name} with UpFler`} />}
       </div>
 
-      <div className="w-80 xl:w-88 shrink-0 h-full rounded-2xl border border-ui-border bg-ui-surface p-4 flex flex-col gap-4 shadow-2xs overflow-y-auto">
+      <div className="w-full lg:w-80 xl:w-88 shrink-0 lg:h-full rounded-2xl border border-ui-border bg-ui-surface p-4 flex flex-col gap-4 shadow-2xs lg:overflow-y-auto">
         <RightSideWrapper heading={`More from @${profile.username}`}>
           <div className="flex flex-col gap-1.5 w-full">
             {otherHabits.length === 0 ? (

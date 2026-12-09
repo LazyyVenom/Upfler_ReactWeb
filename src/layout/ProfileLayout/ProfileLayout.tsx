@@ -20,18 +20,19 @@ function OtherPageLayout() {
   }, [isLoggedIn, selfUsername, fetchUserData]);
 
   return (
-    <div className="bg-ui-base text-ui-text h-dvh w-full overflow-hidden p-3 sm:p-4 lg:p-5 flex justify-center">
-      <div className="w-full max-w-[1380px] h-full flex flex-col gap-3 min-w-0">
-        <header className="w-full shrink-0 flex items-center justify-between px-5 py-2.5 rounded-2xl border border-ui-border bg-ui-surface shadow-2xs">
+    <div className="bg-ui-base text-ui-text min-h-dvh lg:h-dvh w-full overflow-x-clip lg:overflow-hidden p-3 sm:p-4 lg:p-5 flex justify-center">
+      <div className="w-full max-w-[1380px] lg:h-full flex flex-col gap-3 min-w-0">
+        <header className="w-full shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 py-2.5 rounded-2xl border border-ui-border bg-ui-surface shadow-2xs">
           <Link
             to={home}
-            className="flex items-center gap-2 text-xs font-medium text-ui-text-muted hover:text-ui-text p-1.5 rounded-xl hover:bg-ui-hover transition-colors"
+            aria-label="Home"
+            className="flex items-center gap-2 shrink-0 text-xs font-medium text-ui-text-muted hover:text-ui-text p-1.5 rounded-xl hover:bg-ui-hover transition-colors"
           >
             <FaArrowLeft size={11} />
-            <span>Home</span>
+            <span className="hidden min-[380px]:inline">Home</span>
           </Link>
 
-          <Link to={home} className="flex items-center gap-2 group">
+          <Link to={home} className="flex items-center gap-2 shrink-0 group">
             <img
               src={theme === "dark" ? upflerIconLight : upflerIconDark}
               alt="UpFler Logo"
@@ -47,7 +48,7 @@ function OtherPageLayout() {
           {!isLoggedIn && <AuthLinks />}
         </header>
 
-        <div className="flex-1 min-w-0 h-full flex gap-3.5 lg:gap-4.5 overflow-hidden">
+        <div className="flex-1 min-w-0 lg:h-full flex flex-col lg:flex-row gap-3.5 lg:gap-4.5 lg:overflow-hidden">
           <Outlet />
         </div>
       </div>

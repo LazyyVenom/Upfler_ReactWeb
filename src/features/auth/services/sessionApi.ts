@@ -11,10 +11,15 @@ export interface TokenPair {
 export async function exchangeGoogleCode(
   code: string,
   codeVerifier: string,
+  username?: string | null,
 ): Promise<TokenPair> {
   const { data } = await axios.post<TokenPair>(
     env.apiBaseUrl + endpoints.google_exchange,
-    { code, code_verifier: codeVerifier },
+    {
+      code,
+      code_verifier: codeVerifier,
+      ...(username ? { username } : {}),
+    },
   );
   return data;
 }

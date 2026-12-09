@@ -214,7 +214,7 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
           return (
             <div
               key={`prev-${i}`}
-              className="h-8 sm:h-9 px-2 rounded-lg border border-ui-border/20 bg-ui-surface-raised/20 opacity-20 flex items-center justify-between select-none pointer-events-none"
+              className="h-8 sm:h-9 px-1 sm:px-2 rounded-lg border border-ui-border/20 bg-ui-surface-raised/20 opacity-20 flex items-center justify-between select-none pointer-events-none"
             >
               <span className="text-[10px] text-ui-text-faded font-medium">
                 {prevDayNum}
@@ -240,7 +240,7 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
                 });
               }}
               onMouseLeave={() => setTooltip(null)}
-              className={`h-8 sm:h-9 px-2 rounded-lg border transition-all flex items-center justify-between relative ${
+              className={`h-8 sm:h-9 px-1 sm:px-2 rounded-lg border transition-all flex items-center justify-between relative ${
                 d.isToday
                   ? "ring-2 ring-ui-accent border-ui-accent shadow-xs"
                   : ""
@@ -272,7 +272,7 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
         {Array.from({ length: monthData.trailingCount }).map((_, i) => (
           <div
             key={`next-${i}`}
-            className="h-8 sm:h-9 px-2 rounded-lg border border-ui-border/20 bg-ui-surface-raised/20 opacity-20 flex items-center justify-between select-none pointer-events-none"
+            className="h-8 sm:h-9 px-1 sm:px-2 rounded-lg border border-ui-border/20 bg-ui-surface-raised/20 opacity-20 flex items-center justify-between select-none pointer-events-none"
           >
             <span className="text-[10px] text-ui-text-faded font-medium">
               {i + 1}

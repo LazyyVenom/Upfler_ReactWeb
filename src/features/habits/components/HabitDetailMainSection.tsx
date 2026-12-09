@@ -123,7 +123,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
   };
 
   return (
-    <div className="flex-1 min-w-0 h-full rounded-2xl border border-ui-border bg-ui-surface p-6 sm:p-8 overflow-y-auto shadow-2xs flex flex-col gap-6">
+    <div className="w-full lg:flex-1 min-w-0 lg:h-full rounded-2xl border border-ui-border bg-ui-surface p-4 sm:p-6 lg:p-8 lg:overflow-y-auto shadow-2xs flex flex-col gap-6">
       {showRemoveModal && (
         <Modal
           onClose={() => setShowRemoveModal(false)}
@@ -169,7 +169,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
       )}
 
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 pb-6 border-b border-ui-border">
-        <div className="flex items-center gap-4 min-w-0 flex-1">
+        <div className="flex items-center gap-4 min-w-0 w-full sm:w-auto sm:flex-1">
           <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl border-2 border-ui-border bg-ui-surface-raised flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
             {iconSrc ? (
               <img

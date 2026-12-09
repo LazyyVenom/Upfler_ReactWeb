@@ -1,31 +1,64 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { FaGoogle } from "react-icons/fa";
 import { FiArrowLeft } from "react-icons/fi";
 import { getApiUrl, endpoints } from "@/core/api/client";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { useThemeStore } from "@/shared/store/themeStore";
 import ThemeToggle from "@/shared/components/ThemeToggle/ThemeToggle";
 import { Button } from "@/shared/components/Button";
 import upflerIconDark from "@/assets/icons/upfler-icon.svg";
 import upflerIconLight from "@/assets/icons/upfler-icon-light.svg";
-import { GOOGLE_RETURN_KEY } from "@/features/auth/utils/googleReturn";
+import {
+  GOOGLE_RETURN_KEY,
+  setGoogleClaimUsername,
+} from "@/features/auth/utils/googleReturn";
 import { createGoogleChallenge } from "@/features/auth/utils/googlePkce";
 import { SignInFailureCard } from "@/features/auth/components/SignInFailureCard";
+import {
+  sanitizeUsernameInput,
+  validateUsername,
+} from "@/features/auth/validation/authSchemas";
+import { useUsernameAvailability } from "@/features/auth/hooks/useUsernameAvailability";
 
 function AuthPageGen() {
   const theme = useThemeStore((s) => s.theme);
   const notice = useAuthStore((state) => state.notice);
   const signInFailure = useAuthStore((state) => state.signInFailure);
   const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const hasClaimParam = searchParams.has("username");
+  const [claimUsername, setClaimUsername] = useState(() =>
+    sanitizeUsernameInput(searchParams.get("username") ?? ""),
+  );
+
+  const cleanUsername = claimUsername.trim().toLowerCase();
+  const usernameError =
+    hasClaimParam && cleanUsername.length > 0
+      ? validateUsername(cleanUsername)
+      : null;
+  const availability = useUsernameAvailability(
+    cleanUsername,
+    hasClaimParam && cleanUsername.length > 0 && usernameError === null,
+  );
+  const blockContinue =
+    hasClaimParam &&
+    cleanUsername.length > 0 &&
+    (usernameError !== null ||
+      availability === "taken" ||
+      availability === "checking");
 
   const handleGoogleAuth = useCallback(async () => {
+    if (blockContinue) return;
     const from = (location.state as { from?: { pathname: string; search?: string } } | null)?.from;
     if (from) {
       sessionStorage.setItem(GOOGLE_RETURN_KEY, from.pathname + (from.search ?? ""));
     } else {
       sessionStorage.removeItem(GOOGLE_RETURN_KEY);
     }
+    setGoogleClaimUsername(
+      hasClaimParam && cleanUsername.length > 0 ? cleanUsername : null,
+    );
     useAuthStore.getState().setSignInFailure(null);
     try {
       const challenge = await createGoogleChallenge();
@@ -36,7 +69,7 @@ function AuthPageGen() {
         .getState()
         .setSignInFailure({ kind: navigator.onLine ? "failed" : "offline" });
     }
-  }, [location.state]);
+  }, [blockContinue, cleanUsername, hasClaimParam, location.state]);
 
   return (
     <div className="min-h-screen w-full flex flex-col justify-between items-center px-4 py-8 bg-ui-base text-ui-text transition-colors duration-200">
@@ -77,11 +110,54 @@ function AuthPageGen() {
                 {notice}
               </div>
             )}
+            {hasClaimParam && (
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="claim-username"
+                  className="text-xs font-semibold text-ui-text-secondary"
+                >
+                  Username
+                </label>
+                <div className="flex items-center rounded-xl border border-ui-border bg-ui-surface-inset px-3 py-2.5 focus-within:border-ui-accent transition-colors">
+                  <span className="pr-1 text-sm font-semibold text-ui-text-muted select-none font-mono">
+                    u/
+                  </span>
+                  <input
+                    id="claim-username"
+                    type="text"
+                    value={claimUsername}
+                    onChange={(e) =>
+                      setClaimUsername(sanitizeUsernameInput(e.target.value))
+                    }
+                    placeholder="yourname"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    maxLength={25}
+                    className="w-full min-w-0 bg-transparent text-sm font-medium text-ui-text placeholder:text-ui-text-muted outline-none"
+                  />
+                </div>
+                {cleanUsername.length > 0 && (usernameError || availability === "taken") && (
+                  <span className="text-xs text-ui-danger">
+                    {usernameError ?? "Username is taken"}
+                  </span>
+                )}
+                {cleanUsername.length > 0 && !usernameError && availability === "checking" && (
+                  <span className="text-xs text-ui-text-muted">
+                    Checking availability...
+                  </span>
+                )}
+                {cleanUsername.length > 0 && !usernameError && availability === "available" && (
+                  <span className="text-xs text-ui-success">Available</span>
+                )}
+              </div>
+            )}
             <Button
               type="button"
               variant="outline"
               fullWidth
               size="md"
+              disabled={blockContinue}
               leftIcon={<FaGoogle className="w-4 h-4 text-ui-text" />}
               onClick={handleGoogleAuth}
               className="py-3 text-sm sm:text-base font-semibold"

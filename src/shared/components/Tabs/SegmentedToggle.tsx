@@ -25,7 +25,7 @@ export function SegmentedToggle<T extends string = string>({
 
   return (
     <div
-      className={`inline-flex items-center gap-1 p-1 rounded-xl bg-ui-surface-raised border border-ui-border ${className}`}
+      className={`inline-flex items-center gap-1 p-1 rounded-xl bg-ui-surface-raised border border-ui-border max-w-full overflow-x-auto ${className}`}
       role="tablist"
     >
       {options.map((option) => {

@@ -45,7 +45,7 @@ export const HabitDetailRightSection: React.FC<HabitDetailRightSectionProps> = (
     .slice(0, RELATED_LIMIT);
 
   return (
-    <div className="w-80 xl:w-88 shrink-0 h-full rounded-2xl border border-ui-border bg-ui-surface p-4 flex flex-col gap-4 shadow-2xs overflow-y-auto">
+    <div className="w-full lg:w-80 xl:w-88 shrink-0 lg:h-full rounded-2xl border border-ui-border bg-ui-surface p-4 flex flex-col gap-4 shadow-2xs lg:overflow-y-auto">
       <RightSideWrapper heading={categoryName ? `${categoryName}` : "More Habits"}>
         <div className="flex flex-col gap-2 w-full">
           {relatedTemplates.length === 0 ? (

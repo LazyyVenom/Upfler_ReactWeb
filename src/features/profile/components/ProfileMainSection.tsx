@@ -80,9 +80,9 @@ function UserPageMainSection({
 }) {
   const isLoggedIn = useAuthStore((s) => Boolean(s.accessToken));
   return (
-    <div className="flex-1 min-w-0 h-full rounded-2xl border border-ui-border bg-ui-surface p-6 sm:p-7 overflow-y-auto shadow-2xs flex flex-col gap-5">
+    <div className="w-full lg:flex-1 min-w-0 lg:h-full rounded-2xl border border-ui-border bg-ui-surface p-4 sm:p-6 lg:p-7 lg:overflow-y-auto shadow-2xs flex flex-col gap-5">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-5 border-b border-ui-border">
-        <div className="flex items-center gap-4 min-w-0 flex-1">
+        <div className="flex items-center gap-4 min-w-0 w-full sm:w-auto sm:flex-1">
           <UserAvatar
             src={userInfo.avatar_url}
             username={userInfo.username}

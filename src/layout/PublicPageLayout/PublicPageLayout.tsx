@@ -39,8 +39,8 @@ function PublicPageLayout({ heading, children }: PublicPageLayoutProps) {
   return (
     <div className="bg-ui-base text-ui-text min-h-dvh w-full p-3 sm:p-4 lg:p-5 flex justify-center">
       <div className="w-full max-w-2xl flex flex-col gap-4">
-        <header className="w-full flex items-center justify-between px-5 py-2.5 rounded-2xl border border-ui-border bg-ui-surface shadow-2xs">
-          <Link to={fallback} className="flex items-center gap-2 group">
+        <header className="w-full flex items-center justify-between gap-2 px-3 sm:px-5 py-2.5 rounded-2xl border border-ui-border bg-ui-surface shadow-2xs">
+          <Link to={fallback} className="flex items-center gap-2 shrink-0 group">
             <img
               src={theme === "dark" ? upflerIconLight : upflerIconDark}
               alt="UpFler Logo"

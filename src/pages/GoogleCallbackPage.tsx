@@ -3,7 +3,10 @@ import { track } from "@/lib/analytics";
 import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore, type SignInFailureKind } from "@/features/auth/store/authStore";
-import { takeGoogleReturnPath } from "@/features/auth/utils/googleReturn";
+import {
+  takeGoogleClaimUsername,
+  takeGoogleReturnPath,
+} from "@/features/auth/utils/googleReturn";
 import {
   takeGoogleCallbackParams,
   takeGoogleVerifier,
@@ -24,6 +27,7 @@ const GoogleCallbackPage = () => {
     const code = params.get("code");
     const verifier = takeGoogleVerifier();
     const returnPath = takeGoogleReturnPath();
+    const claimedUsername = takeGoogleClaimUsername();
 
     const fail = (kind: SignInFailureKind, detail?: string) => {
       useAuthStore.getState().setSignInFailure({ kind, detail });
@@ -39,7 +43,7 @@ const GoogleCallbackPage = () => {
       return;
     }
 
-    exchangeGoogleCode(code, verifier)
+    exchangeGoogleCode(code, verifier, claimedUsername)
       .then((tokens) => {
         const auth = useAuthStore.getState();
         if (auth.accessToken) auth.logout();

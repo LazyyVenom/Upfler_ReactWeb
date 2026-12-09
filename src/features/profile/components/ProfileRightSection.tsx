@@ -136,7 +136,7 @@ function UserPageRightSection({
   ).length;
 
   return (
-    <div className="w-80 xl:w-88 shrink-0 h-full rounded-2xl border border-ui-border bg-ui-surface p-4 flex flex-col gap-4 shadow-2xs overflow-y-auto">
+    <div className="w-full lg:w-80 xl:w-88 shrink-0 lg:h-full rounded-2xl border border-ui-border bg-ui-surface p-4 flex flex-col gap-4 shadow-2xs lg:overflow-y-auto">
       <RightSideWrapper
         heading={
           user_habits.length > 0 ? (

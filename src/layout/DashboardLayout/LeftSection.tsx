@@ -19,26 +19,47 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { useNotificationsStore } from "@/features/notifications/store/notificationsStore";
 import ProfileElement from "@/layout/DashboardLayout/ProfileElement";
+import { IoClose } from "react-icons/io5";
 
-function LogoTitle() {
+function LogoTitle({ onClose }: { onClose?: () => void }) {
   const theme = useThemeStore((s) => s.theme);
   return (
-    <div className="flex w-full py-4 px-5 items-center gap-3 text-ui-text text-base justify-start border-b border-ui-border bg-ui-surface">
-      <img
-        src={theme === "dark" ? upflerIconLight : upflerIconDark}
-        alt="UpFler Logo"
-        width={28}
-        height={28}
-        className="rounded-lg shadow-xs"
-      />
-      <span className="font-extrabold tracking-wide text-lg text-ui-text-heading">
-        UpFler
-      </span>
+    <div className="flex w-full py-4 px-5 items-center justify-between gap-3 text-ui-text text-base border-b border-ui-border bg-ui-surface shrink-0">
+      <div className="flex items-center gap-3 min-w-0">
+        <img
+          src={theme === "dark" ? upflerIconLight : upflerIconDark}
+          alt="UpFler Logo"
+          width={28}
+          height={28}
+          className="rounded-lg shadow-xs shrink-0"
+        />
+        <span className="font-extrabold tracking-wide text-lg text-ui-text-heading truncate">
+          UpFler
+        </span>
+      </div>
+      {onClose && (
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close navigation menu"
+          className="p-1.5 -mr-1.5 rounded-xl text-ui-text-muted hover:text-ui-text hover:bg-ui-hover transition-colors cursor-pointer"
+        >
+          <IoClose size={18} />
+        </button>
+      )}
     </div>
   );
 }
 
-function LeftSection() {
+interface LeftSectionProps {
+  className?: string;
+  onClose?: () => void;
+}
+
+function LeftSection({
+  className = "hidden lg:flex h-full w-64 xl:w-74 shrink-0",
+  onClose,
+}: LeftSectionProps) {
   const unreadCount = useNotificationsStore((s) => s.unreadCount);
   const fetchUnreadCount = useNotificationsStore((s) => s.fetchUnreadCount);
   const { pathname } = useLocation();
@@ -47,8 +68,13 @@ function LeftSection() {
   }, [fetchUnreadCount, pathname]);
 
   return (
-    <div className="h-full w-68 xl:w-74 shrink-0 flex flex-col rounded-2xl border border-ui-border bg-ui-surface shadow-2xs overflow-hidden">
-      <LogoTitle />
+    <div
+      onClick={(e) => {
+        if (onClose && (e.target as HTMLElement).closest("a")) onClose();
+      }}
+      className={`${className} flex-col rounded-2xl border border-ui-border bg-ui-surface shadow-2xs overflow-hidden`}
+    >
+      <LogoTitle onClose={onClose} />
       <nav className="flex flex-col gap-1 px-3 py-1 flex-1 overflow-y-auto">
         <SideBarElement title="Home" link="/home" icon={<FaHome />} />
         <SideBarElement title="Your Habits" link="/habits" icon={<FaLeaf />} />

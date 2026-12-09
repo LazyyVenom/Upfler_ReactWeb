@@ -428,7 +428,7 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
       headerClassName="px-5 py-3 border-b border-ui-border"
       className="max-w-[740px] w-full p-0! overflow-hidden bg-ui-surface border border-ui-border rounded-2xl shadow-2xl"
     >
-      <div className="flex flex-col h-[440px] max-h-[calc(85vh-4rem)]">
+      <div className="flex flex-col min-h-[440px] h-[75vh] md:h-[440px] max-h-[calc(85vh-4rem)]">
         <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden">
           <div className="w-full md:w-[210px] bg-ui-surface-raised border-b md:border-b-0 md:border-r border-ui-border p-4 flex flex-col items-center justify-between gap-3 shrink-0">
             <div className="flex flex-col items-center gap-2.5 w-full my-auto">

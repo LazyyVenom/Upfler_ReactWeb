@@ -10,6 +10,11 @@ import HeroBackground from "./components/HeroBackground";
 import HeroOverlappingGraphs from "./components/HeroOverlappingGraphs";
 import HeroAvatarOrbit from "./components/HeroAvatarOrbit";
 import HeroMobileVisuals from "./components/HeroMobileVisuals";
+import {
+  sanitizeUsernameInput,
+  validateUsername,
+} from "@/features/auth/validation/authSchemas";
+import { useUsernameAvailability } from "@/features/auth/hooks/useUsernameAvailability";
 
 const PLATFORMS = [
   { label: "iPhone", Icon: FiSmartphone },
@@ -55,16 +60,37 @@ export default function LandingSection() {
   const finePointer = useMediaQuery("(hover: hover) and (pointer: fine)");
   const reduce = useReducedMotion();
   const sectionRef = useHeroParallax(isWide && finePointer && !reduce);
+  const inputRef = useRef<HTMLInputElement>(null);
   const [claimUsername, setClaimUsername] = useState("");
+  const [submittedError, setSubmittedError] = useState<string | null>(null);
+
+  const clean = sanitizeUsernameInput(claimUsername);
+  const validationError = clean ? validateUsername(clean) : null;
+  const availability = useUsernameAvailability(
+    clean,
+    clean.length > 0 && validationError === null,
+  );
+  const liveError =
+    submittedError ??
+    (clean.length >= 3 && validationError ? validationError : null) ??
+    (availability === "taken" ? `u/${clean} is already taken` : null);
 
   const handleClaim = (e: React.FormEvent) => {
     e.preventDefault();
-    const clean = claimUsername.trim().replace(/^u\//i, "").replace(/^@/, "");
-    if (clean) {
-      navigate(`/signup?username=${encodeURIComponent(clean)}`);
-    } else {
+    if (!clean) {
       navigate("/signup");
+      return;
     }
+    if (validationError) {
+      setSubmittedError(validationError);
+      inputRef.current?.focus();
+      return;
+    }
+    if (availability === "taken") {
+      inputRef.current?.focus();
+      return;
+    }
+    navigate(`/signup?username=${encodeURIComponent(clean)}`);
   };
 
   return (
@@ -114,13 +140,13 @@ export default function LandingSection() {
               u/
             </span>
             <input
+              ref={inputRef}
               type="text"
               value={claimUsername}
-              onChange={(e) =>
-                setClaimUsername(
-                  e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""),
-                )
-              }
+              onChange={(e) => {
+                setSubmittedError(null);
+                setClaimUsername(sanitizeUsernameInput(e.target.value));
+              }}
               placeholder="yourname"
               aria-label="Choose your username"
               autoCapitalize="none"
@@ -137,6 +163,23 @@ export default function LandingSection() {
               <FiArrowRight className="lp-arrow w-4 h-4" />
             </button>
           </div>
+          {clean.length > 0 && (liveError || availability === "checking" || availability === "available") && (
+            <p
+              className={`mt-2 text-xs font-medium ${
+                liveError
+                  ? "text-ui-danger"
+                  : availability === "available"
+                    ? "text-ui-success"
+                    : "text-ui-text-muted"
+              }`}
+            >
+              {liveError
+                ? liveError
+                : availability === "available"
+                  ? `u/${clean} is available`
+                  : "Checking availability..."}
+            </p>
+          )}
         </form>
 
         <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] font-medium text-ui-text-muted">

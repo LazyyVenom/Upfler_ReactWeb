@@ -132,7 +132,7 @@ function UserProfile({ username }: { username: string }) {
 
   if (loading) {
     return (
-      <div className="flex-1 h-full">
+      <div className="w-full flex-1 lg:h-full">
         <SkeletonList count={4} lines={3} />
       </div>
     );

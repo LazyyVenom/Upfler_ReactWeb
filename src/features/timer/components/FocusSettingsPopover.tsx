@@ -89,7 +89,7 @@ export const FocusSettingsPopover: React.FC = () => {
       {open && draft && (
         <form
           onSubmit={handleSave}
-          className="absolute left-1/2 -translate-x-1/2 sm:left-auto sm:right-0 sm:translate-x-0 top-full mt-2 z-50 w-64 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-xl p-3 flex flex-col gap-2.5"
+          className="absolute left-1/2 -translate-x-1/2 sm:left-auto sm:right-0 sm:translate-x-0 top-full mt-2 z-50 w-64 max-w-[calc(100vw-2.5rem)] rounded-2xl border border-ui-border bg-ui-surface-raised shadow-xl p-3 flex flex-col gap-2.5"
         >
           {FIELDS.map((f) => (
             <label key={f.key} className="flex items-center justify-between gap-3 text-xs text-ui-text">
