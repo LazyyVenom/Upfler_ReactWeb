@@ -17,12 +17,12 @@
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="UpFler - Free Habit Tracker, Streaks &amp; Progress Sharing" />
     <meta name="twitter:description" content="UpFler is a free habit tracker and progress-sharing app. Build daily habits, keep streaks, earn XP, raise a pet, focus with a timer and share real progress with friends on iPhone, Apple Watch and the web." />
-    <link id="favicon-svg" rel="icon" type="image/svg+xml" href="/upfler-icon-light.svg" />
+    <link id="favicon-svg" rel="icon" type="image/svg+xml" href="/upfler-icon.svg" />
     <link rel="icon" type="image/png" href="/favicon-48.png" sizes="48x48" />
     <link rel="icon" type="image/png" href="/favicon-192.png" sizes="192x192" />
     <link rel="icon" type="image/png" href="/icon-light-256.png" sizes="256x256" />
     <link rel="apple-touch-icon" href="/icon-light-180.png" />
-    <meta id="theme-color-meta" name="theme-color" content="#09090b" />
+    <meta id="theme-color-meta" name="theme-color" content="#fafafa" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -32,7 +32,7 @@
     <script>
       (function () {
         try {
-          if (localStorage.getItem("theme") !== "light") {
+          if (localStorage.getItem("theme") === "dark") {
             document.documentElement.classList.add("dark");
           }
         } catch (e) {}
