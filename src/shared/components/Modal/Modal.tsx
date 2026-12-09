@@ -79,7 +79,7 @@ function Modal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ui-scrim p-4 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ui-scrim sm:p-6 overflow-y-auto overscroll-contain"
       onClick={handleOverlayClick}
     >
       <div
@@ -88,8 +88,9 @@ function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
-        className={`bg-ui-surface p-6 sm:p-7 rounded-2xl border border-ui-border shadow-2xl relative transition-all max-h-[90vh] overflow-y-auto ${className}`}
+        className={`bg-ui-surface w-full sm:w-auto px-5 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:p-7 rounded-t-3xl sm:rounded-2xl border border-b-0 sm:border-b border-ui-border shadow-2xl relative max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto overscroll-contain animate-[sheetUp_240ms_cubic-bezier(0.22,1,0.36,1)] sm:animate-none ${className}`}
       >
+        <div aria-hidden="true" className="sm:hidden mx-auto mb-3 h-1 w-10 rounded-full bg-ui-border-bold" />
         <div className={`flex items-center gap-3 text-left ${headerClassName}`}>
           {icon && <div className="shrink-0">{icon}</div>}
           <div className="flex-1 min-w-0">

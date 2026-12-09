@@ -1,95 +1,60 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { FaBars, FaBell } from "react-icons/fa";
-import upflerIconDark from "@/assets/icons/upfler-icon.svg";
-import upflerIconLight from "@/assets/icons/upfler-icon-light.svg";
+import { FaBell } from "react-icons/fa";
 import LeftSection from "@/layout/DashboardLayout/LeftSection";
+import MobileTopBar from "@/layout/DashboardLayout/MobileTopBar";
+import MobileTabBar from "@/layout/DashboardLayout/MobileTabBar";
+import MobileMoreSheet from "@/layout/DashboardLayout/MobileMoreSheet";
 import { FloatingPetCompanion } from "@/features/pets";
 import FocusSessionHost from "@/features/timer/components/FocusSessionHost";
-import { useThemeStore } from "@/shared/store/themeStore";
 import { useNotificationsStore } from "@/features/notifications/store/notificationsStore";
+import { useUserDataStore } from "@/features/profile/store/userDataStore";
+import { UserAvatar } from "@/features/avatar";
 
 function DashboardLayout() {
   const { pathname } = useLocation();
-  const [menuOpenPath, setMenuOpenPath] = useState<string | null>(null);
-  const mobileMenuOpen = menuOpenPath === pathname;
-  const theme = useThemeStore((s) => s.theme);
+  const [moreOpenPath, setMoreOpenPath] = useState<string | null>(null);
+  const moreOpen = moreOpenPath === pathname;
   const unreadCount = useNotificationsStore((s) => s.unreadCount);
-
-  useEffect(() => {
-    if (!mobileMenuOpen) return;
-    const { overflow } = document.body.style;
-    document.body.style.overflow = "hidden";
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpenPath(null);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = overflow;
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [mobileMenuOpen]);
+  const username = useUserDataStore((s) => s.username);
+  const avatarUrl = useUserDataStore((s) => s.avatar_url);
 
   return (
-    <div className="bg-ui-base text-ui-text min-h-dvh lg:h-dvh w-full overflow-x-clip lg:overflow-hidden p-3 sm:p-4 lg:p-5 flex justify-center relative">
-      <div className="w-full max-w-[1380px] lg:h-full flex flex-col lg:flex-row gap-3 lg:gap-4.5 min-w-0">
-        <header className="lg:hidden w-full shrink-0 flex items-center justify-between gap-2 px-3 sm:px-4 py-2.5 rounded-2xl border border-ui-border bg-ui-surface shadow-2xs">
-          <button
-            type="button"
-            onClick={() => setMenuOpenPath(pathname)}
-            aria-label="Open navigation menu"
-            aria-expanded={mobileMenuOpen}
-            className="p-2 -ml-1 rounded-xl text-ui-text-muted hover:text-ui-text hover:bg-ui-hover transition-colors cursor-pointer"
+    <div className="bg-ui-base text-ui-text min-h-dvh lg:h-dvh w-full overflow-x-clip lg:overflow-hidden lg:p-5 flex flex-col items-center lg:flex-row lg:justify-center relative pb-tabbar lg:pb-5">
+      <MobileTopBar
+        homeHref="/home"
+        leading={
+          <Link
+            to="/you"
+            aria-label="You"
+            className="p-1 -ml-0.5 rounded-full active:opacity-70 transition-opacity"
           >
-            <FaBars size={15} />
-          </button>
-
-          <Link to="/home" className="flex items-center gap-2 shrink-0 group">
-            <img
-              src={theme === "dark" ? upflerIconLight : upflerIconDark}
-              alt="UpFler Logo"
-              width={22}
-              height={22}
-              className="rounded-md"
-            />
-            <span className="font-extrabold tracking-wide text-sm text-ui-text-heading group-hover:text-ui-accent transition-colors">
-              UpFler
-            </span>
+            <UserAvatar src={avatarUrl} username={username} size={28} />
           </Link>
-
+        }
+        trailing={
           <Link
             to="/notifications"
             aria-label="Notifications"
-            className="relative p-2 -mr-1 rounded-xl text-ui-text-muted hover:text-ui-text hover:bg-ui-hover transition-colors"
+            className="relative p-2.5 -mr-1 rounded-full text-ui-text-muted hover:text-ui-text active:bg-ui-hover transition-colors"
           >
-            <FaBell size={15} />
+            <FaBell size={17} />
             {unreadCount > 0 && (
-              <span className="absolute top-1.5 right-1.5 min-w-[14px] h-[14px] px-1 rounded-full bg-ui-accent text-ui-accent-contrast text-[9px] font-bold flex items-center justify-center leading-none">
+              <span className="absolute top-1 right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-ui-accent text-ui-accent-contrast text-[9px] font-bold flex items-center justify-center leading-none">
                 {unreadCount > 99 ? "99+" : unreadCount}
               </span>
             )}
           </Link>
-        </header>
+        }
+      />
 
-        {mobileMenuOpen && (
-          <div className="fixed inset-0 z-50 lg:hidden flex">
-            <div
-              className="fixed inset-0 bg-ui-scrim backdrop-blur-xs"
-              onClick={() => setMenuOpenPath(null)}
-              aria-hidden="true"
-            />
-            <div className="relative z-10 h-full w-72 max-w-[85vw] p-3">
-              <LeftSection
-                className="flex h-full w-full"
-                onClose={() => setMenuOpenPath(null)}
-              />
-            </div>
-          </div>
-        )}
-
+      <div className="w-full max-w-[1380px] lg:h-full flex flex-col lg:flex-row lg:gap-4.5 min-w-0">
         <LeftSection />
         <Outlet />
       </div>
+
+      <MobileTabBar moreOpen={moreOpen} onOpenMore={() => setMoreOpenPath(pathname)} />
+      {moreOpen && <MobileMoreSheet onClose={() => setMoreOpenPath(null)} />}
       <FloatingPetCompanion />
       <FocusSessionHost />
     </div>
