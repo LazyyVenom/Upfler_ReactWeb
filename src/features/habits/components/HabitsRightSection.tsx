@@ -8,6 +8,7 @@ import { fetchCategories } from "@/features/profile/services/categoriesApi";
 import { Link } from "react-router-dom";
 import { FaLeaf, FaPlus, FaCompass } from "react-icons/fa";
 import { HabitIcon } from "./HabitIcon";
+import HabitTemplateOwnerActions from "./HabitTemplateOwnerActions";
 import { FailureInline } from "@/shared/components/Failure";
 
 const SEARCH_DEBOUNCE_MS = 250;
@@ -78,12 +79,16 @@ function YourHabitTemplates() {
       ) : (
         <div className="flex flex-col divide-y divide-ui-border/60 lg:divide-y-0 lg:gap-1.5">
           {yourTemplates.map((tpl) => (
-            <HabitTemplateSmall
-              key={tpl.id}
-              name={tpl.name}
-              template_id={tpl.id}
-              category={tpl.category_name}
-            />
+            <div key={tpl.id} className="flex items-center gap-1 min-w-0">
+              <div className="flex-1 min-w-0">
+                <HabitTemplateSmall
+                  name={tpl.name}
+                  template_id={tpl.id}
+                  category={tpl.category_name}
+                />
+              </div>
+              {tpl.is_owner && <HabitTemplateOwnerActions template={tpl} variant="icons" />}
+            </div>
           ))}
         </div>
       )}

@@ -173,16 +173,20 @@ export const useMultiHabitAnalyticsStore = create<MultiHabitAnalyticsState>((set
       };
     });
 
+    const totalHabits = rows.length;
     const dailySynergy: DailySynergySummary[] = overview.daily_summary.map((s) => {
       const d = parseKey(s.date);
+      const completedCount = rows.filter(
+        (row) => row.days.find((day) => day.date === s.date)?.isCompleted,
+      ).length;
       return {
         date: s.date,
         dayLabel: d.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
         dayOfWeek: d.toLocaleDateString("en-US", { weekday: "narrow" }),
-        completedCount: s.completed_count,
-        totalHabits: s.total_habits,
-        percentage: Math.round(s.percentage),
-        isPerfectDay: s.completed_count === s.total_habits && s.total_habits > 0,
+        completedCount,
+        totalHabits,
+        percentage: totalHabits > 0 ? Math.round((100 * completedCount) / totalHabits) : 0,
+        isPerfectDay: completedCount === totalHabits && totalHabits > 0,
       };
     });
 
