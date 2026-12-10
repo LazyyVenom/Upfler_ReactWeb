@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -24,6 +24,8 @@ import ConfirmDialog from "@/shared/components/ConfirmDialog/ConfirmDialog";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { copyLink } from "@/shared/utils/copyLink";
 import SafetyMenu from "@/features/moderation/components/SafetyMenu";
+import { remarkMentions } from "../utils/mentions";
+import { MentionLink } from "./MentionText";
 
 const ICON_BUTTON =
   "size-10 lg:size-auto lg:p-1.5 flex items-center justify-center rounded-full lg:rounded-lg transition-colors cursor-pointer";
@@ -88,6 +90,10 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
   const saved = post.isBookmarked;
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const remarkPlugins = useMemo(
+    () => [remarkGfm, remarkMentions(post.mentions)],
+    [post.mentions],
+  );
 
   const handleDelete = async () => {
     setDeleting(true);
@@ -194,7 +200,7 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
         {post.content.trim() && (
           <div className="text-[15px] lg:text-sm text-ui-text leading-relaxed prose max-w-none text-left break-words space-y-2.5">
             <ReactMarkdown
-              remarkPlugins={[remarkGfm]}
+              remarkPlugins={remarkPlugins}
               components={{
                 img: ({ alt }) => (alt ? <span>{alt}</span> : null),
                 pre: (props) => (
@@ -209,16 +215,20 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
                     className="accent-ui-accent rounded-xs cursor-default inline-block align-middle mr-1.5"
                   />
                 ),
-                a: ({ children, ...props }) => (
-                  <a
-                    {...withoutNode(props)}
-                    className="text-ui-accent hover:underline font-medium transition-colors"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {children}
-                  </a>
-                ),
+                a: ({ children, href, ...props }) =>
+                  href?.startsWith("/u/") ? (
+                    <MentionLink to={href}>{children}</MentionLink>
+                  ) : (
+                    <a
+                      href={href}
+                      {...withoutNode(props)}
+                      className="text-ui-accent hover:underline font-medium transition-colors"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {children}
+                    </a>
+                  ),
               }}
             >
               {post.content}
