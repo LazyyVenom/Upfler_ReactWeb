@@ -162,7 +162,9 @@ async function redeem(params: URLSearchParams): Promise<GoogleSignInResult> {
   const code = params.get("code");
   const error = params.get("error");
   const flow = params.get("flow");
-  const handle = flow && HANDLE_PATTERN.test(flow) ? flow : null;
+  const stored = readPending();
+  const onlyHandle = Object.keys(stored).length === 1 ? Object.keys(stored)[0] : null;
+  const handle = flow === null ? onlyHandle : HANDLE_PATTERN.test(flow) ? flow : null;
 
   if (!code) {
     if (handle) removePending(handle);
@@ -172,7 +174,7 @@ async function redeem(params: URLSearchParams): Promise<GoogleSignInResult> {
     );
   }
   if (!handle) return failure("expired", "missing_flow");
-  const pending = readPending()[handle];
+  const pending = stored[handle];
   if (!pending) return failure("expired", "missing_verifier");
 
   try {
