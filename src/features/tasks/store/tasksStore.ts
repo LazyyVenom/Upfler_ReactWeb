@@ -11,6 +11,7 @@ import { useXpDataStore } from "@/features/gamification/store/userXpStore";
 import { usePetStore } from "@/features/pets/store/petStore";
 import type { RewardSummary } from "@/core/api/types";
 import { registerUserScopedReset } from "@/core/session/userScope";
+import { persistStore } from "@/core/cache/dataCache";
 import { failureKindFromError, type FailureKind } from "@/shared/components/Failure/failureKind";
 
 interface TaskBase {
@@ -275,3 +276,10 @@ export const useTasksStore = create<TasksState>((set, get) => {
 });
 
 registerUserScopedReset(() => useTasksStore.getState().clearTasks());
+
+persistStore(useTasksStore, {
+  name: "tasks-me",
+  deps: (s) => [s.tasks, s.completedTotal, s.openTotal],
+  pick: (s) => ({ tasks: s.tasks, completedTotal: s.completedTotal, openTotal: s.openTotal }),
+  apply: (data: Pick<TasksState, "tasks" | "completedTotal" | "openTotal">) => data,
+});

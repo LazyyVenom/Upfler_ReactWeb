@@ -5,6 +5,7 @@ import { needsProactiveRefresh, noteTokenIssued } from "@/core/api/tokenClock";
 import { reportError } from "@/lib/analytics";
 import { RATE_LIMIT_MESSAGE } from "@/core/api/errors";
 import { useToastStore } from "@/shared/store/toastStore";
+import { discardAfterMutation } from "@/core/cache/dataCache";
 
 export { endpoints };
 
@@ -37,6 +38,13 @@ let refreshPromise: Promise<string> | null = null;
 export function resetAuthState() {
   authEpoch += 1;
   refreshPromise = null;
+}
+
+const READ_METHODS = new Set(["get", "head", "options"]);
+
+function isMutation(config: EpochRequest | undefined): boolean {
+  const method = config?.method?.toLowerCase() ?? "get";
+  return !READ_METHODS.has(method) && !config?.url?.startsWith("/auth/");
 }
 
 const isStale = (config: EpochRequest | undefined) =>
@@ -200,6 +208,7 @@ api.interceptors.response.use(
     if (isStale(response.config as EpochRequest)) {
       return Promise.reject(new axios.CanceledError("Signed out"));
     }
+    if (isMutation(response.config as EpochRequest)) discardAfterMutation();
     return response;
   },
   async (error: unknown) => {

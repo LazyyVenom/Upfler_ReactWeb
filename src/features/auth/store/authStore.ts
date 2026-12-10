@@ -4,6 +4,9 @@ import { noteTokenIssued } from "@/core/api/tokenClock";
 import { useAccentStore } from "@/shared/store/accentStore";
 import { resetUserScopedState } from "@/core/session/userScope";
 import { revokeSession } from "@/features/auth/services/sessionApi";
+import { tokenUserId } from "@/core/session/tokenUser";
+
+export { tokenUserId };
 
 export type SignInFailureKind =
   | "cancelled"
@@ -35,18 +38,6 @@ function clearDeviceUserState() {
   useAccentStore.getState().resetAccent();
 }
 
-export function tokenUserId(token: string | null): string | null {
-  if (!token) return null;
-  try {
-    const payload = token.split(".")[1];
-    const json = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
-    const sub = (JSON.parse(json) as { sub?: unknown }).sub;
-    return typeof sub === "string" ? sub : null;
-  } catch {
-    return null;
-  }
-}
-
 function storeTokens(accessToken: string, refreshToken: string) {
   localStorage.setItem("access_token", accessToken);
   localStorage.setItem("refresh_token", refreshToken);
@@ -68,7 +59,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     localStorage.removeItem("refresh_token");
     resetAuthState();
     set({ accessToken: null, notice: null });
-    resetUserScopedState();
+    resetUserScopedState("logout");
     clearDeviceUserState();
   },
 
@@ -102,7 +93,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       tokenUserId(stored) === tokenUserId(current);
     if (!sameUser) {
       resetAuthState();
-      resetUserScopedState();
+      resetUserScopedState(stored === null ? "logout" : "user_switch");
       clearDeviceUserState();
     }
     set({ accessToken: stored });

@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
+import { isUpdateAvailable, markUpdateAvailable, onUpdateAvailable } from "@/core/sw/serviceWorker";
 
 const CHECK_INTERVAL_MS = 5 * 60 * 1000;
 
@@ -14,7 +15,7 @@ async function fetchLatestBuildId(): Promise<string | null> {
 }
 
 export function useAppUpdate(): boolean {
-  const [available, setAvailable] = useState(false);
+  const available = useSyncExternalStore(onUpdateAvailable, isUpdateAvailable);
 
   useEffect(() => {
     if (!import.meta.env.PROD || available) return;
@@ -23,9 +24,9 @@ export function useAppUpdate(): boolean {
     const check = async () => {
       if (document.visibilityState !== "visible") return;
       const latest = await fetchLatestBuildId();
-      if (!cancelled && latest && latest !== __BUILD_ID__) setAvailable(true);
+      if (!cancelled && latest && latest !== __BUILD_ID__) markUpdateAvailable(latest);
     };
-    const onPreloadError = () => setAvailable(true);
+    const onPreloadError = () => markUpdateAvailable("chunk-load-error");
 
     const timer = window.setInterval(check, CHECK_INTERVAL_MS);
     document.addEventListener("visibilitychange", check);

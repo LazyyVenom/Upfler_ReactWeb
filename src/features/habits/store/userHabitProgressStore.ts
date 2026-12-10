@@ -9,6 +9,7 @@ import {
   type TakeHabitPayload,
 } from "@/features/habits/services/habitsApi";
 import { registerUserScopedReset } from "@/core/session/userScope";
+import { persistStore } from "@/core/cache/dataCache";
 
 interface UserHabitProgressState {
   user_habits: UserHabitProgress[];
@@ -84,3 +85,10 @@ export const useUserHabitDataStore = create<UserHabitProgressState>((set, get) =
 }));
 
 registerUserScopedReset(() => useUserHabitDataStore.getState().clearUserHabit());
+
+persistStore(useUserHabitDataStore, {
+  name: "habits-me",
+  deps: (s) => [s.user_habits],
+  pick: (s) => (s.loaded ? s.user_habits : undefined),
+  apply: (user_habits: UserHabitProgress[]) => ({ user_habits, loaded: true }),
+});

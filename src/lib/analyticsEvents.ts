@@ -14,12 +14,21 @@ export type FailureShownKind =
   | "rate_limited"
   | "crash"
   | "update";
+export type CacheClearReason =
+  | "rapid_refresh"
+  | "manual"
+  | "logout"
+  | "user_switch"
+  | "new_build"
+  | "expired"
+  | "schema";
 
 export interface AnalyticsEvents {
   user_logged_in: { method: "google" };
   sign_in_failed: { method: "google"; kind: SignInFailureKind; reason: string };
   user_logged_out: Record<string, never>;
   app_update_accepted: Record<string, never>;
+  cache_cleared: { reason: CacheClearReason };
   habit_adopted: { template_id: string; source: HabitAdoptSource };
   habit_logged: { template_id: string; source: HabitLogSource };
   habit_log_undone: { template_id: string };

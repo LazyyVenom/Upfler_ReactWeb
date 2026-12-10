@@ -1,7 +1,8 @@
 import type { FailureAction } from "./FailureActions";
 import type { FailureKind } from "./failureKind";
+import { applyUpdate } from "@/core/sw/serviceWorker";
 
-const reload = () => window.location.reload();
+const reload = () => void applyUpdate();
 
 export function defaultFailureActions(
   kind: FailureKind,
