@@ -1,4 +1,10 @@
-export type NotificationType = "FOLLOW" | "REACTION" | "LEVEL_UP" | "SYSTEM";
+export type NotificationType =
+  | "FOLLOW"
+  | "REACTION"
+  | "COMMENT"
+  | "MENTION"
+  | "LEVEL_UP"
+  | "SYSTEM";
 export type NotificationCategory = "SOCIAL" | "PROGRESS" | "SYSTEM";
 export type NotificationFilter = "all" | "unread" | NotificationCategory;
 
