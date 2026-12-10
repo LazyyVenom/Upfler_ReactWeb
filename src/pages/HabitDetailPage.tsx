@@ -1,6 +1,6 @@
 import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import {
   fetchHabitTemplate,
   type HabitTemplateDetails,
@@ -26,6 +26,7 @@ function HabitDetailPage() {
     failure: FailureKind | null;
   } | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const navigate = useNavigate();
   const loading = !result || result.id !== habit_id;
   const template = loading ? null : result.template;
   const failure = loading ? null : result.failure;
@@ -112,6 +113,10 @@ function HabitDetailPage() {
         template={template}
         canAdopt={!!accessToken && habitsLoaded && !habitsError}
         isLoggedIn={!!accessToken}
+        onTemplateUpdated={(updated) =>
+          setResult({ id: updated.id, template: { ...template, ...updated }, failure: null })
+        }
+        onTemplateDeleted={() => navigate("/habits", { replace: true })}
       />
       <HabitDetailRightSection
         currentTemplateId={template.id}

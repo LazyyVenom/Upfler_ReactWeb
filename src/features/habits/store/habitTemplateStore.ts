@@ -8,6 +8,13 @@ import type { Page } from "@/core/api/types";
 import { getApiError } from "@/core/api/errors";
 import { registerUserScopedReset } from "@/core/session/userScope";
 import { createFreshness } from "@/core/api/freshness";
+import {
+  deleteHabitTemplate,
+  updateHabitTemplate,
+  type HabitTemplateDetails,
+  type UpdateTemplatePayload,
+} from "@/features/habits/services/habitsApi";
+import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 
 export type HabitType = "POSITIVE" | "NEGATIVE" | "NEUTRAL";
 
@@ -30,6 +37,11 @@ interface TemplateDataState {
   fetchYourTemplates: () => Promise<void>;
   ensureYourTemplates: () => Promise<void>;
   createTemplate: (payload: CreateTemplatePayload) => Promise<void>;
+  updateTemplate: (
+    templateId: string,
+    payload: UpdateTemplatePayload,
+  ) => Promise<HabitTemplateDetails>;
+  deleteTemplate: (templateId: string) => Promise<void>;
   clearTemplates: () => void;
 }
 
@@ -107,6 +119,40 @@ export const useTemplateDataStore = create<TemplateDataState>((set, get) => ({
     set({ creating: false });
     void get().fetchYourTemplates();
     void get().fetchTemplates();
+  },
+
+  updateTemplate: async (templateId, payload) => {
+    let updated: HabitTemplateDetails;
+    try {
+      updated = await updateHabitTemplate(templateId, payload);
+    } catch (err) {
+      throw new Error(getApiError(err, "Failed to update template"));
+    }
+    const replace = (list: TemplateData[]) =>
+      list.map((t) => (t.id === templateId ? { ...t, ...updated } : t));
+    set((state) => ({
+      templates: replace(state.templates),
+      yourTemplates: replace(state.yourTemplates),
+    }));
+    if (useUserHabitDataStore.getState().user_habits.some((h) => h.template_id === templateId)) {
+      void useUserHabitDataStore.getState().fetchUserHabit();
+    }
+    return updated;
+  },
+
+  deleteTemplate: async (templateId) => {
+    try {
+      await deleteHabitTemplate(templateId);
+    } catch (err) {
+      throw new Error(getApiError(err, "Failed to delete template"));
+    }
+    set((state) => ({
+      templates: state.templates.filter((t) => t.id !== templateId),
+      yourTemplates: state.yourTemplates.filter((t) => t.id !== templateId),
+    }));
+    useUserHabitDataStore.setState((state) => ({
+      user_habits: state.user_habits.filter((h) => h.template_id !== templateId),
+    }));
   },
 
   clearTemplates: () => {

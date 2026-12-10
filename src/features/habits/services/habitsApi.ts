@@ -4,11 +4,20 @@ import type { PublishingType } from "@/shared/types/publishing_types";
 
 export interface HabitTemplateDetails {
   id: string;
+  category_id: string;
   category_name: string;
   name: string;
   habit_type: string;
+  unit_id: string;
   unit_name: string;
   unit_abbreviation: string | null;
+  is_owner: boolean;
+}
+
+export interface UpdateTemplatePayload {
+  name?: string;
+  category_id?: string;
+  habit_type?: string;
 }
 
 export interface TakeHabitPayload {
@@ -25,6 +34,21 @@ export async function fetchHabitTemplate(
     `${endpoints.habits_templates}/${templateId}`,
   );
   return res.data;
+}
+
+export async function updateHabitTemplate(
+  templateId: string,
+  payload: UpdateTemplatePayload,
+): Promise<HabitTemplateDetails> {
+  const res = await api.patch<HabitTemplateDetails>(
+    `${endpoints.habits_templates}/${templateId}`,
+    payload,
+  );
+  return res.data;
+}
+
+export async function deleteHabitTemplate(templateId: string): Promise<void> {
+  await api.delete(`${endpoints.habits_templates}/${templateId}`);
 }
 
 export async function fetchCategoryTemplates(

@@ -16,9 +16,12 @@ export type UserHabitProgress = {
 
 export type TemplateData = {
   id: string;
+  category_id: string;
   category_name: string;
   name: string;
   habit_type: string;
+  unit_id: string;
   unit_name: string;
   unit_abbreviation: string | null;
+  is_owner: boolean;
 };

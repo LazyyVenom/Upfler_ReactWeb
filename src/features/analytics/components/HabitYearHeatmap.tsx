@@ -1,6 +1,10 @@
 import { useMemo, useState } from "react";
 import type { HabitStatsResponse } from "@/features/analytics/types/analytics";
-import { resolveDayCell, type DayCell } from "@/features/analytics/utils/heatmap";
+import {
+  computeMonthMarkers,
+  resolveDayCell,
+  type DayCell,
+} from "@/features/analytics/utils/heatmap";
 import { localDateKey } from "@/shared/utils/date";
 import { FaChartLine, FaTrophy } from "react-icons/fa";
 import { formatAmount } from "@/shared/utils/number";
@@ -11,10 +15,6 @@ interface Props {
 }
 
 const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const SHORT_MONTH_NAMES = [
-  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-];
 
 const CELL = 13;
 const GAP = 3;
@@ -131,31 +131,7 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
       weeks.push(allDays.slice(i, i + 7));
     }
 
-    const monthMarkers: { weekIdx: number; label: string }[] = [];
-    let lastLabeledWeek = -999;
-    let lastMonth = -1;
-
-    weeks.forEach((week, wi) => {
-      const firstInRangeDay = week.find((d) => d.inRange);
-      if (!firstInRangeDay) return;
-
-      const d = new Date(firstInRangeDay.date + "T00:00:00");
-      const m = d.getMonth();
-
-      const hasMonthStart = week.some((day) => {
-        if (!day.inRange) return false;
-        const dayDate = new Date(day.date + "T00:00:00");
-        return dayDate.getDate() <= 7 && dayDate.getMonth() !== lastMonth;
-      });
-
-      if (hasMonthStart || (m !== lastMonth && wi === 0)) {
-        if (wi - lastLabeledWeek >= 2) {
-          monthMarkers.push({ weekIdx: wi, label: SHORT_MONTH_NAMES[m] });
-          lastLabeledWeek = wi;
-          lastMonth = m;
-        }
-      }
-    });
+    const monthMarkers = computeMonthMarkers(weeks);
 
     const maxValue = Math.max(0, ...allDays.map((d) => d.value));
     const completionRate =

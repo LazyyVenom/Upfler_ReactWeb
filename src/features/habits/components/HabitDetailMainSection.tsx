@@ -18,7 +18,7 @@ import {
   FaRuler,
   FaShieldAlt,
   FaArrowRight,
-  FaTrash,
+  FaMinusCircle,
   FaChartBar,
   FaEdit,
   FaHistory,
@@ -29,6 +29,7 @@ import HabitHeatmapCalendar from "@/features/analytics/components/HabitHeatmapCa
 import { formatAmount } from "@/shared/utils/number";
 import TemplateBookmarkButton from "@/features/social/components/TemplateBookmarkButton";
 import { HabitIcon } from "./HabitIcon";
+import HabitTemplateOwnerActions from "./HabitTemplateOwnerActions";
 import type { TargetTypeApi } from "@/core/api/types";
 import { JoinCta } from "@/features/auth/components/AuthLinks";
 import {
@@ -47,12 +48,16 @@ interface HabitDetailMainSectionProps {
   template: HabitTemplateDetails;
   canAdopt: boolean;
   isLoggedIn: boolean;
+  onTemplateUpdated?: (template: HabitTemplateDetails) => void;
+  onTemplateDeleted?: () => void;
 }
 
 export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
   template,
   canAdopt,
   isLoggedIn,
+  onTemplateUpdated,
+  onTemplateDeleted,
 }) => {
   const userHabits = useUserHabitDataStore((s) => s.user_habits);
   const removeHabitFromStore = useUserHabitDataStore((s) => s.removeHabit);
@@ -125,18 +130,18 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
       {showRemoveModal && (
         <Modal
           onClose={() => setShowRemoveModal(false)}
-          title={`Remove ${template.name}?`}
-          description="Remove this habit from your daily routine"
+          title={`Remove ${template.name} from your habits?`}
+          description="Stop tracking this habit. The template stays available."
           icon={
             <div className="p-3 rounded-full bg-ui-danger/10 border border-ui-danger/20 text-ui-danger">
-              <FaTrash size={18} />
+              <FaMinusCircle size={18} />
             </div>
           }
           className="max-w-md w-full text-left"
         >
           <div className="flex flex-col gap-4 text-left">
             <p className="text-sm text-ui-text leading-relaxed">
-              Are you sure you want to remove <span className="font-semibold text-ui-text">{template.name}</span> from your tracked routine? This will stop tracking progress and reset your streak.
+              Remove <span className="font-semibold text-ui-text">{template.name}</span> from your habits? Its logs and streak will be deleted. The template itself is not deleted, so you can add it again later.
             </p>
 
             {removeError && (
@@ -159,7 +164,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
                 isLoading={isRemoving}
                 onClick={handleRemoveHabit}
               >
-                Remove Habit
+                Remove from my habits
               </Button>
             </div>
           </div>
@@ -217,11 +222,11 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
                 type="button"
                 variant="danger"
                 size="xs"
-                leftIcon={<FaTrash size={11} />}
+                leftIcon={<FaMinusCircle size={11} />}
                 onClick={() => setShowRemoveModal(true)}
-                title="Remove habit from your routine"
+                title="Remove from my habits"
               >
-                Remove Habit
+                Remove from my habits
               </Button>
             </>
           ) : (
@@ -231,6 +236,21 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
           )}
         </div>
       </div>
+
+      {template.is_owner && (
+        <div className="flex items-center justify-between gap-3 flex-wrap px-4 py-3 rounded-2xl border border-ui-border bg-ui-surface-raised">
+          <span className="text-xs text-ui-text-muted">
+            You created this template. Changes apply to the template itself.
+          </span>
+          <div className="flex items-center gap-2">
+            <HabitTemplateOwnerActions
+              template={template}
+              onUpdated={onTemplateUpdated}
+              onDeleted={onTemplateDeleted}
+            />
+          </div>
+        </div>
+      )}
 
       {activeUserHabit && (
         <div className="flex flex-col gap-4 p-4 lg:p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">

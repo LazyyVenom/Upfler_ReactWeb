@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import StreakBadge from "@/shared/components/Badge/StreakBadge";
-import { FaTrash, FaShareAlt, FaCheck, FaEdit } from "react-icons/fa";
+import { FaMinusCircle, FaShareAlt, FaCheck, FaEdit } from "react-icons/fa";
 import { IoEllipsisVertical } from "react-icons/io5";
 import type { UserHabitProgress } from "@/features/habits/types/habits";
 import { postHabitLog } from "@/features/habits/services/habitLogsApi";
@@ -144,18 +144,18 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
       {showRemoveModal && (
         <Modal
           onClose={() => setShowRemoveModal(false)}
-          title={`Remove ${habit.name}?`}
-          description="Stop tracking this habit in your routine"
+          title={`Remove ${habit.name} from your habits?`}
+          description="Stop tracking this habit. The template stays available."
           icon={
             <div className="p-3 rounded-full bg-ui-danger/10 border border-ui-danger/20 text-ui-danger">
-              <FaTrash size={18} />
+              <FaMinusCircle size={18} />
             </div>
           }
           className="max-w-md w-full text-left"
         >
           <div className="flex flex-col gap-4 text-left">
             <p className="text-sm text-ui-text leading-relaxed">
-              Are you sure you want to remove <span className="font-semibold text-ui-text">{habit.name}</span> from your daily habits? Your streak and tracking for this habit will be removed.
+              Remove <span className="font-semibold text-ui-text">{habit.name}</span> from your habits? Its logs and streak will be deleted. The template itself is not deleted, so you can add it again later.
             </p>
             {removeError && (
               <p className="text-xs text-ui-danger">{removeError}</p>
@@ -176,7 +176,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
                 isLoading={isRemoving}
                 onClick={handleRemove}
               >
-                Remove Habit
+                Remove from my habits
               </Button>
             </div>
           </div>
@@ -385,8 +385,8 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
                   }}
                   className="flex items-center gap-2.5 w-full px-3 py-2 text-xs font-medium rounded-lg text-ui-danger hover:bg-ui-danger/10 transition-colors cursor-pointer text-left"
                 >
-                  <FaTrash size={11} className="shrink-0" />
-                  <span>Delete Habit</span>
+                  <FaMinusCircle size={11} className="shrink-0" />
+                  <span>Remove from my habits</span>
                 </button>
               </div>
             )}
