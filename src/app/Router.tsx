@@ -40,6 +40,7 @@ import {
   OtherPageLayout,
   HabitTemplateCreateModal,
 } from "@/app/routePages";
+import { UpdateOnNavigate } from "@/shared/components/UpdatePrompt/UpdateOnNavigate";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -76,6 +77,7 @@ export function Router() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <UpdateOnNavigate />
       <RouteErrorBoundary>
         <Suspense fallback={<PetLoadingScreen />}>
           <Routes>

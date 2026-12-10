@@ -1,4 +1,5 @@
 import { createElement, lazy, useState, type ComponentType } from "react";
+import { applyUpdate } from "@/core/sw/serviceWorker";
 
 const RELOAD_KEY = "upfler-chunk-reload-at";
 const RELOAD_COOLDOWN_MS = 60_000;
@@ -12,7 +13,7 @@ export function reloadForStaleChunk(): boolean {
   } catch {
     return false;
   }
-  window.location.reload();
+  void applyUpdate();
   return true;
 }
 

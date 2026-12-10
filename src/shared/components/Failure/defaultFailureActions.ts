@@ -1,7 +1,8 @@
 import type { FailureAction } from "./FailureActions";
 import type { FailureKind } from "./failureKind";
+import { reloadAfterFailure } from "@/core/cache/boot";
 
-const reload = () => window.location.reload();
+const reload = reloadAfterFailure;
 
 export function defaultFailureActions(
   kind: FailureKind,

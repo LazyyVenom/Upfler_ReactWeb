@@ -14,6 +14,7 @@ import {
   type UserResponse,
 } from "@/features/profile/services/accountApi";
 import { registerUserScopedReset } from "@/core/session/userScope";
+import { expectObject, persistStore } from "@/core/cache/dataCache";
 
 interface UserData {
   email: string;
@@ -74,6 +75,12 @@ function fromResponse(data: UserResponse): UserData {
     has_password: data.has_password ?? false,
     social_profiles: data.social_profiles ?? [],
   };
+}
+
+function fromUserState(state: UserData): UserData {
+  return Object.fromEntries(
+    Object.keys(emptyUser).map((key) => [key, state[key as keyof UserData]]),
+  ) as unknown as UserData;
 }
 
 const COUNTRY_UNSET_KEY = "upfler-country-unset";
@@ -160,3 +167,10 @@ export const useUserDataStore = create<UserDataState>((set, get) => ({
 }));
 
 registerUserScopedReset(() => useUserDataStore.getState().clearUserData());
+
+persistStore(useUserDataStore, {
+  name: "users-me",
+  deps: (s) => Object.keys(emptyUser).map((key) => s[key as keyof UserData]),
+  pick: (s) => (s.username ? fromUserState(s) : undefined),
+  apply: (data) => ({ ...emptyUser, ...expectObject(data) }),
+});

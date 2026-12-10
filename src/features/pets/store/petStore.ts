@@ -21,6 +21,7 @@ import type {
 import { getApiError } from "@/core/api/errors";
 import { subscribeRewards } from "@/features/gamification/store/rewardStore";
 import { registerUserScopedReset } from "@/core/session/userScope";
+import { expectArray, persistStore } from "@/core/cache/dataCache";
 import { createFreshness } from "@/core/api/freshness";
 import {
   failureKindFromError,
@@ -280,3 +281,21 @@ subscribeRewards((r) => {
 });
 
 registerUserScopedReset(() => usePetStore.getState().clearPets());
+
+persistStore(usePetStore, {
+  name: "pets-me",
+  deps: (s) => [s.userPets, s.treatsCount, s.quote],
+  pick: (s) => ({ userPets: s.userPets, treatsCount: s.treatsCount, quote: s.quote }),
+  apply: (data: Pick<PetState, "userPets" | "treatsCount" | "quote">) => ({
+    userPets: expectArray(data.userPets),
+    treatsCount: data.treatsCount,
+    quote: data.quote,
+  }),
+});
+
+persistStore(usePetStore, {
+  name: "pets-species",
+  deps: (s) => [s.species],
+  pick: (s) => (s.species.length ? s.species : undefined),
+  apply: (species: PetSpeciesResponse[]) => ({ species: expectArray(species) }),
+});

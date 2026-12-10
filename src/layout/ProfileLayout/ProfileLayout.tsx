@@ -10,14 +10,13 @@ import { AuthLinks } from "@/features/auth/components/AuthLinks";
 
 function OtherPageLayout() {
   const theme = useThemeStore((s) => s.theme);
-  const selfUsername = useUserDataStore((s) => s.username);
-  const fetchUserData = useUserDataStore((s) => s.fetchUserData);
+  const ensureUserData = useUserDataStore((s) => s.ensureUserData);
   const isLoggedIn = useAuthStore((s) => Boolean(s.accessToken));
   const home = isLoggedIn ? "/home" : "/";
 
   useEffect(() => {
-    if (isLoggedIn && !selfUsername) void fetchUserData();
-  }, [isLoggedIn, selfUsername, fetchUserData]);
+    if (isLoggedIn) void ensureUserData();
+  }, [isLoggedIn, ensureUserData]);
 
   return (
     <div className="bg-ui-base text-ui-text min-h-dvh lg:h-dvh w-full overflow-x-clip lg:overflow-hidden lg:p-5 pb-safe flex justify-center">

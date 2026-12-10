@@ -57,7 +57,7 @@ describe("prefetch", () => {
   it("forgets prefetched data when the user scope resets", async () => {
     const { prefetch, getWithPrefetch, resetUserScopedState, urls } = await setup();
     prefetch("/users/me");
-    resetUserScopedState();
+    resetUserScopedState("logout");
     const res = await getWithPrefetch<{ n: number }>("/users/me");
     expect(res.data.n).toBe(2);
     expect(urls).toHaveLength(2);

@@ -1,4 +1,5 @@
 import { resetAnalytics } from "@/lib/analytics";
+import { wipeDataCache } from "@/core/cache/dataCache";
 
 type Reset = () => void;
 
@@ -15,8 +16,9 @@ export function registerUserScopedReset(reset: Reset): void {
   resets.add(reset);
 }
 
-export function resetUserScopedState(): void {
+export function resetUserScopedState(reason: "logout" | "user_switch"): void {
   resets.forEach((reset) => reset());
+  wipeDataCache(reason);
   resetAnalytics();
   USER_STORAGE_KEYS.forEach((key) => {
     try {

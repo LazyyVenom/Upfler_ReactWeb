@@ -41,10 +41,12 @@ import {
   FaLinkedin,
   FaCheck,
   FaExclamationTriangle,
+  FaDatabase,
 } from "react-icons/fa";
 import { canonicalizeTimeZone } from "@/shared/utils/date";
 import { FailureInline } from "@/shared/components/Failure";
 import BlockedUsersSection from "@/features/moderation/components/BlockedUsersSection";
+import { clearCachedDataAndReload } from "@/core/cache/boot";
 
 const sectionClass =
   "flex flex-col gap-4 pb-6 border-b border-ui-border lg:p-5 lg:border lg:rounded-2xl lg:bg-ui-surface-raised lg:shadow-2xs";
@@ -124,6 +126,35 @@ function timezoneOptions(current: string): string[] {
     new Set(supported.map((tz) => canonicalizeTimeZone(tz))),
   ).sort((a, b) => a.localeCompare(b));
   return current && !zones.includes(current) ? [current, ...zones] : zones;
+}
+
+function CachedDataSection() {
+  const [clearing, setClearing] = useState(false);
+
+  const clear = () => {
+    if (clearing) return;
+    setClearing(true);
+    void clearCachedDataAndReload();
+  };
+
+  return (
+    <div className={sectionClass}>
+      <div className={sectionHeadClass}>
+        <FaDatabase className="text-ui-accent text-base" />
+        <h2 className="text-base font-semibold text-ui-text-heading">Storage</h2>
+      </div>
+
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span className="text-sm font-semibold text-ui-text block">Cached data</span>
+          <span className="text-xs text-ui-text-muted">Stored on this device for faster loading</span>
+        </div>
+        <Button type="button" variant="secondary" size="md" onClick={clear} isLoading={clearing} className="shrink-0">
+          Clear cached data
+        </Button>
+      </div>
+    </div>
+  );
 }
 
 function YouMainSection() {
@@ -619,6 +650,8 @@ function YouMainSection() {
           <AccentPicker />
         </div>
       </div>
+
+      <CachedDataSection />
 
       <div className="flex flex-col gap-4 lg:p-5 lg:rounded-2xl lg:border lg:border-ui-danger/30 lg:bg-ui-danger/5 lg:shadow-2xs">
         <div className="flex items-center gap-2 lg:border-b lg:border-ui-danger/20 lg:pb-3">

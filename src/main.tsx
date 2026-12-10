@@ -8,10 +8,12 @@ import { initAnalytics } from "@/lib/analytics";
 import { captureGoogleCallbackParams } from "@/features/auth/utils/googlePkce";
 import { installChunkReloadRecovery } from "@/shared/utils/lazyPage";
 import { preloadInitialRoute } from "@/app/routePages";
+import { prepareCaches, startServiceWorker } from "@/core/cache/boot";
 
 installChunkReloadRecovery();
 captureGoogleCallbackParams();
 initAnalytics();
+const { rapidRefresh } = prepareCaches();
 
 const loggedIn = Boolean(localStorage.getItem("access_token"));
 const initialRoute = preloadInitialRoute(window.location.pathname, loggedIn);
@@ -40,3 +42,5 @@ if (initialRoute && !loggedIn && window.location.pathname === "/") {
 } else {
   render();
 }
+
+startServiceWorker(rapidRefresh);

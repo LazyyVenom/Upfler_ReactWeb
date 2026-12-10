@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { FiRefreshCw, FiX } from "react-icons/fi";
 import { track } from "@/lib/analytics";
+import { applyUpdate } from "@/core/sw/serviceWorker";
 import { useAppUpdate } from "./useAppUpdate";
 
 export function UpdatePrompt() {
@@ -12,7 +13,7 @@ export function UpdatePrompt() {
 
   const update = () => {
     track("app_update_accepted");
-    window.location.reload();
+    void applyUpdate();
   };
 
   return (
