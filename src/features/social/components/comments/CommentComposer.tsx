@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { FaPaperPlane } from "react-icons/fa";
+import { FiArrowUp } from "react-icons/fi";
 import { MentionTextarea } from "@/shared/components/MentionTextarea";
 import { track } from "@/lib/analytics";
 import { COMMENT_MAX_LENGTH } from "../../types/comment";
@@ -55,7 +55,7 @@ export function CommentComposer({ isLoggedIn, onSubmit }: CommentComposerProps) 
             title="Post comment"
             className="size-11 lg:size-10 shrink-0 flex items-center justify-center rounded-full bg-ui-accent text-ui-accent-contrast hover:bg-ui-accent-hover active:scale-95 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-default disabled:active:scale-100"
           >
-            <FaPaperPlane size={13} />
+            <FiArrowUp size={18} strokeWidth={2.75} />
           </button>
         </form>
       ) : (
