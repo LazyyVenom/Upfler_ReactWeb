@@ -173,7 +173,7 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
         )}
 
         {post.content.trim() && (
-          <div className="text-[15px] lg:text-sm text-ui-text leading-relaxed prose max-w-none text-left break-words space-y-2.5">
+          <div className="post-markdown text-[15px] lg:text-sm text-ui-text text-left">
             <ReactMarkdown
               remarkPlugins={remarkPlugins}
               components={{
@@ -272,9 +272,9 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
                 }`}
               >
                 <span>{icon}</span>
-                <span className="text-sm lg:text-xs font-semibold tabular-nums">
-                  {count}
-                </span>
+                {count > 0 && (
+                  <span className="text-sm lg:text-xs font-semibold tabular-nums">{count}</span>
+                )}
               </button>
             );
           })}
@@ -288,9 +288,11 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
             className="flex items-center gap-1.5 h-10 lg:h-auto px-2.5 lg:px-2 lg:py-1.5 rounded-full lg:rounded-lg text-ui-text-muted hover:text-ui-text hover:bg-ui-hover transition-colors"
           >
             <FaRegComment className={REACTION_ICON} />
-            <span className="text-sm lg:text-xs font-semibold tabular-nums">
-              {post.commentsCount}
-            </span>
+            {post.commentsCount > 0 && (
+              <span className="text-sm lg:text-xs font-semibold tabular-nums">
+                {post.commentsCount}
+              </span>
+            )}
           </Link>
           <button
             type="button"
