@@ -7,7 +7,7 @@ import Dropdown, { type DropdownOption } from "@/shared/components/Dropdown/Drop
 import { fetchCategories } from "@/features/profile/services/categoriesApi";
 import { Link } from "react-router-dom";
 import { FaLeaf, FaPlus, FaCompass } from "react-icons/fa";
-import { templateIconSrc } from "@/features/habits/utils/habitIconHelper";
+import { HabitIcon } from "./HabitIcon";
 import { FailureInline } from "@/shared/components/Failure";
 
 const SEARCH_DEBOUNCE_MS = 250;
@@ -16,27 +16,20 @@ interface HabitTemplateSmallProps {
   template_id: string;
   name: string;
   category: string;
-  icon_url: string | null;
 }
 
 export function HabitTemplateSmall({
   template_id,
   name,
   category,
-  icon_url,
 }: HabitTemplateSmallProps) {
-  const iconSrc = templateIconSrc(icon_url);
   return (
     <Link
       to={`/habits/${template_id}`}
       className="flex items-center gap-3 py-2.5 transition-all group cursor-pointer lg:gap-2.5 lg:px-2.5 lg:py-1.5 lg:border lg:border-ui-border/70 lg:rounded-xl lg:bg-ui-surface/60 lg:hover:border-ui-border-bold lg:hover:bg-ui-hover/60 lg:shadow-2xs"
     >
       <div className="w-9 h-9 lg:w-6.5 lg:h-6.5 rounded-lg bg-ui-surface-raised border border-ui-border flex items-center justify-center shrink-0 overflow-hidden">
-        {iconSrc ? (
-          <img src={iconSrc} alt={name} className="w-3.5 h-3.5 object-contain" />
-        ) : (
-          <FaLeaf className="text-ui-accent text-[11px]" />
-        )}
+        <HabitIcon name={name} category={category} className="text-ui-text-secondary text-sm lg:text-[11px]" />
       </div>
       <div className="flex flex-col min-w-0 flex-1">
         <span className="font-semibold text-sm lg:text-xs text-ui-text group-hover:text-ui-accent transition-colors truncate leading-tight">
@@ -89,7 +82,6 @@ function YourHabitTemplates() {
               name={tpl.name}
               template_id={tpl.id}
               category={tpl.category_name}
-              icon_url={tpl.icon_url}
             />
           ))}
         </div>
@@ -176,7 +168,6 @@ function HabitTemplatesYouTaken() {
               name={tpl.name}
               template_id={tpl.id}
               category={tpl.category_name}
-              icon_url={tpl.icon_url}
             />
           ))}
         </div>

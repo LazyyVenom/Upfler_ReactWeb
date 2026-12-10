@@ -123,7 +123,6 @@ function HabitCatalogPage() {
                   template_id={template.id}
                   name={template.name}
                   category={template.category_name}
-                  icon_url={template.icon_url}
                 />
               ))}
             </div>
