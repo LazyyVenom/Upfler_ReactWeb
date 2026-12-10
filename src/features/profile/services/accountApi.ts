@@ -52,11 +52,6 @@ export interface UserPatch {
   current_password?: string | null;
 }
 
-interface PasswordChange {
-  current_password?: string | null;
-  new_password: string;
-}
-
 interface AccountDelete {
   current_password?: string | null;
 }
@@ -78,23 +73,6 @@ export async function putSocialProfiles(
     items,
   );
   return res.data;
-}
-
-interface PasswordChangeTokens {
-  access_token?: string;
-  refresh_token?: string;
-  token_type?: string;
-}
-
-export async function changePassword(
-  body: PasswordChange,
-): Promise<PasswordChangeTokens | null> {
-  const res = await api.post<PasswordChangeTokens | "" | null>(
-    endpoints.password_me,
-    body,
-  );
-  const data = res.data;
-  return data && typeof data === "object" ? data : null;
 }
 
 export async function deleteAccount(body: AccountDelete): Promise<void> {
