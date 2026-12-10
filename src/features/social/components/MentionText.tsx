@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { mentionPath, mentionSet, splitMentions } from "../utils/mentions";
 
 const MENTION_LINK =
-  "text-ui-accent hover:underline font-medium transition-colors";
+  "font-semibold text-ui-text underline decoration-ui-border-bold underline-offset-[3px] hover:decoration-current transition-colors";
 
 export function MentionLink({ to, children }: { to: string; children: ReactNode }) {
   return (
