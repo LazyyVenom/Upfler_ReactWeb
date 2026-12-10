@@ -19,7 +19,7 @@ import {
   type FailureKind,
 } from "@/shared/components/Failure";
 
-interface SuggestedUser {
+interface PersonRow {
   username: string;
   name: string;
   avatar_url?: string | null;
@@ -32,28 +32,79 @@ interface SuggestedUserResponse {
   avatar_url?: string | null;
 }
 
-interface SearchResult {
-  username: string;
-  name: string;
-  avatar_url?: string | null;
-}
-
 interface UserSearchResponse {
   username: string;
   first_name: string;
   last_name?: string | null;
   avatar_url?: string | null;
+  is_following?: boolean;
 }
 
 const SEARCH_DEBOUNCE_MS = 350;
+
+function useFollowToggle(setRows: React.Dispatch<React.SetStateAction<PersonRow[]>>) {
+  const setFollowing = (username: string, isFollowing: boolean) =>
+    setRows((prev) => prev.map((u) => (u.username === username ? { ...u, isFollowing } : u)));
+
+  return async (username: string, currentlyFollowing: boolean) => {
+    setFollowing(username, !currentlyFollowing);
+    try {
+      if (currentlyFollowing) {
+        await unfollowUser(username, "suggestions");
+      } else {
+        await followUser(username, "suggestions");
+      }
+      const feed = useSocialFeedStore.getState();
+      if (feed.filter === "following") void feed.fetchFeed();
+    } catch (err) {
+      useToastStore.getState().push({ text: getApiError(err, "Could not update follow") });
+      setFollowing(username, currentlyFollowing);
+    }
+  };
+}
+
+function PersonItem({
+  person,
+  onToggleFollow,
+}: {
+  person: PersonRow;
+  onToggleFollow: (username: string, currentlyFollowing: boolean) => void;
+}) {
+  return (
+    <CardItem mobileRow as="li" className="flex items-center justify-between">
+      <Link to={`/u/${person.username}`} className="flex items-center gap-2.5 min-w-0 group/user">
+        <UserAvatar
+          src={person.avatar_url}
+          name={person.name}
+          username={person.username}
+          size={32}
+        />
+        <div className="flex flex-col min-w-0">
+          <span className="text-sm lg:text-xs font-semibold text-ui-text-heading group-hover/user:text-ui-accent transition-colors truncate">
+            {person.name}
+          </span>
+          <span className="text-xs lg:text-[11px] text-ui-text-muted truncate">
+            @{person.username}
+          </span>
+        </div>
+      </Link>
+      <FollowButton
+        isFollowing={person.isFollowing}
+        onToggle={() => onToggleFollow(person.username, person.isFollowing)}
+        size="xs"
+      />
+    </CardItem>
+  );
+}
 
 function UserSearchBox() {
   const [query, setQuery] = useState("");
   const [state, setState] = useState<{
     query: string;
-    results: SearchResult[];
     failed: FailureKind | null;
   } | null>(null);
+  const [results, setResults] = useState<PersonRow[]>([]);
+  const toggleFollow = useFollowToggle(setResults);
   const [attempt, setAttempt] = useState(0);
   const blockVersion = useBlockStore((s) => s.version);
   const term = query.trim().slice(0, 25);
@@ -69,19 +120,20 @@ function UserSearchBox() {
         })
         .then((res) => {
           const items = Array.isArray(res.data?.items) ? res.data.items : [];
-          setState({
-            query: term,
-            failed: null,
-            results: items.map((u) => ({
+          setResults(
+            items.map((u) => ({
               username: u.username,
-              name: [u.first_name, u.last_name].filter(Boolean).join(" "),
+              name: [u.first_name, u.last_name].filter(Boolean).join(" ") || `@${u.username}`,
               avatar_url: u.avatar_url,
+              isFollowing: !!u.is_following,
             })),
-          });
+          );
+          setState({ query: term, failed: null });
         })
         .catch((err: unknown) => {
           if (!controller.signal.aborted) {
-            setState({ query: term, results: [], failed: failureKindFromError(err) });
+            setResults([]);
+            setState({ query: term, failed: failureKindFromError(err) });
           }
         });
     }, SEARCH_DEBOUNCE_MS);
@@ -130,34 +182,16 @@ function UserSearchBox() {
               />
             </li>
           )}
-          {current && !current.failed && current.results.length === 0 && (
+          {current && !current.failed && results.length === 0 && (
             <li className="text-xs text-ui-text-faded py-2 text-center">
               No people found
             </li>
           )}
-          {current?.results.map((person) => (
-            <CardItem key={person.username} as="li" mobileRow>
-              <Link
-                to={`/u/${person.username}`}
-                className="flex items-center gap-2.5 min-w-0 group/user"
-              >
-                <UserAvatar
-                  src={person.avatar_url}
-                  name={person.name}
-                  username={person.username}
-                  size={32}
-                />
-                <div className="flex flex-col min-w-0">
-                  <span className="text-sm lg:text-xs font-semibold text-ui-text-heading group-hover/user:text-ui-accent transition-colors truncate">
-                    {person.name || `@${person.username}`}
-                  </span>
-                  <span className="text-xs lg:text-[11px] text-ui-text-muted truncate">
-                    @{person.username}
-                  </span>
-                </div>
-              </Link>
-            </CardItem>
-          ))}
+          {current &&
+            !current.failed &&
+            results.map((person) => (
+              <PersonItem key={person.username} person={person} onToggleFollow={toggleFollow} />
+            ))}
         </ul>
       )}
     </div>
@@ -165,7 +199,8 @@ function UserSearchBox() {
 }
 
 const PeopleWithYourInterestsChild: React.FC = () => {
-  const [users, setUsers] = useState<SuggestedUser[]>([]);
+  const [users, setUsers] = useState<PersonRow[]>([]);
+  const toggleFollow = useFollowToggle(setUsers);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState<FailureKind | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -205,38 +240,6 @@ const PeopleWithYourInterestsChild: React.FC = () => {
     .filter((u) => u.username.toLowerCase() !== myUsername?.toLowerCase())
     .slice(0, 5);
 
-  const handleToggleFollow = async (
-    username: string,
-    currentlyFollowing: boolean,
-  ) => {
-    setUsers((prev) =>
-      prev.map((u) =>
-        u.username === username
-          ? { ...u, isFollowing: !currentlyFollowing }
-          : u,
-      ),
-    );
-
-    try {
-      if (currentlyFollowing) {
-        await unfollowUser(username, "suggestions");
-      } else {
-        await followUser(username, "suggestions");
-      }
-      const feed = useSocialFeedStore.getState();
-      if (feed.filter === "following") void feed.fetchFeed();
-    } catch (err) {
-      useToastStore.getState().push({ text: getApiError(err, "Could not update follow") });
-      setUsers((prev) =>
-        prev.map((u) =>
-          u.username === username
-            ? { ...u, isFollowing: currentlyFollowing }
-            : u,
-        ),
-      );
-    }
-  };
-
   return (
     <div className="w-full flex flex-col">
       <UserSearchBox />
@@ -272,40 +275,7 @@ const PeopleWithYourInterestsChild: React.FC = () => {
           </li>
         )}
         {visibleUsers.map((person) => (
-          <CardItem
-            mobileRow
-            key={person.username}
-            as="li"
-            className="flex items-center justify-between"
-          >
-            <Link
-              to={`/u/${person.username}`}
-              className="flex items-center gap-2.5 min-w-0 group/user"
-            >
-              <UserAvatar
-                src={person.avatar_url}
-                name={person.name}
-                username={person.username}
-                size={32}
-              />
-              <div className="flex flex-col min-w-0">
-                <span className="text-sm lg:text-xs font-semibold text-ui-text-heading group-hover/user:text-ui-accent transition-colors truncate">
-                  {person.name}
-                </span>
-                <span className="text-xs lg:text-[11px] text-ui-text-muted truncate">
-                  @{person.username}
-                </span>
-              </div>
-            </Link>
-
-            <FollowButton
-              isFollowing={!!person.isFollowing}
-              onToggle={() =>
-                handleToggleFollow(person.username, !!person.isFollowing)
-              }
-              size="xs"
-            />
-          </CardItem>
+          <PersonItem key={person.username} person={person} onToggleFollow={toggleFollow} />
         ))}
       </ul>
     </div>
