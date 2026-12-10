@@ -96,7 +96,7 @@ export default function LandingSection() {
   return (
     <section
       ref={sectionRef}
-      className="relative w-full min-h-[min(100svh,72rem)] flex items-center justify-center overflow-hidden pt-28 pb-16 sm:pt-32 sm:pb-24"
+      className="relative w-full min-h-[min(100svh,72rem)] flex items-center justify-center overflow-hidden pt-32 pb-14 sm:pt-32 sm:pb-24"
     >
       <HeroBackground />
 
@@ -117,7 +117,7 @@ export default function LandingSection() {
           className="lp-glow absolute left-1/2 top-[34%] -translate-x-1/2 -translate-y-1/2 w-[46rem] h-[30rem] max-w-[200vw] rounded-full pointer-events-none -z-10"
         />
 
-        <div className="w-[4.5rem] h-[4.5rem] sm:w-24 sm:h-24 rounded-[1.4rem] sm:rounded-[1.7rem] border border-ui-border bg-ui-surface p-2 shadow-[0_20px_50px_-18px_rgb(0_0_0/0.45)]">
+        <div className="hidden sm:block sm:w-24 sm:h-24 sm:rounded-[1.7rem] border border-ui-border bg-ui-surface p-2 shadow-[0_20px_50px_-18px_rgb(0_0_0/0.45)]">
           <img
             src={theme === "dark" ? upflerIconLight : upflerIconDark}
             alt="UpFler logo"
@@ -125,7 +125,7 @@ export default function LandingSection() {
           />
         </div>
 
-        <h1 className="mt-8 sm:mt-10 text-[clamp(2.6rem,11.6vw,3.6rem)] sm:text-7xl lg:text-8xl xl:text-[5rem] 2xl:text-[6rem] font-extrabold tracking-[-0.05em] leading-[0.92] text-ui-text whitespace-nowrap">
+        <h1 className="sm:mt-10 text-[clamp(2.6rem,11.6vw,3.6rem)] sm:text-7xl lg:text-8xl xl:text-[5rem] 2xl:text-[6rem] font-extrabold tracking-[-0.05em] leading-[0.92] text-ui-text whitespace-nowrap">
           Only progress.
         </h1>
 
@@ -134,7 +134,7 @@ export default function LandingSection() {
           no doomscrolling.
         </p>
 
-        <form onSubmit={handleClaim} className="w-full max-w-md mt-8 sm:mt-10">
+        <form onSubmit={handleClaim} className="w-full max-w-md mt-9 sm:mt-10">
           <div className="flex items-center h-[3.75rem] rounded-2xl bg-ui-surface border border-ui-border-bold/80 p-1.5 pl-4 shadow-[0_20px_50px_-24px_rgb(0_0_0/0.5)] transition-[border-color,box-shadow] duration-200 ease-out focus-within:border-ui-accent/70 focus-within:ring-4 focus-within:ring-ui-accent/15">
             <span className="pr-1 text-base font-semibold text-ui-text-muted select-none font-mono">
               u/
@@ -182,6 +182,12 @@ export default function LandingSection() {
           )}
         </form>
 
+        {!isWide && (
+          <div className="w-full flex justify-center mt-14 sm:mt-12">
+            <HeroMobileVisuals />
+          </div>
+        )}
+
         <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] font-medium text-ui-text-muted">
           {PLATFORMS.map(({ label, Icon }) => (
             <li key={label} className="inline-flex items-center gap-1.5">
@@ -191,11 +197,7 @@ export default function LandingSection() {
           ))}
         </ul>
 
-        {!isWide && (
-          <div className="w-full flex justify-center mt-10 sm:mt-12">
-            <HeroMobileVisuals />
-          </div>
-        )}
+
       </div>
 
       {isWide && (

@@ -50,14 +50,14 @@ export default function LandingNavBar() {
               <>
                 <Link
                   to="/login"
-                  className="lp-link inline-flex items-center h-11 whitespace-nowrap text-sm font-medium px-3 text-ui-text-secondary"
+                  className="lp-link inline-flex items-center h-11 whitespace-nowrap text-sm font-semibold px-3 sm:font-medium text-ui-text sm:text-ui-text-secondary"
                 >
                   Log In
                 </Link>
 
                 <Link
                   to="/signup"
-                  className="lp-btn inline-flex items-center gap-1.5 h-11 whitespace-nowrap text-sm font-semibold px-4 rounded-xl bg-ui-bold text-ui-text-inverse shadow-sm"
+                  className="lp-btn hidden sm:inline-flex items-center gap-1.5 h-11 whitespace-nowrap text-sm font-semibold px-4 rounded-xl bg-ui-bold text-ui-text-inverse shadow-sm"
                 >
                   <span>Join</span>
                   <FiArrowRight className="lp-arrow w-3.5 h-3.5" />
