@@ -31,6 +31,7 @@ function DashboardPage() {
     <>
       <title>Home &middot; UpFler</title>
       <DashboardBase
+        fillViewport
         main={<DashboardMainSection />}
         right={<DashboardRightSection />}
       />

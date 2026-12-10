@@ -7,6 +7,7 @@ function TasksPage() {
     <>
       <title>Tasks &middot; UpFler</title>
       <DashboardBase
+        fillViewport
         main={<TasksMainSection />}
         right={<TasksRightSection />}
       />
