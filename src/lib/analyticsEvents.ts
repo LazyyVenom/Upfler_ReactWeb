@@ -5,6 +5,7 @@ export type FocusSessionMode = "timer" | "stopwatch";
 export type LearningSource = "form" | "post";
 export type FollowSource = "profile" | "follow_list" | "suggestions";
 export type HabitAdoptSource = "detail";
+export type MentionSurface = "post" | "comment";
 export type FailureShownKind =
   | "not_found"
   | "server"
@@ -40,6 +41,8 @@ export interface AnalyticsEvents {
   user_followed: { source: FollowSource };
   user_unfollowed: { source: FollowSource };
   reaction_added: { type: string };
+  comment_created: { has_mention: boolean };
+  mention_inserted: { surface: MentionSurface };
   pet_adopted: { species_id: string };
   avatar_saved: Record<string, never>;
   failure_shown: { kind: FailureShownKind };

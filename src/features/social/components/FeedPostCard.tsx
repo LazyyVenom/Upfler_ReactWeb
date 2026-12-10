@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -11,6 +11,7 @@ import {
   FaBookmark,
   FaRegBookmark,
   FaLink,
+  FaRegComment,
 } from "react-icons/fa";
 import { FaHandsClapping } from "react-icons/fa6";
 import type { FeedPost, ReactionType, PostAttachment } from "../types/feed";
@@ -24,39 +25,15 @@ import ConfirmDialog from "@/shared/components/ConfirmDialog/ConfirmDialog";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { copyLink } from "@/shared/utils/copyLink";
 import SafetyMenu from "@/features/moderation/components/SafetyMenu";
+import { remarkMentions } from "../utils/mentions";
+import { MentionLink } from "./MentionText";
+import { formatExactTime, formatRelativeTime } from "../utils/time";
+import { COMMENTS_ANCHOR } from "../types/comment";
 
 const ICON_BUTTON =
   "size-10 lg:size-auto lg:p-1.5 flex items-center justify-center rounded-full lg:rounded-lg transition-colors cursor-pointer";
 const ICON = "size-3.5 lg:size-[11px]";
 const REACTION_ICON = "size-4 lg:size-3";
-
-function formatRelativeTime(isoString: string): string {
-  try {
-    const diffMs = Date.now() - new Date(isoString).getTime();
-    const diffSec = Math.floor(diffMs / 1000);
-    const diffMin = Math.floor(diffSec / 60);
-    const diffHr = Math.floor(diffMin / 60);
-    const diffDays = Math.floor(diffHr / 24);
-
-    if (diffSec < 60) return "Just now";
-    if (diffMin < 60) return `${diffMin}m ago`;
-    if (diffHr < 24) return `${diffHr}h ago`;
-    if (diffDays < 7) return `${diffDays}d ago`;
-    return new Date(isoString).toLocaleDateString(undefined, {
-      month: "short",
-      day: "numeric",
-    });
-  } catch {
-    return "Recently";
-  }
-}
-
-function formatExactTime(isoString: string): string {
-  return new Date(isoString).toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-}
 
 function isInteractiveTarget(target: EventTarget | null): boolean {
   return (
@@ -88,6 +65,10 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
   const saved = post.isBookmarked;
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const remarkPlugins = useMemo(
+    () => [remarkGfm, remarkMentions(post.mentions)],
+    [post.mentions],
+  );
 
   const handleDelete = async () => {
     setDeleting(true);
@@ -194,7 +175,7 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
         {post.content.trim() && (
           <div className="text-[15px] lg:text-sm text-ui-text leading-relaxed prose max-w-none text-left break-words space-y-2.5">
             <ReactMarkdown
-              remarkPlugins={[remarkGfm]}
+              remarkPlugins={remarkPlugins}
               components={{
                 img: ({ alt }) => (alt ? <span>{alt}</span> : null),
                 pre: (props) => (
@@ -209,16 +190,20 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
                     className="accent-ui-accent rounded-xs cursor-default inline-block align-middle mr-1.5"
                   />
                 ),
-                a: ({ children, ...props }) => (
-                  <a
-                    {...withoutNode(props)}
-                    className="text-ui-accent hover:underline font-medium transition-colors"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {children}
-                  </a>
-                ),
+                a: ({ children, href, ...props }) =>
+                  href?.startsWith("/u/") ? (
+                    <MentionLink to={href}>{children}</MentionLink>
+                  ) : (
+                    <a
+                      href={href}
+                      {...withoutNode(props)}
+                      className="text-ui-accent hover:underline font-medium transition-colors"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {children}
+                    </a>
+                  ),
               }}
             >
               {post.content}
@@ -296,6 +281,17 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
         </div>
 
         <div className="flex items-center lg:gap-1">
+          <Link
+            to={`${postPath}#${COMMENTS_ANCHOR}`}
+            title="Comments"
+            aria-label={`${post.commentsCount} comments`}
+            className="flex items-center gap-1.5 h-10 lg:h-auto px-2.5 lg:px-2 lg:py-1.5 rounded-full lg:rounded-lg text-ui-text-muted hover:text-ui-text hover:bg-ui-hover transition-colors"
+          >
+            <FaRegComment className={REACTION_ICON} />
+            <span className="text-sm lg:text-xs font-semibold tabular-nums">
+              {post.commentsCount}
+            </span>
+          </Link>
           <button
             type="button"
             onClick={() => void copyLink(postPath)}

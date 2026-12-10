@@ -74,6 +74,8 @@ export interface FeedPost {
   reactions: PostReactions;
   userReactions: Partial<Record<ReactionType, boolean>>;
   isBookmarked: boolean;
+  commentsCount: number;
+  mentions: string[];
 }
 
 interface NewLearningInput {

@@ -8,13 +8,26 @@ import { getApiError } from "@/core/api/errors";
 import { useSocialFeedStore } from "@/features/social/store/socialFeedStore";
 import { useBlockStore } from "../store/blockStore";
 import ReportDialog from "./ReportDialog";
-import type { ReportTarget } from "../types/moderation";
+import { REPORT_LABELS, type ReportTarget } from "../types/moderation";
 
 interface SafetyMenuProps {
   username: string;
   postId?: string;
+  commentId?: string;
+  leadingItems?: ActionMenuItem[];
   variant?: "plain" | "outline";
 }
+
+function reportTargetFor(
+  username: string,
+  postId?: string,
+  commentId?: string,
+): ReportTarget {
+  if (commentId) return { kind: "comment", commentId };
+  if (postId) return { kind: "post", postId };
+  return { kind: "user", username };
+}
+
 
 function isOnBlockedContent(pathname: string, username: string): boolean {
   const target = username.toLowerCase();
@@ -25,7 +38,13 @@ function isOnBlockedContent(pathname: string, username: string): boolean {
   return current?.user.username.toLowerCase() === target;
 }
 
-function SafetyMenu({ username, postId, variant = "plain" }: SafetyMenuProps) {
+function SafetyMenu({
+  username,
+  postId,
+  commentId,
+  leadingItems = [],
+  variant = "plain",
+}: SafetyMenuProps) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const block = useBlockStore((s) => s.block);
@@ -53,17 +72,18 @@ function SafetyMenu({ username, postId, variant = "plain" }: SafetyMenuProps) {
     purge(username);
   };
 
+  const target = reportTargetFor(username, postId, commentId);
   const items: ActionMenuItem[] = [
+    ...leadingItems,
     {
       key: "report",
-      label: postId ? "Report post" : "Report user",
+      label: REPORT_LABELS[target.kind],
       icon: <FaFlag size={11} />,
-      onSelect: () =>
-        setReportTarget(postId ? { kind: "post", postId } : { kind: "user", username }),
+      onSelect: () => setReportTarget(target),
     },
     {
       key: "block",
-      label: postId ? `Block @${username}` : "Block user",
+      label: target.kind === "user" ? "Block user" : `Block @${username}`,
       icon: <FaBan size={11} />,
       danger: true,
       onSelect: () => setConfirmingBlock(true),

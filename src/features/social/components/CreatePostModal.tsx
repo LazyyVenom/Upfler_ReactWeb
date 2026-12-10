@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import Modal from "@/shared/components/Modal/Modal";
+import { MentionTextarea } from "@/shared/components/MentionTextarea";
+import { track } from "@/lib/analytics";
 import { Button } from "@/shared/components/Button";
 import { SegmentedToggle } from "@/shared/components/Tabs";
 import { PublishingType } from "@/shared/types/publishing_types";
@@ -380,12 +382,13 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                 </span>
               </div>
 
-              <textarea
+              <MentionTextarea
                 id="post-markdown-input"
                 rows={5}
                 placeholder="What did you learn or achieve today? Use Markdown lists, checklists (- [x]), code blocks, quotes..."
                 value={content}
-                onChange={(e) => setContent(e.target.value)}
+                onChange={setContent}
+                onMentionInserted={() => track("mention_inserted", { surface: "post" })}
                 className="w-full p-3.5 text-sm bg-transparent border-0 text-ui-text focus:outline-hidden resize-none leading-relaxed"
               />
             </div>

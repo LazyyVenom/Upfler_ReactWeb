@@ -3,9 +3,14 @@ import type { Page } from "@/core/api/types";
 import type { BlockedUser, ReportPayload, ReportTarget } from "../types/moderation";
 
 function reportUrl(target: ReportTarget): string {
-  return target.kind === "post"
-    ? `${endpoints.social_posts}/${encodeURIComponent(target.postId)}/report`
-    : `${endpoints.users}/${encodeURIComponent(target.username)}/report`;
+  switch (target.kind) {
+    case "post":
+      return `${endpoints.social_posts}/${encodeURIComponent(target.postId)}/report`;
+    case "comment":
+      return `${endpoints.social_comments}/${encodeURIComponent(target.commentId)}/report`;
+    case "user":
+      return `${endpoints.users}/${encodeURIComponent(target.username)}/report`;
+  }
 }
 
 export async function reportApi(

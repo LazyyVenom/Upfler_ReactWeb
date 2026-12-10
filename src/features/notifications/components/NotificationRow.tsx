@@ -13,7 +13,10 @@ import {
   FaTrash,
   FaRegEnvelope,
   FaRegEnvelopeOpen,
+  FaRegComment,
+  FaAt,
 } from "react-icons/fa";
+import { commentAnchor } from "@/features/social/types/comment";
 
 const ACTION_BUTTON =
   "size-10 lg:size-auto lg:p-1.5 flex items-center justify-center text-ui-text-muted hover:bg-ui-surface-overlay/80 rounded-full lg:rounded-lg transition-colors cursor-pointer";
@@ -30,6 +33,16 @@ function relativeTime(iso: string): string {
   return new Date(iso).toLocaleDateString();
 }
 
+function payloadString(n: NotificationResponse, key: string): string | null {
+  const value = n.payload?.[key];
+  return typeof value === "string" && value ? value : null;
+}
+
+function withSnippet(text: string, n: NotificationResponse): string {
+  const snippet = payloadString(n, "snippet");
+  return snippet ? `${text}: ${snippet}` : text;
+}
+
 function notificationText(n: NotificationResponse): string {
   const name = n.actor?.name ?? "Someone";
   switch (n.type) {
@@ -37,6 +50,10 @@ function notificationText(n: NotificationResponse): string {
       return `${name} followed you`;
     case "REACTION":
       return `${name} reacted to your post`;
+    case "COMMENT":
+      return withSnippet(`${name} commented`, n);
+    case "MENTION":
+      return withSnippet(`${name} mentioned you`, n);
     case "LEVEL_UP":
       return `You reached level ${String(n.payload?.level ?? "")}`.trim();
     default: {
@@ -46,9 +63,17 @@ function notificationText(n: NotificationResponse): string {
   }
 }
 
+function discussionLink(n: NotificationResponse): string | null {
+  const postId = payloadString(n, "post_id");
+  if (!postId) return null;
+  const commentId = payloadString(n, "comment_id");
+  return commentId ? `/p/${postId}#${commentAnchor(commentId)}` : `/p/${postId}`;
+}
+
 function notificationLink(n: NotificationResponse): string | null {
   if (n.type === "FOLLOW" && n.actor) return `/u/${n.actor.username}`;
   if (n.type === "REACTION" && n.entity_id) return `/p/${n.entity_id}`;
+  if (n.type === "COMMENT" || n.type === "MENTION") return discussionLink(n);
   return null;
 }
 
@@ -58,6 +83,10 @@ function notificationIcon(type: NotificationType) {
       return <FaUserPlus className="text-ui-text-muted" size={11} />;
     case "REACTION":
       return <FaRegHeart className="text-ui-text-muted" size={11} />;
+    case "COMMENT":
+      return <FaRegComment className="text-ui-text-muted" size={11} />;
+    case "MENTION":
+      return <FaAt className="text-ui-text-muted" size={10} />;
     case "LEVEL_UP":
       return <FaTrophy className="text-ui-text-muted" size={11} />;
     default:

@@ -62,6 +62,8 @@ interface RawPostResponse {
     inspired: boolean;
   };
   is_bookmarked?: boolean;
+  comments_count?: number;
+  mentions?: string[];
 }
 
 function mapRawPostToFeedPost(p: RawPostResponse): FeedPost {
@@ -91,6 +93,8 @@ function mapRawPostToFeedPost(p: RawPostResponse): FeedPost {
     reactions: p.reactions || { fire: 0, clap: 0, rocket: 0, inspired: 0 },
     userReactions: p.user_reactions || {},
     isBookmarked: Boolean(p.is_bookmarked),
+    commentsCount: p.comments_count ?? 0,
+    mentions: p.mentions ?? [],
   };
 }
 

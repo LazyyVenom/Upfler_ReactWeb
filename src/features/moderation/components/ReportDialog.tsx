@@ -6,6 +6,7 @@ import { useToastStore } from "@/shared/store/toastStore";
 import { reportApi } from "../services/moderationApi";
 import {
   REPORT_DETAILS_MAX,
+  REPORT_LABELS,
   REPORT_REASONS,
   type ReportReason,
   type ReportTarget,
@@ -43,7 +44,7 @@ function ReportDialog({ target, onClose }: ReportDialogProps) {
   return (
     <Modal
       onClose={onClose}
-      title={target.kind === "post" ? "Report post" : "Report user"}
+      title={REPORT_LABELS[target.kind]}
       headerClassName="mb-4"
       className="max-w-md w-full text-left"
     >
