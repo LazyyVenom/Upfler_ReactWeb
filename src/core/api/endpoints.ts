@@ -32,7 +32,6 @@ export const endpoints = {
   avatars_me: "/avatars/me",
   habits_overview: "/habits/me/stats/overview",
   social_profiles_me: "/users/me/social-profiles",
-  password_me: "/users/me/password",
   categories: "/categories",
   user_interests: "/users/interests",
   user_interests_me: "/users/interests/me",

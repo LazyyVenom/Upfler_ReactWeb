@@ -4,7 +4,6 @@ import * as v from "valibot";
 import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
 import AccentPicker from "@/shared/components/AccentPicker/AccentPicker";
 import ThemeToggle from "@/shared/components/ThemeToggle/ThemeToggle";
-import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import Modal from "@/shared/components/Modal/Modal";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import { useAuthStore } from "@/features/auth/store/authStore";
@@ -20,7 +19,6 @@ import ReauthNotice from "@/features/auth/components/ReauthNotice";
 import { isReauthRequired } from "@/core/api/errors";
 import {
   apiDetail,
-  changePassword,
   deleteAccount,
   putSocialProfiles,
   type SocialPlatform,
@@ -36,7 +34,6 @@ import {
 import {
   FaPalette,
   FaUser,
-  FaShieldAlt,
   FaTags,
   FaGlobe,
   FaGithub,
@@ -128,11 +125,6 @@ function timezoneOptions(current: string): string[] {
   ).sort((a, b) => a.localeCompare(b));
   return current && !zones.includes(current) ? [current, ...zones] : zones;
 }
-
-const PasswordSchema = v.pipe(
-  v.string(),
-  v.minLength(8, "New password must be at least 8 characters"),
-);
 
 function YouMainSection() {
   const navigate = useNavigate();
@@ -728,106 +720,8 @@ function YouMainSection() {
 }
 
 function YouRightSection() {
-  const hasPassword = useUserDataStore((s) => s.has_password);
-  const [current, setCurrent] = useState("");
-  const [next, setNext] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
-  const [reauth, setReauth] = useState(false);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setReauth(false);
-    setDone(false);
-    const parsed = v.safeParse(PasswordSchema, next);
-    if (!parsed.success) {
-      setError(parsed.issues[0].message);
-      return;
-    }
-    if (next !== confirm) {
-      setError("Passwords do not match");
-      return;
-    }
-    setBusy(true);
-    try {
-      const tokens = await changePassword({
-        current_password: hasPassword ? current : null,
-        new_password: next,
-      });
-      if (!tokens?.access_token || !tokens.refresh_token) {
-        useAuthStore
-          .getState()
-          .expireSession("Password updated. Please sign in again.");
-        return;
-      }
-      useAuthStore
-        .getState()
-        .applyTokens(tokens.access_token, tokens.refresh_token);
-      useUserDataStore.setState({ has_password: true });
-      setCurrent("");
-      setNext("");
-      setConfirm("");
-      setDone(true);
-    } catch (err) {
-      if (isReauthRequired(err)) {
-        setReauth(true);
-      } else {
-        setError(apiDetail(err, "Could not update password"));
-      }
-    } finally {
-      setBusy(false);
-    }
-  };
-
   return (
     <div className="flex flex-col gap-4 w-full">
-      <RightSideWrapper heading="Password" maxHeight="none">
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3 w-full">
-          {hasPassword && (
-            <input
-              type="password"
-              value={current}
-              onChange={(e) => setCurrent(e.target.value)}
-              placeholder="Current password"
-              autoComplete="current-password"
-              required
-              className={inputClass}
-            />
-          )}
-          <input
-            type="password"
-            value={next}
-            onChange={(e) => setNext(e.target.value)}
-            placeholder="New password"
-            autoComplete="new-password"
-            required
-            className={inputClass}
-          />
-          <input
-            type="password"
-            value={confirm}
-            onChange={(e) => setConfirm(e.target.value)}
-            placeholder="Confirm new password"
-            autoComplete="new-password"
-            required
-            className={inputClass}
-          />
-          {error && <div className="text-ui-danger text-xs">{error}</div>}
-          {reauth && <ReauthNotice />}
-          <Button
-            type="submit"
-            size="sm"
-            fullWidth
-            isLoading={busy}
-            icon={done ? <FaShieldAlt className="text-ui-success" /> : undefined}
-          >
-            {done ? "Updated" : "Update Password"}
-          </Button>
-        </form>
-      </RightSideWrapper>
       <BlockedUsersSection />
     </div>
   );
