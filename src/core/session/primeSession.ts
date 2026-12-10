@@ -1,5 +1,5 @@
 import { endpoints } from "@/core/api/endpoints";
-import { prefetch } from "@/core/api/prefetch";
+import { cancelPrefetch, prefetch } from "@/core/api/prefetch";
 import {
   ALL_PAGES_SIZE,
   CATEGORIES_SIZE,
@@ -51,16 +51,23 @@ function primePage(path: string) {
   }
 }
 
+function userPostsUrl(username: string): string {
+  return `${endpoints.social_users}/${encodeURIComponent(username)}/posts`;
+}
+
+const USER_POSTS_PARAMS = { page: 1, size: USER_POSTS_PAGE_SIZE };
+
 export function primeUserProfile(username: string) {
   try {
     prefetch(`${endpoints.user_profile}/${username}`);
-    prefetch(`${endpoints.social_users}/${encodeURIComponent(username)}/posts`, {
-      page: 1,
-      size: USER_POSTS_PAGE_SIZE,
-    });
+    prefetch(userPostsUrl(username), USER_POSTS_PARAMS);
   } catch {
     return;
   }
+}
+
+export function dropUserProfilePrefetch(username: string) {
+  cancelPrefetch(userPostsUrl(username), USER_POSTS_PARAMS);
 }
 
 function primePath(target: string) {

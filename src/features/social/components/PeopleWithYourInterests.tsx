@@ -92,8 +92,13 @@ function PersonItem({
   );
 }
 
-function UserSearchBox() {
-  const [query, setQuery] = useState("");
+function UserSearchBox({
+  query,
+  onQueryChange,
+}: {
+  query: string;
+  onQueryChange: (query: string) => void;
+}) {
   const [state, setState] = useState<{
     query: string;
     failed: FailureKind | null;
@@ -145,7 +150,7 @@ function UserSearchBox() {
         <input
           type="search"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => onQueryChange(e.target.value)}
           maxLength={25}
           placeholder="Search people"
           aria-label="Search people"
@@ -196,6 +201,8 @@ const PeopleWithYourInterestsChild: React.FC = () => {
   const [attempt, setAttempt] = useState(0);
   const blockVersion = useBlockStore((s) => s.version);
   const myUsername = useUserDataStore((s) => s.username);
+  const [query, setQuery] = useState("");
+  const searching = query.trim().length > 0;
 
   useEffect(() => {
     let isMounted = true;
@@ -231,8 +238,8 @@ const PeopleWithYourInterestsChild: React.FC = () => {
 
   return (
     <div className="w-full flex flex-col">
-      <UserSearchBox />
-      <ul className="text-ui-text-secondary w-full flex flex-col lg:gap-1.5">
+      <UserSearchBox query={query} onQueryChange={setQuery} />
+      <ul className={`text-ui-text-secondary w-full flex-col lg:gap-1.5 ${searching ? "hidden" : "flex"}`}>
         {loading && (
           <li>
             <SkeletonList count={3} lines={1} />

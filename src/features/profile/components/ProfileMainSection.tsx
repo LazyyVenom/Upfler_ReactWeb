@@ -25,18 +25,10 @@ import {
   FaQuoteLeft,
   FaLightbulb,
 } from "react-icons/fa";
+import { countryName } from "@/shared/utils/countries";
 
 const SECTION_CLASS =
   "flex flex-col pt-5 border-t border-ui-border lg:p-5 lg:border lg:rounded-2xl lg:bg-ui-surface-raised lg:shadow-2xs";
-
-function countryName(code: string | null): string | null {
-  if (!code) return null;
-  try {
-    return new Intl.DisplayNames(undefined, { type: "region" }).of(code) ?? null;
-  } catch {
-    return null;
-  }
-}
 
 function UserGoals({
   goals,

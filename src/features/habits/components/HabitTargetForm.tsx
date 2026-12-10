@@ -42,6 +42,7 @@ export const HabitTargetForm: React.FC<HabitTargetFormProps> = ({
   );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const targetMissing = !(Number(targetValue) > 0);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,8 +74,14 @@ export const HabitTargetForm: React.FC<HabitTargetFormProps> = ({
             step="any"
             value={targetValue}
             onChange={(e) => setTargetValue(e.target.value)}
+            aria-describedby={targetMissing ? "habit-target-hint" : undefined}
             className={fieldClass}
           />
+          {targetMissing && (
+            <span id="habit-target-hint" className="text-xs text-ui-text-muted">
+              Enter a target above 0 to continue
+            </span>
+          )}
         </div>
 
         <div className="flex flex-col gap-1.5">
@@ -111,7 +118,7 @@ export const HabitTargetForm: React.FC<HabitTargetFormProps> = ({
           type="submit"
           size={onCancel ? "sm" : "md"}
           fullWidth={!onCancel}
-          disabled={!(Number(targetValue) > 0)}
+          disabled={targetMissing}
           isLoading={submitting}
           rightIcon={submitIcon}
         >

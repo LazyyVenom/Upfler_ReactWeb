@@ -3,7 +3,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useParams } from "react-router-dom";
 import type { UserInfo } from "@/features/profile/types/userInfo";
 import fetchUserInfo from "@/features/profile/services/userProfileApi";
-import { primeUserProfile } from "@/core/session/primeSession";
+import { dropUserProfilePrefetch, primeUserProfile } from "@/core/session/primeSession";
 import { flattenPublished } from "@/shared/utils/publishTypeHandler";
 import UserPageMainSection from "@/features/profile/components/ProfileMainSection";
 import UserPageRightSection from "@/features/profile/components/ProfileRightSection";
@@ -52,6 +52,7 @@ function UserProfile({ username }: { username: string }) {
         }
       })
       .catch((err) => {
+        if (isMissingError(err)) dropUserProfilePrefetch(username);
         if (!isCancelled) {
           setUserInfo(null);
           setFailure(isMissingError(err) ? "notFound" : failureKindFromError(err));

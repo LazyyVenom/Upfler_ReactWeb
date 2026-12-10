@@ -3,6 +3,7 @@ import { FaBolt, FaCoins, FaTrophy } from "@/features/gamification/rewardIcons";
 import type { RewardSummary } from "@/core/api/types";
 import { useToastStore } from "@/shared/store/toastStore";
 import { useXpDataStore } from "@/features/gamification/store/userXpStore";
+import { countLabel } from "@/shared/utils/plural";
 
 type RewardListener = (rewards: RewardSummary) => void;
 
@@ -33,7 +34,7 @@ export function announceRewards(
   if (rewards.treats !== 0) {
     push({
       icon: createElement(FaCoins, { size: 12 }),
-      text: `+${rewards.treats} treats`,
+      text: `+${countLabel(rewards.treats, "treat")}`,
     });
   }
   if (rewards.leveled_up && rewards.new_level !== null) {

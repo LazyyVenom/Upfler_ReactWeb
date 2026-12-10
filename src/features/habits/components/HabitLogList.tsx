@@ -17,6 +17,7 @@ import {
   failureKindFromError,
   type FailureKind,
 } from "@/shared/components/Failure";
+import { unitLabel } from "@/shared/utils/plural";
 
 interface HabitLogListProps {
   templateId: string;
@@ -111,7 +112,7 @@ export const HabitLogList: React.FC<HabitLogListProps> = ({
               {formatLogDate(log.date)}
             </span>
             <span className="font-semibold text-ui-text tabular-nums shrink-0">
-              {formatAmount(log.value)} {unitAbbreviation ?? ""}
+              {formatAmount(log.value)} {unitLabel(log.value, unitAbbreviation)}
             </span>
             {log.log_note && (
               <span className="text-ui-text-muted truncate" title={log.log_note}>

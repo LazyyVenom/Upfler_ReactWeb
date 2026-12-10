@@ -6,7 +6,7 @@ export function ToastViewport() {
   const toasts = useToastStore((s) => s.toasts);
 
   return (
-    <div className="pointer-events-none fixed bottom-4 right-4 z-[100] flex flex-col items-end gap-2">
+    <div className="pointer-events-none fixed bottom-above-tabbar right-4 lg:bottom-4 z-[100] flex flex-col items-end gap-2">
       <AnimatePresence>
         {toasts.map((toast) => (
           <motion.div

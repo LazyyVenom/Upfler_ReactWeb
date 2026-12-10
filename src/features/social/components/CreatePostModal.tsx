@@ -34,6 +34,7 @@ import {
   FaPlus,
 } from "react-icons/fa";
 import { formatAmount } from "@/shared/utils/number";
+import { unitLabel } from "@/shared/utils/plural";
 
 const PostPreviewMarkdown = lazyPage(() => import("./PostPreviewMarkdown"));
 
@@ -155,7 +156,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
       {
         log,
         habit,
-        label: `${habit.name} · ${formatAmount(log.value)} ${habit.unit_abbreviation ?? ""} · ${log.date}`,
+        label: `${habit.name} · ${formatAmount(log.value)} ${unitLabel(log.value, habit.unit_abbreviation)} · ${log.date}`,
       },
     ];
   });
@@ -410,8 +411,8 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
           )}
 
           <div className="flex flex-col gap-2">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold text-ui-text-heading">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <span className="text-sm font-semibold text-ui-text-heading whitespace-nowrap">
                 Attach Activities & Milestones
               </span>
               <div className="flex items-center gap-1.5 flex-wrap">
@@ -705,7 +706,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                   let icon = <FaBookOpen size={10} />;
 
                   if (att.attachment_type === "HABIT_LOG") {
-                    label = `${att.snapshot_data?.habit_name || "Habit"} (${att.snapshot_data?.logged_value || ""} ${att.snapshot_data?.unit || ""})`;
+                    label = `${att.snapshot_data?.habit_name || "Habit"} (${att.snapshot_data?.logged_value ?? ""} ${unitLabel(Number(att.snapshot_data?.logged_value), att.snapshot_data?.unit)})`;
                     icon = <IoFlame size={12} className="text-ui-warning" />;
                   } else if (att.attachment_type === "LEARNING") {
                     label = `Learning: ${att.snapshot_data?.title || "Key Takeaway"}`;

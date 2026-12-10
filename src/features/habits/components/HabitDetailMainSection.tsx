@@ -37,6 +37,7 @@ import {
   failureKindFromError,
   type FailureKind,
 } from "@/shared/components/Failure";
+import { unitLabel } from "@/shared/utils/plural";
 
 const PERIOD_LABELS: Record<TargetTypeApi, string> = {
   DAILY: "Today",
@@ -265,7 +266,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
           <div className="flex flex-col gap-1.5">
             <div className="flex items-baseline justify-between text-xs font-medium">
               <span className="text-ui-text-muted">
-                {PERIOD_LABELS[activeUserHabit.target_type]}: <span className="font-bold text-sm text-ui-text">{formatAmount(activeUserHabit.value ?? 0)}</span> / {formatAmount(activeUserHabit.target_value)} {template.unit_abbreviation ?? ""}
+                {PERIOD_LABELS[activeUserHabit.target_type]}: <span className="font-bold text-sm text-ui-text">{formatAmount(activeUserHabit.value ?? 0)}</span> / {formatAmount(activeUserHabit.target_value)} {unitLabel(activeUserHabit.target_value, template.unit_abbreviation)}
               </span>
               {(activeUserHabit.value ?? 0) >= activeUserHabit.target_value && (
                 <FaCheck

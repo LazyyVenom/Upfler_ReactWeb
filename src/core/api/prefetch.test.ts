@@ -63,3 +63,32 @@ describe("prefetch", () => {
     expect(urls).toHaveLength(2);
   });
 });
+
+describe("cancelPrefetch", () => {
+  it("aborts a pending prefetch so the next request fetches fresh", async () => {
+    const { prefetch, cancelPrefetch, getWithPrefetch, urls } = await setup();
+    prefetch("/social/users/ghost/posts", { page: 1, size: 10 });
+    cancelPrefetch("/social/users/ghost/posts", { page: 1, size: 10 });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(urls).toHaveLength(0);
+    const res = await getWithPrefetch<{ n: number }>("/social/users/ghost/posts", {
+      params: { page: 1, size: 10 },
+    });
+    expect(urls).toHaveLength(1);
+    expect(res.data.n).toBe(1);
+  });
+
+  it("forgets a prefetch that already finished", async () => {
+    const { prefetch, cancelPrefetch, getWithPrefetch, urls } = await setup();
+    prefetch("/social/users/ghost/posts", { page: 1, size: 10 });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    cancelPrefetch("/social/users/ghost/posts", { page: 1, size: 10 });
+    await getWithPrefetch("/social/users/ghost/posts", { params: { page: 1, size: 10 } });
+    expect(urls).toHaveLength(2);
+  });
+
+  it("ignores keys that were never prefetched", async () => {
+    const { cancelPrefetch } = await setup();
+    expect(() => cancelPrefetch("/nothing")).not.toThrow();
+  });
+});

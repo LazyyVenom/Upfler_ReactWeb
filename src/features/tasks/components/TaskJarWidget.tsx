@@ -5,6 +5,7 @@ import { Badge } from "@/shared/components/Badge";
 import { useTasksStore } from "../store/tasksStore";
 import { FaLayerGroup } from "react-icons/fa6";
 import { FaArchive } from "react-icons/fa";
+import { countLabel } from "@/shared/utils/plural";
 
 const JAR_CAPACITY = 50;
 
@@ -116,7 +117,7 @@ const TaskJarWidget: React.FC = () => {
               <div className="p-3 rounded-xl border border-ui-border bg-ui-surface flex flex-col gap-0.5">
                 <span className="text-[11px] font-medium text-ui-text-muted">Sealed Jars</span>
                 <span className="text-xl font-bold text-ui-accent">
-                  {completedJarsCount} {completedJarsCount === 1 ? "Jar" : "Jars"}
+                  {countLabel(completedJarsCount, "Jar")}
                 </span>
               </div>
               <div className="p-3 rounded-xl border border-ui-border bg-ui-surface flex flex-col gap-0.5">

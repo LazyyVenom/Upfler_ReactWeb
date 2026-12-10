@@ -5,6 +5,7 @@ import { useFocusSessionsStore } from "../store/focusSessionsStore";
 import FocusStage from "./FocusStage";
 import StopwatchStage from "./StopwatchStage";
 import { profileDateKey, useProfileTimeZone } from "@/features/profile/utils/profileDate";
+import { countLabel } from "@/shared/utils/plural";
 
 type TimerTab = "timer" | "stopwatch";
 
@@ -36,7 +37,7 @@ export const TimerMainSection: React.FC = () => {
 
         <span className="text-xs text-ui-text-muted">
           {sessionsToday > 0
-            ? `${sessionsToday} ${sessionsToday === 1 ? "Session" : "Sessions"} Today`
+            ? `${countLabel(sessionsToday, "Session")} Today`
             : "Focus & Flow"}
         </span>
       </div>

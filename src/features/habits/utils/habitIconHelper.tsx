@@ -9,56 +9,23 @@ import {
   FaLeaf,
 } from "react-icons/fa";
 
-export function getHabitIconComponent(name = "", category = ""): React.ComponentType<{ size?: number; className?: string }> {
-  const text = `${name} ${category}`.toLowerCase();
+type HabitIconComponent = React.ComponentType<{ size?: number; className?: string }>;
 
-  if (text.includes("water") || text.includes("hydration") || text.includes("drink")) {
-    return FaTint;
-  }
-  if (
-    text.includes("gym") ||
-    text.includes("workout") ||
-    text.includes("fitness") ||
-    text.includes("exercise") ||
-    text.includes("run")
-  ) {
-    return FaDumbbell;
-  }
-  if (
-    text.includes("meditation") ||
-    text.includes("focus") ||
-    text.includes("mind") ||
-    text.includes("zen")
-  ) {
-    return FaBrain;
-  }
-  if (
-    text.includes("code") ||
-    text.includes("coding") ||
-    text.includes("architecture") ||
-    text.includes("tech") ||
-    text.includes("deep work")
-  ) {
-    return FaLaptopCode;
-  }
-  if (
-    text.includes("book") ||
-    text.includes("read") ||
-    text.includes("study") ||
-    text.includes("learn") ||
-    text.includes("growth")
-  ) {
-    return FaBookOpen;
-  }
-  if (
-    text.includes("reflection") ||
-    text.includes("evening") ||
-    text.includes("win") ||
-    text.includes("night") ||
-    text.includes("journal")
-  ) {
-    return FaMoon;
-  }
+const RULES: [string[], HabitIconComponent][] = [
+  [["water", "hydration", "drink"], FaTint],
+  [["gym", "workout", "fitness", "exercise", "run"], FaDumbbell],
+  [["meditation", "focus", "mind", "zen"], FaBrain],
+  [["code", "coding", "architecture", "tech", "deep work"], FaLaptopCode],
+  [["book", "read", "study", "learn", "growth"], FaBookOpen],
+  [["reflection", "evening", "win", "night", "journal"], FaMoon],
+];
 
-  return FaLeaf;
+function match(text: string): HabitIconComponent | null {
+  const lower = text.toLowerCase();
+  if (!lower) return null;
+  return RULES.find(([words]) => words.some((w) => lower.includes(w)))?.[1] ?? null;
+}
+
+export function getHabitIconComponent(name = "", category = ""): HabitIconComponent {
+  return match(name) ?? match(category) ?? FaLeaf;
 }

@@ -7,6 +7,7 @@ import { useLocation } from "react-router-dom";
 import { useNotificationsStore } from "@/features/notifications/store/notificationsStore";
 import ProfileElement from "@/layout/DashboardLayout/ProfileElement";
 import { NAV_ITEMS } from "@/layout/DashboardLayout/navItems";
+import { FloatingPetCompanion } from "@/features/pets";
 
 function LogoTitle() {
   const theme = useThemeStore((s) => s.theme);
@@ -53,7 +54,8 @@ function LeftSection() {
         ))}
       </nav>
 
-      <div className="flex flex-col p-3 border-t border-ui-border bg-ui-surface mt-auto shrink-0">
+      <div className="flex flex-col gap-2 p-3 border-t border-ui-border bg-ui-surface mt-auto shrink-0">
+        <FloatingPetCompanion />
         <ProfileElement />
       </div>
     </div>

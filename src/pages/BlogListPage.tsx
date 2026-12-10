@@ -10,6 +10,7 @@ import { BlogCategoryFilter } from "@/features/blogs/components/filter/BlogCateg
 import { BlogSearchBar } from "@/features/blogs/components/filter/BlogSearchBar";
 import { BlogCtaBanner } from "@/features/blogs/components/banner/BlogCtaBanner";
 import { Button } from "@/shared/components/Button";
+import { pluralize } from "@/shared/utils/plural";
 
 export function BlogListPage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -64,7 +65,7 @@ export function BlogListPage() {
             <div className="flex items-center justify-between mb-6">
               <div className="text-xs sm:text-sm font-medium text-ui-text-secondary">
                 Showing {filteredPosts.length}{" "}
-                {filteredPosts.length === 1 ? "article" : "articles"}
+                {pluralize(filteredPosts.length, "article")}
                 {selectedCategory !== "All" && ` in "${selectedCategory}"`}
                 {searchQuery && ` matching "${searchQuery}"`}
               </div>

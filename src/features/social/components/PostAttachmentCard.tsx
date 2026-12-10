@@ -11,6 +11,7 @@ import { CardItem } from "@/shared/components/Card";
 import { ProgressCapsule } from "@/shared/components/Progress";
 import type { PostAttachment } from "../types/feed";
 import { formatAmount } from "@/shared/utils/number";
+import { unitLabel } from "@/shared/utils/plural";
 
 interface PostAttachmentCardProps {
   attachment: PostAttachment;
@@ -78,14 +79,14 @@ export const PostAttachmentCard: React.FC<PostAttachmentCardProps> = ({
                   <span className="text-ui-text font-semibold">
                     {formatAmount(val)}
                   </span>
-                  /{formatAmount(tgt)} {unit}
+                  /{formatAmount(tgt)} {unitLabel(tgt, unit)}
                 </>
               ) : (
                 <>
                   <span className="text-ui-text font-semibold">
                     {formatAmount(val)}
                   </span>{" "}
-                  {unit || (val > 0 ? "logged" : "")}
+                  {unitLabel(val, unit) || (val > 0 ? "logged" : "")}
                 </>
               )}
             </div>
