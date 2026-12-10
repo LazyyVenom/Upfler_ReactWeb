@@ -1,5 +1,4 @@
-import posthog from "posthog-js";
-import type { CaptureResult, Properties } from "posthog-js";
+import type { CaptureResult, PostHog, Properties } from "posthog-js";
 import { env } from "@/core/config/env";
 import type { AnalyticsEventName, AnalyticsEvents } from "@/lib/analyticsEvents";
 
@@ -19,7 +18,12 @@ const ROUTES: [RegExp, string][] = [
   [/^\/l\/[^/]+(?=\/|$)/, "/l/:id"],
 ];
 
+const MAX_QUEUED = 200;
+
 let enabled = false;
+let client: PostHog | null = null;
+let loadStarted = false;
+let queue: ((posthog: PostHog) => void)[] = [];
 const reported = new WeakSet<object>();
 
 function safe(fn: () => void) {
@@ -100,43 +104,84 @@ function environmentFromApi(): "production" | "test" | "development" {
   }
 }
 
+function run(fn: (posthog: PostHog) => void) {
+  if (!enabled) return;
+  if (client) {
+    const posthog = client;
+    safe(() => fn(posthog));
+    return;
+  }
+  if (queue.length < MAX_QUEUED) queue.push(fn);
+}
+
+function flush(posthog: PostHog) {
+  client = posthog;
+  const pending = queue;
+  queue = [];
+  pending.forEach((fn) => safe(() => fn(posthog)));
+}
+
+function loadPosthog() {
+  if (loadStarted) return;
+  loadStarted = true;
+  import("posthog-js")
+    .then(({ default: posthog }) => {
+      posthog.init(KEY, {
+        api_host: HOST,
+        person_profiles: "identified_only",
+        capture_pageview: "history_change",
+        capture_pageleave: true,
+        autocapture: true,
+        capture_exceptions: true,
+        disable_capture_url_hashes: true,
+        mask_all_text: true,
+        before_send: beforeSend,
+        session_recording: {
+          maskAllInputs: true,
+          maskTextSelector: ".ph-no-capture",
+        },
+      });
+      posthog.register({
+        environment: environmentFromApi(),
+        platform: "web",
+        app_version: APP_VERSION,
+      });
+      flush(posthog);
+    })
+    .catch(() => {
+      enabled = false;
+      queue = [];
+    });
+}
+
+function scheduleLoad() {
+  const start = () => {
+    if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(loadPosthog, { timeout: 2000 });
+    else window.setTimeout(loadPosthog, 1);
+  };
+  if (document.readyState === "complete") start();
+  else window.addEventListener("load", start, { once: true });
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      if (document.visibilityState === "hidden") loadPosthog();
+    },
+    { once: true },
+  );
+}
+
 export function initAnalytics() {
   if (enabled || !KEY) return;
-  safe(() => {
-    posthog.init(KEY, {
-      api_host: HOST,
-      person_profiles: "identified_only",
-      capture_pageview: "history_change",
-      capture_pageleave: true,
-      autocapture: true,
-      capture_exceptions: true,
-      disable_capture_url_hashes: true,
-      mask_all_text: true,
-      before_send: beforeSend,
-      session_recording: {
-        maskAllInputs: true,
-        maskTextSelector: ".ph-no-capture",
-      },
-    });
-    posthog.register({
-      environment: environmentFromApi(),
-      platform: "web",
-      app_version: APP_VERSION,
-    });
-    enabled = true;
-  });
+  enabled = true;
+  safe(scheduleLoad);
 }
 
 export function identifyUser(userId: string, username?: string | null) {
-  if (!enabled) return;
-  safe(() => {
-    posthog.identify(userId, username ? { username } : undefined);
-  });
+  run((posthog) => posthog.identify(userId, username ? { username } : undefined));
 }
 
 export function resetAnalytics() {
-  if (!enabled) return;
-  safe(() => {
+  run((posthog) => {
     if (posthog.get_property("$user_state") === "identified") posthog.reset();
   });
 }
@@ -145,8 +190,10 @@ export function track<E extends AnalyticsEventName>(
   event: E,
   ...args: AnalyticsEvents[E] extends Record<string, never> ? [] : [AnalyticsEvents[E]]
 ) {
-  if (!enabled) return;
-  safe(() => posthog.capture(event, args[0]));
+  const timestamp = new Date();
+  run((posthog) => {
+    posthog.capture(event, args[0], { timestamp });
+  });
 }
 
 export function reportError(error: unknown, context?: Record<string, string | number | boolean | null>) {
@@ -155,7 +202,5 @@ export function reportError(error: unknown, context?: Record<string, string | nu
     if (reported.has(error)) return;
     reported.add(error);
   }
-  safe(() => {
-    posthog.captureException(error, context);
-  });
+  run((posthog) => posthog.captureException(error, context));
 }

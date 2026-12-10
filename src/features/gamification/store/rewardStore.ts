@@ -1,5 +1,5 @@
 import { createElement } from "react";
-import { FaBolt, FaCoins, FaTrophy } from "react-icons/fa";
+import { FaBolt, FaCoins, FaTrophy } from "@/features/gamification/rewardIcons";
 import type { RewardSummary } from "@/core/api/types";
 import { useToastStore } from "@/shared/store/toastStore";
 import { useXpDataStore } from "@/features/gamification/store/userXpStore";

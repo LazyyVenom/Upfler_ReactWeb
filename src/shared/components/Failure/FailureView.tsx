@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { motion, useReducedMotion } from "motion/react";
 import upflerIconDark from "@/assets/icons/upfler-icon.svg";
 import upflerIconLight from "@/assets/icons/upfler-icon-light.svg";
 import { useAuthStore } from "@/features/auth/store/authStore";
@@ -39,7 +38,6 @@ export function FailureView({
 }: FailureViewProps) {
   const isLoggedIn = useAuthStore((s) => Boolean(s.accessToken));
   const theme = useThemeStore((s) => s.theme);
-  const reduce = useReducedMotion();
   useRetryOnReconnect(kind === "offline" || kind === "server" ? onRetry : undefined);
   useFailureShown(kind);
   const copy = FAILURE_COPY[kind];
@@ -81,11 +79,8 @@ export function FailureView({
           {copy.code}
         </span>
       )}
-      <motion.div
-        initial={reduce ? false : { opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, ease: "easeOut" }}
-        className={`relative z-10 flex-1 flex flex-col items-center justify-center text-center gap-5 px-6 ${page ? "pb-20" : "py-10"}`}
+      <div
+        className={`failure-view-enter relative z-10 flex-1 flex flex-col items-center justify-center text-center gap-5 px-6 ${page ? "pb-20" : "py-10"}`}
       >
         <FailurePet kind={kind} size={page ? 144 : 112} />
         <div className="flex flex-col items-center gap-2 max-w-sm">
@@ -95,7 +90,7 @@ export function FailureView({
           <p className="text-sm text-ui-text-muted leading-relaxed">{body ?? copy.body}</p>
         </div>
         <FailureActions actions={resolved} />
-      </motion.div>
+      </div>
     </div>
   );
 }

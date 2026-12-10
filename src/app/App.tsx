@@ -1,12 +1,11 @@
+import { Suspense } from "react";
 import { setAuthHandlers } from "@/core/api/client";
 import { useAuthStore, tokenUserId } from "@/features/auth/store/authStore";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import { identifyUser } from "@/lib/analytics";
 import { Router } from "@/app/Router";
 import { primeSession } from "@/core/session/primeSession";
-import { ToastViewport } from "@/shared/components/Toast";
-import { OfflineBanner } from "@/shared/components/Failure";
-import { UpdatePrompt } from "@/shared/components/UpdatePrompt";
+import { lazyPage } from "@/shared/utils/lazyPage";
 
 setAuthHandlers({
   onRefresh: (accessToken) => useAuthStore.getState().setAccessToken(accessToken),
@@ -32,13 +31,21 @@ window.addEventListener("storage", (event) => {
   }
 });
 
+const ToastViewport = lazyPage(() =>
+  import("@/shared/components/Toast/ToastViewport").then((m) => ({ default: m.ToastViewport })),
+);
+const OfflineBanner = lazyPage(() => import("@/shared/components/Failure/OfflineBanner"));
+const UpdatePrompt = lazyPage(() => import("@/shared/components/UpdatePrompt/UpdatePrompt"));
+
 function App() {
   return (
     <>
       <Router />
-      <ToastViewport />
-      <OfflineBanner />
-      <UpdatePrompt />
+      <Suspense fallback={null}>
+        <ToastViewport />
+        <OfflineBanner />
+        <UpdatePrompt />
+      </Suspense>
     </>
   );
 }
