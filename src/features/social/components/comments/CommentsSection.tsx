@@ -42,8 +42,9 @@ export function CommentsSection({ postId }: { postId: string }) {
   const sectionRef = useRef<HTMLElement>(null);
   const requestId = useRef(0);
   const [items, setItems] = useState<PostComment[]>([]);
+  const itemsRef = useRef<PostComment[]>([]);
+  itemsRef.current = items;
   const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [failure, setFailure] = useState<FailureKind | null>(null);
@@ -57,9 +58,11 @@ export function CommentsSection({ postId }: { postId: string }) {
       try {
         const res = await listComments(postId, nextPage);
         if (id !== requestId.current) return;
-        setItems((prev) => (nextPage === 1 ? res.items : mergeComments(prev, res.items)));
-        setTotal(res.total);
-        setPage(nextPage);
+        const prev = itemsRef.current;
+        const merged = nextPage === 1 ? res.items : mergeComments(prev, res.items);
+        const exhausted = nextPage > 1 && merged.length === prev.length;
+        setItems(merged);
+        setTotal(exhausted ? merged.length : res.total);
       } catch (err) {
         if (id !== requestId.current) return;
         setFailure(failureKindFromError(err));
@@ -124,7 +127,8 @@ export function CommentsSection({ postId }: { postId: string }) {
   };
 
   const me = myUsername?.toLowerCase();
-  const hasMore = page * COMMENTS_PAGE_SIZE < total;
+  const hasMore = items.length < total;
+  const nextPage = Math.floor(items.length / COMMENTS_PAGE_SIZE) + 1;
 
   return (
     <section
@@ -162,14 +166,14 @@ export function CommentsSection({ postId }: { postId: string }) {
       )}
 
       {!loading && items.length > 0 && failure && (
-        <FailureInline compact kind={failure} onRetry={() => void load(page + 1)} />
+        <FailureInline compact kind={failure} onRetry={() => void load(nextPage)} />
       )}
       {!loading && hasMore && !failure && (
         <Button
           size="xs"
           variant="outline"
           isLoading={loadingMore}
-          onClick={() => void load(page + 1)}
+          onClick={() => void load(nextPage)}
           className="self-center my-1"
         >
           Load more
