@@ -167,6 +167,10 @@ function UserProfile({ username }: { username: string }) {
         is_owner={is_owner}
         goals={goals}
         learnings={learnings}
+        hasHabits={user_habits.length > 0}
+        hasSideContent={
+          user_habits.length > 0 || user_habit_templates.length > 0 || tasks.length > 0
+        }
         youFollow={youFollow}
         followsYou={followsYou}
         onFollow={handleFollow}

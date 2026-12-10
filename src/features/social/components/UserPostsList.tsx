@@ -3,11 +3,18 @@ import { useEffect } from "react";
 import { useSocialFeedStore } from "../store/socialFeedStore";
 import { FeedPostCard } from "./FeedPostCard";
 import { Button } from "@/shared/components/Button";
+import type { ReactNode } from "react";
 import { FailureInline } from "@/shared/components/Failure";
 
 const PAGE_SIZE = 10;
 
-export function UserPostsList({ username }: { username: string }) {
+export function UserPostsList({
+  username,
+  emptyState = null,
+}: {
+  username: string;
+  emptyState?: ReactNode;
+}) {
   const posts = useSocialFeedStore((s) => s.userPosts);
   const key = useSocialFeedStore((s) => s.userPostsKey);
   const total = useSocialFeedStore((s) => s.userPostsTotal);
@@ -20,7 +27,10 @@ export function UserPostsList({ username }: { username: string }) {
     void fetchUserPosts(username, PAGE_SIZE);
   }, [fetchUserPosts, username]);
 
-  const visible = key === username ? posts : [];
+  const ready = key === username;
+  const visible = ready ? posts : [];
+
+  if (ready && !loading && !error && visible.length === 0) return emptyState;
 
   return (
     <div className="flex flex-col gap-3.5">
@@ -32,13 +42,8 @@ export function UserPostsList({ username }: { username: string }) {
           ))}
         </div>
       )}
-      {loading && visible.length === 0 && (
+      {(!ready || loading) && visible.length === 0 && (
         <SkeletonList count={3} lines={3} />
-      )}
-      {!loading && !error && visible.length === 0 && (
-        <div className="py-6 text-center text-xs text-ui-text-muted">
-          No posts yet.
-        </div>
       )}
       {error && (
         <FailureInline
