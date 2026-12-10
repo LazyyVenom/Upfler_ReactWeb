@@ -18,6 +18,7 @@ import { formatAmount } from "@/shared/utils/number";
 import { PublishingType } from "@/shared/types/publishing_types";
 import HabitTargetForm, { type HabitTargetValues } from "./HabitTargetForm";
 import HabitLogList from "./HabitLogList";
+import { unitLabel } from "@/shared/utils/plural";
 
 interface HabitItemProps {
   habit: UserHabitProgress;
@@ -71,7 +72,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
   }, [menuOpen]);
 
   function openLogModal() {
-    setLogValue(isDaily ? String(habit.value) : "");
+    setLogValue(isDaily && habit.value > 0 ? String(habit.value) : "");
     setShowModal(true);
   }
 
@@ -307,7 +308,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
               <div className="flex items-center gap-1.5 shrink-0 text-[11px] font-medium tabular-nums leading-none">
                 <span className="text-ui-text-muted">
                   <span className="font-semibold text-ui-text text-xs">{formatAmount(habit.value)}</span>
-                  /{formatAmount(habit.target_value)} {habit.unit_abbreviation}
+                  /{formatAmount(habit.target_value)} {unitLabel(habit.target_value, habit.unit_abbreviation)}
                 </span>
                 {isComplete && (
                   <FaCheck

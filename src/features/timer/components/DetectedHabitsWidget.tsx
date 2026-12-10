@@ -8,6 +8,7 @@ import { CardItem } from "@/shared/components/Card";
 import { ProgressCapsule } from "@/shared/components/Progress";
 import { FaCheck, FaClock } from "react-icons/fa";
 import { formatAmount } from "@/shared/utils/number";
+import { unitLabel } from "@/shared/utils/plural";
 
 export const DetectedHabitsWidget: React.FC = () => {
   const userHabits = useUserHabitDataStore((s) => s.user_habits);
@@ -94,7 +95,7 @@ export const DetectedHabitsWidget: React.FC = () => {
                       {formatAmount(habit.value)}
                     </span>
                     <span>
-                      /{formatAmount(habit.target_value)} {habit.unit_abbreviation ?? habit.unit_name}
+                      /{formatAmount(habit.target_value)} {unitLabel(habit.target_value, habit.unit_abbreviation ?? habit.unit_name)}
                     </span>
                     {isCompleted && (
                       <FaCheck size={8} className="text-ui-accent ml-0.5" />

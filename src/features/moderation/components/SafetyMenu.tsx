@@ -99,7 +99,7 @@ function SafetyMenu({
       {confirmingBlock && (
         <ConfirmDialog
           title={`Block @${username}?`}
-          description="They won't be able to see your profile or posts, and you won't see theirs. They won't be notified."
+          description="They won't be able to see your profile or posts, and you won't see theirs. You'll also unfollow each other. They won't be notified."
           confirmLabel="Block"
           busy={blocking}
           onConfirm={() => void handleBlock()}

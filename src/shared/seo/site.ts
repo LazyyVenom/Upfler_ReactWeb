@@ -47,3 +47,8 @@ export const HOME_JSON_LD = [
   },
   { "@context": "https://schema.org", ...APP_SCHEMA },
 ];
+
+export const LOGIN_TITLE = "Sign in · UpFler";
+export const SIGNUP_TITLE = "Sign up · UpFler";
+export const AUTH_DESCRIPTION =
+  "Sign in to UpFler or create a free account with Google to track habits, keep streaks and share your progress.";

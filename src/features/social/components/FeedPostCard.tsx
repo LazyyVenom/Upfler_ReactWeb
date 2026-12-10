@@ -25,6 +25,7 @@ import SafetyMenu from "@/features/moderation/components/SafetyMenu";
 import { lazyPage } from "@/shared/utils/lazyPage";
 import { formatExactTime, formatRelativeTime } from "../utils/time";
 import { COMMENTS_ANCHOR } from "../types/comment";
+import { countLabel } from "@/shared/utils/plural";
 
 const FeedPostMarkdown = lazyPage(() => import("./FeedPostMarkdown"));
 FeedPostMarkdown.preload().catch(() => undefined);
@@ -197,40 +198,49 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
             [
               {
                 type: "fire",
+                label: "Fire",
                 icon: <IoFlame className={REACTION_ICON} />,
                 activeClass:
                   "bg-ui-warning/15 text-ui-warning border-ui-warning/30",
               },
               {
                 type: "clap",
+                label: "Clap",
                 icon: <FaHandsClapping className={REACTION_ICON} />,
                 activeClass:
                   "bg-ui-accent/15 text-ui-accent border-ui-accent/30",
               },
               {
                 type: "rocket",
+                label: "Rocket",
                 icon: <FaRocket className={REACTION_ICON} />,
                 activeClass: "bg-ui-info/15 text-ui-info border-ui-info/30",
               },
               {
                 type: "inspired",
+                label: "Inspired",
                 icon: <FaLightbulb className={REACTION_ICON} />,
                 activeClass:
                   "bg-ui-success/15 text-ui-success border-ui-success/30",
               },
             ] as {
               type: ReactionType;
+              label: string;
               icon: React.ReactNode;
               activeClass: string;
             }[]
-          ).map(({ type, icon, activeClass }) => {
+          ).map(({ type, label, icon, activeClass }) => {
             const isActive = !!post.userReactions[type];
             const count = post.reactions[type] || 0;
 
             return (
               <button
                 key={type}
+                type="button"
                 onClick={() => handleReact(type)}
+                aria-label={count > 0 ? `${label}, ${countLabel(count, "reaction")}` : label}
+                aria-pressed={isActive}
+                title={label}
                 className={`flex items-center gap-1.5 h-10 lg:h-auto px-2.5 lg:px-3 lg:py-1.5 rounded-full lg:rounded-xl border text-xs font-medium transition-colors cursor-pointer ${
                   isActive
                     ? activeClass
@@ -250,7 +260,7 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
           <Link
             to={`${postPath}#${COMMENTS_ANCHOR}`}
             title="Comments"
-            aria-label={`${post.commentsCount} comments`}
+            aria-label={countLabel(post.commentsCount, "comment")}
             className="flex items-center gap-1.5 h-10 lg:h-auto px-2.5 lg:px-2 lg:py-1.5 rounded-full lg:rounded-lg text-ui-text-muted hover:text-ui-text hover:bg-ui-hover transition-colors"
           >
             <FaRegComment className={REACTION_ICON} />

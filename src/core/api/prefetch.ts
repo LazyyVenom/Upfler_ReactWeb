@@ -7,6 +7,7 @@ type Params = Record<string, string | number | boolean | undefined>;
 interface Entry {
   promise: Promise<AxiosResponse>;
   at: number;
+  controller: AbortController;
 }
 
 const MAX_AGE_MS = 30_000;
@@ -26,9 +27,18 @@ export function prefetch(url: string, params?: Params): void {
   const key = keyOf(url, params);
   const existing = entries.get(key);
   if (existing && performance.now() - existing.at < MAX_AGE_MS) return;
-  const promise = api.get(url, { params });
+  const controller = new AbortController();
+  const promise = api.get(url, { params, signal: controller.signal });
   promise.catch(() => undefined);
-  entries.set(key, { promise, at: performance.now() });
+  entries.set(key, { promise, at: performance.now(), controller });
+}
+
+export function cancelPrefetch(url: string, params?: Params): void {
+  const key = keyOf(url, params);
+  const entry = entries.get(key);
+  if (!entry) return;
+  entries.delete(key);
+  entry.controller.abort();
 }
 
 export function getWithPrefetch<T>(

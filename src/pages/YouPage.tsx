@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import * as v from "valibot";
 import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
@@ -47,6 +47,8 @@ import { canonicalizeTimeZone } from "@/shared/utils/date";
 import { FailureInline } from "@/shared/components/Failure";
 import BlockedUsersSection from "@/features/moderation/components/BlockedUsersSection";
 import { clearCachedDataAndReload } from "@/core/cache/boot";
+import { canonicalCountryCode, countryOptions } from "@/shared/utils/countries";
+import { useUnsavedChangesGuard } from "@/shared/hooks/useUnsavedChangesGuard";
 
 const sectionClass =
   "flex flex-col gap-4 pb-6 border-b border-ui-border lg:p-5 lg:border lg:rounded-2xl lg:bg-ui-surface-raised lg:shadow-2xs";
@@ -94,29 +96,6 @@ function buildSocialItems(fields: {
   }
   return { items, error: null };
 }
-
-const COUNTRY_CODES = (() => {
-  const codes: string[] = [];
-  for (let a = 65; a <= 90; a++) {
-    for (let b = 65; b <= 90; b++) {
-      codes.push(String.fromCharCode(a, b));
-    }
-  }
-  return codes;
-})();
-
-const COUNTRY_OPTIONS = (() => {
-  let names: Intl.DisplayNames | null = null;
-  try {
-    names = new Intl.DisplayNames(undefined, { type: "region" });
-  } catch {
-    return [] as { code: string; name: string }[];
-  }
-  return COUNTRY_CODES.flatMap((code) => {
-    const name = names?.of(code);
-    return name && name !== code ? [{ code, name }] : [];
-  }).sort((a, b) => a.name.localeCompare(b.name));
-})();
 
 function timezoneOptions(current: string): string[] {
   const supported =
@@ -178,7 +157,8 @@ function YouMainSection() {
   const [formLastName, setFormLastName] = useState(lastName ?? "");
   const [formUsername, setFormUsername] = useState(username);
   const [formEmail, setFormEmail] = useState(email);
-  const [formCountry, setFormCountry] = useState(countryCode ?? "");
+  const savedCountry = canonicalCountryCode(countryCode) ?? "";
+  const [formCountry, setFormCountry] = useState(savedCountry);
   const [formTimezone, setFormTimezone] = useState(timezone);
   const [formBio, setFormBio] = useState(bio ?? "");
   const [categories, setCategories] = useState<CategoryResponse[]>([]);
@@ -205,10 +185,10 @@ function YouMainSection() {
     setFormLastName(lastName ?? "");
     setFormUsername(username);
     setFormEmail(email);
-    setFormCountry(countryCode ?? "");
+    setFormCountry(savedCountry);
     setFormTimezone(timezone);
     setFormBio(bio ?? "");
-  }, [firstName, lastName, username, email, countryCode, timezone, bio]);
+  }, [firstName, lastName, username, email, savedCountry, timezone, bio]);
 
   const usernameChanged =
     formUsername.trim().toLowerCase() !== username.toLowerCase();
@@ -220,14 +200,41 @@ function YouMainSection() {
   const timezones = timezoneOptions(timezone);
   const emailChanged = formEmail.trim().toLowerCase() !== email.toLowerCase();
 
-  useEffect(() => {
+  const savedSocial = useMemo(() => {
     const find = (platform: string) =>
       socialProfiles.find((p) => p.platform === platform)?.url ?? "";
-    setGithubHandle(urlToHandle(find("GITHUB"), "https://github.com/"));
-    setTwitterHandle(urlToHandle(find("TWITTER"), "https://x.com/"));
-    setLinkedinUrl(find("LINKEDIN"));
-    setPersonalSite(find("WEBSITE"));
+    return {
+      github: urlToHandle(find("GITHUB"), "https://github.com/"),
+      twitter: urlToHandle(find("TWITTER"), "https://x.com/"),
+      linkedin: find("LINKEDIN"),
+      website: find("WEBSITE"),
+    };
   }, [socialProfiles]);
+
+  useEffect(() => {
+    setGithubHandle(savedSocial.github);
+    setTwitterHandle(savedSocial.twitter);
+    setLinkedinUrl(savedSocial.linkedin);
+    setPersonalSite(savedSocial.website);
+  }, [savedSocial]);
+
+  const interestsChanged =
+    selectedInterests.length !== initialInterests.length ||
+    selectedInterests.some((id) => !initialInterests.includes(id));
+  const dirty =
+    formFirstName !== firstName ||
+    formLastName !== (lastName ?? "") ||
+    formUsername !== username ||
+    formEmail !== email ||
+    formCountry !== savedCountry ||
+    formTimezone !== timezone ||
+    formBio !== (bio ?? "") ||
+    githubHandle !== savedSocial.github ||
+    twitterHandle !== savedSocial.twitter ||
+    linkedinUrl !== savedSocial.linkedin ||
+    personalSite !== savedSocial.website ||
+    interestsChanged;
+  const leaveGuard = useUnsavedChangesGuard(dirty && !deleting);
 
   useEffect(() => {
     let active = true;
@@ -296,7 +303,7 @@ function YouMainSection() {
           email: formEmail.trim(),
           current_password: hasPassword ? emailPassword : null,
         }),
-        ...(formCountry !== (countryCode ?? "") && {
+        ...(formCountry !== savedCountry && {
           country_code: formCountry || null,
         }),
         ...(formTimezone && formTimezone !== timezone && {
@@ -368,6 +375,7 @@ function YouMainSection() {
 
   return (
     <div className="w-full flex flex-col gap-6">
+      {leaveGuard}
       <PageHeader
         title="You"
         actions={<div className="hidden lg:block">{renderSaveButton(false)}</div>}
@@ -470,16 +478,17 @@ function YouMainSection() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-ui-text-heading">
+            <label htmlFor="you-country" className="text-sm font-medium text-ui-text-heading">
               Country
             </label>
             <select
+              id="you-country"
               value={formCountry}
               onChange={(e) => setFormCountry(e.target.value)}
               className={inputClass}
             >
               <option value="">Not set</option>
-              {COUNTRY_OPTIONS.map((c) => (
+              {countryOptions().map((c) => (
                 <option key={c.code} value={c.code}>
                   {c.name}
                 </option>
@@ -488,10 +497,11 @@ function YouMainSection() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-ui-text-heading">
+            <label htmlFor="you-timezone" className="text-sm font-medium text-ui-text-heading">
               Timezone
             </label>
             <select
+              id="you-timezone"
               value={formTimezone}
               onChange={(e) => setFormTimezone(e.target.value)}
               className={inputClass}
@@ -540,6 +550,7 @@ function YouMainSection() {
               <button
                 key={category.id}
                 type="button"
+                aria-pressed={isSelected}
                 onClick={() => toggleInterest(category.id)}
                 className={`min-h-9 lg:min-h-0 px-3.5 py-1.5 rounded-xl text-sm lg:text-xs font-medium border transition-all cursor-pointer flex items-center gap-1.5 ${
                   isSelected

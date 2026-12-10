@@ -1,6 +1,7 @@
+import { canonicalCountryCode } from "./countries";
 import { canonicalizeTimeZone } from "./date";
 
-const TIMEZONE_COUNTRIES: Record<string, string> = {
+export const TIMEZONE_COUNTRIES: Record<string, string> = {
   "Africa/Abidjan": "CI,BF,GH,GM,GN,IS,ML,MR,SH,SL,SN,TG",
   "Africa/Algiers": "DZ",
   "Africa/Bissau": "GW",
@@ -315,8 +316,8 @@ function navigatorRegions(): string[] {
   for (const lang of langs) {
     if (!lang) continue;
     try {
-      const region = new Intl.Locale(lang).region?.toUpperCase();
-      if (region && /^[A-Z]{2}$/.test(region)) regions.push(region);
+      const region = canonicalCountryCode(new Intl.Locale(lang).region);
+      if (region) regions.push(region);
     } catch {
       continue;
     }
@@ -329,7 +330,7 @@ export function inferCountryCode(timeZone?: string | null): string | null {
   const regions = navigatorRegions();
   const entry = canonical ? TIMEZONE_COUNTRIES[canonical] : undefined;
   if (entry) {
-    const candidates = entry.split(",");
+    const candidates = entry.split(",").flatMap((c) => canonicalCountryCode(c) ?? []);
     const matched = regions.find((r) => candidates.includes(r));
     return matched ?? candidates[0] ?? null;
   }

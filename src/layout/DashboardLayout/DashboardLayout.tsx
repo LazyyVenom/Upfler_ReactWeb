@@ -5,7 +5,6 @@ import LeftSection from "@/layout/DashboardLayout/LeftSection";
 import MobileTopBar from "@/layout/DashboardLayout/MobileTopBar";
 import MobileTabBar from "@/layout/DashboardLayout/MobileTabBar";
 import MobileMoreSheet from "@/layout/DashboardLayout/MobileMoreSheet";
-import { FloatingPetCompanion } from "@/features/pets";
 import FocusSessionHost from "@/features/timer/components/FocusSessionHost";
 import { useNotificationsStore } from "@/features/notifications/store/notificationsStore";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
@@ -60,7 +59,6 @@ function DashboardLayout() {
 
       <MobileTabBar moreOpen={moreOpen} onOpenMore={() => setMoreOpenPath(pathname)} />
       {moreOpen && <MobileMoreSheet onClose={() => setMoreOpenPath(null)} />}
-      <FloatingPetCompanion />
       <FocusSessionHost />
     </div>
   );

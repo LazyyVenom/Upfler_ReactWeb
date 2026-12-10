@@ -17,16 +17,16 @@ export function UpdatePrompt() {
   };
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+0.75rem)] z-[105] flex justify-center px-3">
+    <div className="pointer-events-none fixed inset-x-0 bottom-above-tabbar lg:bottom-auto lg:top-5 z-[105] flex justify-center px-3">
       <AnimatePresence>
         {visible && (
           <motion.div
             role="alertdialog"
             aria-live="polite"
             aria-label="Update available"
-            initial={reduce ? { opacity: 0 } : { opacity: 0, y: -16, scale: 0.98 }}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -16, scale: 0.98 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.98 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             className="pointer-events-auto w-full max-w-sm flex items-center gap-3 rounded-2xl border border-ui-border bg-ui-surface-raised/95 backdrop-blur-xl pl-4 pr-2 py-2.5 shadow-2xl"
           >
@@ -35,7 +35,7 @@ export function UpdatePrompt() {
             </span>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-ui-text-heading leading-tight">New version available</p>
-              <p className="text-xs text-ui-text-muted leading-tight mt-0.5 truncate">Reload to get the latest UpFler.</p>
+              <p className="text-xs text-ui-text-muted leading-snug mt-0.5">Reload to get the latest UpFler.</p>
             </div>
             <button
               type="button"

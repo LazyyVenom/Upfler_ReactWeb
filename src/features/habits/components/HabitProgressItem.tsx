@@ -7,6 +7,7 @@ import { ProgressCapsule } from "@/shared/components/Progress";
 import HabitIcon from "@/features/habits/components/HabitIcon";
 import { FaCheck } from "react-icons/fa";
 import { formatAmount } from "@/shared/utils/number";
+import { unitLabel } from "@/shared/utils/plural";
 
 interface HabitProgressItemProps {
   href?: string;
@@ -74,7 +75,7 @@ export const HabitProgressItem: FC<HabitProgressItemProps> = ({
         <div className="flex items-center gap-1.5 shrink-0 text-[11px] font-medium tabular-nums leading-none">
           <span className="text-ui-text-muted">
             <span className="font-semibold text-ui-text text-xs">{formatAmount(value)}</span>
-            /{formatAmount(target_value)} {unit_abbreviation}
+            /{formatAmount(target_value)} {unitLabel(target_value, unit_abbreviation)}
           </span>
           {isCompleted && (
             <FaCheck
