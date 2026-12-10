@@ -42,7 +42,7 @@ export interface CreateLearningData {
 }
 
 export async function fetchLearningsApi(): Promise<LearningItem[]> {
-  const res = await api.get(endpoints.learnings);
+  const res = await api.get<{ items?: LearningItem[] } | undefined>(endpoints.learnings);
   return res.data?.items || [];
 }
 
@@ -54,7 +54,7 @@ export async function getLearning(id: string): Promise<LearningDetail> {
 }
 
 export async function createLearningApi(data: CreateLearningData): Promise<LearningItem> {
-  const res = await api.post(endpoints.learnings, data);
+  const res = await api.post<LearningItem>(endpoints.learnings, data);
   return res.data;
 }
 
@@ -66,6 +66,6 @@ export async function updateLearningApi(
   id: string,
   data: Partial<CreateLearningData>,
 ): Promise<LearningItem> {
-  const res = await api.patch(`${endpoints.learnings}/${id}`, data);
+  const res = await api.patch<LearningItem>(`${endpoints.learnings}/${id}`, data);
   return res.data;
 }

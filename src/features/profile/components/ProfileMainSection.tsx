@@ -2,7 +2,7 @@ import SocialProfiles from "@/features/social/components/SocialProfiles";
 import { FollowButton } from "@/shared/components/Button";
 import XpBar from "@/features/gamification/components/XpBar";
 import InterestChips from "@/features/profile/components/InterestsChips";
-import { UserAvatar } from "@/features/avatar";
+import { UserAvatar } from "@/features/avatar/components/UserAvatar";
 import type {
   UserGoal,
   UserInfo,
@@ -85,6 +85,9 @@ function UserPageMainSection({
   const isLoggedIn = useAuthStore((s) => Boolean(s.accessToken));
   const hasPosts = useSocialFeedStore(
     (s) => s.userPostsKey === userInfo.username && s.userPostsTotal > 0,
+  );
+  const postsKnown = useSocialFeedStore(
+    (s) => s.userPostsKey === userInfo.username && !s.userPostsLoading,
   );
   const hasInterests = userInfo.interests.length > 0;
   const hasProfileContent =
@@ -195,7 +198,10 @@ function UserPageMainSection({
       </div>
 
       <div className="flex flex-col gap-5 lg:gap-4">
-        {is_owner && <ProfileSetupChecklist steps={setupSteps} />}
+        {is_owner &&
+          (postsKnown || setupSteps.some((step) => step.key !== "post" && !step.done)) && (
+            <ProfileSetupChecklist steps={setupSteps} />
+          )}
 
         {userInfo.bio && (
           <section className={`${SECTION_CLASS} gap-2`}>

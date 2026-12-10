@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
-import { PixelPetSvg } from "@/features/pets/components/PixelPetSvg";
+import { LazyPixelPetSvg } from "@/features/pets/components/LazyPixelPetSvg";
 import { FAILURE_COPY, type FailureCopy } from "./failureCopy";
 import type { FailureKind } from "./failureKind";
 
@@ -45,7 +45,7 @@ export function FailurePet({ kind, size = 128, pet: petOverride, confused: confu
         className={`absolute inset-0 ${still ? "" : confused ? "failure-pet-sway" : "failure-pet-bob"}`}
         style={{ "--failure-pet-lift": `${-size * 0.04}px` } as CSSProperties}
       >
-        <PixelPetSvg
+        <LazyPixelPetSvg
           speciesId={pet.species}
           stage="companion"
           mood={pet.mood}

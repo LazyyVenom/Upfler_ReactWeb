@@ -9,7 +9,7 @@ import { useXpDataStore } from "@/features/gamification/store/userXpStore";
 import XpBar from "@/features/gamification/components/XpBar";
 import { usePetStore } from "@/features/pets/store/petStore";
 
-import { UserAvatar } from "@/features/avatar";
+import { UserAvatar } from "@/features/avatar/components/UserAvatar";
 
 interface ProfileProps {
   name: string;

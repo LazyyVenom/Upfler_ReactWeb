@@ -11,7 +11,7 @@ Guidelines and conventions for AI agents working in this repository.
 - **State:** Zustand 5 (client & UI state)
 - **Routing:** React Router v7
 - **Motion & Icons:** Motion (`motion/react`), `react-icons`
-- **Networking:** Axios with JWT interceptors (`@/core/api/client`)
+- **Networking:** fetch-based API client with JWT refresh (`@/core/api/client`)
 - **Validation:** Valibot
 
 ### Essential Commands

@@ -8,7 +8,7 @@ import MobileMoreSheet from "@/layout/DashboardLayout/MobileMoreSheet";
 import FocusSessionHost from "@/features/timer/components/FocusSessionHost";
 import { useNotificationsStore } from "@/features/notifications/store/notificationsStore";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
-import { UserAvatar } from "@/features/avatar";
+import { UserAvatar } from "@/features/avatar/components/UserAvatar";
 import { tokenUserId, useAuthStore } from "@/features/auth/store/authStore";
 
 function DashboardLayout() {

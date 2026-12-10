@@ -1,3 +1,4 @@
+import { initialRouteModules, type RouteModule } from "@/app/initialRoute";
 import { lazyPage } from "@/shared/utils/lazyPage";
 
 export const HomePage = lazyPage(() => import("@/pages/HomePage"));
@@ -34,44 +35,31 @@ export const HabitTemplateCreateModal = lazyPage(
 
 type Preloadable = { preload: () => Promise<unknown> };
 
-const DASHBOARD_PAGES: Record<string, Preloadable> = {
-  "/home": DashboardPage,
-  "/habits": HabitTemplatePage,
-  "/habits/create": HabitTemplatePage,
-  "/notifications": NotificationsPage,
-  "/saved": SavedPage,
-  "/progress": ProgressPage,
-  "/timer": TimerPage,
-  "/learnings": LearningsPage,
-  "/tasks": TasksPage,
-  "/pets": PetsPage,
-  "/you": YouPage,
+const ROUTE_MODULES: Record<RouteModule, Preloadable> = {
+  HomePage,
+  LoginPage,
+  GoogleCallbackPage,
+  HabitCatalogPage,
+  DashboardLayout,
+  ProfileLayout: OtherPageLayout,
+  DashboardPage,
+  HabitTemplatePage,
+  NotificationsPage,
+  SavedPage,
+  ProgressPage,
+  TimerPage,
+  LearningsPage,
+  TasksPage,
+  PetsPage,
+  YouPage,
+  FollowListPage,
+  UserHabitPage,
+  UserPage,
+  HabitDetailPage,
 };
 
-const PROFILE_PAGES: [RegExp, Preloadable][] = [
-  [/^\/u\/[^/]+\/(followers|following)$/, FollowListPage],
-  [/^\/u\/[^/]+\/h\/[^/]+$/, UserHabitPage],
-  [/^\/u\/[^/]+$/, UserPage],
-  [/^\/habits\/[^/]+$/, HabitDetailPage],
-];
-
-function both(...pages: Preloadable[]) {
-  return Promise.all(pages.map((page) => page.preload()));
-}
-
 export function preloadInitialRoute(pathname: string, loggedIn: boolean): Promise<unknown> | null {
-  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  if (path === "/" || path === "/login" || path === "/signup") {
-    if (loggedIn) return both(DashboardLayout, DashboardPage);
-    return path === "/" ? HomePage.preload() : LoginPage.preload();
-  }
-  if (path === "/google-callback") return GoogleCallbackPage.preload();
-  const dashboard = DASHBOARD_PAGES[path];
-  if (dashboard) {
-    if (loggedIn) return both(DashboardLayout, dashboard);
-    return path === "/habits" ? HabitCatalogPage.preload() : LoginPage.preload();
-  }
-  const profile = PROFILE_PAGES.find(([pattern]) => pattern.test(path));
-  if (profile) return both(OtherPageLayout, profile[1]);
-  return null;
+  const modules = initialRouteModules(pathname, loggedIn);
+  if (!modules) return null;
+  return Promise.all(modules.map((name) => ROUTE_MODULES[name].preload()));
 }

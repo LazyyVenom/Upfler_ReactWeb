@@ -1,6 +1,6 @@
 import { track } from "@/lib/analytics";
 import { createElement } from "react";
-import axios from "axios";
+import { isCancel, isHttpError } from "@/core/api/http";
 import { FaExclamationTriangle } from "react-icons/fa";
 import { create } from "zustand";
 import { getApiError } from "@/core/api/errors";
@@ -63,13 +63,13 @@ function notifyFailure(text: string) {
 }
 
 function isPermanentFailure(err: unknown): boolean {
-  if (!axios.isAxiosError(err) || !err.response) return false;
+  if (!isHttpError(err) || !err.response) return false;
   const status = err.response.status;
   return status >= 400 && status < 500 && status !== 408 && status !== 429;
 }
 
 function isNotFound(err: unknown): boolean {
-  return axios.isAxiosError(err) && err.response?.status === 404;
+  return isHttpError(err) && err.response?.status === 404;
 }
 
 export function ownedHabitId(id: string | null | undefined): string | null {
@@ -171,7 +171,7 @@ async function submitSession(
     }
     return res;
   } catch (err) {
-    if (startEpoch !== epoch || axios.isCancel(err)) return null;
+    if (startEpoch !== epoch || isCancel(err)) return null;
     if (isNotFound(err) && input.template_id) {
       return submitSession(
         { ...input, template_id: null, log_to_habit: false },

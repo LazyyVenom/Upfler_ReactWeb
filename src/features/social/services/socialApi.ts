@@ -130,7 +130,7 @@ export async function fetchUserPostsApi(
 }
 
 export async function fetchPostApi(postId: string): Promise<FeedPost> {
-  const res = await api.get(`${endpoints.social_posts}/${postId}`);
+  const res = await api.get<RawPostResponse>(`${endpoints.social_posts}/${postId}`);
   return mapRawPostToFeedPost(res.data);
 }
 
@@ -148,7 +148,7 @@ export async function createPostApi(data: CreatePostData): Promise<FeedPost> {
       new_learning: att.new_learning || null,
     })),
   };
-  const res = await api.post(endpoints.social_posts, payload);
+  const res = await api.post<RawPostResponse>(endpoints.social_posts, payload);
   return mapRawPostToFeedPost(res.data);
 }
 
@@ -162,7 +162,7 @@ export async function toggleReactionApi(
   reactions: { fire: number; clap: number; rocket: number; inspired: number };
   user_reactions: { fire: boolean; clap: boolean; rocket: boolean; inspired: boolean };
 }> {
-  const res = await api.post(`${endpoints.social_posts}/${postId}/react`, {
+  const res = await api.post<Awaited<ReturnType<typeof toggleReactionApi>>>(`${endpoints.social_posts}/${postId}/react`, {
     reaction_type: reactionType.toUpperCase(),
   });
   return res.data;

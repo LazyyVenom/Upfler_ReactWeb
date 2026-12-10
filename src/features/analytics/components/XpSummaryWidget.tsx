@@ -1,15 +1,17 @@
 import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import { CardItem } from "@/shared/components";
 import XpBar from "@/features/gamification/components/XpBar";
 import { useXpDataStore } from "@/features/gamification/store/userXpStore";
 import { subscribeRewards } from "@/features/gamification/store/rewardStore";
 import { getXpHistory } from "@/features/gamification/services/rewardsApi";
-import HabitTrendChart from "@/features/analytics/components/HabitTrendChart";
+import { lazyPage } from "@/shared/utils/lazyPage";
 import { shiftDateKey } from "@/shared/utils/date";
 import { profileDateKey } from "@/features/profile/utils/profileDate";
 import { FaStar } from "react-icons/fa";
+
+const HabitTrendChart = lazyPage(() => import("@/features/analytics/components/HabitTrendChart"));
 
 const HISTORY_DAYS = 30;
 
@@ -99,7 +101,9 @@ function XpSummaryWidgetChild() {
       </div>
 
       {history && (
-        <HabitTrendChart data={history} heightClass="h-32" />
+        <Suspense fallback={<div className="w-full h-32" />}>
+          <HabitTrendChart data={history} heightClass="h-32" />
+        </Suspense>
       )}
     </div>
   );

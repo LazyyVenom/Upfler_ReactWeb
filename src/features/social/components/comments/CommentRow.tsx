@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FaTrash } from "react-icons/fa";
-import { UserAvatar } from "@/features/avatar";
+import { UserAvatar } from "@/features/avatar/components/UserAvatar";
 import ActionMenu, { type ActionMenuItem } from "@/shared/components/ActionMenu/ActionMenu";
 import ConfirmDialog from "@/shared/components/ConfirmDialog/ConfirmDialog";
 import SafetyMenu from "@/features/moderation/components/SafetyMenu";

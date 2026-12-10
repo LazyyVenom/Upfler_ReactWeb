@@ -12,7 +12,6 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "axios": "^1.22.0",
     "motion": "^12.23.26",
     "posthog-js": "^1.446.0",
     "react": "^19.2.4",

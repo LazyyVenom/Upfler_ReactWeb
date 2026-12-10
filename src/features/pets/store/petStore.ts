@@ -1,7 +1,7 @@
 import { track } from "@/lib/analytics";
 import { create } from "zustand";
 import type { UserPet, PetSpeciesId, PetQuote, PetAnim } from "../types/pet";
-import { PET_ANIM_DURATION_MS } from "../data/pixelPetFrame";
+import { PET_ANIM_DURATION_MS } from "../data/petAnimTiming";
 import {
   getPetSpecies,
   getPetsMe,

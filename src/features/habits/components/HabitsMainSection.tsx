@@ -1,13 +1,16 @@
 import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
-import { useEffect, useState, useMemo } from "react";
+import { Suspense, useEffect, useState, useMemo } from "react";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import { Outlet, useSearchParams, useLocation } from "react-router-dom";
 import HabitItem from "@/features/habits/components/HabitItem";
 import HabitStoriesTray from "@/features/habits/components/HabitStoriesTray";
-import HabitsAnalyticsSection from "@/features/habits/components/HabitsAnalyticsSection";
 import { UnderlineTabs, SegmentedToggle, type TabItem, type SegmentedToggleOption } from "@/shared/components/Tabs";
 import { FaLeaf, FaChartBar } from "react-icons/fa";
 import { FailureInline } from "@/shared/components/Failure";
+import { lazyPage } from "@/shared/utils/lazyPage";
+import { whenSettled } from "@/shared/utils/whenSettled";
+
+const HabitsAnalyticsSection = lazyPage(() => import("@/features/habits/components/HabitsAnalyticsSection"));
 
 type ViewMode = "TRACKER" | "ANALYTICS";
 type TabFilter = "ALL" | "DAILY" | "WEEKLY" | "MONTHLY";
@@ -49,6 +52,8 @@ function HabitTemplateMainSectionChild() {
   useEffect(() => {
     void ensureUserHabit();
   }, [ensureUserHabit]);
+
+  useEffect(() => whenSettled(() => void HabitsAnalyticsSection.preload().catch(() => undefined)), []);
 
   const filtered = useMemo(() => {
     return activeTab === "ALL"
@@ -147,7 +152,11 @@ function HabitTemplateMainSectionChild() {
         </>
       )}
 
-      {viewMode === "ANALYTICS" && <HabitsAnalyticsSection />}
+      {viewMode === "ANALYTICS" && (
+        <Suspense fallback={<SkeletonList count={3} lines={2} />}>
+          <HabitsAnalyticsSection />
+        </Suspense>
+      )}
 
       <Outlet />
     </div>

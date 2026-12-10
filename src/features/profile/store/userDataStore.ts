@@ -6,7 +6,6 @@ import { getApiError } from "@/core/api/errors";
 import { useAccentStore } from "@/shared/store/accentStore";
 import { useThemeStore } from "@/shared/store/themeStore";
 import { browserTimeZone } from "@/shared/utils/date";
-import { inferCountryCode } from "@/shared/utils/timezoneCountry";
 import {
   patchMe,
   type SocialProfileResponse,
@@ -114,21 +113,26 @@ export const useUserDataStore = create<UserDataState>((set, get) => ({
         zone && isDefaultZone && data.timezone !== zone ? zone : undefined;
       const canAutoCountry =
         !data.country_code && !localStorage.getItem(COUNTRY_UNSET_KEY);
-      const nextCountry = canAutoCountry
-        ? (inferCountryCode(zone) ?? undefined)
-        : undefined;
-      if ((nextTimezone || nextCountry) && !profileSyncing) {
+      if ((nextTimezone || canAutoCountry) && !profileSyncing) {
         profileSyncing = true;
-        patchMe({
-          ...(nextTimezone && { timezone: nextTimezone }),
-          ...(nextCountry && { country_code: nextCountry }),
-        })
-          .then((updated) =>
-            set({
-              timezone: updated.timezone,
-              country_code: updated.country_code ?? null,
-            }),
-          )
+        const inferCountry = canAutoCountry
+          ? import("@/shared/utils/timezoneCountry").then(
+              ({ inferCountryCode }) => inferCountryCode(zone) ?? undefined,
+            )
+          : Promise.resolve(undefined);
+        inferCountry
+          .then((nextCountry) => {
+            if (!nextTimezone && !nextCountry) return;
+            return patchMe({
+              ...(nextTimezone && { timezone: nextTimezone }),
+              ...(nextCountry && { country_code: nextCountry }),
+            }).then((updated) =>
+              set({
+                timezone: updated.timezone,
+                country_code: updated.country_code ?? null,
+              }),
+            );
+          })
           .catch(() => undefined)
           .finally(() => {
             profileSyncing = false;

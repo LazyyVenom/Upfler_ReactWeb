@@ -1,6 +1,9 @@
 import type { PetAnim, PetMood, PetSpeciesId, PetStage } from "../types/pet";
 import { PET_SPECIES_CATALOG } from "./petSpecies";
 import { PET_SPRITE_SOURCES } from "./petSpriteSources";
+import { PET_ANIM_DURATION_MS, PET_ANIM_TIMING } from "./petAnimTiming";
+
+export { PET_ANIM_DURATION_MS, PET_ANIM_TIMING };
 
 export interface PixelRect {
   x: number;
@@ -32,18 +35,6 @@ interface CompiledSprite {
   crown: [number, number];
   shadow: { x: number; y: number; w: number };
 }
-
-export const PET_ANIM_TIMING: Record<PetAnim, { frames: number; ms: number }> = {
-  idle: { frames: 2, ms: 560 },
-  happy: { frames: 4, ms: 120 },
-  eating: { frames: 4, ms: 220 },
-  sleeping: { frames: 2, ms: 900 },
-};
-
-export const PET_ANIM_DURATION_MS: Record<"happy" | "eating", number> = {
-  happy: 1920,
-  eating: 2640,
-};
 
 const FALLBACK_SPECIES = "fox";
 const HEART_RED = "#f43f5e";

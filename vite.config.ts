@@ -4,6 +4,9 @@ import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 import { upflerSeo } from "./seo/vitePlugin";
 import { serviceWorker } from "./plugins/serviceWorker";
+import { splitIcons } from "./plugins/splitIcons";
+import { routePreload } from "./plugins/routePreload";
+import { chunkGroups } from "./plugins/chunkGroups";
 import { readFileSync } from "fs";
 
 const pkg = JSON.parse(readFileSync(path.resolve(__dirname, "package.json"), "utf8")) as {
@@ -26,24 +29,20 @@ function buildVersionFile(): Plugin {
   };
 }
 
-const VENDOR_REACT = /[\\/]node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom|cookie|set-cookie-parser)[\\/]/;
-
-function vendorChunks(id: string) {
-  if (VENDOR_REACT.test(id)) return "vendor-react";
-  return undefined;
-}
-
 export default defineConfig({
-  plugins: [react(), tailwindcss(), upflerSeo(), buildVersionFile(), serviceWorker(buildId)],
+  plugins: [splitIcons(), routePreload(), react(), tailwindcss(), upflerSeo(), buildVersionFile(), serviceWorker(buildId)],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
     __BUILD_ID__: JSON.stringify(buildId),
   },
   build: {
     rollupOptions: {
+      treeshake: {
+        moduleSideEffects: (id) => !/[\\/]src[\\/].+[\\/]index\.tsx?$/.test(id),
+      },
       output: {
         experimentalMinChunkSize: 4_000,
-        manualChunks: vendorChunks,
+        manualChunks: chunkGroups(__dirname),
       },
     },
   },
