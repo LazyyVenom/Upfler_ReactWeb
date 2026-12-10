@@ -7,10 +7,7 @@ import type {
   HeadShape,
   HairStyle,
   HairColor,
-  EyeExpression,
   EyeColor,
-  EyebrowStyle,
-  MouthExpression,
   FacialHair,
   Headwear,
   HeadwearColor,
@@ -32,7 +29,9 @@ import {
   BACKGROUND_PALETTES,
   SHIRT_PALETTES,
 } from "../data/avatarPresets";
+import { FEMININE_HAIR_STYLES } from "../utils/avatarShapes";
 import {
+  AVATAR_EXPRESSIONS,
   getRandomPixelAvatar,
   pixelAvatarToDataUri,
   downloadAvatarSvg,
@@ -77,6 +76,12 @@ const HAIR_STYLE_OPTIONS: readonly LabeledOption<HairStyle>[] = [
   { id: "sidePart", label: "Side Part" },
   { id: "messy", label: "Tousled" },
   { id: "buzz", label: "Buzz" },
+  { id: "long", label: "Long" },
+  { id: "wavy", label: "Waves" },
+  { id: "ponytail", label: "Ponytail" },
+  { id: "bun", label: "Top Bun" },
+  { id: "bob", label: "Bob" },
+  { id: "braids", label: "Braids" },
 ];
 
 const FACIAL_HAIR_OPTIONS: readonly LabeledOption<FacialHair>[] = [
@@ -94,6 +99,8 @@ const HEADWEAR_OPTIONS: readonly LabeledOption<Headwear>[] = [
   { id: "headphones", label: "Headset" },
   { id: "beanie", label: "Beanie" },
   { id: "bandana", label: "Bandana" },
+  { id: "bow", label: "Bow" },
+  { id: "flowerClip", label: "Flower" },
 ];
 
 const GLASSES_OPTIONS: readonly LabeledOption<Glasses>[] = [
@@ -314,43 +321,7 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
 
   const accessoryOptions = labeledSlotOptions(manifest, "accessory", ACCESSORY_OPTIONS, config.accessory);
 
-  const expressionOptions = [
-    {
-      id: "confident",
-      label: "Confident",
-      eyes: "trainer" as EyeExpression,
-      eyebrows: "neutral" as EyebrowStyle,
-      mouth: "smile" as MouthExpression,
-    },
-    {
-      id: "joyful",
-      label: "Joyful",
-      eyes: "happy" as EyeExpression,
-      eyebrows: "soft" as EyebrowStyle,
-      mouth: "grin" as MouthExpression,
-    },
-    {
-      id: "chill",
-      label: "Chill",
-      eyes: "cool" as EyeExpression,
-      eyebrows: "soft" as EyebrowStyle,
-      mouth: "smile" as MouthExpression,
-    },
-    {
-      id: "focused",
-      label: "Focused",
-      eyes: "focused" as EyeExpression,
-      eyebrows: "intense" as EyebrowStyle,
-      mouth: "neutral" as MouthExpression,
-    },
-    {
-      id: "playful",
-      label: "Playful",
-      eyes: "wink" as EyeExpression,
-      eyebrows: "soft" as EyebrowStyle,
-      mouth: "smirk" as MouthExpression,
-    },
-  ];
+  const expressionOptions = AVATAR_EXPRESSIONS;
 
   const currentExpressionId =
     expressionOptions.find(
@@ -696,6 +667,10 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                     <div className="flex flex-wrap gap-2">
                       {hairOptions.map((opt) => {
                         const isSelected = config.hairStyle === opt.id;
+                        const clearsFacialHair =
+                          FEMININE_HAIR_STYLES.includes(opt.id) &&
+                          !FEMININE_HAIR_STYLES.includes(config.hairStyle);
+                        const facialHair = clearsFacialHair ? "none" : config.facialHair;
                         return (
                           <OptionTile
                             key={opt.id}
@@ -705,6 +680,7 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                               handleSelectOption(
                                 "hairStyle",
                                 opt.id,
+                                { facialHair },
                               )
                             }
                           >
@@ -712,6 +688,7 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
                               config={{
                                 ...config,
                                 hairStyle: opt.id,
+                                facialHair,
                                 headwear: "none",
                                 aura: "none",
                               }}

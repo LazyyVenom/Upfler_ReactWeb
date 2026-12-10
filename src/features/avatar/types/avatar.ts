@@ -13,7 +13,13 @@ export type HairStyle =
   | "messy"
   | "sidePart"
   | "curly"
-  | "buzz";
+  | "buzz"
+  | "long"
+  | "ponytail"
+  | "bun"
+  | "bob"
+  | "braids"
+  | "wavy";
 
 export type HairColor =
   | "brown"
@@ -28,7 +34,8 @@ export type EyeExpression =
   | "focused"
   | "happy"
   | "cool"
-  | "wink";
+  | "wink"
+  | "lashes";
 
 export type EyeColor =
   | "dark"
@@ -44,7 +51,8 @@ export type MouthExpression =
   | "smile"
   | "smirk"
   | "grin"
-  | "neutral";
+  | "neutral"
+  | "lipstick";
 
 export type FacialHair = "none" | "shaved" | "mustache" | "beard" | "stubble" | "lightBeard";
 
@@ -53,7 +61,9 @@ export type Headwear =
   | "trainerCap"
   | "beanie"
   | "headphones"
-  | "bandana";
+  | "bandana"
+  | "bow"
+  | "flowerClip";
 
 export type HeadwearColor =
   | "red"
