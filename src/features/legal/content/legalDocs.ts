@@ -1,6 +1,6 @@
 export const SUPPORT_EMAIL = "upfler25@gmail.com";
-export const LEGAL_UPDATED = "2026-12-05";
-export const LEGAL_UPDATED_LABEL = "5 December 2026";
+export const LEGAL_UPDATED = "2026-12-11";
+export const LEGAL_UPDATED_LABEL = "11 December 2026";
 
 export type LegalBlock =
   | { kind: "p"; text: string }
@@ -68,7 +68,7 @@ export const PRIVACY: LegalDoc = {
         h3("Usage and diagnostics"),
         list(
           "Product analytics: which screens and features are used, app opens, and events such as signing up or logging a habit. These are linked to your account ID and username once you are signed in.",
-          "Session replay: recordings of how the app and website are used, so we can find confusing screens and bugs. On iPhone all text and images are masked in these recordings. On the web everything you type into a field is masked, and our analytics events leave out on-screen text and sign-in tokens.",
+          "Session replay: recordings of how the app and website are used, so we can find confusing screens and bugs. In the iPhone and Android apps all text and images are masked in these recordings. On the web everything you type into a field is masked, and our analytics events leave out on-screen text and sign-in tokens.",
           "Crash and error reports, including the device type, operating system and app version.",
           "Basic server logs, such as IP address and the request made, which we use to keep the service secure, stop abuse and fix problems.",
         ),
@@ -80,7 +80,7 @@ export const PRIVACY: LegalDoc = {
       heading: "How we use it",
       blocks: [
         list(
-          "To run UpFler: sign you in, save your habits and progress, calculate streaks, XP and levels, and sync between your iPhone, Apple Watch and the web.",
+          "To run UpFler: sign you in, save your habits and progress, calculate streaks, XP and levels, and sync between your iPhone, Android phone, Apple Watch and the web.",
           "To power the social features you choose to use, such as your profile, posts, follows and notifications.",
           "To keep UpFler safe: preventing spam and abuse, handling reports, and enforcing our Terms of Use.",
           "To understand what works and fix what doesn't, using the analytics, session replays and error reports described above.",
@@ -125,7 +125,7 @@ export const PRIVACY: LegalDoc = {
       blocks: [
         list(
           "All traffic between your devices and UpFler is encrypted with HTTPS.",
-          "On iPhone and Apple Watch your sign-in tokens are kept in the device's secure Keychain. On the web they are kept in your browser's storage.",
+          "On iPhone and Apple Watch your sign-in tokens are kept in the device's secure Keychain, and on Android in storage encrypted by the Android Keystore. On the web they are kept in your browser's storage.",
           "Your Apple Watch gets its own sign-in from your paired iPhone and talks to our servers directly. It does not need your Google or Apple password.",
           "Our database is backed up every day. Backups are encrypted and kept for up to 14 days.",
         ),
@@ -137,7 +137,7 @@ export const PRIVACY: LegalDoc = {
       heading: "How long we keep it and deleting your account",
       blocks: [
         p("We keep your data for as long as you have an account. You can delete individual habits, posts, learnings and other items whenever you like."),
-        p("You can delete your whole account at any time, right inside the app: on iPhone go to You, then Settings, then Delete account. On the web, open You and choose Delete account."),
+        p("You can delete your whole account at any time, right inside the app: on iPhone or Android go to You, then Settings, then Delete account. On the web, open You and choose Delete account."),
         p("When you delete your account we immediately and permanently delete:"),
         list(
           "Your account: your name, email address, username, bio, country, password hash and Google or Apple sign-in link. Your username becomes free for someone else to use.",
@@ -195,7 +195,7 @@ export const TERMS: LegalDoc = {
   description:
     "The rules for using UpFler: who can use it, your account, the content you share, zero tolerance for abuse, reporting and blocking, and our responsibilities.",
   intro: [
-    "These terms are the agreement between you and UpFler when you use our iPhone app, Apple Watch app or website. We have tried to keep them short and readable.",
+    "These terms are the agreement between you and UpFler when you use our iPhone app, Android app, Apple Watch app or website. We have tried to keep them short and readable.",
     `By creating an account or using UpFler you agree to these terms and to our [Privacy Policy](/privacy). If you don't agree, please don't use UpFler.`,
   ],
   sections: [
@@ -293,7 +293,7 @@ export const TERMS: LegalDoc = {
       id: "ending",
       heading: "Ending your use of UpFler",
       blocks: [
-        p("You can stop using UpFler and delete your account at any time from inside the app (You, then Settings, then Delete account on iPhone, or You, then Delete account on the web). What happens to your data is explained in our [Privacy Policy](/privacy)."),
+        p("You can stop using UpFler and delete your account at any time from inside the app (You, then Settings, then Delete account on iPhone or Android, or You, then Delete account on the web). What happens to your data is explained in our [Privacy Policy](/privacy)."),
         p("We may suspend or close your account if you break these terms, if we are required to by law, or if we stop running UpFler. If we ever shut UpFler down, we will give you reasonable notice in advance when we can."),
       ],
     },
@@ -302,6 +302,13 @@ export const TERMS: LegalDoc = {
       heading: "If you use UpFler on iPhone or Apple Watch",
       blocks: [
         p("These terms are between you and UpFler, not Apple. Apple is not responsible for the app or its content, has no obligation to provide support for it, and is not responsible for any claims about it. Apple and its subsidiaries are third-party beneficiaries of these terms and may enforce them against you. Your use of the app must also follow the App Store's own terms."),
+      ],
+    },
+    {
+      id: "android",
+      heading: "If you use UpFler on Android",
+      blocks: [
+        p("These terms are between you and UpFler, not Google. Your use of the Android app must also follow the Google Play Terms of Service."),
       ],
     },
     {
@@ -342,7 +349,7 @@ export const SUPPORT: LegalDoc = {
       heading: "Contact us",
       blocks: [
         p(`Email ${EMAIL}. We usually reply within 1 to 2 business days, often sooner.`),
-        p("To help us help you faster, tell us which device you are using (iPhone, Apple Watch or web), the app version if you know it, your UpFler username, and what happened. A screenshot helps a lot."),
+        p("To help us help you faster, tell us which device you are using (iPhone, Android, Apple Watch or web), the app version if you know it, your UpFler username, and what happened. A screenshot helps a lot."),
         p(`To report harmful content or an abusive user, use Report in the app, or email ${EMAIL} with the link to the post or profile. We review every report within 24 hours.`),
       ],
     },
@@ -372,11 +379,11 @@ export const SUPPORT: LegalDoc = {
         h3("How do I report or block someone?"),
         p("Open the post or profile, tap the more options menu, and choose Report or Block. Blocked users can no longer see your content or interact with you. Reports are confidential and reviewed within 24 hours, and content that breaks our [Terms of Use](/terms) is removed."),
         h3("How do I delete my account?"),
-        p("On iPhone go to You, then Settings, then Delete account. On the web, open You and choose Delete account. You may be asked to sign in again to confirm. This permanently deletes your account and everything in it, including your habits, logs, posts, focus sessions and pets. It can't be undone."),
+        p("On iPhone or Android go to You, then Settings, then Delete account. On the web, open You and choose Delete account. You may be asked to sign in again to confirm. This permanently deletes your account and everything in it, including your habits, logs, posts, focus sessions and pets. It can't be undone."),
         h3("Do you sell my data or show ads?"),
         p("No. UpFler has no ads and we never sell your data. See our [Privacy Policy](/privacy) for exactly what we collect and why."),
         h3("Is UpFler free?"),
-        p("Yes. UpFler is free to use on iPhone, Apple Watch and the web."),
+        p("Yes. UpFler is free to use on iPhone, Android, Apple Watch and the web."),
       ],
     },
   ],
