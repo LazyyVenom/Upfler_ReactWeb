@@ -1,8 +1,8 @@
 import type { FailureAction } from "./FailureActions";
 import type { FailureKind } from "./failureKind";
-import { applyUpdate } from "@/core/sw/serviceWorker";
+import { reloadAfterFailure } from "@/core/cache/boot";
 
-const reload = () => void applyUpdate();
+const reload = reloadAfterFailure;
 
 export function defaultFailureActions(
   kind: FailureKind,

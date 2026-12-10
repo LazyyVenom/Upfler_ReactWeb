@@ -16,7 +16,7 @@ import type {
   NotificationResponse,
 } from "../types/notification";
 import { registerUserScopedReset } from "@/core/session/userScope";
-import { persistStore } from "@/core/cache/dataCache";
+import { expectNumber, persistStore } from "@/core/cache/dataCache";
 import { createFreshness } from "@/core/api/freshness";
 
 const PAGE_SIZE = 20;
@@ -272,5 +272,5 @@ persistStore(useNotificationsStore, {
   name: "notifications-unread",
   deps: (s) => [s.unreadCount],
   pick: (s) => s.unreadCount,
-  apply: (unreadCount: number) => ({ unreadCount }),
+  apply: (unreadCount: number) => ({ unreadCount: expectNumber(unreadCount) }),
 });

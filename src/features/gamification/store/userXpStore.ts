@@ -5,7 +5,7 @@ import { createFreshness } from "@/core/api/freshness";
 import type { XpData } from "@/features/gamification/types/xpStatus";
 import { getApiError } from "@/core/api/errors";
 import { registerUserScopedReset } from "@/core/session/userScope";
-import { persistStore } from "@/core/cache/dataCache";
+import { expectObject, persistStore } from "@/core/cache/dataCache";
 
 interface XpDataState extends XpData {
   loading: boolean;
@@ -71,5 +71,5 @@ persistStore(useXpDataStore, {
     s.level_name
       ? (Object.fromEntries(Object.keys(emptyXpData).map((key) => [key, s[key as keyof XpData]])) as unknown as XpData)
       : undefined,
-  apply: (data: XpData) => data,
+  apply: (data: XpData) => ({ ...emptyXpData, ...expectObject(data) }),
 });

@@ -1,37 +1,31 @@
-import { track } from "@/lib/analytics";
 import { hydratePersistedStores, pruneDataCache, wipeDataCache } from "@/core/cache/dataCache";
 import { isRapidRefresh } from "@/core/cache/rapidRefresh";
-import { clearServiceWorkerCaches, registerServiceWorker } from "@/core/sw/serviceWorker";
-
-const BUILD_KEY = "upfler-build";
-
-function noteBuild() {
-  if (!import.meta.env.PROD) return;
-  try {
-    const last = localStorage.getItem(BUILD_KEY);
-    if (last !== __BUILD_ID__) localStorage.setItem(BUILD_KEY, __BUILD_ID__);
-    if (last && last !== __BUILD_ID__) track("cache_cleared", { reason: "new_build" });
-  } catch {
-    return;
-  }
-}
+import { applyUpdate, clearServiceWorkerCaches, registerServiceWorker } from "@/core/sw/serviceWorker";
 
 export function prepareCaches(): { rapidRefresh: boolean } {
   const rapidRefresh = isRapidRefresh();
   if (rapidRefresh) wipeDataCache("rapid_refresh");
-  noteBuild();
   pruneDataCache();
   hydratePersistedStores();
   return { rapidRefresh };
 }
 
 export function startServiceWorker(rapidRefresh: boolean) {
+  if (import.meta.env.VITE_SW_KILL === "1") {
+    void clearServiceWorkerCaches({ unregister: true }).catch(() => undefined);
+    return;
+  }
   const start = () => {
     const cleared = rapidRefresh ? clearServiceWorkerCaches({ unregister: false }) : Promise.resolve();
     void cleared.catch(() => undefined).then(registerServiceWorker);
   };
   if (document.readyState === "complete") start();
   else window.addEventListener("load", start, { once: true });
+}
+
+export function reloadAfterFailure() {
+  wipeDataCache();
+  void applyUpdate();
 }
 
 export async function clearCachedDataAndReload(): Promise<void> {

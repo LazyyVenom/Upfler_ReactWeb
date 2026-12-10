@@ -251,3 +251,27 @@ describe("persistStore", () => {
     expect(readCached("list-7")).toBeNull();
   });
 });
+
+describe("build changes", () => {
+  it("ignores and prunes entries written by another build", () => {
+    localStorage.setItem(
+      `upfler-data:${DATA_SCHEMA_VERSION}:user-a:habits`,
+      JSON.stringify({ v: DATA_SCHEMA_VERSION, b: "older-build", uid: "user-a", at: Date.now(), data: [1] }),
+    );
+    expect(readCached("habits")).toBeNull();
+    localStorage.setItem(
+      `upfler-data:${DATA_SCHEMA_VERSION}:user-a:tasks`,
+      JSON.stringify({ v: DATA_SCHEMA_VERSION, b: "older-build", uid: "user-a", at: Date.now(), data: [1] }),
+    );
+    writeCached("goals", [2]);
+    expect(pruneDataCache()).toEqual(["new_build"]);
+    expect(dataKeys()).toHaveLength(1);
+    expect(track).toHaveBeenCalledWith("cache_cleared", { reason: "new_build" });
+  });
+
+  it("does not report a new build when the build is unchanged", () => {
+    writeCached("goals", [2]);
+    pruneDataCache();
+    expect(track).not.toHaveBeenCalled();
+  });
+});

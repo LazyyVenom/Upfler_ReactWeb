@@ -23,13 +23,12 @@ function PublicPageLayout({ heading, children }: PublicPageLayoutProps) {
   const navigate = useNavigate();
   const theme = useThemeStore((s) => s.theme);
   const isLoggedIn = useAuthStore((s) => Boolean(s.accessToken));
-  const selfUsername = useUserDataStore((s) => s.username);
-  const fetchUserData = useUserDataStore((s) => s.fetchUserData);
+  const ensureUserData = useUserDataStore((s) => s.ensureUserData);
   const fallback = usePublicFallback();
 
   useEffect(() => {
-    if (isLoggedIn && !selfUsername) void fetchUserData();
-  }, [isLoggedIn, selfUsername, fetchUserData]);
+    if (isLoggedIn) void ensureUserData();
+  }, [isLoggedIn, ensureUserData]);
 
   const goBack = () => {
     if (hasHistory()) navigate(-1);

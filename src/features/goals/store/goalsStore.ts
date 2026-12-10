@@ -6,7 +6,7 @@ import { fetchAllPages } from "@/core/api/pagination";
 import type { PublishingType } from "@/shared/types/publishing_types";
 import { registerUserScopedReset } from "@/core/session/userScope";
 import { createFreshness } from "@/core/api/freshness";
-import { persistStore } from "@/core/cache/dataCache";
+import { expectArray, persistStore } from "@/core/cache/dataCache";
 
 interface GoalInput {
   title: string;
@@ -120,5 +120,5 @@ persistStore(useGoalsStore, {
   name: "goals-me",
   deps: (s) => [s.goals],
   pick: (s) => s.goals,
-  apply: (goals: GoalResponse[]) => ({ goals }),
+  apply: (goals: GoalResponse[]) => ({ goals: expectArray(goals) }),
 });

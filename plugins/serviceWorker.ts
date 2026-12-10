@@ -6,6 +6,17 @@ const SHELL_FILE = "shell.html";
 const PUBLIC_FILE = /\.(png|svg|ico|webmanifest)$/;
 const MAX_PUBLIC_BYTES = 64 * 1024;
 const MAX_EAGER_ASSET_BYTES = 300 * 1024;
+export const KILL_WORKER = `self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((names) => Promise.all(names.filter((name) => name.startsWith("upfler-precache-")).map((name) => caches.delete(name))))
+      .then(() => self.registration.unregister()),
+  );
+});
+`;
+
 const ENTRY_SCRIPT = /<script type="module"[^>]*\ssrc="(\/assets\/[^"]+\.js)"/;
 
 function listFiles(dir: string): string[] {
@@ -27,17 +38,23 @@ export function precacheList(outDir: string, shell: string): string[] {
 export function serviceWorker(buildId: string): Plugin {
   let root = "";
   let outDir = "";
+  let kill = false;
   return {
     name: "upfler-service-worker",
     apply: "build",
     configResolved(config) {
       root = config.root;
       outDir = path.resolve(config.root, config.build.outDir);
+      kill = config.env.VITE_SW_KILL === "1";
     },
     closeBundle: {
       order: "post",
       sequential: true,
       async handler() {
+        if (kill) {
+          fs.writeFileSync(path.join(outDir, "sw.js"), KILL_WORKER);
+          return;
+        }
         const shellFile = path.join(outDir, SHELL_FILE);
         if (!fs.existsSync(shellFile)) return;
         const shell = fs.readFileSync(shellFile, "utf8");

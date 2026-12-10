@@ -14,7 +14,7 @@ import {
   type UserResponse,
 } from "@/features/profile/services/accountApi";
 import { registerUserScopedReset } from "@/core/session/userScope";
-import { persistStore } from "@/core/cache/dataCache";
+import { expectObject, persistStore } from "@/core/cache/dataCache";
 
 interface UserData {
   email: string;
@@ -172,5 +172,5 @@ persistStore(useUserDataStore, {
   name: "users-me",
   deps: (s) => Object.keys(emptyUser).map((key) => s[key as keyof UserData]),
   pick: (s) => (s.username ? fromUserState(s) : undefined),
-  apply: (data) => data,
+  apply: (data) => ({ ...emptyUser, ...expectObject(data) }),
 });

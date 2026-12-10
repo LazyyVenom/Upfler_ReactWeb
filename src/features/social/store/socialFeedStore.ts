@@ -25,7 +25,7 @@ import { useToastStore } from "@/shared/store/toastStore";
 import { useLearningsStore } from "@/features/learnings/store/learningsStore";
 import { useXpDataStore } from "@/features/gamification/store/userXpStore";
 import { registerUserScopedReset } from "@/core/session/userScope";
-import { persistStore } from "@/core/cache/dataCache";
+import { expectArray, persistStore } from "@/core/cache/dataCache";
 import { createFreshness } from "@/core/api/freshness";
 import { FEED_PAGE_SIZE } from "@/core/api/pageSizes";
 
@@ -444,5 +444,6 @@ persistStore(useSocialFeedStore, {
   name: "feed-all",
   deps: (s) => [s.posts, s.total, s.filter],
   pick: (s) => (s.filter === "all" ? { posts: s.posts.slice(0, PAGE_SIZE), total: s.total } : undefined),
-  apply: (data: { posts: FeedPost[]; total: number }, s) => (s.filter === "all" ? data : {}),
+  apply: (data: { posts: FeedPost[]; total: number }, s) =>
+    s.filter === "all" ? { posts: expectArray(data.posts), total: data.total } : {},
 });
