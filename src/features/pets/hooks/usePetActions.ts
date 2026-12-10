@@ -59,17 +59,17 @@ export function usePetActions() {
 }
 
 export function useDailyPetVisit() {
-  const fetchPets = usePetStore((s) => s.fetchPets);
-  const fetchSpecies = usePetStore((s) => s.fetchSpecies);
+  const ensurePets = usePetStore((s) => s.ensurePets);
+  const ensureSpecies = usePetStore((s) => s.ensureSpecies);
   const recordDailyVisit = usePetStore((s) => s.recordDailyVisit);
 
   useEffect(() => {
-    void fetchSpecies();
-  }, [fetchSpecies]);
+    void ensureSpecies();
+  }, [ensureSpecies]);
 
   useEffect(() => {
     void (async () => {
-      await fetchPets();
+      await ensurePets();
       const res = await recordDailyVisit();
       if (res?.rewarded) {
         usePetStore.getState().playAnim(res.pet.id, "happy");
@@ -77,5 +77,5 @@ export function useDailyPetVisit() {
         notifyLevel(res);
       }
     })();
-  }, [fetchPets, recordDailyVisit]);
+  }, [ensurePets, recordDailyVisit]);
 }

@@ -1,4 +1,5 @@
 import api, { endpoints } from "@/core/api/client";
+import { getWithPrefetch } from "@/core/api/prefetch";
 import type { Page } from "@/core/api/types";
 import type {
   NotificationCategory,
@@ -21,7 +22,7 @@ export async function fetchNotificationsApi(
 }
 
 export async function fetchUnreadCountApi(): Promise<number> {
-  const res = await api.get(endpoints.notifications_unread_count);
+  const res = await getWithPrefetch<{ count: number }>(endpoints.notifications_unread_count);
   return res.data.count;
 }
 

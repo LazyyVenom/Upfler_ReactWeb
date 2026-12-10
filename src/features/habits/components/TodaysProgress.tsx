@@ -13,10 +13,11 @@ const TodaysProgressChild: React.FC = () => {
   const loading = useUserHabitDataStore((s) => s.loading);
   const error = useUserHabitDataStore((s) => s.error);
   const fetchUserHabit = useUserHabitDataStore((s) => s.fetchUserHabit);
+  const ensureUserHabit = useUserHabitDataStore((s) => s.ensureUserHabit);
 
   useEffect(() => {
-    fetchUserHabit();
-  }, [fetchUserHabit]);
+    void ensureUserHabit();
+  }, [ensureUserHabit]);
 
   if (loading && (!user_habits || user_habits.length === 0)) {
     return (

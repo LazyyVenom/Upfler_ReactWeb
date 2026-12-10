@@ -1,7 +1,7 @@
-import api from "@/core/api/client";
 import type { Page } from "@/core/api/types";
+import { getWithPrefetch } from "@/core/api/prefetch";
+import { ALL_PAGES_SIZE } from "@/core/api/pageSizes";
 
-const PAGE_SIZE = 100;
 const MAX_PAGES = 50;
 
 export async function fetchAllPages<T>(
@@ -10,8 +10,8 @@ export async function fetchAllPages<T>(
 ): Promise<T[]> {
   const items: T[] = [];
   for (let page = 1; page <= MAX_PAGES; page++) {
-    const res = await api.get<Page<T>>(url, {
-      params: { ...params, page, size: PAGE_SIZE },
+    const res = await getWithPrefetch<Page<T>>(url, {
+      params: { ...params, page, size: ALL_PAGES_SIZE },
     });
     items.push(...res.data.items);
     if (page >= res.data.pages) break;

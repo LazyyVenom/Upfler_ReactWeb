@@ -43,12 +43,43 @@ const isStale = (config: EpochRequest | undefined) =>
 
 const signedOut = () => new axios.CanceledError("Signed out");
 
+const EXPIRY_SKEW_SECONDS = 30;
+
+function isExpired(token: string): boolean {
+  try {
+    const payload = token.split(".")[1];
+    const json = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
+    const exp = (JSON.parse(json) as { exp?: unknown }).exp;
+    return typeof exp === "number" && exp - EXPIRY_SKEW_SECONDS <= Date.now() / 1000;
+  } catch {
+    return false;
+  }
+}
+
+async function usableToken(url: string | undefined): Promise<string | null> {
+  const token = localStorage.getItem("access_token");
+  if (
+    !token ||
+    url?.startsWith("/auth/") ||
+    !localStorage.getItem("refresh_token") ||
+    !isExpired(token)
+  ) {
+    return token;
+  }
+  try {
+    return await refreshAccessToken(token);
+  } catch (err) {
+    if (axios.isCancel(err)) throw err;
+    return localStorage.getItem("access_token");
+  }
+}
+
 api.interceptors.request.use(
-  (config: EpochRequest) => {
+  async (config: EpochRequest) => {
     if (config._authEpoch === undefined) {
       config._authEpoch = authEpoch;
     }
-    const token = localStorage.getItem("access_token");
+    const token = await usableToken(config.url);
     config._sentToken = token;
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;

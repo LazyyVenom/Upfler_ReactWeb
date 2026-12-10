@@ -1,4 +1,5 @@
 import api, { endpoints } from "@/core/api/client";
+import { getWithPrefetch } from "@/core/api/prefetch";
 import type { PetQuote, PetSpeciesId, UserPet } from "../types/pet";
 
 export interface PetResponse {
@@ -64,12 +65,12 @@ export function mapPet(p: PetResponse): UserPet {
 }
 
 export async function getPetsMe(): Promise<PetsMeResponse> {
-  const res = await api.get<PetsMeResponse>(endpoints.pets_me);
+  const res = await getWithPrefetch<PetsMeResponse>(endpoints.pets_me);
   return res.data;
 }
 
 export async function getPetSpecies(): Promise<PetSpeciesResponse[]> {
-  const res = await api.get<PetSpeciesResponse[]>(endpoints.pets_species);
+  const res = await getWithPrefetch<PetSpeciesResponse[]>(endpoints.pets_species);
   return res.data;
 }
 

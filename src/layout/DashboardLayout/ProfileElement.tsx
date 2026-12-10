@@ -79,24 +79,24 @@ function ProfileElement() {
   const xp_into_level = useXpDataStore((s) => s.xp_into_level);
   const xp_for_next_level = useXpDataStore((s) => s.xp_for_next_level);
   const is_max_level = useXpDataStore((s) => s.is_max_level);
-  const fetchXpData = useXpDataStore((s) => s.fetchXpData);
+  const ensureXpData = useXpDataStore((s) => s.ensureXpData);
   const treats = usePetStore((s) => s.treatsCount);
-  const fetchWallet = usePetStore((s) => s.fetchWallet);
+  const ensurePets = usePetStore((s) => s.ensurePets);
 
   useEffect(() => {
-    fetchXpData();
-    void fetchWallet();
-  }, [fetchXpData, fetchWallet]);
+    void ensureXpData();
+    void ensurePets();
+  }, [ensureXpData, ensurePets]);
 
   const first_name = useUserDataStore((s) => s.first_name);
   const last_name = useUserDataStore((s) => s.last_name);
   const username = useUserDataStore((s) => s.username);
   const avatar_url = useUserDataStore((s) => s.avatar_url);
-  const fetchUserData = useUserDataStore((s) => s.fetchUserData);
+  const ensureUserData = useUserDataStore((s) => s.ensureUserData);
 
   useEffect(() => {
-    fetchUserData();
-  }, [fetchUserData]);
+    void ensureUserData();
+  }, [ensureUserData]);
 
   return (
     <div className="w-full flex flex-col gap-2 rounded-xl border border-ui-border bg-ui-surface-raised p-2.5 shadow-2xs">

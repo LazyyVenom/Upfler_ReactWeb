@@ -1,0 +1,75 @@
+import { endpoints } from "@/core/api/endpoints";
+import { prefetch } from "@/core/api/prefetch";
+import {
+  ALL_PAGES_SIZE,
+  CATEGORIES_SIZE,
+  FEED_PAGE_SIZE,
+  SUGGESTED_USERS_SIZE,
+  TEMPLATE_SIDEBAR_PAGE_SIZE,
+  USER_POSTS_PAGE_SIZE,
+} from "@/core/api/pageSizes";
+
+const allPages = { page: 1, size: ALL_PAGES_SIZE };
+
+const DASHBOARD_PATHS = new Set([
+  "/home",
+  "/dashboard",
+  "/habits",
+  "/notifications",
+  "/saved",
+  "/progress",
+  "/timer",
+  "/learnings",
+  "/tasks",
+  "/pets",
+  "/you",
+]);
+
+function primeDashboard() {
+  prefetch(endpoints.me);
+  prefetch(endpoints.mine_xp);
+  prefetch(endpoints.notifications_unread_count);
+  prefetch(endpoints.pets_me);
+  prefetch(endpoints.pets_species);
+}
+
+function primePage(path: string) {
+  if (path === "/home" || path === "/dashboard") {
+    prefetch(endpoints.social_feed, { filter: "all", page: 1, size: FEED_PAGE_SIZE });
+    prefetch(endpoints.habits_me);
+    prefetch(endpoints.goals_me, allPages);
+    prefetch(endpoints.tasks_me, allPages);
+    prefetch(endpoints.suggested_users, { size: SUGGESTED_USERS_SIZE });
+  } else if (path === "/habits") {
+    prefetch(endpoints.habits_me);
+    prefetch(endpoints.categories, { size: CATEGORIES_SIZE });
+    prefetch(endpoints.habits_templates_me, allPages);
+    prefetch(endpoints.habits_templates, { page: 1, size: TEMPLATE_SIDEBAR_PAGE_SIZE });
+  } else if (path === "/tasks") {
+    prefetch(endpoints.tasks_me, allPages);
+    prefetch(endpoints.tasks_me_stats);
+  }
+}
+
+export function primeUserProfile(username: string) {
+  prefetch(`${endpoints.user_profile}/${username}`);
+  prefetch(`${endpoints.social_users}/${encodeURIComponent(username)}/posts`, {
+    page: 1,
+    size: USER_POSTS_PAGE_SIZE,
+  });
+}
+
+export function primeSession(pathname: string) {
+  if (!localStorage.getItem("access_token")) return;
+  const path = pathname.replace(/\/+$/, "") || "/";
+  if (DASHBOARD_PATHS.has(path)) {
+    primeDashboard();
+    primePage(path);
+    return;
+  }
+  const profile = /^\/u\/([^/]+)$/.exec(path);
+  if (profile) {
+    prefetch(endpoints.me);
+    primeUserProfile(decodeURIComponent(profile[1]));
+  }
+}

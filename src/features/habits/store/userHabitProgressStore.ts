@@ -1,5 +1,7 @@
 import { create } from "zustand";
 import api, { endpoints } from "@/core/api/client";
+import { getWithPrefetch } from "@/core/api/prefetch";
+import { createFreshness } from "@/core/api/freshness";
 import type { UserHabitProgress } from "@/features/habits/types/habits";
 import { getApiError } from "@/core/api/errors";
 import {
@@ -14,6 +16,7 @@ interface UserHabitProgressState {
   loading: boolean;
   error: string | null;
   fetchUserHabit: () => Promise<void>;
+  ensureUserHabit: () => Promise<void>;
   saveHabit: (payload: TakeHabitPayload) => Promise<void>;
   removeHabit: (templateId: string) => Promise<void>;
   clearUserHabit: () => void;
@@ -22,6 +25,7 @@ interface UserHabitProgressState {
 const emptyUserHabit: UserHabitProgress[] = [];
 
 let requestSeq = 0;
+const freshness = createFreshness(60_000);
 
 export const useUserHabitDataStore = create<UserHabitProgressState>((set, get) => ({
   user_habits: emptyUserHabit,
@@ -29,11 +33,13 @@ export const useUserHabitDataStore = create<UserHabitProgressState>((set, get) =
   loading: false,
   error: null,
 
+  ensureUserHabit: () => freshness.ensure(() => get().fetchUserHabit()),
+
   fetchUserHabit: async () => {
     const seq = ++requestSeq;
     set({ loading: true, error: null });
     try {
-      const res = await api.get(endpoints.habits_me);
+      const res = await getWithPrefetch<UserHabitProgress[]>(endpoints.habits_me);
       if (seq !== requestSeq) return;
       set({
         user_habits: Array.isArray(res.data) ? res.data : emptyUserHabit,
@@ -41,6 +47,7 @@ export const useUserHabitDataStore = create<UserHabitProgressState>((set, get) =
         loading: false,
         error: null,
       });
+      freshness.markFresh();
     } catch (err) {
       if (seq !== requestSeq) return;
       set({
@@ -66,6 +73,7 @@ export const useUserHabitDataStore = create<UserHabitProgressState>((set, get) =
   },
   clearUserHabit: () => {
     requestSeq++;
+    freshness.invalidate();
     set({
       user_habits: emptyUserHabit,
       loaded: false,

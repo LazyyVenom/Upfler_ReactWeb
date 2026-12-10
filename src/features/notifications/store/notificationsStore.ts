@@ -16,6 +16,7 @@ import type {
   NotificationResponse,
 } from "../types/notification";
 import { registerUserScopedReset } from "@/core/session/userScope";
+import { createFreshness } from "@/core/api/freshness";
 
 const PAGE_SIZE = 20;
 
@@ -36,6 +37,7 @@ interface NotificationsState {
   setFilter: (filter: NotificationFilter) => void;
   fetchPage: (reset?: boolean) => Promise<void>;
   fetchUnreadCount: () => Promise<void>;
+  ensureUnreadCount: () => Promise<void>;
   markRead: (id: string, read: boolean) => Promise<void>;
   markAllRead: () => Promise<void>;
   remove: (id: string) => Promise<void>;
@@ -50,6 +52,7 @@ let countRequestId = 0;
 let preferencesRequestId = 0;
 let mutationSeq = 0;
 let preferenceSeq = 0;
+const unreadFreshness = createFreshness(30_000);
 const preferenceKeySeq: Partial<Record<PreferenceKey, number>> = {};
 
 function pickPreferences(
@@ -109,6 +112,8 @@ export const useNotificationsStore = create<NotificationsState>((set, get) => ({
     }
   },
 
+  ensureUnreadCount: () => unreadFreshness.ensure(() => get().fetchUnreadCount()),
+
   fetchUnreadCount: async () => {
     const id = ++countRequestId;
     const seq = mutationSeq;
@@ -116,6 +121,7 @@ export const useNotificationsStore = create<NotificationsState>((set, get) => ({
       const count = await fetchUnreadCountApi();
       if (id !== countRequestId || seq !== mutationSeq) return;
       set({ unreadCount: count });
+      unreadFreshness.markFresh();
     } catch {
       return;
     }
@@ -242,6 +248,7 @@ export const useNotificationsStore = create<NotificationsState>((set, get) => ({
   },
 
   clearNotifications: () => {
+    unreadFreshness.invalidate();
     requestId++;
     countRequestId++;
     preferencesRequestId++;

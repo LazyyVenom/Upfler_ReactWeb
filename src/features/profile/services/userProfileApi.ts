@@ -1,9 +1,9 @@
-import api from "@/core/api/client";
 import { endpoints } from "@/core/api/client";
+import { getWithPrefetch } from "@/core/api/prefetch";
 import type { UserInfo } from "@/features/profile/types/userInfo";
 
 async function fetchUserInfo(username: string): Promise<UserInfo> {
-  const response = await api.get<UserInfo>(
+  const response = await getWithPrefetch<UserInfo>(
     `${endpoints.user_profile}/${username}`,
   );
   return response.data;

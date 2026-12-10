@@ -25,10 +25,13 @@ import { useToastStore } from "@/shared/store/toastStore";
 import { useLearningsStore } from "@/features/learnings/store/learningsStore";
 import { useXpDataStore } from "@/features/gamification/store/userXpStore";
 import { registerUserScopedReset } from "@/core/session/userScope";
+import { createFreshness } from "@/core/api/freshness";
+import { FEED_PAGE_SIZE } from "@/core/api/pageSizes";
 
 export type FeedFilterType = "all" | "interests" | "following" | "my_logs";
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = FEED_PAGE_SIZE;
+const feedFreshness = createFreshness(30_000);
 
 interface SocialFeedState {
   posts: FeedPost[];
@@ -45,6 +48,7 @@ interface SocialFeedState {
   error: string | null;
   setFilter: (filter: FeedFilterType) => void;
   fetchFeed: (filterOverride?: FeedFilterType) => Promise<void>;
+  ensureFeed: () => Promise<void>;
   loadMore: () => Promise<void>;
   fetchPost: (postId: string) => Promise<void>;
   fetchUserPosts: (
@@ -140,6 +144,11 @@ export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
     void get().fetchFeed(filter);
   },
 
+  ensureFeed: () => {
+    const { filter } = get();
+    return feedFreshness.ensure(() => get().fetchFeed(filter), filter);
+  },
+
   fetchFeed: async (filterOverride) => {
     const id = ++requestId;
     const currentFilter = filterOverride || get().filter;
@@ -148,6 +157,7 @@ export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
       const { items, total } = await fetchFeedApi(currentFilter, 1, PAGE_SIZE);
       if (id !== requestId || get().filter !== currentFilter) return;
       set({ posts: items, total, loading: false });
+      feedFreshness.markFresh(currentFilter);
     } catch (err: unknown) {
       if (id !== requestId) return;
       set({
@@ -404,6 +414,7 @@ export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
   },
 
   clearFeed: () => {
+    feedFreshness.invalidate();
     requestId++;
     postRequestId++;
     userPostsRequestId++;

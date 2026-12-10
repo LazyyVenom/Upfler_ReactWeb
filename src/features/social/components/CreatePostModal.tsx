@@ -62,9 +62,9 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
   const addPost = useSocialFeedStore((s) => s.addPost);
   const userHabits = useUserHabitDataStore((s) => s.user_habits);
   const goals = useGoalsStore((s) => s.goals);
-  const fetchGoals = useGoalsStore((s) => s.fetchGoals);
+  const ensureGoals = useGoalsStore((s) => s.ensureGoals);
   const tasks = useTasksStore((s) => s.tasks);
-  const fetchTasks = useTasksStore((s) => s.fetchTasks);
+  const ensureTasks = useTasksStore((s) => s.ensureTasks);
   const learnings = useLearningsStore((s) => s.learnings);
   const fetchLearnings = useLearningsStore((s) => s.fetchLearnings);
 
@@ -101,11 +101,11 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
 
   useEffect(() => {
     if (isOpen) {
-      fetchGoals();
-      fetchTasks();
+      void ensureGoals();
+      void ensureTasks();
       fetchLearnings();
     }
-  }, [isOpen, fetchGoals, fetchTasks, fetchLearnings]);
+  }, [isOpen, ensureGoals, ensureTasks, fetchLearnings]);
 
   const resetForm = () => {
     setTitle("");

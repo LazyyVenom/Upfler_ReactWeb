@@ -1,10 +1,13 @@
 import { create } from "zustand";
 import api, { endpoints } from "@/core/api/client";
+import { getWithPrefetch } from "@/core/api/prefetch";
+import { TEMPLATE_SIDEBAR_PAGE_SIZE } from "@/core/api/pageSizes";
 import { fetchAllPages } from "@/core/api/pagination";
 import type { TemplateData } from "@/features/habits/types/habits";
 import type { Page } from "@/core/api/types";
 import { getApiError } from "@/core/api/errors";
 import { registerUserScopedReset } from "@/core/session/userScope";
+import { createFreshness } from "@/core/api/freshness";
 
 export type HabitType = "POSITIVE" | "NEGATIVE" | "NEUTRAL";
 
@@ -25,16 +28,18 @@ interface TemplateDataState {
   creating: boolean;
   fetchTemplates: (categoryId?: string, search_query?: string) => Promise<void>;
   fetchYourTemplates: () => Promise<void>;
+  ensureYourTemplates: () => Promise<void>;
   createTemplate: (payload: CreateTemplatePayload) => Promise<void>;
   clearTemplates: () => void;
 }
 
 const emptyTemplates: TemplateData[] = [];
-const SIDEBAR_PAGE_SIZE = 50;
+const SIDEBAR_PAGE_SIZE = TEMPLATE_SIDEBAR_PAGE_SIZE;
 
 let epoch = 0;
 let templatesSeq = 0;
 let yourSeq = 0;
+const yourFreshness = createFreshness(60_000);
 
 export const useTemplateDataStore = create<TemplateDataState>((set, get) => ({
   templates: emptyTemplates,
@@ -54,7 +59,7 @@ export const useTemplateDataStore = create<TemplateDataState>((set, get) => ({
       params.search_query = search_query.trim();
     }
     try {
-      const res = await api.get<Page<TemplateData>>(endpoints.habits_templates, {
+      const res = await getWithPrefetch<Page<TemplateData>>(endpoints.habits_templates, {
         params,
       });
       if (seq !== templatesSeq) return;
@@ -68,6 +73,8 @@ export const useTemplateDataStore = create<TemplateDataState>((set, get) => ({
     }
   },
 
+  ensureYourTemplates: () => yourFreshness.ensure(() => get().fetchYourTemplates()),
+
   fetchYourTemplates: async () => {
     const seq = ++yourSeq;
     set({ yourLoading: true, yourError: null });
@@ -77,6 +84,7 @@ export const useTemplateDataStore = create<TemplateDataState>((set, get) => ({
       );
       if (seq !== yourSeq) return;
       set({ yourTemplates, yourLoading: false });
+      yourFreshness.markFresh();
     } catch (err) {
       if (seq !== yourSeq) return;
       set({
@@ -103,6 +111,7 @@ export const useTemplateDataStore = create<TemplateDataState>((set, get) => ({
 
   clearTemplates: () => {
     epoch++;
+    yourFreshness.invalidate();
     templatesSeq++;
     yourSeq++;
     set({

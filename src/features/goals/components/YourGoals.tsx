@@ -73,12 +73,13 @@ const YourGoalsChild: React.FC<YourGoalsChildProps> = ({ onEdit }) => {
   const loading = useGoalsStore((s) => s.loading);
   const error = useGoalsStore((s) => s.error);
   const fetchGoals = useGoalsStore((s) => s.fetchGoals);
+  const ensureGoals = useGoalsStore((s) => s.ensureGoals);
 
   useEffect(() => {
-    fetchGoals();
-  }, [fetchGoals]);
+    void ensureGoals();
+  }, [ensureGoals]);
 
-  if (loading) {
+  if (loading && goals.length === 0) {
     return <SkeletonList count={2} lines={2} />;
   }
 

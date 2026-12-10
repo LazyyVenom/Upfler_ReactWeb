@@ -3,7 +3,9 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import { CardItem } from "@/shared/components";
-import api, { endpoints } from "@/core/api/client";
+import { endpoints } from "@/core/api/client";
+import { getWithPrefetch } from "@/core/api/prefetch";
+import { SUGGESTED_USERS_SIZE } from "@/core/api/pageSizes";
 import { followUser, unfollowUser } from "../services/socialApi";
 import { searchUsers } from "../services/userSearchApi";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
@@ -197,10 +199,9 @@ const PeopleWithYourInterestsChild: React.FC = () => {
 
   useEffect(() => {
     let isMounted = true;
-    api
-      .get<{ items?: SuggestedUserResponse[] }>(endpoints.suggested_users, {
-        params: { size: 5 },
-      })
+    getWithPrefetch<{ items?: SuggestedUserResponse[] }>(endpoints.suggested_users, {
+      params: { size: SUGGESTED_USERS_SIZE },
+    })
       .then((res) => {
         if (!isMounted) return;
         const items = Array.isArray(res.data?.items) ? res.data.items : [];

@@ -54,12 +54,12 @@ function XpSummaryWidgetChild() {
   const level_name = useXpDataStore((s) => s.level_name);
   const tier = useXpDataStore((s) => s.tier);
   const loading = useXpDataStore((s) => s.loading);
-  const fetchXpData = useXpDataStore((s) => s.fetchXpData);
+  const ensureXpData = useXpDataStore((s) => s.ensureXpData);
   const history = useXpHistory();
 
   useEffect(() => {
-    fetchXpData();
-  }, [fetchXpData]);
+    void ensureXpData();
+  }, [ensureXpData]);
 
   if (loading && xp === 0) {
     return (

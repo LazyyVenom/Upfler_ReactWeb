@@ -1,6 +1,8 @@
 import { track } from "@/lib/analytics";
 import { create } from "zustand";
 import api, { endpoints } from "@/core/api/client";
+import { getWithPrefetch } from "@/core/api/prefetch";
+import { createFreshness } from "@/core/api/freshness";
 import { getApiError } from "@/core/api/errors";
 import { fetchAllPages } from "@/core/api/pagination";
 import type { PublishingType } from "@/shared/types/publishing_types";
@@ -52,6 +54,8 @@ interface TasksState {
     end_time?: string;
   }) => Promise<void>;
   fetchTaskStats: () => Promise<void>;
+  ensureTasks: () => Promise<void>;
+  ensureTaskStats: () => Promise<void>;
   createTask: (task: TaskCreationRequest) => Promise<void>;
   completeTask: (task_id: string) => Promise<void>;
   uncompleteTask: (task_id: string) => Promise<void>;
@@ -63,6 +67,8 @@ interface TasksState {
 let epoch = 0;
 let fetchSeq = 0;
 let totalSeq = 0;
+const tasksFreshness = createFreshness(60_000);
+const statsFreshness = createFreshness(60_000);
 
 function adjustTotal(total: number | null, delta: number): number | null {
   return total === null ? null : Math.max(0, total + delta);
@@ -124,6 +130,10 @@ export const useTasksStore = create<TasksState>((set, get) => {
     error: null,
     loadFailure: null,
 
+    ensureTasks: () => tasksFreshness.ensure(() => get().fetchTasks()),
+
+    ensureTaskStats: () => statsFreshness.ensure(() => get().fetchTaskStats()),
+
     fetchTasks: async (params = {}) => {
       const startEpoch = epoch;
       const seq = ++fetchSeq;
@@ -132,6 +142,7 @@ export const useTasksStore = create<TasksState>((set, get) => {
         const tasks = await fetchAllPages<TaskResponse>(endpoints.tasks_me, params);
         if (startEpoch !== epoch || seq !== fetchSeq) return;
         set({ tasks, loading: false });
+        if (Object.keys(params).length === 0) tasksFreshness.markFresh();
       } catch (err) {
         if (startEpoch !== epoch || seq !== fetchSeq) return;
         set({ loadFailure: failureKindFromError(err), loading: false });
@@ -142,12 +153,13 @@ export const useTasksStore = create<TasksState>((set, get) => {
       const startEpoch = epoch;
       const seq = ++totalSeq;
       try {
-        const res = await api.get<TaskStatsResponse>(endpoints.tasks_me_stats);
+        const res = await getWithPrefetch<TaskStatsResponse>(endpoints.tasks_me_stats);
         if (startEpoch !== epoch || seq !== totalSeq) return;
         set({
           completedTotal: res.data.completed_total,
           openTotal: res.data.open_total,
         });
+        statsFreshness.markFresh();
       } catch (err) {
         if (startEpoch !== epoch || seq !== totalSeq) return;
         set({ error: getApiError(err, "Failed to load tasks") });
@@ -247,6 +259,8 @@ export const useTasksStore = create<TasksState>((set, get) => {
 
     clearTasks: () => {
       epoch++;
+      tasksFreshness.invalidate();
+      statsFreshness.invalidate();
       toggleSeq.clear();
       set({
         tasks: [],
