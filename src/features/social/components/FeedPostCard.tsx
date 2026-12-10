@@ -1,7 +1,5 @@
-import React, { useMemo, useState } from "react";
+import React, { Suspense, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import { IoFlame } from "react-icons/io5";
 import {
   FaRocket,
@@ -20,15 +18,16 @@ import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import { UserAvatar } from "@/features/avatar";
 import PublishingTypeBadge from "@/shared/components/Badge/PublishingTypeBadge";
 import { PostAttachmentCard } from "./PostAttachmentCard";
-import { withoutNode } from "@/shared/utils/markdown";
 import ConfirmDialog from "@/shared/components/ConfirmDialog/ConfirmDialog";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { copyLink } from "@/shared/utils/copyLink";
 import SafetyMenu from "@/features/moderation/components/SafetyMenu";
-import { remarkMentions } from "../utils/mentions";
-import { MentionLink } from "./MentionText";
+import { lazyPage } from "@/shared/utils/lazyPage";
 import { formatExactTime, formatRelativeTime } from "../utils/time";
 import { COMMENTS_ANCHOR } from "../types/comment";
+
+const FeedPostMarkdown = lazyPage(() => import("./FeedPostMarkdown"));
+FeedPostMarkdown.preload().catch(() => undefined);
 
 const ICON_BUTTON =
   "size-10 lg:size-auto lg:p-1.5 flex items-center justify-center rounded-full lg:rounded-lg transition-colors cursor-pointer";
@@ -65,10 +64,6 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
   const saved = post.isBookmarked;
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const remarkPlugins = useMemo(
-    () => [remarkGfm, remarkMentions(post.mentions)],
-    [post.mentions],
-  );
 
   const handleDelete = async () => {
     setDeleting(true);
@@ -174,40 +169,11 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
 
         {post.content.trim() && (
           <div className="post-markdown text-[15px] lg:text-sm text-ui-text text-left">
-            <ReactMarkdown
-              remarkPlugins={remarkPlugins}
-              components={{
-                img: ({ alt }) => (alt ? <span>{alt}</span> : null),
-                pre: (props) => (
-                  <pre
-                    {...withoutNode(props)}
-                    className="max-w-full overflow-x-auto text-[13px] lg:text-sm"
-                  />
-                ),
-                input: (props) => (
-                  <input
-                    {...withoutNode(props)}
-                    className="accent-ui-accent rounded-xs cursor-default inline-block align-middle mr-1.5"
-                  />
-                ),
-                a: ({ children, href, ...props }) =>
-                  href?.startsWith("/u/") ? (
-                    <MentionLink to={href}>{children}</MentionLink>
-                  ) : (
-                    <a
-                      href={href}
-                      {...withoutNode(props)}
-                      className="text-ui-accent hover:underline font-medium transition-colors"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {children}
-                    </a>
-                  ),
-              }}
+            <Suspense
+              fallback={<p className="whitespace-pre-wrap break-words">{post.content}</p>}
             >
-              {post.content}
-            </ReactMarkdown>
+              <FeedPostMarkdown content={post.content} mentions={post.mentions} />
+            </Suspense>
           </div>
         )}
       </div>

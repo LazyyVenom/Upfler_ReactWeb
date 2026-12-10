@@ -135,6 +135,9 @@ function loadPosthog() {
         capture_exceptions: true,
         disable_capture_url_hashes: true,
         mask_all_text: true,
+        disable_surveys: true,
+        capture_dead_clicks: false,
+        disable_session_recording: true,
         before_send: beforeSend,
         session_recording: {
           maskAllInputs: true,
@@ -147,11 +150,31 @@ function loadPosthog() {
         app_version: APP_VERSION,
       });
       flush(posthog);
+      scheduleRecording(posthog);
     })
     .catch(() => {
       enabled = false;
       queue = [];
     });
+}
+
+const INTERACTIONS = ["pointerdown", "keydown", "scroll"] as const;
+const RECORDING_IDLE_DELAY_MS = 4000;
+
+function scheduleRecording(posthog: PostHog) {
+  let started = false;
+  const start = () => {
+    if (started) return;
+    started = true;
+    window.clearTimeout(timer);
+    INTERACTIONS.forEach((type) => window.removeEventListener(type, start, true));
+    safe(() => posthog.startSessionRecording());
+  };
+  INTERACTIONS.forEach((type) => window.addEventListener(type, start, { capture: true, passive: true, once: true }));
+  const timer = window.setTimeout(() => {
+    if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(start, { timeout: 2000 });
+    else start();
+  }, RECORDING_IDLE_DELAY_MS);
 }
 
 function scheduleLoad() {

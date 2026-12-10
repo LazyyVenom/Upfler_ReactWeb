@@ -25,6 +25,13 @@ function buildVersionFile(): Plugin {
   };
 }
 
+const VENDOR_REACT = /[\\/]node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom|cookie|set-cookie-parser)[\\/]/;
+
+function vendorChunks(id: string) {
+  if (VENDOR_REACT.test(id)) return "vendor-react";
+  return undefined;
+}
+
 export default defineConfig({
   plugins: [react(), tailwindcss(), upflerSeo(), buildVersionFile()],
   define: {
@@ -34,11 +41,8 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks(id) {
-          if (/[\\/]node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom|cookie|set-cookie-parser)[\\/]/.test(id)) {
-            return "vendor-react";
-          }
-        },
+        experimentalMinChunkSize: 4_000,
+        manualChunks: vendorChunks,
       },
     },
   },

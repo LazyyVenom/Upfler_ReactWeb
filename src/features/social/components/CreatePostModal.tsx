@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import React, { Suspense, useState, useEffect } from "react";
+import { lazyPage } from "@/shared/utils/lazyPage";
 import Modal from "@/shared/components/Modal/Modal";
 import { MentionTextarea } from "@/shared/components/MentionTextarea";
 import { track } from "@/lib/analytics";
@@ -35,6 +34,8 @@ import {
   FaPlus,
 } from "react-icons/fa";
 import { formatAmount } from "@/shared/utils/number";
+
+const PostPreviewMarkdown = lazyPage(() => import("./PostPreviewMarkdown"));
 
 interface CreatePostModalProps {
   isOpen: boolean;
@@ -395,12 +396,11 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
           ) : (
             <div className="w-full min-h-[160px] p-4 rounded-xl border border-ui-border bg-ui-surface overflow-y-auto max-h-64 post-markdown text-sm text-ui-text">
               {content.trim() ? (
-                <ReactMarkdown
-                  remarkPlugins={[remarkGfm]}
-                  components={{ img: ({ alt }) => (alt ? <span>{alt}</span> : null) }}
+                <Suspense
+                  fallback={<p className="whitespace-pre-wrap break-words">{content}</p>}
                 >
-                  {content}
-                </ReactMarkdown>
+                  <PostPreviewMarkdown content={content} />
+                </Suspense>
               ) : (
                 <span className="text-xs text-ui-text-muted italic">
                   Nothing to preview yet. Write something in Markdown!
