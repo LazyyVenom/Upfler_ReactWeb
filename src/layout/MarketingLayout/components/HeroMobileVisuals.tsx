@@ -1,31 +1,14 @@
 import { FaFireAlt } from "react-icons/fa";
 import { FiCheck } from "react-icons/fi";
-import { UserAvatar } from "@/features/avatar";
 
-const FRIENDS = ["alex_zen", "sarah_code", "marcus_fit", "elena_r", "kai_focus"];
 const WEEK = ["M", "T", "W", "T", "F", "S", "S"];
 
 export default function HeroMobileVisuals() {
   return (
-    <div aria-hidden="true" className="w-full max-w-md flex flex-col items-center gap-5 select-none">
-      <div className="flex items-center gap-3">
-        <div className="flex -space-x-3">
-          {FRIENDS.map((seed, i) => (
-            <div
-              key={seed}
-              className="lp-float rounded-full ring-[3px] ring-ui-base"
-              style={{ animationDelay: `${-i * 1.1}s`, zIndex: FRIENDS.length - i }}
-            >
-              <UserAvatar username={seed} size={44} className="rounded-full bg-ui-surface border border-ui-border-bold" />
-            </div>
-          ))}
-        </div>
-        <span className="text-sm font-medium text-ui-text-secondary whitespace-nowrap">Grow with friends</span>
-      </div>
-
+    <div aria-hidden="true" className="w-full max-w-md flex flex-col items-center select-none">
       <div className="lp-card w-full rounded-2xl border border-ui-border bg-ui-surface/90 backdrop-blur-sm px-4 py-3.5 flex items-center gap-4 text-left">
         <div className="flex items-center gap-3 shrink-0">
-          <span className="w-10 h-10 rounded-xl bg-ui-accent text-ui-accent-contrast inline-flex items-center justify-center">
+          <span className="hidden min-[360px]:inline-flex w-10 h-10 rounded-xl bg-ui-accent text-ui-accent-contrast items-center justify-center">
             <FaFireAlt className="w-4 h-4" />
           </span>
           <div className="leading-tight">
