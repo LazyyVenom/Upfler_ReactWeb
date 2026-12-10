@@ -86,7 +86,6 @@ export function Router() {
       <RouteErrorBoundary>
         <Suspense fallback={<PageSkeleton />}>
           <Routes>
-            <Route path="/" element={<HomePage />} />
             <Route
               path="/blogs"
               element={
@@ -159,6 +158,7 @@ export function Router() {
               <Route path="/habits/:habit_id" element={<HabitDetailPage />} />
             </Route>
             <Route element={<PublicOnlyRoute />}>
+              <Route path="/" element={<HomePage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/signup" element={<SignupRedirect />} />
             </Route>

@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import { FiArrowRight } from "react-icons/fi";
-import { useAuthStore } from "@/features/auth/store/authStore";
 import { useThemeStore } from "@/shared/store/themeStore";
 import upflerIconDark from "@/assets/icons/upfler-icon.svg";
 import upflerIconLight from "@/assets/icons/upfler-icon-light.svg";
@@ -8,7 +7,6 @@ import Reveal from "./Reveal";
 
 export default function FinalCta() {
   const theme = useThemeStore((s) => s.theme);
-  const isAuthenticated = useAuthStore((s) => Boolean(s.accessToken));
 
   return (
     <section className="relative w-full border-t border-ui-border-subtle py-20 sm:py-32">
@@ -35,10 +33,10 @@ export default function FinalCta() {
               Free to join.
             </p>
             <Link
-              to={isAuthenticated ? "/home" : "/signup"}
+              to="/signup"
               className="lp-btn relative mt-9 inline-flex items-center justify-center gap-2 min-h-12 rounded-2xl bg-ui-accent px-7 py-3.5 text-[15px] sm:text-base font-semibold text-ui-accent-contrast"
             >
-              <span>{isAuthenticated ? "Open app" : "Join free"}</span>
+              <span>Join free</span>
               <FiArrowRight className="lp-arrow w-4 h-4" />
             </Link>
           </div>
