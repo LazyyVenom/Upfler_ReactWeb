@@ -63,8 +63,9 @@ export const HeroBackground: React.FC = () => {
     };
 
     const draw = (now: number) => {
-      const color = getComputedStyle(container).color;
+      const color = container.isConnected ? getComputedStyle(container).color : "";
       ctx.clearRect(0, 0, width, height);
+      if (!color) return;
 
       for (let r = ripples.length - 1; r >= 0; r--) {
         if (now - ripples[r].start > RIPPLE_LIFE) ripples.splice(r, 1);
