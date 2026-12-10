@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { resetAuthState } from "@/core/api/client";
+import { noteTokenIssued } from "@/core/api/tokenClock";
 import { useAccentStore } from "@/shared/store/accentStore";
 import { resetUserScopedState } from "@/core/session/userScope";
 import { revokeSession } from "@/features/auth/services/sessionApi";
@@ -81,6 +82,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   applyTokens: (accessToken, refreshToken) => {
     storeTokens(accessToken, refreshToken);
+    noteTokenIssued(accessToken);
     set({ accessToken, notice: null, signInFailure: null });
   },
 

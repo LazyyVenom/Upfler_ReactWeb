@@ -271,11 +271,11 @@ function LeaderboardsRightSection() {
   const xp_into_level = useXpDataStore((s) => s.xp_into_level);
   const xp_for_next_level = useXpDataStore((s) => s.xp_for_next_level);
   const is_max_level = useXpDataStore((s) => s.is_max_level);
-  const fetchXpData = useXpDataStore((s) => s.fetchXpData);
+  const ensureXpData = useXpDataStore((s) => s.ensureXpData);
 
   useEffect(() => {
-    void fetchXpData();
-  }, [fetchXpData]);
+    void ensureXpData();
+  }, [ensureXpData]);
 
   return (
     <div className="flex flex-col gap-4 w-full">

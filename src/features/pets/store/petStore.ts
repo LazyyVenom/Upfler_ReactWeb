@@ -19,9 +19,9 @@ import type {
   PetSpeciesResponse,
 } from "../services/petsApi";
 import { getApiError } from "@/core/api/errors";
-import { getWallet } from "@/features/gamification/services/rewardsApi";
 import { subscribeRewards } from "@/features/gamification/store/rewardStore";
 import { registerUserScopedReset } from "@/core/session/userScope";
+import { createFreshness } from "@/core/api/freshness";
 import {
   failureKindFromError,
   type FailureKind,
@@ -42,7 +42,8 @@ interface PetState {
   clearPets: () => void;
   fetchPets: () => Promise<void>;
   fetchSpecies: () => Promise<void>;
-  fetchWallet: () => Promise<void>;
+  ensurePets: () => Promise<void>;
+  ensureSpecies: () => Promise<void>;
   setPrimaryPet: (petId: string) => Promise<boolean>;
   renamePet: (petId: string, nickname: string) => Promise<boolean>;
   adoptPet: (
@@ -70,6 +71,8 @@ let animTimer: ReturnType<typeof setTimeout> | undefined;
 let epoch = 0;
 let fetchSeq = 0;
 let pendingFetches = 0;
+const petsFreshness = createFreshness(60_000);
+const speciesFreshness = createFreshness(Number.POSITIVE_INFINITY);
 
 export const usePetStore = create<PetState>((set, get) => {
   const applyAction = (res: PetActionResponse) => {
@@ -109,6 +112,8 @@ export const usePetStore = create<PetState>((set, get) => {
 
     clearPets: () => {
       epoch += 1;
+      petsFreshness.invalidate();
+      speciesFreshness.invalidate();
       clearTimeout(animTimer);
       fetchSeq += 1;
       visitInFlight = false;
@@ -125,6 +130,10 @@ export const usePetStore = create<PetState>((set, get) => {
         loadFailure: null,
       });
     },
+
+    ensurePets: () => petsFreshness.ensure(() => get().fetchPets()),
+
+    ensureSpecies: () => speciesFreshness.ensure(() => get().fetchSpecies()),
 
     fetchPets: async () => {
       const seq = ++fetchSeq;
@@ -148,6 +157,7 @@ export const usePetStore = create<PetState>((set, get) => {
           error: null,
           loadFailure: null,
         });
+        petsFreshness.markFresh();
       } catch (err) {
         if (startEpoch !== epoch) return;
         pendingFetches -= 1;
@@ -167,19 +177,11 @@ export const usePetStore = create<PetState>((set, get) => {
       const startEpoch = epoch;
       try {
         const species = await getPetSpecies();
-        if (startEpoch === epoch) set({ species });
+        if (startEpoch !== epoch) return;
+        set({ species });
+        speciesFreshness.markFresh();
       } catch (err) {
         fail(startEpoch, err, "Failed to load species");
-      }
-    },
-
-    fetchWallet: async () => {
-      const startEpoch = epoch;
-      try {
-        const wallet = await getWallet();
-        if (startEpoch === epoch) set({ treatsCount: wallet.treats });
-      } catch {
-        return;
       }
     },
 

@@ -6,14 +6,14 @@ import { FaLeaf } from "react-icons/fa";
 
 function HabitSelector() {
   const user_habits = useUserHabitDataStore((s) => s.user_habits);
-  const fetchUserHabit = useUserHabitDataStore((s) => s.fetchUserHabit);
+  const ensureUserHabit = useUserHabitDataStore((s) => s.ensureUserHabit);
   const habitsLoaded = useUserHabitDataStore((s) => s.loaded);
   const selectedHabitId = useAnalyticsStore((s) => s.selectedHabitId);
   const selectHabit = useAnalyticsStore((s) => s.selectHabit);
 
   useEffect(() => {
-    void fetchUserHabit();
-  }, [fetchUserHabit]);
+    void ensureUserHabit();
+  }, [ensureUserHabit]);
 
   useEffect(() => {
     if (!habitsLoaded) return;

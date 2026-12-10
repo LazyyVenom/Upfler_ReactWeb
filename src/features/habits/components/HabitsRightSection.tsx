@@ -48,10 +48,11 @@ function YourHabitTemplates() {
   const error = useTemplateDataStore((s) => s.yourError);
   const loading = useTemplateDataStore((s) => s.yourLoading);
   const fetchYourTemplates = useTemplateDataStore((s) => s.fetchYourTemplates);
+  const ensureYourTemplates = useTemplateDataStore((s) => s.ensureYourTemplates);
 
   React.useEffect(() => {
-    void fetchYourTemplates();
-  }, [fetchYourTemplates]);
+    void ensureYourTemplates();
+  }, [ensureYourTemplates]);
 
   return (
     <div className="flex flex-col gap-2 w-full">
@@ -120,7 +121,7 @@ function HabitTemplatesYouTaken() {
   React.useEffect(() => {
     const handle = setTimeout(() => {
       void fetchTemplates(categoryId || undefined, search);
-    }, SEARCH_DEBOUNCE_MS);
+    }, search ? SEARCH_DEBOUNCE_MS : 0);
     return () => clearTimeout(handle);
   }, [search, categoryId, fetchTemplates]);
 

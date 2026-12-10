@@ -30,11 +30,11 @@ function LogoTitle() {
 
 function LeftSection() {
   const unreadCount = useNotificationsStore((s) => s.unreadCount);
-  const fetchUnreadCount = useNotificationsStore((s) => s.fetchUnreadCount);
+  const ensureUnreadCount = useNotificationsStore((s) => s.ensureUnreadCount);
   const { pathname } = useLocation();
   useEffect(() => {
-    fetchUnreadCount();
-  }, [fetchUnreadCount, pathname]);
+    void ensureUnreadCount();
+  }, [ensureUnreadCount, pathname]);
 
   return (
     <div

@@ -319,7 +319,7 @@ export const useFocusSessionsStore = create<FocusSessionsState>((set, get) => ({
       void get().fetchStats();
       void useUserHabitDataStore.getState().fetchUserHabit();
       void useXpDataStore.getState().fetchXpData();
-      void usePetStore.getState().fetchWallet();
+      void usePetStore.getState().fetchPets();
     } catch {
       notifyFailure("Failed to delete session");
     }

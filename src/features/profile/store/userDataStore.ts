@@ -1,5 +1,7 @@
 import { create } from "zustand";
-import api, { endpoints } from "@/core/api/client";
+import { endpoints } from "@/core/api/client";
+import { getWithPrefetch } from "@/core/api/prefetch";
+import { createFreshness } from "@/core/api/freshness";
 import { getApiError } from "@/core/api/errors";
 import { useAccentStore } from "@/shared/store/accentStore";
 import { useThemeStore } from "@/shared/store/themeStore";
@@ -33,6 +35,7 @@ interface UserDataState extends UserData {
   loading: boolean;
   error: string | null;
   fetchUserData: () => Promise<void>;
+  ensureUserData: () => Promise<void>;
   updateProfile: (patch: UserPatch) => Promise<void>;
   setSocialProfiles: (items: SocialProfileResponse[]) => void;
   clearUserData: () => void;
@@ -75,18 +78,25 @@ function fromResponse(data: UserResponse): UserData {
 
 const COUNTRY_UNSET_KEY = "upfler-country-unset";
 let profileSyncing = false;
+let fetchSeq = 0;
+const freshness = createFreshness(5 * 60_000);
 
-export const useUserDataStore = create<UserDataState>((set) => ({
+export const useUserDataStore = create<UserDataState>((set, get) => ({
   ...emptyUser,
   loading: false,
   error: null,
 
+  ensureUserData: () => freshness.ensure(() => get().fetchUserData()),
+
   fetchUserData: async () => {
+    const seq = ++fetchSeq;
     set({ loading: true, error: null });
     try {
-      const res = await api.get<UserResponse>(endpoints.me);
+      const res = await getWithPrefetch<UserResponse>(endpoints.me);
+      if (seq !== fetchSeq) return;
       const data = res.data;
       set({ ...fromResponse(data), loading: false });
+      freshness.markFresh();
       useAccentStore.getState().hydrateAccent(data.accent_color);
       if (data.theme === "light" || data.theme === "dark") {
         useThemeStore.getState().applyThemeLocal(data.theme);
@@ -118,6 +128,7 @@ export const useUserDataStore = create<UserDataState>((set) => ({
           });
       }
     } catch (err) {
+      if (seq !== fetchSeq) return;
       set({
         error: getApiError(err, "Failed to load user data"),
         loading: false,
@@ -140,6 +151,8 @@ export const useUserDataStore = create<UserDataState>((set) => ({
   setSocialProfiles: (items) => set({ social_profiles: items }),
 
   clearUserData: () => {
+    fetchSeq++;
+    freshness.invalidate();
     localStorage.removeItem(COUNTRY_UNSET_KEY);
     set({ ...emptyUser, loading: false, error: null });
   },

@@ -5,8 +5,9 @@ import { FeedPostCard } from "./FeedPostCard";
 import { Button } from "@/shared/components/Button";
 import type { ReactNode } from "react";
 import { FailureInline } from "@/shared/components/Failure";
+import { USER_POSTS_PAGE_SIZE } from "@/core/api/pageSizes";
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = USER_POSTS_PAGE_SIZE;
 
 export function UserPostsList({
   username,

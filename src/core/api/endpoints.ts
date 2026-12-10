@@ -15,7 +15,6 @@ export const endpoints = {
   mine_xp: "/xp/me",
   xp_history: "/xp/me/history",
   rewards_me: "/rewards/me",
-  wallet_me: "/wallet/me",
   tasks: "/tasks",
   tasks_me: "/tasks/me",
   tasks_me_stats: "/tasks/me/stats",

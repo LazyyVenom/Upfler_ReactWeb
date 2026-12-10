@@ -99,14 +99,14 @@ export const PetsMainSection: React.FC = () => {
   const species = usePetStore((s) => s.species);
   const quote = usePetStore((s) => s.quote);
   const anim = usePetStore((s) => s.anim);
-  const fetchSpecies = usePetStore((s) => s.fetchSpecies);
+  const ensureSpecies = usePetStore((s) => s.ensureSpecies);
   const adoptPet = usePetStore((s) => s.adoptPet);
   const [adoptingId, setAdoptingId] = useState<PetSpeciesId | null>(null);
   const { feed, interact } = usePetActions();
 
   useEffect(() => {
-    void fetchSpecies();
-  }, [fetchSpecies]);
+    void ensureSpecies();
+  }, [ensureSpecies]);
 
   const primaryPet = userPets.find((p) => p.isPrimary) || userPets[0];
 

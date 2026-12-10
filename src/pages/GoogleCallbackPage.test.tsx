@@ -5,10 +5,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const exchangeGoogleCode = vi.fn();
 const track = vi.fn();
+const primeSession = vi.fn();
 
 vi.mock("@/features/auth/services/sessionApi", () => ({
   exchangeGoogleCode: (...args: unknown[]) => exchangeGoogleCode(...args),
   revokeSession: vi.fn(),
+}));
+
+vi.mock("@/core/session/primeSession", () => ({
+  primeSession: (...args: unknown[]) => primeSession(...args),
 }));
 
 vi.mock("@/lib/analytics", () => ({
@@ -61,6 +66,7 @@ beforeEach(() => {
   localStorage.clear();
   exchangeGoogleCode.mockReset();
   track.mockReset();
+  primeSession.mockReset();
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -85,6 +91,7 @@ describe("GoogleCallbackPage", () => {
 
     expect(exchangeGoogleCode).toHaveBeenCalledTimes(1);
     expect(container.textContent).toContain("tasks page");
+    expect(primeSession).toHaveBeenCalledWith("/tasks");
     expect(useAuthStore.getState().accessToken).toBe("access-token");
     expect(track).toHaveBeenCalledTimes(1);
     expect(track).toHaveBeenCalledWith("user_logged_in", { method: "google" });

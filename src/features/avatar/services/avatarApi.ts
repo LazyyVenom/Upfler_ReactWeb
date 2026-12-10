@@ -6,11 +6,19 @@ import type {
   UserAvatarResponse,
 } from "../types/avatar";
 
-export async function fetchAvatarManifest(): Promise<AvatarManifestResponse> {
-  const response = await api.get<AvatarManifestResponse>(
-    endpoints.avatars_manifest,
-  );
-  return response.data;
+let manifest: Promise<AvatarManifestResponse> | null = null;
+
+export function fetchAvatarManifest(): Promise<AvatarManifestResponse> {
+  if (!manifest) {
+    const request = api
+      .get<AvatarManifestResponse>(endpoints.avatars_manifest)
+      .then((response) => response.data);
+    manifest = request;
+    request.catch(() => {
+      if (manifest === request) manifest = null;
+    });
+  }
+  return manifest;
 }
 
 export async function fetchMyAvatar(): Promise<UserAvatarResponse> {

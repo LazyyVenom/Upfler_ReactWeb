@@ -16,6 +16,7 @@ function UserFeed() {
   const filter = useSocialFeedStore((s) => s.filter);
   const setFilter = useSocialFeedStore((s) => s.setFilter);
   const fetchFeed = useSocialFeedStore((s) => s.fetchFeed);
+  const ensureFeed = useSocialFeedStore((s) => s.ensureFeed);
   const loading = useSocialFeedStore((s) => s.loading);
   const error = useSocialFeedStore((s) => s.error);
   const total = useSocialFeedStore((s) => s.total);
@@ -24,8 +25,8 @@ function UserFeed() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   useEffect(() => {
-    fetchFeed();
-  }, [fetchFeed]);
+    void ensureFeed();
+  }, [ensureFeed]);
 
   const filterTabs: TabItem<FeedFilterType>[] = [
     { key: "all", label: "All" },

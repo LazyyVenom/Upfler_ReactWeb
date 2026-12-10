@@ -1,4 +1,6 @@
 import api, { endpoints } from "@/core/api/client";
+import { getWithPrefetch } from "@/core/api/prefetch";
+import { CATEGORIES_SIZE } from "@/core/api/pageSizes";
 import type { Page } from "@/core/api/types";
 
 export interface CategoryResponse {
@@ -8,11 +10,19 @@ export interface CategoryResponse {
   description: string | null;
 }
 
-export async function fetchCategories(): Promise<CategoryResponse[]> {
-  const res = await api.get<Page<CategoryResponse>>(endpoints.categories, {
-    params: { size: 100 },
-  });
-  return res.data.items;
+let categories: Promise<CategoryResponse[]> | null = null;
+
+export function fetchCategories(): Promise<CategoryResponse[]> {
+  if (!categories) {
+    const request = getWithPrefetch<Page<CategoryResponse>>(endpoints.categories, {
+      params: { size: CATEGORIES_SIZE },
+    }).then((res) => res.data.items);
+    categories = request;
+    request.catch(() => {
+      if (categories === request) categories = null;
+    });
+  }
+  return categories;
 }
 
 export async function fetchMyInterests(): Promise<CategoryResponse[]> {

@@ -10,6 +10,7 @@ import FocusSessionHost from "@/features/timer/components/FocusSessionHost";
 import { useNotificationsStore } from "@/features/notifications/store/notificationsStore";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import { UserAvatar } from "@/features/avatar";
+import { tokenUserId, useAuthStore } from "@/features/auth/store/authStore";
 
 function DashboardLayout() {
   const { pathname } = useLocation();
@@ -18,9 +19,13 @@ function DashboardLayout() {
   const unreadCount = useNotificationsStore((s) => s.unreadCount);
   const username = useUserDataStore((s) => s.username);
   const avatarUrl = useUserDataStore((s) => s.avatar_url);
+  const userId = useAuthStore((s) => tokenUserId(s.accessToken));
 
   return (
-    <div className="bg-ui-base text-ui-text min-h-dvh lg:h-dvh w-full overflow-x-clip lg:overflow-hidden lg:p-5 flex flex-col items-center lg:flex-row lg:justify-center relative pb-tabbar lg:pb-5">
+    <div
+      key={userId ?? ""}
+      className="bg-ui-base text-ui-text min-h-dvh lg:h-dvh w-full overflow-x-clip lg:overflow-hidden lg:p-5 flex flex-col items-center lg:flex-row lg:justify-center relative pb-tabbar lg:pb-5"
+    >
       <MobileTopBar
         homeHref="/home"
         leading={

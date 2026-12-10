@@ -1,6 +1,7 @@
 import { track } from "@/lib/analytics";
 import type { FollowSource } from "@/lib/analyticsEvents";
 import api, { endpoints } from "@/core/api/client";
+import { getWithPrefetch } from "@/core/api/prefetch";
 import type {
   FeedPost,
   CreatePostData,
@@ -103,7 +104,7 @@ export async function fetchFeedApi(
   page: number = 1,
   size: number = 20
 ): Promise<{ items: FeedPost[]; total: number }> {
-  const res = await api.get(endpoints.social_feed, {
+  const res = await getWithPrefetch<{ items?: RawPostResponse[]; total?: number }>(endpoints.social_feed, {
     params: { filter, page, size },
   });
   return {
@@ -118,7 +119,7 @@ export async function fetchUserPostsApi(
   size: number,
   excludePostId?: string
 ): Promise<{ items: FeedPost[]; total: number }> {
-  const res = await api.get(
+  const res = await getWithPrefetch<{ items?: RawPostResponse[]; total?: number }>(
     `${endpoints.social_users}/${encodeURIComponent(username)}/posts`,
     { params: { page, size, exclude_post_id: excludePostId } }
   );

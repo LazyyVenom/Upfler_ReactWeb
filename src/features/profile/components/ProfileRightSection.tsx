@@ -15,11 +15,11 @@ import { useProfileTimeZone } from "@/features/profile/utils/profileDate";
 function useOwnerTodayTasks(is_owner: boolean): TaskResponse[] {
   const storeTasks = useTasksStore((s) => s.tasks);
   const timeZone = useProfileTimeZone();
-  const fetchTasks = useTasksStore((s) => s.fetchTasks);
+  const ensureTasks = useTasksStore((s) => s.ensureTasks);
 
   useEffect(() => {
-    if (is_owner) fetchTasks({});
-  }, [is_owner, fetchTasks]);
+    if (is_owner) void ensureTasks();
+  }, [is_owner, ensureTasks]);
 
   return is_owner ? storeTasks.filter((t) => isTodayTask(t, timeZone)) : [];
 }

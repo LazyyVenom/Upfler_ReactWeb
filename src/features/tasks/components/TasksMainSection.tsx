@@ -34,6 +34,7 @@ export const TasksMainSection: React.FC = () => {
   const error = useTasksStore((s) => s.error);
   const loadFailure = useTasksStore((s) => s.loadFailure);
   const fetchTasks = useTasksStore((s) => s.fetchTasks);
+  const ensureTasks = useTasksStore((s) => s.ensureTasks);
   const completeTask = useTasksStore((s) => s.completeTask);
   const uncompleteTask = useTasksStore((s) => s.uncompleteTask);
   const deleteTask = useTasksStore((s) => s.deleteTask);
@@ -52,8 +53,8 @@ export const TasksMainSection: React.FC = () => {
   const dueDropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    fetchTasks();
-  }, [fetchTasks]);
+    void ensureTasks();
+  }, [ensureTasks]);
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {

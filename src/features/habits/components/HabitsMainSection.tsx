@@ -29,6 +29,7 @@ function HabitTemplateMainSectionChild() {
   const loading = useUserHabitDataStore((s) => s.loading);
   const error = useUserHabitDataStore((s) => s.error);
   const fetchUserHabit = useUserHabitDataStore((s) => s.fetchUserHabit);
+  const ensureUserHabit = useUserHabitDataStore((s) => s.ensureUserHabit);
 
   const [viewMode, setViewMode] = useState<ViewMode>("TRACKER");
   const [activeTab, setActiveTab] = useState<TabFilter>("ALL");
@@ -46,8 +47,8 @@ function HabitTemplateMainSectionChild() {
   const habits = useMemo(() => user_habits ?? [], [user_habits]);
 
   useEffect(() => {
-    fetchUserHabit();
-  }, [fetchUserHabit]);
+    void ensureUserHabit();
+  }, [ensureUserHabit]);
 
   const filtered = useMemo(() => {
     return activeTab === "ALL"

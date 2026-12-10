@@ -5,6 +5,7 @@ import { getApiError } from "@/core/api/errors";
 import { fetchAllPages } from "@/core/api/pagination";
 import type { PublishingType } from "@/shared/types/publishing_types";
 import { registerUserScopedReset } from "@/core/session/userScope";
+import { createFreshness } from "@/core/api/freshness";
 
 interface GoalInput {
   title: string;
@@ -23,6 +24,7 @@ interface GoalsState {
   loading: boolean;
   error: string | null;
   fetchGoals: () => Promise<void>;
+  ensureGoals: () => Promise<void>;
   createGoal: (input: GoalInput) => Promise<void>;
   updateGoal: (id: string, input: GoalInput) => Promise<void>;
   deleteGoal: (id: string) => Promise<void>;
@@ -32,11 +34,14 @@ interface GoalsState {
 let epoch = 0;
 let fetchSeq = 0;
 let mutationSeq = 0;
+const freshness = createFreshness(60_000);
 
 export const useGoalsStore = create<GoalsState>((set, get) => ({
   goals: [],
   loading: false,
   error: null,
+
+  ensureGoals: () => freshness.ensure(() => get().fetchGoals()),
 
   fetchGoals: async () => {
     const startEpoch = epoch;
@@ -51,6 +56,7 @@ export const useGoalsStore = create<GoalsState>((set, get) => ({
         return;
       }
       set({ goals, loading: false });
+      freshness.markFresh();
     } catch (err) {
       if (startEpoch !== epoch || seq !== fetchSeq) return;
       set({
@@ -101,6 +107,7 @@ export const useGoalsStore = create<GoalsState>((set, get) => ({
 
   clearGoals: () => {
     epoch++;
+    freshness.invalidate();
     fetchSeq++;
     set({ goals: [], loading: false, error: null });
   },

@@ -24,6 +24,7 @@ const YourTodaysTaskChild: React.FC = () => {
   const error = useTasksStore((s) => s.error);
   const loadFailure = useTasksStore((s) => s.loadFailure);
   const fetchTasks = useTasksStore((s) => s.fetchTasks);
+  const ensureTasks = useTasksStore((s) => s.ensureTasks);
   const completeTask = useTasksStore((s) => s.completeTask);
   const uncompleteTask = useTasksStore((s) => s.uncompleteTask);
   const createTask = useTasksStore((s) => s.createTask);
@@ -34,8 +35,8 @@ const YourTodaysTaskChild: React.FC = () => {
   const todaysTasks = tasks.filter((t) => isHomeTask(t, timeZone));
 
   useEffect(() => {
-    fetchTasks({});
-  }, [fetchTasks]);
+    void ensureTasks();
+  }, [ensureTasks]);
 
   const handleCheck = (taskId: string, checked: boolean) => {
     if (!checked) {

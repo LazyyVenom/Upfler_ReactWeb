@@ -6,6 +6,7 @@ import {
   completeGoogleSignIn,
   finishGoogleSignIn,
 } from "@/features/auth/utils/googlePkce";
+import { primeSession } from "@/core/session/primeSession";
 
 const GoogleCallbackPage = () => {
   const navigate = useNavigate();
@@ -28,8 +29,10 @@ const GoogleCallbackPage = () => {
       }
       if (auth.accessToken) auth.logout();
       auth.applyTokens(result.tokens.access_token, result.tokens.refresh_token);
+      const target = result.returnPath ?? "/home";
+      primeSession(target);
       track("user_logged_in", { method: "google" });
-      navigate(result.returnPath ?? "/home", { replace: true });
+      navigate(target, { replace: true });
     });
     return () => {
       active = false;

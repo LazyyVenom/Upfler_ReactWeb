@@ -1,5 +1,7 @@
 import { create } from "zustand";
-import api, { endpoints } from "@/core/api/client";
+import { endpoints } from "@/core/api/client";
+import { getWithPrefetch } from "@/core/api/prefetch";
+import { createFreshness } from "@/core/api/freshness";
 import type { XpData } from "@/features/gamification/types/xpStatus";
 import { getApiError } from "@/core/api/errors";
 import { registerUserScopedReset } from "@/core/session/userScope";
@@ -8,6 +10,7 @@ interface XpDataState extends XpData {
   loading: boolean;
   error: string | null;
   fetchXpData: () => Promise<void>;
+  ensureXpData: () => Promise<void>;
   clearXpData: () => void;
 }
 
@@ -25,20 +28,23 @@ const emptyXpData: XpData = {
 };
 
 let fetchSeq = 0;
+const freshness = createFreshness(60_000);
 
-export const useXpDataStore = create<XpDataState>((set) => ({
+export const useXpDataStore = create<XpDataState>((set, get) => ({
   ...emptyXpData,
   loading: false,
   error: null,
+
+  ensureXpData: () => freshness.ensure(() => get().fetchXpData()),
 
   fetchXpData: async () => {
     const seq = ++fetchSeq;
     set({ loading: true, error: null });
     try {
-      const res = await api.get(endpoints.mine_xp);
+      const res = await getWithPrefetch<XpData>(endpoints.mine_xp);
       if (seq !== fetchSeq) return;
-      const data: XpData = res.data;
-      set({ ...data, loading: false });
+      set({ ...res.data, loading: false });
+      freshness.markFresh();
     } catch (err) {
       if (seq !== fetchSeq) return;
       set({
@@ -50,6 +56,7 @@ export const useXpDataStore = create<XpDataState>((set) => ({
 
   clearXpData: () => {
     fetchSeq++;
+    freshness.invalidate();
     set({ ...emptyXpData, loading: false, error: null });
   },
 }));
