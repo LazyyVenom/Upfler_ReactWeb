@@ -45,7 +45,7 @@ export type AccentId = keyof typeof ACCENTS;
 
 export const ACCENT_IDS = Object.keys(ACCENTS) as AccentId[];
 
-export const DEFAULT_ACCENT: AccentId = "indigo";
+export const DEFAULT_ACCENT: AccentId = "zinc";
 
 export function isAccentId(value: unknown): value is AccentId {
   return typeof value === "string" && value in ACCENTS;

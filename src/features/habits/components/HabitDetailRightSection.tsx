@@ -59,7 +59,6 @@ export const HabitDetailRightSection: React.FC<HabitDetailRightSectionProps> = (
                 template_id={tpl.id}
                 name={tpl.name}
                 category={tpl.category_name}
-                icon_url={tpl.icon_url}
               />
             ))
           )}

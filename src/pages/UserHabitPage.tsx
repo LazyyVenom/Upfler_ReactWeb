@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { FaArrowRight, FaLeaf } from "react-icons/fa";
+import { FaArrowRight } from "react-icons/fa";
 import fetchUserInfo from "@/features/profile/services/userProfileApi";
 import type { UserInfo } from "@/features/profile/types/userInfo";
 import type { UserHabitProgress } from "@/features/habits/types/habits";
@@ -8,7 +8,7 @@ import {
   fetchHabitTemplate,
   type HabitTemplateDetails,
 } from "@/features/habits/services/habitsApi";
-import { templateIconSrc } from "@/features/habits/utils/habitIconHelper";
+import { HabitIcon } from "@/features/habits/components/HabitIcon";
 import HabitProgressItem from "@/features/habits/components/HabitProgressItem";
 import { fetchUserHabitStats } from "@/features/analytics/services/analyticsApi";
 import type { HabitStatsResponse } from "@/features/analytics/types/analytics";
@@ -162,7 +162,6 @@ function UserHabitPage() {
   }
 
   const { profile, habit, stats, template } = current;
-  const iconSrc = templateIconSrc(template?.icon_url ?? null);
   const unit = habit.unit_abbreviation ?? "";
   const otherHabits = flattenPublished(profile.user_progress).filter(
     (h) => h.template_id !== habit.template_id,
@@ -194,11 +193,11 @@ function UserHabitPage() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 pb-6 border-b border-ui-border">
           <div className="flex items-center gap-4 min-w-0 w-full sm:w-auto sm:flex-1">
             <div className="w-16 h-16 rounded-2xl border-2 border-ui-border bg-ui-surface-raised flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
-              {iconSrc ? (
-                <img src={iconSrc} alt={habit.name} className="w-10 h-10 object-contain" />
-              ) : (
-                <FaLeaf className="text-ui-accent text-2xl" />
-              )}
+              <HabitIcon
+                name={habit.name}
+                category={template?.category_name}
+                className="text-ui-text-secondary text-2xl"
+              />
             </div>
             <div className="flex flex-col min-w-0 flex-1 gap-1">
               {template && (

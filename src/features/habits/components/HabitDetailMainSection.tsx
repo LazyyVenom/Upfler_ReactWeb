@@ -10,7 +10,6 @@ import { ProgressCapsule } from "@/shared/components/Progress";
 import HabitTargetForm, { type HabitTargetValues } from "./HabitTargetForm";
 import HabitLogList from "./HabitLogList";
 import {
-  FaLeaf,
   FaCheck,
   FaCheckCircle,
   FaPlus,
@@ -29,7 +28,7 @@ import type { HabitStatsResponse } from "@/features/analytics/types/analytics";
 import HabitHeatmapCalendar from "@/features/analytics/components/HabitHeatmapCalendar";
 import { formatAmount } from "@/shared/utils/number";
 import TemplateBookmarkButton from "@/features/social/components/TemplateBookmarkButton";
-import { templateIconSrc } from "@/features/habits/utils/habitIconHelper";
+import { HabitIcon } from "./HabitIcon";
 import type { TargetTypeApi } from "@/core/api/types";
 import { JoinCta } from "@/features/auth/components/AuthLinks";
 import {
@@ -60,7 +59,6 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
   const saveHabit = useUserHabitDataStore((s) => s.saveHabit);
   const activeUserHabit = userHabits.find((h) => h.template_id === template.id);
   const unitSuffix = template.unit_abbreviation ? ` (${template.unit_abbreviation})` : "";
-  const iconSrc = templateIconSrc(template.icon_url);
 
   const [isEditing, setIsEditing] = useState(false);
 
@@ -171,15 +169,11 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 pb-6 border-b border-ui-border">
         <div className="flex items-center gap-4 min-w-0 w-full sm:w-auto sm:flex-1">
           <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl border-2 border-ui-border bg-ui-surface-raised flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
-            {iconSrc ? (
-              <img
-                src={iconSrc}
-                alt={template.name}
-                className="w-10 h-10 object-contain"
-              />
-            ) : (
-              <FaLeaf className="text-ui-accent text-2xl" />
-            )}
+            <HabitIcon
+              name={template.name}
+              category={template.category_name}
+              className="text-ui-text-secondary text-2xl"
+            />
           </div>
 
           <div className="flex flex-col min-w-0 flex-1 gap-1">

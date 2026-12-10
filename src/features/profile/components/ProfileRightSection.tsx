@@ -78,7 +78,6 @@ function UserTemplates({
           name={tpl.name}
           template_id={tpl.id}
           category={tpl.category_name}
-          icon_url={tpl.icon_url}
         />
       ))}
     </div>
