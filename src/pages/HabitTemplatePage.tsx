@@ -7,6 +7,7 @@ function HabitTemplatePage() {
     <>
       <title>Your Habits &middot; UpFler</title>
       <DashboardBase
+        fillViewport
         main={<HabitTemplateMainSectionChild />}
         right={<HabitTemplateRightSection />}
       />

@@ -3,12 +3,13 @@ import type { ReactNode } from "react";
 interface Props {
   main: ReactNode;
   right?: ReactNode;
+  fillViewport?: boolean;
 }
 
-function DashboardBase({ main, right }: Props) {
+function DashboardBase({ main, right, fillViewport = false }: Props) {
   return (
     <div className="w-full lg:flex-1 min-w-0 lg:h-full flex flex-col lg:flex-row lg:gap-4.5 lg:overflow-hidden">
-      <main className="w-full lg:flex-1 min-w-0 lg:h-full lg:rounded-2xl lg:border lg:border-ui-border lg:bg-ui-surface lg:overflow-y-auto lg:shadow-2xs px-4 pt-4 pb-6 sm:px-6 lg:p-5 flex flex-col gap-4">
+      <main className={`${right && fillViewport ? "max-lg:min-h-dvh " : ""}w-full lg:flex-1 min-w-0 lg:h-full lg:rounded-2xl lg:border lg:border-ui-border lg:bg-ui-surface lg:overflow-y-auto lg:shadow-2xs px-4 pt-4 pb-6 sm:px-6 lg:p-5 flex flex-col gap-4`}>
         {main}
       </main>
 

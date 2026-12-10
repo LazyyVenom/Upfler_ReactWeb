@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from "motion/react";
+import type { CSSProperties } from "react";
+import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
 import { PixelPetSvg } from "@/features/pets/components/PixelPetSvg";
 import { FAILURE_COPY, type FailureCopy } from "./failureCopy";
 import type { FailureKind } from "./failureKind";
@@ -33,17 +34,16 @@ interface FailurePetProps {
 }
 
 export function FailurePet({ kind, size = 128, pet: petOverride, confused: confusedOverride }: FailurePetProps) {
-  const reduce = useReducedMotion();
+  const reduce = useMediaQuery("(prefers-reduced-motion: reduce)");
   const pet = petOverride ?? FAILURE_COPY[kind].pet;
   const confused = confusedOverride ?? kind === "notFound";
   const still = Boolean(reduce);
 
   return (
     <div className="relative inline-flex" style={{ width: size, height: size }} aria-hidden="true">
-      <motion.div
-        className="absolute inset-0"
-        animate={still ? undefined : { y: [0, -size * 0.04, 0], rotate: confused ? [-3, 3, -3] : 0 }}
-        transition={{ duration: confused ? 3.2 : 2.6, repeat: Infinity, ease: "easeInOut" }}
+      <div
+        className={`absolute inset-0 ${still ? "" : confused ? "failure-pet-sway" : "failure-pet-bob"}`}
+        style={{ "--failure-pet-lift": `${-size * 0.04}px` } as CSSProperties}
       >
         <PixelPetSvg
           speciesId={pet.species}
@@ -53,16 +53,14 @@ export function FailurePet({ kind, size = 128, pet: petOverride, confused: confu
           animated={!still}
           size={size}
         />
-      </motion.div>
+      </div>
       {confused && (
-        <motion.div
-          className="absolute text-ui-text-muted"
-          style={{ right: size * 0.02, top: size * 0.02 }}
-          animate={still ? undefined : { y: [0, -size * 0.05, 0], opacity: [0.55, 1, 0.55] }}
-          transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+        <div
+          className={`absolute text-ui-text-muted ${still ? "" : "failure-pet-question"}`}
+          style={{ right: size * 0.02, top: size * 0.02, "--failure-pet-lift": `${-size * 0.05}px` } as CSSProperties}
         >
           <PixelQuestion size={Math.max(8, Math.round(size * 0.11))} />
-        </motion.div>
+        </div>
       )}
     </div>
   );

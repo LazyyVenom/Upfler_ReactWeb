@@ -189,6 +189,7 @@ function NotificationsPage() {
     <>
       <title>Notifications &middot; UpFler</title>
       <DashboardBase
+        fillViewport
         main={<NotificationsMainSection />}
         right={<NotificationsRightSection />}
       />

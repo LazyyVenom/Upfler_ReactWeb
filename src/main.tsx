@@ -6,9 +6,15 @@ import { initTheme } from "@/shared/store/themeStore";
 import { initAccent } from "@/shared/store/accentStore";
 import { initAnalytics } from "@/lib/analytics";
 import { captureGoogleCallbackParams } from "@/features/auth/utils/googlePkce";
+import { installChunkReloadRecovery } from "@/shared/utils/lazyPage";
+import { preloadInitialRoute } from "@/app/routePages";
 
+installChunkReloadRecovery();
 captureGoogleCallbackParams();
 initAnalytics();
+
+const loggedIn = Boolean(localStorage.getItem("access_token"));
+const initialRoute = preloadInitialRoute(window.location.pathname, loggedIn);
 
 initTheme();
 initAccent();
@@ -19,10 +25,18 @@ initAccent();
   "upfler-timer-settings",
 ].forEach((key) => localStorage.removeItem(key));
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <div className="bg-ui-surface text-ui-text">
-      <App />
-    </div>
-  </StrictMode>,
-);
+function render() {
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <div className="bg-ui-surface text-ui-text">
+        <App />
+      </div>
+    </StrictMode>,
+  );
+}
+
+if (initialRoute && !loggedIn && window.location.pathname === "/") {
+  initialRoute.then(render, render);
+} else {
+  render();
+}

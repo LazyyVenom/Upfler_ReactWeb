@@ -604,3 +604,60 @@ body,
     padding: 0.25rem 0.5rem;
   }
 }
+
+@keyframes failurePetBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(var(--failure-pet-lift));
+  }
+}
+
+@keyframes failurePetSway {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(var(--failure-pet-lift)) rotate(3deg);
+  }
+}
+
+@keyframes failurePetQuestion {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateY(var(--failure-pet-lift));
+    opacity: 1;
+  }
+}
+
+@keyframes failureViewEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.failure-pet-bob {
+  animation: failurePetBob 2.6s ease-in-out infinite;
+}
+
+.failure-pet-sway {
+  animation: failurePetSway 3.2s ease-in-out infinite;
+}
+
+.failure-pet-question {
+  animation: failurePetQuestion 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .failure-view-enter {
+    animation: failureViewEnter 0.35s ease-out;
+  }
+}
