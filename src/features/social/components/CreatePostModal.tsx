@@ -265,7 +265,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!content.trim()) return;
+    if (!canPublish) return;
 
     setIsSubmitting(true);
     setSubmitError(null);
@@ -283,6 +283,8 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
       setIsSubmitting(false);
     }
   };
+
+  const canPublish = Boolean(title.trim() || content.trim() || attachments.length > 0);
 
   if (!isOpen) return null;
 
@@ -380,7 +382,6 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
 
               <textarea
                 id="post-markdown-input"
-                required
                 rows={5}
                 placeholder="What did you learn or achieve today? Use Markdown lists, checklists (- [x]), code blocks, quotes..."
                 value={content}
@@ -778,7 +779,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                 type="submit"
                 size="sm"
                 isLoading={isSubmitting}
-                disabled={!content.trim()}
+                disabled={!canPublish}
               >
                 Publish Post
               </Button>

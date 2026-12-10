@@ -191,38 +191,40 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
           </h3>
         )}
 
-        <div className="text-[15px] lg:text-sm text-ui-text leading-relaxed prose max-w-none text-left break-words space-y-2.5">
-          <ReactMarkdown
-            remarkPlugins={[remarkGfm]}
-            components={{
-              img: ({ alt }) => (alt ? <span>{alt}</span> : null),
-              pre: (props) => (
-                <pre
-                  {...withoutNode(props)}
-                  className="max-w-full overflow-x-auto text-[13px] lg:text-sm"
-                />
-              ),
-              input: (props) => (
-                <input
-                  {...withoutNode(props)}
-                  className="accent-ui-accent rounded-xs cursor-default inline-block align-middle mr-1.5"
-                />
-              ),
-              a: ({ children, ...props }) => (
-                <a
-                  {...withoutNode(props)}
-                  className="text-ui-accent hover:underline font-medium transition-colors"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {children}
-                </a>
-              ),
-            }}
-          >
-            {post.content}
-          </ReactMarkdown>
-        </div>
+        {post.content.trim() && (
+          <div className="text-[15px] lg:text-sm text-ui-text leading-relaxed prose max-w-none text-left break-words space-y-2.5">
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              components={{
+                img: ({ alt }) => (alt ? <span>{alt}</span> : null),
+                pre: (props) => (
+                  <pre
+                    {...withoutNode(props)}
+                    className="max-w-full overflow-x-auto text-[13px] lg:text-sm"
+                  />
+                ),
+                input: (props) => (
+                  <input
+                    {...withoutNode(props)}
+                    className="accent-ui-accent rounded-xs cursor-default inline-block align-middle mr-1.5"
+                  />
+                ),
+                a: ({ children, ...props }) => (
+                  <a
+                    {...withoutNode(props)}
+                    className="text-ui-accent hover:underline font-medium transition-colors"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {children}
+                  </a>
+                ),
+              }}
+            >
+              {post.content}
+            </ReactMarkdown>
+          </div>
+        )}
       </div>
 
       {post.attachments && post.attachments.length > 0 && (
@@ -285,7 +287,9 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
                 }`}
               >
                 <span>{icon}</span>
-                <span className="text-sm lg:text-xs font-semibold tabular-nums">{count}</span>
+                <span className="text-sm lg:text-xs font-semibold tabular-nums">
+                  {count}
+                </span>
               </button>
             );
           })}
@@ -311,7 +315,11 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
                   : "text-ui-text-muted hover:text-ui-text hover:bg-ui-hover"
               }`}
             >
-              {saved ? <FaBookmark className={ICON} /> : <FaRegBookmark className={ICON} />}
+              {saved ? (
+                <FaBookmark className={ICON} />
+              ) : (
+                <FaRegBookmark className={ICON} />
+              )}
             </button>
           )}
         </div>
