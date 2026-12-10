@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { FeedPostCard } from "@/features/social/components/FeedPostCard";
 import { MoreFromUser } from "@/features/social/components/MoreFromUser";
+import { CommentsSection } from "@/features/social/components/comments/CommentsSection";
 import { useSocialFeedStore } from "@/features/social/store/socialFeedStore";
 import { FailureView } from "@/shared/components/Failure";
 import PublicPageLayout from "@/layout/PublicPageLayout/PublicPageLayout";
@@ -68,6 +69,7 @@ function PostView({ postId }: { postId: string }) {
       ) : (
         <SkeletonList count={1} lines={4} />
       )}
+      {current && <CommentsSection postId={postId} />}
       {current && (
         <MoreFromUser username={current.user.username} postId={postId} />
       )}

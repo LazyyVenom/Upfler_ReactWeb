@@ -57,6 +57,7 @@ interface SocialFeedState {
   toggleReaction: (postId: string, reaction: ReactionType) => Promise<void>;
   deletePost: (postId: string) => Promise<boolean>;
   toggleBookmark: (postId: string) => Promise<void>;
+  adjustCommentsCount: (postId: string, delta: number) => void;
   removeAuthor: (username: string) => void;
   clearFeed: () => void;
 }
@@ -372,6 +373,15 @@ export const useSocialFeedStore = create<SocialFeedState>((set, get) => ({
     } finally {
       bookmarkingPosts.delete(postId);
     }
+  },
+
+  adjustCommentsCount: (postId, delta) => {
+    set((state) =>
+      mapPost(state, postId, (p) => ({
+        ...p,
+        commentsCount: Math.max(0, p.commentsCount + delta),
+      })),
+    );
   },
 
   removeAuthor: (username) => {

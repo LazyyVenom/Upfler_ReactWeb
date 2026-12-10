@@ -22,3 +22,11 @@ export interface CommentList {
 }
 
 export const COMMENT_MAX_LENGTH = 2000;
+
+export const COMMENTS_ANCHOR = "comments";
+
+export const COMMENT_ANCHOR_PREFIX = "comment-";
+
+export function commentAnchor(commentId: string): string {
+  return `${COMMENT_ANCHOR_PREFIX}${commentId}`;
+}

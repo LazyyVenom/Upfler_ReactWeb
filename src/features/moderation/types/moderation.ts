@@ -24,6 +24,12 @@ export type ReportTarget =
   | { kind: "comment"; commentId: string }
   | { kind: "user"; username: string };
 
+export const REPORT_LABELS: Record<ReportTarget["kind"], string> = {
+  post: "Report post",
+  comment: "Report comment",
+  user: "Report user",
+};
+
 export interface ReportPayload {
   reason: ReportReason;
   details?: string;
