@@ -11,6 +11,12 @@ import {
   type ReportTarget,
 } from "../types/moderation";
 
+const REPORT_TITLES: Record<ReportTarget["kind"], string> = {
+  post: "Report post",
+  comment: "Report comment",
+  user: "Report user",
+};
+
 interface ReportDialogProps {
   target: ReportTarget;
   onClose: () => void;
@@ -43,7 +49,7 @@ function ReportDialog({ target, onClose }: ReportDialogProps) {
   return (
     <Modal
       onClose={onClose}
-      title={target.kind === "post" ? "Report post" : "Report user"}
+      title={REPORT_TITLES[target.kind]}
       headerClassName="mb-4"
       className="max-w-md w-full text-left"
     >

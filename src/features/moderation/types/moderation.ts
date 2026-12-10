@@ -21,6 +21,7 @@ export const REPORT_DETAILS_MAX = 500;
 
 export type ReportTarget =
   | { kind: "post"; postId: string }
+  | { kind: "comment"; commentId: string }
   | { kind: "user"; username: string };
 
 export interface ReportPayload {
