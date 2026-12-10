@@ -5,6 +5,7 @@ import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import { CardItem } from "@/shared/components";
 import api, { endpoints } from "@/core/api/client";
 import { followUser, unfollowUser } from "../services/socialApi";
+import { searchUsers } from "../services/userSearchApi";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import { useSocialFeedStore } from "../store/socialFeedStore";
 import { useBlockStore } from "@/features/moderation/store/blockStore";
@@ -30,14 +31,6 @@ interface SuggestedUserResponse {
   username: string;
   name?: string | null;
   avatar_url?: string | null;
-}
-
-interface UserSearchResponse {
-  username: string;
-  first_name: string;
-  last_name?: string | null;
-  avatar_url?: string | null;
-  is_following?: boolean;
 }
 
 const SEARCH_DEBOUNCE_MS = 350;
@@ -113,19 +106,14 @@ function UserSearchBox() {
     if (!term) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
-      api
-        .get<{ items?: UserSearchResponse[] }>(endpoints.users, {
-          params: { query: term },
-          signal: controller.signal,
-        })
-        .then((res) => {
-          const items = Array.isArray(res.data?.items) ? res.data.items : [];
+      searchUsers(term, { signal: controller.signal })
+        .then((items) => {
           setResults(
             items.map((u) => ({
               username: u.username,
-              name: [u.first_name, u.last_name].filter(Boolean).join(" ") || `@${u.username}`,
+              name: u.name,
               avatar_url: u.avatar_url,
-              isFollowing: !!u.is_following,
+              isFollowing: u.is_following,
             })),
           );
           setState({ query: term, failed: null });
