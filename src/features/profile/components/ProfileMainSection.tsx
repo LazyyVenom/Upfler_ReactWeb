@@ -14,6 +14,11 @@ import { useAuthStore } from "@/features/auth/store/authStore";
 import SafetyMenu from "@/features/moderation/components/SafetyMenu";
 import PublishingTypeBadge from "@/shared/components/Badge/PublishingTypeBadge";
 import LearningCard from "@/features/learnings/components/LearningCard";
+import { useSocialFeedStore } from "@/features/social/store/socialFeedStore";
+import ProfileSetupChecklist, {
+  type ProfileSetupStep,
+} from "@/features/profile/components/ProfileSetupChecklist";
+import ProfileEmptyState from "@/features/profile/components/ProfileEmptyState";
 import {
   FaCheckCircle,
   FaBullseye,
@@ -67,6 +72,8 @@ function UserPageMainSection({
   is_owner,
   goals,
   learnings,
+  hasHabits,
+  hasSideContent,
   youFollow,
   followsYou,
   onFollow,
@@ -76,12 +83,35 @@ function UserPageMainSection({
   is_owner: boolean;
   goals: UserGoal[];
   learnings: UserLearning[];
+  hasHabits: boolean;
+  hasSideContent: boolean;
   youFollow: boolean;
   followsYou: boolean;
   onFollow: () => Promise<void>;
   onUnfollow: () => Promise<void>;
 }) {
   const isLoggedIn = useAuthStore((s) => Boolean(s.accessToken));
+  const hasPosts = useSocialFeedStore(
+    (s) => s.userPostsKey === userInfo.username && s.userPostsTotal > 0,
+  );
+  const hasInterests = userInfo.interests.length > 0;
+  const hasProfileContent =
+    Boolean(userInfo.bio) ||
+    hasInterests ||
+    goals.length > 0 ||
+    learnings.length > 0 ||
+    hasSideContent;
+  const setupSteps: ProfileSetupStep[] = [
+    { key: "bio", label: "Write a short bio", hint: "Tell people what you're working on", to: "/you", done: Boolean(userInfo.bio) },
+    { key: "interests", label: "Pick your interests", hint: "Find people who care about the same things", to: "/you", done: hasInterests },
+    { key: "habit", label: "Adopt your first habit", hint: "Start a streak you can share", to: "/habits", done: hasHabits },
+    { key: "post", label: "Share your first post", hint: "A win, a learning or a milestone", to: "/home", done: hasPosts },
+  ];
+  const postsEmptyState =
+    !is_owner && !hasProfileContent ? (
+      <ProfileEmptyState name={userInfo.name || `@${userInfo.username}`} />
+    ) : null;
+
   return (
     <div className="w-full lg:flex-1 min-w-0 lg:h-full px-4 pt-5 pb-6 sm:px-6 lg:p-7 lg:rounded-2xl lg:border lg:border-ui-border lg:bg-ui-surface lg:overflow-y-auto lg:shadow-2xs flex flex-col gap-5">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 lg:pb-5 lg:border-b lg:border-ui-border">
@@ -173,6 +203,8 @@ function UserPageMainSection({
       </div>
 
       <div className="flex flex-col gap-5 lg:gap-4">
+        {is_owner && <ProfileSetupChecklist steps={setupSteps} />}
+
         {userInfo.bio && (
           <section className={`${SECTION_CLASS} gap-2`}>
             <div className="flex items-center gap-2 text-sm font-semibold text-ui-text-heading">
@@ -185,7 +217,7 @@ function UserPageMainSection({
           </section>
         )}
 
-        {userInfo.interests && userInfo.interests.length > 0 && (
+        {hasInterests && (
           <section className={`${SECTION_CLASS} gap-3`}>
             <span className="text-sm font-semibold text-ui-text-heading">
               Interests & Focus Areas
@@ -237,7 +269,7 @@ function UserPageMainSection({
           </section>
         )}
 
-        <UserPostsList username={userInfo.username} />
+        <UserPostsList username={userInfo.username} emptyState={postsEmptyState} />
       </div>
     </div>
   );
