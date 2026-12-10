@@ -4,6 +4,7 @@ import { StoryProgressRing } from "./StoryProgressRing";
 import { getHabitIconComponent } from "../utils/habitIconHelper";
 import { FaCheck } from "react-icons/fa";
 import { formatAmount } from "@/shared/utils/number";
+import { unitLabel } from "@/shared/utils/plural";
 
 interface HabitStoriesTrayProps {
   habits: UserHabitProgress[];
@@ -32,7 +33,7 @@ export const HabitStoriesTray: React.FC<HabitStoriesTrayProps> = ({
               key={habit.template_id}
               type="button"
               onClick={() => onLogHabit?.(habit)}
-              title={`${habit.name} - ${formatAmount(habit.value)}/${formatAmount(habit.target_value)} ${habit.unit_abbreviation ?? ""} (${percent}%). Click to log.`}
+              title={`${habit.name} - ${formatAmount(habit.value)}/${formatAmount(habit.target_value)} ${unitLabel(habit.target_value, habit.unit_abbreviation)} (${percent}%). Click to log.`}
               className="flex flex-col items-center gap-1.5 shrink-0 snap-start w-16 lg:w-auto group cursor-pointer focus:outline-hidden"
             >
               <StoryProgressRing
@@ -55,7 +56,7 @@ export const HabitStoriesTray: React.FC<HabitStoriesTrayProps> = ({
                 {isComplete ? (
                   <FaCheck size={9} className="inline text-ui-accent" />
                 ) : (
-                  `${formatAmount(habit.value)}/${formatAmount(habit.target_value)} ${habit.unit_abbreviation ?? ""}`
+                  `${formatAmount(habit.value)}/${formatAmount(habit.target_value)} ${unitLabel(habit.target_value, habit.unit_abbreviation)}`
                 )}
               </span>
             </button>

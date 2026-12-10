@@ -5,6 +5,7 @@ import StreakBadge from "@/shared/components/Badge/StreakBadge";
 import { getHabitIconComponent } from "@/features/habits/utils/habitIconHelper";
 import { Link } from "react-router-dom";
 import { formatAmount } from "@/shared/utils/number";
+import { unitLabel } from "@/shared/utils/plural";
 
 interface MultiHabitRoutineCardsProps {
   data: MultiHabitAnalyticsData;
@@ -90,7 +91,7 @@ export const MultiHabitRoutineCards: React.FC<MultiHabitRoutineCardsProps> = ({
                     {formatAmount(periodValue)}
                   </span>
                   <span className="text-ui-text-muted text-[11px]">
-                    /{formatAmount(targetVal)} {unit}
+                    /{formatAmount(targetVal)} {unitLabel(targetVal, unit)}
                   </span>
                 </div>
               </div>
