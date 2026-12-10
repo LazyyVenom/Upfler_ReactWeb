@@ -2,17 +2,15 @@ import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { FaGoogle } from "react-icons/fa";
 import { FiArrowLeft } from "react-icons/fi";
 import { getAuthRedirectUrl, endpoints } from "@/core/api/client";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { useThemeStore } from "@/shared/store/themeStore";
 import ThemeToggle from "@/shared/components/ThemeToggle/ThemeToggle";
 import { Button } from "@/shared/components/Button";
 import upflerIconDark from "@/assets/icons/upfler-icon.svg";
 import upflerIconLight from "@/assets/icons/upfler-icon-light.svg";
-import {
-  GOOGLE_RETURN_KEY,
-  setGoogleClaimUsername,
-} from "@/features/auth/utils/googleReturn";
+import { cleanClaimUsername } from "@/features/auth/utils/googleReturn";
+import { track } from "@/lib/analytics";
 import { createGoogleChallenge } from "@/features/auth/utils/googlePkce";
 import { SignInFailureCard } from "@/features/auth/components/SignInFailureCard";
 import {
@@ -20,6 +18,8 @@ import {
   validateUsername,
 } from "@/features/auth/validation/authSchemas";
 import { useUsernameAvailability } from "@/features/auth/hooks/useUsernameAvailability";
+
+const START_RESET_MS = 15000;
 
 function AuthPageGen() {
   const theme = useThemeStore((s) => s.theme);
@@ -48,26 +48,47 @@ function AuthPageGen() {
       availability === "taken" ||
       availability === "checking");
 
+  const [starting, setStarting] = useState(false);
+  const startingRef = useRef(false);
+
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      startingRef.current = false;
+      setStarting(false);
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
+
+  useEffect(() => {
+    if (!starting) return;
+    const timer = window.setTimeout(() => {
+      startingRef.current = false;
+      setStarting(false);
+    }, START_RESET_MS);
+    return () => window.clearTimeout(timer);
+  }, [starting]);
+
   const handleGoogleAuth = useCallback(async () => {
-    if (blockContinue) return;
+    if (blockContinue || startingRef.current) return;
+    startingRef.current = true;
+    setStarting(true);
     const from = (location.state as { from?: { pathname: string; search?: string } } | null)?.from;
-    if (from) {
-      sessionStorage.setItem(GOOGLE_RETURN_KEY, from.pathname + (from.search ?? ""));
-    } else {
-      sessionStorage.removeItem(GOOGLE_RETURN_KEY);
-    }
-    setGoogleClaimUsername(
-      hasClaimParam && cleanUsername.length > 0 ? cleanUsername : null,
-    );
     useAuthStore.getState().setSignInFailure(null);
     try {
-      const challenge = await createGoogleChallenge();
+      const challenge = await createGoogleChallenge({
+        username: hasClaimParam ? cleanClaimUsername(cleanUsername) : null,
+        returnPath: from ? from.pathname + (from.search ?? "") : null,
+      });
       const query = new URLSearchParams({ platform: "web", code_challenge: challenge });
       window.location.assign(`${getAuthRedirectUrl(endpoints.google_login)}?${query.toString()}`);
     } catch {
-      useAuthStore
-        .getState()
-        .setSignInFailure({ kind: navigator.onLine ? "failed" : "offline" });
+      startingRef.current = false;
+      setStarting(false);
+      const kind = navigator.onLine ? "failed" : "offline";
+      track("sign_in_failed", { method: "google", kind, reason: "start" });
+      useAuthStore.getState().setSignInFailure({ kind });
     }
   }, [blockContinue, cleanUsername, hasClaimParam, location.state]);
 
@@ -158,6 +179,7 @@ function AuthPageGen() {
               fullWidth
               size="md"
               disabled={blockContinue}
+              loading={starting}
               leftIcon={<FaGoogle className="w-4 h-4 text-ui-text" />}
               onClick={handleGoogleAuth}
               className="py-3 text-sm sm:text-base font-semibold"

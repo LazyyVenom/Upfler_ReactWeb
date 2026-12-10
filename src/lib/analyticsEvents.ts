@@ -1,4 +1,5 @@
 import type { PublishingType } from "@/shared/types/publishing_types";
+import type { SignInFailureKind } from "@/features/auth/store/authStore";
 
 export type HabitLogSource = "ring" | "row" | "sheet" | "web";
 export type FocusSessionMode = "timer" | "stopwatch";
@@ -16,6 +17,7 @@ export type FailureShownKind =
 
 export interface AnalyticsEvents {
   user_logged_in: { method: "google" };
+  sign_in_failed: { method: "google"; kind: SignInFailureKind; reason: string };
   user_logged_out: Record<string, never>;
   app_update_accepted: Record<string, never>;
   habit_adopted: { template_id: string; source: HabitAdoptSource };
