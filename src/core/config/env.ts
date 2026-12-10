@@ -6,6 +6,9 @@ if (!apiBaseUrl) {
   );
 }
 
+const authRedirectBaseUrl = import.meta.env.VITE_AUTH_REDIRECT_BASE_URL || apiBaseUrl;
+
 export const env = {
   apiBaseUrl: apiBaseUrl.replace(/\/$/, ""),
+  authRedirectBaseUrl: authRedirectBaseUrl.replace(/\/$/, ""),
 };

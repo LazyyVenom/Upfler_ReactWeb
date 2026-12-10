@@ -192,8 +192,8 @@ api.interceptors.response.use(
   },
 );
 
-export function getApiUrl(endpoint: string) {
-  return `${env.apiBaseUrl}${endpoint}`;
+export function getAuthRedirectUrl(endpoint: string) {
+  return `${env.authRedirectBaseUrl}${endpoint}`;
 }
 
 export default api;
