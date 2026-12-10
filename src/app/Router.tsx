@@ -10,7 +10,7 @@ import {
 import { PublicOnlyRoute } from "@/core/guards/PublicOnlyRoute";
 import { ProtectedRoute } from "@/core/guards/ProtectedRoute";
 import ErrorBoundary from "@/shared/components/ErrorBoundary/ErrorBoundary";
-import PageSkeleton from "@/shared/components/PageSkeleton/PageSkeleton";
+import { PetLoadingScreen } from "@/features/pets/components/PetLoadingScreen";
 import HomePage from "@/pages/HomePage";
 
 function ScrollToTop() {
@@ -84,7 +84,7 @@ export function Router() {
     <BrowserRouter>
       <ScrollToTop />
       <RouteErrorBoundary>
-        <Suspense fallback={<PageSkeleton />}>
+        <Suspense fallback={<PetLoadingScreen />}>
           <Routes>
             <Route
               path="/blogs"
