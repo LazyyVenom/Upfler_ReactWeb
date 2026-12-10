@@ -1,6 +1,7 @@
 import axios, { type InternalAxiosRequestConfig } from "axios";
 import { env } from "@/core/config/env";
 import { endpoints } from "@/core/api/endpoints";
+import { needsProactiveRefresh, noteTokenIssued } from "@/core/api/tokenClock";
 import { reportError } from "@/lib/analytics";
 import { RATE_LIMIT_MESSAGE } from "@/core/api/errors";
 import { useToastStore } from "@/shared/store/toastStore";
@@ -43,26 +44,13 @@ const isStale = (config: EpochRequest | undefined) =>
 
 const signedOut = () => new axios.CanceledError("Signed out");
 
-const EXPIRY_SKEW_SECONDS = 30;
-
-function isExpired(token: string): boolean {
-  try {
-    const payload = token.split(".")[1];
-    const json = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
-    const exp = (JSON.parse(json) as { exp?: unknown }).exp;
-    return typeof exp === "number" && exp - EXPIRY_SKEW_SECONDS <= Date.now() / 1000;
-  } catch {
-    return false;
-  }
-}
-
 async function usableToken(url: string | undefined): Promise<string | null> {
   const token = localStorage.getItem("access_token");
   if (
     !token ||
     url?.startsWith("/auth/") ||
     !localStorage.getItem("refresh_token") ||
-    !isExpired(token)
+    !needsProactiveRefresh(token)
   ) {
     return token;
   }
@@ -149,6 +137,7 @@ async function rotateTokens(sentToken: string | null, epoch: number): Promise<st
     if (epoch !== authEpoch) throw signedOut();
     localStorage.setItem("refresh_token", data.refresh_token);
     localStorage.setItem("access_token", data.access_token);
+    noteTokenIssued(data.access_token);
     authHandlers?.onRefresh(data.access_token);
     return data.access_token;
   } catch (err) {

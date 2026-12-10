@@ -52,16 +52,20 @@ function primePage(path: string) {
 }
 
 export function primeUserProfile(username: string) {
-  prefetch(`${endpoints.user_profile}/${username}`);
-  prefetch(`${endpoints.social_users}/${encodeURIComponent(username)}/posts`, {
-    page: 1,
-    size: USER_POSTS_PAGE_SIZE,
-  });
+  try {
+    prefetch(`${endpoints.user_profile}/${username}`);
+    prefetch(`${endpoints.social_users}/${encodeURIComponent(username)}/posts`, {
+      page: 1,
+      size: USER_POSTS_PAGE_SIZE,
+    });
+  } catch {
+    return;
+  }
 }
 
-export function primeSession(pathname: string) {
+function primePath(target: string) {
   if (!localStorage.getItem("access_token")) return;
-  const path = pathname.replace(/\/+$/, "") || "/";
+  const path = target.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
   if (DASHBOARD_PATHS.has(path)) {
     primeDashboard();
     primePage(path);
@@ -71,5 +75,13 @@ export function primeSession(pathname: string) {
   if (profile) {
     prefetch(endpoints.me);
     primeUserProfile(decodeURIComponent(profile[1]));
+  }
+}
+
+export function primeSession(target: string) {
+  try {
+    primePath(target);
+  } catch {
+    return;
   }
 }

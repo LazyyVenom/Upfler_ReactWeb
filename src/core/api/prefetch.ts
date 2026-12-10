@@ -25,10 +25,10 @@ function keyOf(url: string, params?: Params): string {
 export function prefetch(url: string, params?: Params): void {
   const key = keyOf(url, params);
   const existing = entries.get(key);
-  if (existing && Date.now() - existing.at < MAX_AGE_MS) return;
+  if (existing && performance.now() - existing.at < MAX_AGE_MS) return;
   const promise = api.get(url, { params });
   promise.catch(() => undefined);
-  entries.set(key, { promise, at: Date.now() });
+  entries.set(key, { promise, at: performance.now() });
 }
 
 export function getWithPrefetch<T>(
@@ -39,7 +39,7 @@ export function getWithPrefetch<T>(
   const entry = entries.get(key);
   if (entry) {
     entries.delete(key);
-    if (Date.now() - entry.at < MAX_AGE_MS) {
+    if (performance.now() - entry.at < MAX_AGE_MS) {
       return entry.promise as Promise<AxiosResponse<T>>;
     }
   }

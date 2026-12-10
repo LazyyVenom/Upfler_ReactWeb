@@ -104,7 +104,7 @@ export const useTasksStore = create<TasksState>((set, get) => {
       }));
       announceRewardsAndSyncXp(res.data.rewards);
       if (completed) track("task_completed", { task_id });
-      if (!completed) void usePetStore.getState().fetchWallet();
+      if (!completed) void usePetStore.getState().fetchPets();
       void get().fetchTaskStats();
     } catch (err) {
       if (!isLatest()) return;
@@ -225,7 +225,7 @@ export const useTasksStore = create<TasksState>((set, get) => {
         }
         if (removed?.completed && startEpoch === epoch) {
           void useXpDataStore.getState().fetchXpData();
-          void usePetStore.getState().fetchWallet();
+          void usePetStore.getState().fetchPets();
         }
       } catch (err) {
         restore(getApiError(err, "Failed to delete task"));

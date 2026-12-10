@@ -27,8 +27,3 @@ export async function getXpHistory(days = 30): Promise<XpHistoryPoint[]> {
   });
   return res.data;
 }
-
-export async function getWallet(): Promise<{ treats: number }> {
-  const res = await api.get<{ treats: number }>(endpoints.wallet_me);
-  return res.data;
-}

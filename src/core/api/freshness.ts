@@ -13,7 +13,7 @@ export function createFreshness(maxAgeMs: number): Freshness {
   return {
     ensure: (load, key = "") => {
       if (pending && pendingKey === key) return pending;
-      if (loadedKey === key && Date.now() - loadedAt < maxAgeMs) return Promise.resolve();
+      if (loadedKey === key && performance.now() - loadedAt < maxAgeMs) return Promise.resolve();
       const run = load();
       pending = run;
       pendingKey = key;
@@ -28,7 +28,7 @@ export function createFreshness(maxAgeMs: number): Freshness {
     },
     markFresh: (key = "") => {
       loadedKey = key;
-      loadedAt = Date.now();
+      loadedAt = performance.now();
     },
     invalidate: () => {
       loadedKey = null;
