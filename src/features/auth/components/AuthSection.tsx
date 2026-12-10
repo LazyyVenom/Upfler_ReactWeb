@@ -1,7 +1,7 @@
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { FaGoogle } from "react-icons/fa";
 import { FiArrowLeft } from "react-icons/fi";
-import { getApiUrl, endpoints } from "@/core/api/client";
+import { getAuthRedirectUrl, endpoints } from "@/core/api/client";
 import { useCallback, useState } from "react";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { useThemeStore } from "@/shared/store/themeStore";
@@ -63,7 +63,7 @@ function AuthPageGen() {
     try {
       const challenge = await createGoogleChallenge();
       const query = new URLSearchParams({ platform: "web", code_challenge: challenge });
-      window.location.assign(`${getApiUrl(endpoints.google_login)}?${query.toString()}`);
+      window.location.assign(`${getAuthRedirectUrl(endpoints.google_login)}?${query.toString()}`);
     } catch {
       useAuthStore
         .getState()
