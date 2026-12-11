@@ -1,6 +1,9 @@
 import React, { useEffect, type CSSProperties } from "react";
 import { usePetStore } from "@/features/pets/store/petStore";
-import { calculatePetMood, getStageFromLevel } from "@/features/pets/data/petSpecies";
+import {
+  calculatePetMood,
+  getStageFromLevel,
+} from "@/features/pets/data/petSpecies";
 import { LazyPixelPetSvg } from "@/features/pets/components/LazyPixelPetSvg";
 import type { PetAnim } from "@/features/pets/types/pet";
 
@@ -39,7 +42,7 @@ function Laptop({ typing }: { typing: boolean }) {
   return (
     <svg
       viewBox="0 0 16 10"
-      className="absolute left-1/2 bottom-0 -translate-x-1/2 w-[58%] h-auto"
+      className="absolute right-0 bottom-[4%] w-[40%] h-auto"
       style={{ shapeRendering: "crispEdges" }}
       aria-hidden="true"
     >
@@ -81,8 +84,13 @@ function Sparks() {
   );
 }
 
-export const FocusPet: React.FC<FocusPetProps> = ({ status, className = "" }) => {
-  const pet = usePetStore((s) => s.userPets.find((p) => p.isPrimary) ?? s.userPets[0]);
+export const FocusPet: React.FC<FocusPetProps> = ({
+  status,
+  className = "",
+}) => {
+  const pet = usePetStore(
+    (s) => s.userPets.find((p) => p.isPrimary) ?? s.userPets[0],
+  );
   const ensurePets = usePetStore((s) => s.ensurePets);
 
   useEffect(() => {
@@ -92,6 +100,7 @@ export const FocusPet: React.FC<FocusPetProps> = ({ status, className = "" }) =>
   if (!pet) return null;
 
   const mood = calculatePetMood(pet).mood;
+  const showLaptop = status === "running" || status === "idle";
 
   return (
     <div
@@ -100,16 +109,24 @@ export const FocusPet: React.FC<FocusPetProps> = ({ status, className = "" }) =>
       aria-label={pet.nickname}
     >
       {status === "complete" && <Sparks />}
-      <div className={`absolute inset-0 ${BODY_MOTION[status]}`}>
+      <div
+        className={`absolute inset-0 ${BODY_MOTION[status]} ${showLaptop ? "-translate-x-[20%] scale-90" : ""}`}
+      >
         <LazyPixelPetSvg
           speciesId={pet.speciesId}
           stage={getStageFromLevel(pet.level)}
-          mood={status === "paused" ? "sleepy" : mood === "sleepy" ? "content" : mood}
+          mood={
+            status === "paused"
+              ? "sleepy"
+              : mood === "sleepy"
+                ? "content"
+                : mood
+          }
           anim={ANIM[status]}
           className="w-full h-full"
         />
       </div>
-      {(status === "running" || status === "idle") && <Laptop typing={status === "running"} />}
+      {showLaptop && <Laptop typing={status === "running"} />}
     </div>
   );
 };
