@@ -16,7 +16,9 @@ interface FocusFullscreenProps {
   controls: ReactNode;
 }
 
-export const FullscreenToggle: React.FC<{ onClick: () => void }> = ({ onClick }) => (
+export const FullscreenToggle: React.FC<{ onClick: () => void }> = ({
+  onClick,
+}) => (
   <button
     type="button"
     onClick={onClick}
@@ -54,9 +56,12 @@ export const FocusFullscreen: React.FC<FocusFullscreenProps> = ({
           <span className="text-xs font-semibold uppercase tracking-wider text-ui-text-muted">
             {title}
           </span>
-          {subtitle && (
-            <span className="text-sm font-semibold text-ui-text truncate">{subtitle}</span>
-          )}
+          {subtitle &&
+            subtitle.trim().toLowerCase() !== title.trim().toLowerCase() && (
+              <span className="text-sm font-semibold text-ui-text truncate">
+                {subtitle}
+              </span>
+            )}
         </div>
         <button
           type="button"
@@ -69,9 +74,7 @@ export const FocusFullscreen: React.FC<FocusFullscreenProps> = ({
         </button>
       </header>
 
-      <main
-        className="flex-1 min-h-0 flex flex-col items-center justify-center gap-[clamp(1rem,4vh,2.5rem)] [@media(max-height:520px)]:flex-row [@media(max-height:520px)]:gap-[6vw]"
-      >
+      <main className="flex-1 min-h-0 flex flex-col items-center justify-center gap-[clamp(1rem,4vh,2.5rem)] [@media(max-height:520px)]:flex-row [@media(max-height:520px)]:gap-[6vw]">
         <FocusPet
           status={status}
           className="w-[clamp(6rem,22vh,12rem)] [@media(max-height:520px)]:w-[clamp(5rem,30vh,8rem)]"
@@ -94,7 +97,11 @@ export const FocusFullscreen: React.FC<FocusFullscreenProps> = ({
               />
             </div>
           )}
-          {note && <span className="text-sm font-semibold text-ui-text-muted">{note}</span>}
+          {note && (
+            <span className="text-sm font-semibold text-ui-text-muted">
+              {note}
+            </span>
+          )}
         </div>
       </main>
 
