@@ -66,9 +66,14 @@ function LearningsMainSection() {
     void deleteLearning(id);
   };
 
-  const categories = Array.from(
-    new Set(learnings.map((l) => l.category).filter(Boolean)),
-  ) as string[];
+  const categoryKey = (category?: string | null) => category?.trim().toLowerCase() || "";
+
+  const categoryLabels = new Map<string, string>();
+  for (const item of learnings) {
+    const key = categoryKey(item.category);
+    if (key && !categoryLabels.has(key)) categoryLabels.set(key, item.category!.trim());
+  }
+  const categories = [...categoryLabels.keys()];
 
   const activeCategory = categories.includes(selectedCategory)
     ? selectedCategory
@@ -77,14 +82,14 @@ function LearningsMainSection() {
   const filteredLearnings =
     activeCategory === "all"
       ? learnings
-      : learnings.filter((l) => l.category === activeCategory);
+      : learnings.filter((l) => categoryKey(l.category) === activeCategory);
 
   const categoryTabs: TabItem<string>[] = [
     { key: "all", label: "All Learnings", count: learnings.length },
-    ...categories.map((cat) => ({
-      key: cat,
-      label: `#${cat}`,
-      count: learnings.filter((l) => l.category === cat).length,
+    ...categories.map((key) => ({
+      key,
+      label: `#${categoryLabels.get(key)}`,
+      count: learnings.filter((l) => categoryKey(l.category) === key).length,
     })),
   ];
 

@@ -15,8 +15,8 @@ interface HabitLogSnapshot {
 
 interface LearningSnapshot {
   title?: string;
-  takeaway?: string;
-  category?: string;
+  takeaway?: string | null;
+  category?: string | null;
 }
 
 interface GoalSnapshot {
@@ -80,7 +80,7 @@ export interface FeedPost {
 
 interface NewLearningInput {
   title: string;
-  takeaway: string;
+  takeaway?: string;
   category?: string;
 }
 

@@ -12,6 +12,8 @@ import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgress
 import { useGoalsStore } from "@/features/goals/store/goalsStore";
 import { useTasksStore } from "@/features/tasks/store/tasksStore";
 import { useLearningsStore } from "@/features/learnings/store/learningsStore";
+import LearningCategoryInput from "@/features/learnings/components/LearningCategoryInput";
+import type { LearningItem } from "@/features/learnings/services/learningsApi";
 import { listHabitLogs, type HabitLogListItem } from "@/features/habits/services/habitLogsApi";
 import { getApiError } from "@/core/api/errors";
 import { shiftDateKey } from "@/shared/utils/date";
@@ -37,6 +39,13 @@ import { formatAmount } from "@/shared/utils/number";
 import { unitLabel } from "@/shared/utils/plural";
 
 const PostPreviewMarkdown = lazyPage(() => import("./PostPreviewMarkdown"));
+
+function learningOptionLabel(learning: LearningItem): string {
+  const takeaway = learning.takeaway?.trim();
+  if (!takeaway) return learning.title;
+  const short = takeaway.length > 50 ? `${takeaway.slice(0, 50).trimEnd()}\u2026` : takeaway;
+  return `${learning.title}: ${short}`;
+}
 
 interface CreatePostModalProps {
   isOpen: boolean;
@@ -195,27 +204,22 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
           learning_id: learning.id,
           snapshot_data: {
             title: learning.title,
-            takeaway: learning.takeaway,
+            takeaway: learning.takeaway || undefined,
             category: learning.category || undefined,
           },
         },
       ]);
     } else {
-      if (!newLearningTitle.trim() || !newLearningTakeaway.trim()) return;
+      const title = newLearningTitle.trim();
+      if (!title) return;
+      const takeaway = newLearningTakeaway.trim() || undefined;
+      const category = newLearningCategory.trim() || undefined;
       setAttachments([
         ...attachments,
         {
           attachment_type: "LEARNING",
-          new_learning: {
-            title: newLearningTitle.trim(),
-            takeaway: newLearningTakeaway.trim(),
-            category: newLearningCategory.trim() || undefined,
-          },
-          snapshot_data: {
-            title: newLearningTitle.trim(),
-            takeaway: newLearningTakeaway.trim(),
-            category: newLearningCategory.trim() || undefined,
-          },
+          new_learning: { title, takeaway, category },
+          snapshot_data: { title, takeaway, category },
         },
       ]);
     }
@@ -554,23 +558,22 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                       <input
                         type="text"
                         placeholder="Learning Title / Topic"
+                        aria-label="Learning title"
                         value={newLearningTitle}
                         maxLength={200}
                         onChange={(e) => setNewLearningTitle(e.target.value)}
                         className="px-3.5 py-2 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent"
                       />
-                      <input
-                        type="text"
-                        placeholder="Category (e.g. System Design, Fitness)"
+                      <LearningCategoryInput
                         value={newLearningCategory}
-                        maxLength={100}
-                        onChange={(e) => setNewLearningCategory(e.target.value)}
+                        onChange={setNewLearningCategory}
                         className="px-3.5 py-2 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent"
                       />
                     </div>
                     <textarea
                       rows={2}
-                      placeholder="Key Takeaway or Principle..."
+                      placeholder="Key takeaway or principle (optional)"
+                      aria-label="Key takeaway"
                       value={newLearningTakeaway}
                       maxLength={5000}
                       onChange={(e) => setNewLearningTakeaway(e.target.value)}
@@ -586,7 +589,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                     <option value="">Select saved learning...</option>
                     {learnings.map((l) => (
                       <option key={l.id} value={l.id}>
-                        {l.title}: {l.takeaway.slice(0, 50)}...
+                        {learningOptionLabel(l)}
                       </option>
                     ))}
                   </select>
@@ -608,8 +611,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                     onClick={handleAddLearningAttachment}
                     disabled={
                       learningMode === "new"
-                        ? !newLearningTitle.trim() ||
-                          !newLearningTakeaway.trim()
+                        ? !newLearningTitle.trim()
                         : !selectedLearningId
                     }
                   >
