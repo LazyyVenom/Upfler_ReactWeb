@@ -1,16 +1,19 @@
 import React, { useEffect, useState, useRef, useMemo } from "react";
-import { useTimerStore } from "../store/timerStore";
+import { MIN_RECORD_SECONDS, useTimerStore } from "../store/timerStore";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import { sortHabitsByTimeDetection } from "../utils/habitTimeDetector";
 import { getHabitIconComponent } from "@/features/habits/utils/habitIconHelper";
 import { ProgressCapsule } from "@/shared/components/Progress";
 import { CardItem } from "@/shared/components/Card";
-import { OdometerDigit } from "./OdometerDigit";
 import { CelebrationRewards } from "./CelebrationRewards";
 import FocusSettingsPopover from "./FocusSettingsPopover";
+import { FlipClock } from "./FlipClock";
+import { SecondaryControl, SessionControls, type EndAction } from "./SessionControls";
+import { FocusFullscreen, FullscreenToggle } from "./FocusFullscreen";
+import type { FocusPetStatus } from "./FocusPet";
+import { useFullscreen } from "@/shared/hooks/useFullscreen";
+import { formatDuration } from "../utils/duration";
 import {
-  FaPlay,
-  FaPause,
   FaPaperclip,
   FaCheck,
   FaTimes,
@@ -19,6 +22,12 @@ import {
 } from "react-icons/fa";
 import { formatAmount } from "@/shared/utils/number";
 import { unitLabel } from "@/shared/utils/plural";
+
+const MODE_TITLE = {
+  FOCUS: "Focus",
+  SHORT_BREAK: "Short break",
+  LONG_BREAK: "Long break",
+} as const;
 
 export const FocusStage: React.FC = () => {
   const mode = useTimerStore((s) => s.mode);
@@ -29,8 +38,10 @@ export const FocusStage: React.FC = () => {
   const durationLocked = useTimerStore((s) => s.isRunning || s.sessionStartedAt !== null);
   const selectedHabitId = useTimerStore((s) => s.selectedHabitId);
   const lastCelebration = useTimerStore((s) => s.lastCelebration);
+  const justCompleted = useTimerStore((s) => s.lastCompletedAt !== null);
   const start = useTimerStore((s) => s.start);
   const pause = useTimerStore((s) => s.pause);
+  const endSession = useTimerStore((s) => s.endSession);
   const skipBreak = useTimerStore((s) => s.skipBreak);
   const setCustomMinutes = useTimerStore((s) => s.setCustomMinutes);
   const selectHabit = useTimerStore((s) => s.selectHabit);
@@ -45,6 +56,12 @@ export const FocusStage: React.FC = () => {
   const [isAttachOpen, setIsAttachOpen] = useState(false);
   const attachRef = useRef<HTMLDivElement>(null);
   const customRef = useRef<HTMLDivElement>(null);
+  const {
+    ref: fullscreenRef,
+    active: isFullscreen,
+    enter: enterFullscreen,
+    exit: exitFullscreen,
+  } = useFullscreen<HTMLDivElement>();
 
   useEffect(() => {
     if (!habitsLoaded) void fetchUserHabit();
@@ -75,15 +92,6 @@ export const FocusStage: React.FC = () => {
   const totalDurationSeconds = durationMinutes * 60;
   const isStarted = sessionStartedAt !== null;
 
-  const totalSeconds = Math.max(0, timeLeftSeconds);
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-
-  const m1 = Math.floor(minutes / 10);
-  const m2 = minutes % 10;
-  const s1 = Math.floor(seconds / 10);
-  const s2 = seconds % 10;
-
   const progressPct =
     totalDurationSeconds > 0
       ? Math.min(
@@ -96,26 +104,53 @@ export const FocusStage: React.FC = () => {
         )
       : 0;
 
+  const focusedSeconds = Math.max(0, totalDurationSeconds - timeLeftSeconds);
+  const endAction: EndAction | null =
+    !isBreak && isStarted
+      ? {
+          prompt:
+            focusedSeconds >= MIN_RECORD_SECONDS
+              ? `Save ${formatDuration(focusedSeconds)} as a partial session?`
+              : "End without saving?",
+          onConfirm: () => void endSession(),
+        }
+      : null;
+
+  const petStatus: FocusPetStatus = isRunning
+    ? "running"
+    : justCompleted
+      ? "complete"
+      : isStarted
+        ? "paused"
+        : "idle";
+
+  const renderControls = (size: "md" | "lg") => (
+    <SessionControls
+      isRunning={isRunning}
+      startLabel={isBreak ? "Start Break" : isStarted ? "Resume" : "Start"}
+      tone={isBreak ? "success" : "accent"}
+      onStart={start}
+      onPause={pause}
+      end={endAction}
+      size={size}
+    >
+      {isBreak && !isRunning && (
+        <SecondaryControl
+          icon={<FaForward size={12} />}
+          label="Skip Break"
+          onClick={skipBreak}
+          size={size}
+        />
+      )}
+    </SessionControls>
+  );
+
   return (
     <div className="w-full flex flex-col items-center gap-4">
       <div className="w-full flex flex-col items-center justify-center gap-8 py-14 sm:py-20 px-6 sm:px-8 rounded-3xl border border-ui-border bg-ui-surface-raised shadow-xs relative overflow-hidden select-none">
+      <FullscreenToggle onClick={enterFullscreen} />
       <div className="flex flex-col items-center gap-6">
-        <div className="flex items-center gap-2 sm:gap-3">
-          <div className="flex items-center gap-1 sm:gap-1.5">
-            <OdometerDigit digit={m1} />
-            <OdometerDigit digit={m2} />
-          </div>
-
-          <div className="flex flex-col items-center justify-center gap-2 sm:gap-3 px-1 sm:px-2">
-            <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-ui-text-muted/60" />
-            <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-ui-text-muted/60" />
-          </div>
-
-          <div className="flex items-center gap-1 sm:gap-1.5">
-            <OdometerDigit digit={s1} />
-            <OdometerDigit digit={s2} />
-          </div>
-        </div>
+        <FlipClock totalSeconds={timeLeftSeconds} />
 
         <div className="w-48 sm:w-64 h-1 rounded-full bg-ui-surface-overlay overflow-hidden">
           <div
@@ -127,42 +162,22 @@ export const FocusStage: React.FC = () => {
         </div>
       </div>
 
-      <div className="flex items-center justify-center relative z-10">
-        <button
-          type="button"
-          onClick={isRunning ? pause : start}
-          className={`px-10 py-3.5 rounded-full font-bold text-sm tracking-wide flex items-center justify-center gap-2.5 transition-all cursor-pointer shadow-xs active:scale-95 min-w-[170px] ${
-            isRunning
-              ? "bg-ui-surface border border-ui-border text-ui-text hover:bg-ui-surface-raised hover:border-ui-border-bold"
-              : isBreak
-              ? "bg-ui-success text-ui-text-inverse hover:opacity-90"
-              : "bg-ui-accent text-ui-accent-contrast hover:opacity-90"
-          }`}
-        >
-          {isRunning ? (
-            <>
-              <FaPause size={13} />
-              <span>Pause</span>
-            </>
-          ) : (
-            <>
-              <FaPlay size={13} className="ml-0.5" />
-              <span>{isBreak ? "Start Break" : isStarted ? "Resume" : "Start"}</span>
-            </>
-          )}
-        </button>
-        {isBreak && !isRunning && (
-          <button
-            type="button"
-            onClick={skipBreak}
-            className="ml-3 px-5 py-3.5 rounded-full font-semibold text-sm flex items-center gap-2 border border-ui-border bg-ui-surface text-ui-text-muted hover:text-ui-text hover:border-ui-border-bold transition-all cursor-pointer active:scale-95"
-          >
-            <FaForward size={12} />
-            <span>Skip Break</span>
-          </button>
-        )}
-      </div>
+      <div className="relative z-10">{renderControls("md")}</div>
     </div>
+
+    {isFullscreen && (
+      <FocusFullscreen
+        ref={fullscreenRef}
+        onExit={exitFullscreen}
+        title={MODE_TITLE[mode]}
+        subtitle={attachedHabit?.name}
+        status={petStatus}
+        clock={<FlipClock totalSeconds={timeLeftSeconds} size="fluid" />}
+        progress={{ percent: progressPct, tone: isBreak ? "success" : "accent" }}
+        note={justCompleted && !isRunning ? "Focus session complete" : null}
+        controls={renderControls("lg")}
+      />
+    )}
 
     <div className="flex flex-wrap items-center justify-center gap-2.5 relative z-10">
         <div ref={customRef} className="relative">

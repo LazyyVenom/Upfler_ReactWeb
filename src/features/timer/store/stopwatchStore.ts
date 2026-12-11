@@ -31,7 +31,7 @@ interface StopwatchState extends PersistedStopwatch {
 
 const STORAGE_KEY = "upfler-focus-stopwatch";
 const TICK_MS = 500;
-const MIN_RECORD_SECONDS = 10;
+export const MIN_RECORD_SECONDS = 10;
 
 const cleared = {
   elapsedMs: 0,

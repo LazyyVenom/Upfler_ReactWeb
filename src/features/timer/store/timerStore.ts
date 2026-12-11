@@ -18,6 +18,7 @@ interface PersistedTimer {
   timeLeftSeconds: number;
   isRunning: boolean;
   targetEndTime: number | null;
+  pausedAt: number | null;
   sessionsCompleted: number;
   sessionStartedAt: string | null;
   clientSessionId: string | null;
@@ -27,9 +28,11 @@ interface PersistedTimer {
 
 interface TimerState extends PersistedTimer {
   lastCelebration: SessionCelebration | null;
+  lastCompletedAt: number | null;
 
   start: () => void;
   pause: () => void;
+  endSession: () => Promise<void>;
   skipBreak: () => void;
   tick: () => void;
   setCustomMinutes: (minutes: number) => void;
@@ -40,6 +43,7 @@ interface TimerState extends PersistedTimer {
 
 const STORAGE_KEY = "upfler-focus-timer";
 const TICK_MS = 500;
+export const MIN_RECORD_SECONDS = 10;
 
 const initialTimer: PersistedTimer = {
   mode: "FOCUS",
@@ -47,6 +51,7 @@ const initialTimer: PersistedTimer = {
   timeLeftSeconds: DEFAULT_FOCUS_SETTINGS.focus_minutes * 60,
   isRunning: false,
   targetEndTime: null,
+  pausedAt: null,
   sessionsCompleted: 0,
   sessionStartedAt: null,
   clientSessionId: null,
@@ -85,6 +90,7 @@ function persistTimer(state: PersistedTimer) {
     timeLeftSeconds: state.isRunning ? 0 : state.timeLeftSeconds,
     isRunning: state.isRunning,
     targetEndTime: state.targetEndTime,
+    pausedAt: state.pausedAt,
     sessionsCompleted: state.sessionsCompleted,
     sessionStartedAt: state.sessionStartedAt,
     clientSessionId: state.clientSessionId,
@@ -131,7 +137,16 @@ function nextBreakMode(sessionsCompleted: number): TimerMode {
     : "SHORT_BREAK";
 }
 
-const freshSession = { sessionStartedAt: null, clientSessionId: null };
+const freshSession = {
+  sessionStartedAt: null,
+  clientSessionId: null,
+  pausedAt: null,
+  lastCompletedAt: null,
+};
+
+function remainingSeconds(targetEndTime: number): number {
+  return Math.max(0, Math.ceil((targetEndTime - Date.now()) / 1000));
+}
 
 function focusReset() {
   const focusMinutes = minutesFor("FOCUS");
@@ -148,6 +163,7 @@ function focusReset() {
 export const useTimerStore = create<TimerState>((set, get) => ({
   ...loadTimer(),
   lastCelebration: null,
+  lastCompletedAt: null,
 
   start: () => {
     const { isRunning, timeLeftSeconds, sessionStartedAt, mode, selectedHabitId } = get();
@@ -158,6 +174,8 @@ export const useTimerStore = create<TimerState>((set, get) => ({
       set({
         isRunning: true,
         targetEndTime,
+        pausedAt: null,
+        lastCompletedAt: null,
         sessionStartedAt: new Date().toISOString(),
         clientSessionId: crypto.randomUUID(),
       });
@@ -166,19 +184,60 @@ export const useTimerStore = create<TimerState>((set, get) => ({
       }
       return;
     }
-    set({ isRunning: true, targetEndTime });
+    set({ isRunning: true, targetEndTime, pausedAt: null, lastCompletedAt: null });
   },
 
   pause: () => {
     const { isRunning, targetEndTime } = get();
     if (!isRunning || !targetEndTime) return;
 
-    const remaining = Math.max(0, Math.ceil((targetEndTime - Date.now()) / 1000));
     set({
       isRunning: false,
       targetEndTime: null,
-      timeLeftSeconds: remaining,
+      pausedAt: Date.now(),
+      timeLeftSeconds: remainingSeconds(targetEndTime),
     });
+  },
+
+  endSession: async () => {
+    const {
+      mode,
+      isRunning,
+      targetEndTime,
+      timeLeftSeconds,
+      durationMinutes,
+      pausedAt,
+      sessionStartedAt,
+      clientSessionId,
+      selectedHabitId,
+      autoLogOnComplete,
+    } = get();
+    if (mode !== "FOCUS" || !sessionStartedAt) return;
+
+    const now = Date.now();
+    const plannedSeconds = durationMinutes * 60;
+    const remaining = isRunning && targetEndTime ? remainingSeconds(targetEndTime) : timeLeftSeconds;
+    const focusedSeconds = Math.max(0, Math.min(plannedSeconds, plannedSeconds - remaining));
+    const endedAt = isRunning ? now : (pausedAt ?? now);
+
+    set(focusReset());
+
+    if (focusedSeconds < MIN_RECORD_SECONDS || !clientSessionId) return;
+    const res = await useFocusSessionsStore.getState().recordSession({
+      kind: "TIMER",
+      mode: "FOCUS",
+      template_id: selectedHabitId,
+      planned_seconds: plannedSeconds,
+      duration_seconds: focusedSeconds,
+      started_at: sessionStartedAt,
+      ended_at: new Date(endedAt).toISOString(),
+      completed: false,
+      log_to_habit: autoLogOnComplete && !!selectedHabitId,
+      client_session_id: clientSessionId,
+    });
+    if (!res) return;
+    const celebration = buildCelebration(res);
+    if (celebration) set({ lastCelebration: celebration });
   },
 
   skipBreak: () => {
@@ -190,7 +249,7 @@ export const useTimerStore = create<TimerState>((set, get) => ({
     const { isRunning, targetEndTime } = get();
     if (!isRunning || !targetEndTime) return;
 
-    const remaining = Math.max(0, Math.ceil((targetEndTime - Date.now()) / 1000));
+    const remaining = remainingSeconds(targetEndTime);
     if (remaining > 0) {
       if (remaining !== get().timeLeftSeconds) set({ timeLeftSeconds: remaining });
       return;
@@ -222,6 +281,7 @@ export const useTimerStore = create<TimerState>((set, get) => ({
       targetEndTime: null,
       sessionsCompleted: nextSessions,
       ...freshSession,
+      lastCompletedAt: Date.now(),
     });
 
     if (!clientSessionId) return;
@@ -274,7 +334,7 @@ export const useTimerStore = create<TimerState>((set, get) => ({
 
   clearTimer: () => {
     stopTicker();
-    set({ ...initialTimer, lastCelebration: null });
+    set({ ...initialTimer, lastCelebration: null, lastCompletedAt: null });
     removePersisted();
   },
 }));
