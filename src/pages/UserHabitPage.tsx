@@ -14,7 +14,7 @@ import { fetchUserHabitStats } from "@/features/analytics/services/analyticsApi"
 import type { HabitStatsResponse } from "@/features/analytics/types/analytics";
 import StatSummaryCards from "@/features/analytics/components/StatSummaryCards";
 import HabitHeatmapCalendar from "@/features/analytics/components/HabitHeatmapCalendar";
-import { UserAvatar } from "@/features/avatar";
+import { UserAvatar } from "@/features/avatar/components/UserAvatar";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { JoinCta } from "@/features/auth/components/AuthLinks";
 import { flattenPublished } from "@/shared/utils/publishTypeHandler";

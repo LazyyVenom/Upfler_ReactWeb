@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import { memo, useState, useEffect, useRef } from "react";
 import type { TaskResponse } from "../store/tasksStore";
 import {
   FaTrash,
@@ -22,11 +22,7 @@ interface TaskItemProps {
   onDelete?: (id: string) => void;
 }
 
-export const TaskItem: React.FC<TaskItemProps> = ({
-  task,
-  onToggle,
-  onDelete,
-}) => {
+function TaskItemView({ task, onToggle, onDelete }: TaskItemProps) {
   const isCompleted = Boolean(task.completed);
   const timeZone = useProfileTimeZone();
   const dueStatus = getDueDateStatus(task.end_time, isCompleted, timeZone);
@@ -191,6 +187,8 @@ export const TaskItem: React.FC<TaskItemProps> = ({
       )}
     </CardItem>
   );
-};
+}
+
+export const TaskItem = memo(TaskItemView);
 
 export default TaskItem;

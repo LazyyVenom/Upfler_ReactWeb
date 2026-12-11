@@ -1,14 +1,12 @@
-import { useEffect, useRef } from "react";
-import { LazyMotion, MotionConfig, domAnimation } from "motion/react";
+import { Suspense, useEffect, useRef } from "react";
 import LandingNavBar from "@/layout/MarketingLayout/LandingNavBar";
 import LandingFooter from "@/layout/MarketingLayout/LandingFooter";
 import LandingSection from "@/layout/MarketingLayout/LandingSection";
-import HowItWorks from "@/layout/MarketingLayout/sections/HowItWorks";
-import FeatureBento from "@/layout/MarketingLayout/sections/FeatureBento";
-import AppShowcase from "@/layout/MarketingLayout/sections/AppShowcase";
-import FinalCta from "@/layout/MarketingLayout/sections/FinalCta";
 import { usePageMeta } from "@/shared/seo/usePageMeta";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, HOME_JSON_LD } from "@/shared/seo/site";
+import { lazyPage } from "@/shared/utils/lazyPage";
+
+const LandingBelowFold = lazyPage(() => import("@/layout/MarketingLayout/LandingBelowFold"));
 
 export function HomePage() {
   usePageMeta({
@@ -35,23 +33,18 @@ export function HomePage() {
   }, []);
 
   return (
-    <LazyMotion features={domAnimation}>
-      <MotionConfig reducedMotion="user">
-        <div ref={rootRef} className="landing-mono min-h-screen w-full flex flex-col relative overflow-x-clip bg-ui-base text-ui-text transition-colors duration-200">
-          <LandingNavBar />
+    <div ref={rootRef} className="landing-mono min-h-screen w-full flex flex-col relative overflow-x-clip bg-ui-base text-ui-text transition-colors duration-200">
+      <LandingNavBar />
 
-          <main className="flex-1 w-full flex flex-col relative z-10">
-            <LandingSection />
-            <HowItWorks />
-            <FeatureBento />
-            <AppShowcase />
-            <FinalCta />
-          </main>
+      <main className="flex-1 w-full flex flex-col relative z-10">
+        <LandingSection />
+        <Suspense fallback={null}>
+          <LandingBelowFold />
+        </Suspense>
+      </main>
 
-          <LandingFooter />
-        </div>
-      </MotionConfig>
-    </LazyMotion>
+      <LandingFooter />
+    </div>
   );
 }
 

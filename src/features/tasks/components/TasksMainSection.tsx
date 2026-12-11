@@ -1,5 +1,5 @@
 import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useCallback } from "react";
 import { useTasksStore } from "../store/tasksStore";
 import { TaskItem } from "./TaskItem";
 import { CreateTaskModal } from "./CreateTaskModal";
@@ -96,13 +96,16 @@ export const TasksMainSection: React.FC = () => {
     count: countFor(t.key),
   }));
 
-  const handleToggle = (id: string, isCompleted: boolean) => {
-    if (isCompleted) {
-      uncompleteTask(id);
-    } else {
-      completeTask(id);
-    }
-  };
+  const handleToggle = useCallback(
+    (id: string, isCompleted: boolean) => {
+      if (isCompleted) {
+        uncompleteTask(id);
+      } else {
+        completeTask(id);
+      }
+    },
+    [completeTask, uncompleteTask],
+  );
 
   const handleQuickAdd = async (e: React.FormEvent) => {
     e.preventDefault();

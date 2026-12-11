@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { PetAnim } from "../types/pet";
 import { getStageFromLevel } from "../data/petSpecies";
 import { usePetStore } from "../store/petStore";
-import { PixelPetSvg } from "./PixelPetSvg";
+import { LazyPixelPetSvg } from "./LazyPixelPetSvg";
 
 const ACTIVITIES: { anim: PetAnim; text: string }[] = [
   { anim: "eating", text: "Grabbing a snack while this loads" },
@@ -24,7 +24,7 @@ export function PetLoadingScreen() {
       aria-live="polite"
       className="w-full h-full min-h-dvh flex flex-col items-center justify-center gap-4 bg-ui-base p-6"
     >
-      <PixelPetSvg
+      <LazyPixelPetSvg
         speciesId={pet?.speciesId ?? DEFAULT_SPECIES}
         stage={pet ? getStageFromLevel(pet.level) : "baby"}
         anim={activity.anim}

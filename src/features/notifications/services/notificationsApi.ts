@@ -17,7 +17,7 @@ interface NotificationQuery {
 export async function fetchNotificationsApi(
   params: NotificationQuery,
 ): Promise<Page<NotificationResponse>> {
-  const res = await api.get(endpoints.notifications, { params });
+  const res = await api.get<Page<NotificationResponse>>(endpoints.notifications, { params });
   return res.data;
 }
 
@@ -39,13 +39,13 @@ export async function deleteNotificationApi(id: string): Promise<void> {
 }
 
 export async function fetchPreferencesApi(): Promise<NotificationPreferences> {
-  const res = await api.get(endpoints.notification_preferences);
+  const res = await api.get<NotificationPreferences>(endpoints.notification_preferences);
   return res.data;
 }
 
 export async function updatePreferencesApi(
   patch: Partial<NotificationPreferences>,
 ): Promise<NotificationPreferences> {
-  const res = await api.patch(endpoints.notification_preferences, patch);
+  const res = await api.patch<NotificationPreferences>(endpoints.notification_preferences, patch);
   return res.data;
 }

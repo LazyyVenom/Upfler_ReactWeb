@@ -11,7 +11,7 @@ import { searchUsers } from "../services/userSearchApi";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import { useSocialFeedStore } from "../store/socialFeedStore";
 import { useBlockStore } from "@/features/moderation/store/blockStore";
-import { UserAvatar } from "@/features/avatar";
+import { UserAvatar } from "@/features/avatar/components/UserAvatar";
 import { FollowButton } from "@/shared/components/Button";
 import { FaSearch, FaUserCheck } from "react-icons/fa";
 import { useToastStore } from "@/shared/store/toastStore";

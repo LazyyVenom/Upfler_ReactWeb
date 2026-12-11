@@ -6,14 +6,13 @@ let monotonic = 0;
 
 async function setup() {
   vi.resetModules();
-  const { default: api } = await import("@/core/api/client");
   const prefetchModule = await import("@/core/api/prefetch");
   const { resetUserScopedState } = await import("@/core/session/userScope");
   const urls: string[] = [];
-  api.defaults.adapter = async (config) => {
-    urls.push(`${config.url}?${new URLSearchParams(config.params ?? {}).toString()}`);
-    return { data: { n: urls.length }, status: 200, statusText: "OK", headers: {}, config };
-  };
+  vi.stubGlobal("fetch", async (url: string) => {
+    urls.push(url);
+    return new Response(JSON.stringify({ n: urls.length }), { status: 200 });
+  });
   return { ...prefetchModule, resetUserScopedState, urls };
 }
 
@@ -25,6 +24,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe("prefetch", () => {

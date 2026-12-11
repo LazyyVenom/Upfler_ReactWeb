@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
-import { UserAvatar } from "@/features/avatar";
+import { UserAvatar } from "@/features/avatar/components/UserAvatar";
 import { CreatePostModal } from "./CreatePostModal";
 
 function AddPost() {

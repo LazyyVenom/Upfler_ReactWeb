@@ -27,7 +27,11 @@ export function precacheList(outDir: string, shell: string): string[] {
   const assetsDir = path.join(outDir, "assets");
   const assets = listFiles(assetsDir)
     .filter((name) => !name.endsWith(".map"))
-    .filter((name) => shell.includes(`/assets/${name}`) || fs.statSync(path.join(assetsDir, name)).size <= MAX_EAGER_ASSET_BYTES)
+    .filter(
+      (name) =>
+        shell.includes(`/assets/${name}`) ||
+        (!name.endsWith(".woff2") && fs.statSync(path.join(assetsDir, name)).size <= MAX_EAGER_ASSET_BYTES),
+    )
     .map((name) => `/assets/${name}`);
   const publicFiles = listFiles(outDir)
     .filter((name) => PUBLIC_FILE.test(name) && fs.statSync(path.join(outDir, name)).size <= MAX_PUBLIC_BYTES)

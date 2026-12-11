@@ -1,5 +1,5 @@
-import React, { Suspense, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import React, { Suspense, memo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { IoFlame } from "react-icons/io5";
 import {
   FaRocket,
@@ -15,7 +15,7 @@ import { FaHandsClapping } from "react-icons/fa6";
 import type { FeedPost, ReactionType, PostAttachment } from "../types/feed";
 import { useSocialFeedStore } from "../store/socialFeedStore";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
-import { UserAvatar } from "@/features/avatar";
+import { UserAvatar } from "@/features/avatar/components/UserAvatar";
 import PublishingTypeBadge from "@/shared/components/Badge/PublishingTypeBadge";
 import { PostAttachmentCard } from "./PostAttachmentCard";
 import ConfirmDialog from "@/shared/components/ConfirmDialog/ConfirmDialog";
@@ -48,13 +48,12 @@ interface FeedPostCardProps {
   isDetail?: boolean;
 }
 
-export const FeedPostCard: React.FC<FeedPostCardProps> = ({
+function FeedPostCardView({
   post,
   onDeleted,
   isDetail = false,
-}) => {
+}: FeedPostCardProps) {
   const navigate = useNavigate();
-  const location = useLocation();
   const isLoggedIn = useAuthStore((s) => Boolean(s.accessToken));
   const postPath = `/p/${post.id}`;
   const toggleReaction = useSocialFeedStore((s) => s.toggleReaction);
@@ -76,7 +75,8 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
 
   const handleReact = (type: ReactionType) => {
     if (!isLoggedIn) {
-      navigate("/login", { state: { from: location } });
+      const { pathname, search, hash } = window.location;
+      navigate("/login", { state: { from: { pathname, search, hash } } });
       return;
     }
     void toggleReaction(post.id, type);
@@ -310,4 +310,6 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = ({
       )}
     </article>
   );
-};
+}
+
+export const FeedPostCard = memo(FeedPostCardView);

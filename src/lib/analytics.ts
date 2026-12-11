@@ -1,5 +1,6 @@
 import type { CaptureResult, PostHog, Properties } from "posthog-js";
 import { env } from "@/core/config/env";
+import { whenSettled } from "@/shared/utils/whenSettled";
 import type { AnalyticsEventName, AnalyticsEvents } from "@/lib/analyticsEvents";
 
 const KEY = import.meta.env.VITE_POSTHOG_KEY ?? "phc_v7Z9LqjgmfqeSzQrqzFoU2nW8aa2Rdaf958hHvGqzmxj";
@@ -178,12 +179,7 @@ function scheduleRecording(posthog: PostHog) {
 }
 
 function scheduleLoad() {
-  const start = () => {
-    if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(loadPosthog, { timeout: 2000 });
-    else window.setTimeout(loadPosthog, 1);
-  };
-  if (document.readyState === "complete") start();
-  else window.addEventListener("load", start, { once: true });
+  whenSettled(loadPosthog);
   document.addEventListener(
     "visibilitychange",
     () => {

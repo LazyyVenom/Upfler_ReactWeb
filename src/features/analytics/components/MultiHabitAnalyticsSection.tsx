@@ -35,11 +35,9 @@ export function MultiHabitAnalyticsSection() {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col gap-4 animate-pulse">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="h-20 rounded-2xl bg-ui-surface-raised border border-ui-border" />
-          <div className="h-20 rounded-2xl bg-ui-surface-raised border border-ui-border" />
-        </div>
+      <div className="flex flex-col gap-5 animate-pulse">
+        <div className="h-[76px] rounded-2xl bg-ui-surface-raised border border-ui-border" />
+        <div className="h-[400px] rounded-2xl bg-ui-surface-raised border border-ui-border" />
         <div className="h-64 rounded-2xl bg-ui-surface-raised border border-ui-border" />
       </div>
     );

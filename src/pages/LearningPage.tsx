@@ -9,7 +9,7 @@ import {
 } from "@/shared/components/Failure";
 import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import { useAuthStore } from "@/features/auth/store/authStore";
-import { UserAvatar } from "@/features/avatar";
+import { UserAvatar } from "@/features/avatar/components/UserAvatar";
 import {
   getLearning,
   type CreateLearningData,

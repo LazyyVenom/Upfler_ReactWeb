@@ -1,11 +1,10 @@
-import type { AxiosRequestConfig, AxiosResponse } from "axios";
-import api from "@/core/api/client";
+import api, { type HttpResponse, type RequestConfig } from "@/core/api/client";
 import { registerUserScopedReset } from "@/core/session/userScope";
 
 type Params = Record<string, string | number | boolean | undefined>;
 
 interface Entry {
-  promise: Promise<AxiosResponse>;
+  promise: Promise<HttpResponse>;
   at: number;
   controller: AbortController;
 }
@@ -43,14 +42,14 @@ export function cancelPrefetch(url: string, params?: Params): void {
 
 export function getWithPrefetch<T>(
   url: string,
-  config?: AxiosRequestConfig & { params?: Params },
-): Promise<AxiosResponse<T>> {
+  config?: Omit<RequestConfig, "url" | "method" | "baseURL"> & { params?: Params },
+): Promise<HttpResponse<T>> {
   const key = keyOf(url, config?.params);
   const entry = entries.get(key);
   if (entry) {
     entries.delete(key);
     if (performance.now() - entry.at < MAX_AGE_MS) {
-      return entry.promise as Promise<AxiosResponse<T>>;
+      return entry.promise as Promise<HttpResponse<T>>;
     }
   }
   return api.get<T>(url, config);

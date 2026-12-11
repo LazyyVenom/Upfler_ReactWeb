@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { FiCheck, FiPlus } from "react-icons/fi";
 import { FaFireAlt } from "react-icons/fa";
-import { UserAvatar } from "@/features/avatar";
+import { UserAvatar } from "@/features/avatar/components/UserAvatar";
 import Reveal from "./Reveal";
 import SectionHeading from "./SectionHeading";
 

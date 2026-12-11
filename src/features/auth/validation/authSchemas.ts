@@ -1,38 +1,6 @@
 import * as v from "valibot";
 
-const RESERVED_USERNAMES = new Set(["me", "suggested", "profile", "interests"]);
-
-const usernameSchema = v.pipe(
-  v.string(),
-  v.trim(),
-  v.toLowerCase(),
-  v.minLength(1, "Username is required"),
-  v.minLength(3, "Username must be at least 3 characters"),
-  v.maxLength(25, "Username must be 25 characters or fewer"),
-  v.regex(
-    /^[a-z0-9_]+$/,
-    "Username can only contain letters, numbers, and underscores",
-  ),
-  v.check(
-    (value) => !RESERVED_USERNAMES.has(value) && !value.startsWith("deleted_"),
-    "Username is reserved",
-  ),
-);
-
-export function sanitizeUsernameInput(value: string): string {
-  return value
-    .trim()
-    .toLowerCase()
-    .replace(/^u\//i, "")
-    .replace(/^@/, "")
-    .replace(/[^a-z0-9_]/g, "")
-    .slice(0, 25);
-}
-
-export function validateUsername(value: string): string | null {
-  const result = v.safeParse(usernameSchema, value, { abortPipeEarly: true });
-  return result.success ? null : result.issues[0].message;
-}
+export { sanitizeUsernameInput, validateUsername } from "./username";
 
 const signupFieldSchemas = {
   firstName: v.pipe(

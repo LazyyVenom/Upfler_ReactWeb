@@ -1,4 +1,4 @@
-import axios from "axios";
+import { isHttpError } from "@/core/api/http";
 import { exchangeGoogleCode, type TokenPair } from "@/features/auth/services/sessionApi";
 import type { SignInFailureKind } from "@/features/auth/store/authStore";
 
@@ -142,7 +142,7 @@ function failure(
 }
 
 function exchangeFailure(err: unknown): GoogleSignInResult {
-  if (!axios.isAxiosError(err)) return failure("failed", "exchange_error");
+  if (!isHttpError(err)) return failure("failed", "exchange_error");
   const status = err.response?.status;
   if (status === 409) {
     const detail = (err.response?.data as { detail?: unknown } | undefined)?.detail;

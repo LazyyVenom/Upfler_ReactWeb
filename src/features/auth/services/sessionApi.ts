@@ -1,6 +1,6 @@
-import axios from "axios";
 import { env } from "@/core/config/env";
 import { endpoints } from "@/core/api/endpoints";
+import { send } from "@/core/api/http";
 
 export interface TokenPair {
   access_token: string;
@@ -13,19 +13,22 @@ export async function exchangeGoogleCode(
   codeVerifier: string,
   username?: string | null,
 ): Promise<TokenPair> {
-  const { data } = await axios.post<TokenPair>(
-    env.apiBaseUrl + endpoints.google_exchange,
-    {
+  const { data } = await send<TokenPair>({
+    url: env.apiBaseUrl + endpoints.google_exchange,
+    method: "post",
+    data: {
       code,
       code_verifier: codeVerifier,
       ...(username ? { username } : {}),
     },
-  );
+  });
   return data;
 }
 
 export function revokeSession(refreshToken: string) {
-  void axios
-    .post(env.apiBaseUrl + endpoints.logout, { refresh_token: refreshToken })
-    .catch(() => undefined);
+  void send({
+    url: env.apiBaseUrl + endpoints.logout,
+    method: "post",
+    data: { refresh_token: refreshToken },
+  }).catch(() => undefined);
 }

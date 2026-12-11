@@ -1,4 +1,4 @@
-import axios from "axios";
+import { isHttpError } from "@/core/api/http";
 import { RATE_LIMIT_MESSAGE } from "@/core/api/errors";
 
 export type FailureKind =
@@ -31,7 +31,7 @@ export function isChunkLoadError(err: unknown): boolean {
 }
 
 export function isMissingError(err: unknown): boolean {
-  return axios.isAxiosError(err) && MISSING_STATUSES.has(err.response?.status ?? 0);
+  return isHttpError(err) && MISSING_STATUSES.has(err.response?.status ?? 0);
 }
 
 export function failureKindFromError(err: unknown): FailureKind {
@@ -40,7 +40,7 @@ export function failureKindFromError(err: unknown): FailureKind {
     if (err === RATE_LIMIT_MESSAGE) return "rateLimited";
     return isOffline() ? "offline" : "server";
   }
-  if (axios.isAxiosError(err)) {
+  if (isHttpError(err)) {
     const status = err.response?.status;
     if (status === 404 || status === 410) return "notFound";
     if (status === 429) return "rateLimited";

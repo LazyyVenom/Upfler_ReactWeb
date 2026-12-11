@@ -17,6 +17,6 @@ interface LeaderboardQuery {
 export async function fetchLeaderboardApi(
   params: LeaderboardQuery,
 ): Promise<LeaderboardResponse> {
-  const res = await api.get(endpoints.leaderboards, { params });
+  const res = await api.get<LeaderboardResponse>(endpoints.leaderboards, { params });
   return res.data;
 }

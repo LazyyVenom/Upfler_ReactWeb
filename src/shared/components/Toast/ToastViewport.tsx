@@ -1,6 +1,20 @@
+import { useEffect } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { useToastStore } from "@/shared/store/toastStore";
+import { TOAST_DURATION_MS, useToastStore } from "@/shared/store/toastStore";
 import { Toast } from "./Toast";
+
+function useAutoDismiss(id: string) {
+  const dismiss = useToastStore((s) => s.dismiss);
+  useEffect(() => {
+    const timer = setTimeout(() => dismiss(id), TOAST_DURATION_MS);
+    return () => clearTimeout(timer);
+  }, [id, dismiss]);
+}
+
+function ToastEntry({ id, icon, text }: { id: string; icon?: React.ReactNode; text: string }) {
+  useAutoDismiss(id);
+  return <Toast icon={icon} text={text} />;
+}
 
 export function ToastViewport() {
   const toasts = useToastStore((s) => s.toasts);
@@ -17,7 +31,7 @@ export function ToastViewport() {
             exit={{ opacity: 0, y: 12 }}
             transition={{ duration: 0.18 }}
           >
-            <Toast icon={toast.icon} text={toast.text} />
+            <ToastEntry id={toast.id} icon={toast.icon} text={toast.text} />
           </motion.div>
         ))}
       </AnimatePresence>

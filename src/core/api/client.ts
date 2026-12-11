@@ -1,4 +1,3 @@
-import axios, { type InternalAxiosRequestConfig } from "axios";
 import { env } from "@/core/config/env";
 import { endpoints } from "@/core/api/endpoints";
 import { needsProactiveRefresh, noteTokenIssued } from "@/core/api/tokenClock";
@@ -6,12 +5,17 @@ import { reportError } from "@/lib/analytics";
 import { RATE_LIMIT_MESSAGE } from "@/core/api/errors";
 import { useToastStore } from "@/shared/store/toastStore";
 import { discardAfterMutation } from "@/core/cache/dataCache";
+import {
+  CanceledError,
+  isCancel,
+  isHttpError,
+  send,
+  type HttpResponse,
+  type RequestConfig,
+} from "@/core/api/http";
 
 export { endpoints };
-
-const api = axios.create({
-  baseURL: env.apiBaseUrl,
-});
+export type { HttpResponse, RequestConfig };
 
 interface AuthHandlers {
   onRefresh: (accessToken: string) => void;
@@ -24,7 +28,7 @@ export function setAuthHandlers(handlers: AuthHandlers) {
   authHandlers = handlers;
 }
 
-type EpochRequest = InternalAxiosRequestConfig & {
+type EpochRequest = RequestConfig & {
   _retry?: boolean;
   _authEpoch?: number;
   _sentToken?: string | null;
@@ -50,7 +54,7 @@ function isMutation(config: EpochRequest | undefined): boolean {
 const isStale = (config: EpochRequest | undefined) =>
   config?._authEpoch !== undefined && config._authEpoch !== authEpoch;
 
-const signedOut = () => new axios.CanceledError("Signed out");
+const signedOut = () => new CanceledError("Signed out");
 
 async function usableToken(url: string | undefined): Promise<string | null> {
   const token = localStorage.getItem("access_token");
@@ -65,25 +69,22 @@ async function usableToken(url: string | undefined): Promise<string | null> {
   try {
     return await refreshAccessToken(token);
   } catch (err) {
-    if (axios.isCancel(err)) throw err;
+    if (isCancel(err)) throw err;
     return localStorage.getItem("access_token");
   }
 }
 
-api.interceptors.request.use(
-  async (config: EpochRequest) => {
-    if (config._authEpoch === undefined) {
-      config._authEpoch = authEpoch;
-    }
-    const token = await usableToken(config.url);
-    config._sentToken = token;
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => Promise.reject(error),
-);
+async function prepare(config: EpochRequest): Promise<EpochRequest> {
+  if (config._authEpoch === undefined) {
+    config._authEpoch = authEpoch;
+  }
+  const token = await usableToken(config.url);
+  config._sentToken = token;
+  const headers = { ...config.headers };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  config.headers = headers;
+  return config;
+}
 
 const endpointPaths = Object.values(endpoints).sort((a, b) => b.length - a.length);
 
@@ -96,8 +97,8 @@ function endpointPattern(url: string | undefined): string | null {
 }
 
 function reportApiError(error: unknown) {
-  if (axios.isCancel(error)) return;
-  if (!axios.isAxiosError(error)) {
+  if (isCancel(error)) return;
+  if (!isHttpError(error)) {
     reportError(error, { source: "api" });
     return;
   }
@@ -138,10 +139,11 @@ async function rotateTokens(sentToken: string | null, epoch: number): Promise<st
     throw signedOut();
   }
   try {
-    const { data } = await axios.post<{ access_token: string; refresh_token: string }>(
-      env.apiBaseUrl + endpoints.refresh,
-      { refresh_token: refreshToken },
-    );
+    const { data } = await send<{ access_token: string; refresh_token: string }>({
+      url: env.apiBaseUrl + endpoints.refresh,
+      method: "post",
+      data: { refresh_token: refreshToken },
+    });
     if (epoch !== authEpoch) throw signedOut();
     localStorage.setItem("refresh_token", data.refresh_token);
     localStorage.setItem("access_token", data.access_token);
@@ -149,8 +151,8 @@ async function rotateTokens(sentToken: string | null, epoch: number): Promise<st
     authHandlers?.onRefresh(data.access_token);
     return data.access_token;
   } catch (err) {
-    if (axios.isCancel(err)) throw err;
-    const status = axios.isAxiosError(err) ? err.response?.status : undefined;
+    if (isCancel(err)) throw err;
+    const status = isHttpError(err) ? err.response?.status : undefined;
     if (isRejectedRefresh(status)) {
       endSession(epoch);
       throw signedOut();
@@ -170,8 +172,8 @@ function refreshAccessToken(sentToken: string | null): Promise<string> {
   return refreshPromise;
 }
 
-async function handleResponseError(error: unknown): Promise<unknown> {
-  if (!axios.isAxiosError(error) || !error.config) {
+async function handleResponseError<T>(error: unknown): Promise<HttpResponse<T>> {
+  if (!isHttpError(error) || !error.config) {
     return Promise.reject(error);
   }
 
@@ -200,26 +202,41 @@ async function handleResponseError(error: unknown): Promise<unknown> {
     return Promise.reject(signedOut());
   }
   originalRequest._retry = true;
-  return api(originalRequest);
+  return dispatch<T>(originalRequest);
 }
 
-api.interceptors.response.use(
-  (response) => {
-    if (isStale(response.config as EpochRequest)) {
-      return Promise.reject(new axios.CanceledError("Signed out"));
-    }
-    if (isMutation(response.config as EpochRequest)) discardAfterMutation();
-    return response;
-  },
-  async (error: unknown) => {
+async function dispatch<T>(config: EpochRequest): Promise<HttpResponse<T>> {
+  let response: HttpResponse<T>;
+  try {
+    response = await send<T>(await prepare(config));
+  } catch (error) {
     try {
-      return await handleResponseError(error);
+      return await handleResponseError<T>(error);
     } catch (rejection) {
       reportApiError(rejection);
       throw rejection;
     }
-  },
-);
+  }
+  if (isStale(config)) throw new CanceledError("Signed out", config);
+  if (isMutation(config)) discardAfterMutation();
+  return response;
+}
+
+type Options = Omit<RequestConfig, "url" | "method" | "baseURL">;
+
+function request<T>(method: string, url: string, options?: Options, data?: unknown): Promise<HttpResponse<T>> {
+  const config: EpochRequest = { ...options, url, method, baseURL: env.apiBaseUrl };
+  if (data !== undefined) config.data = data;
+  return dispatch<T>(config);
+}
+
+const api = {
+  get: <T = unknown>(url: string, options?: Options) => request<T>("get", url, options),
+  delete: <T = unknown>(url: string, options?: Options) => request<T>("delete", url, options),
+  post: <T = unknown>(url: string, data?: unknown, options?: Options) => request<T>("post", url, options, data),
+  put: <T = unknown>(url: string, data?: unknown, options?: Options) => request<T>("put", url, options, data),
+  patch: <T = unknown>(url: string, data?: unknown, options?: Options) => request<T>("patch", url, options, data),
+};
 
 export function getAuthRedirectUrl(endpoint: string) {
   return `${env.authRedirectBaseUrl}${endpoint}`;

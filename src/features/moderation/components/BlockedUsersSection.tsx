@@ -8,7 +8,7 @@ import {
   failureKindFromError,
   type FailureKind,
 } from "@/shared/components/Failure";
-import { UserAvatar } from "@/features/avatar";
+import { UserAvatar } from "@/features/avatar/components/UserAvatar";
 import { useToastStore } from "@/shared/store/toastStore";
 import { getApiError } from "@/core/api/errors";
 import { listBlocksApi } from "../services/moderationApi";

@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { FiClock, FiCalendar, FiArrowRight } from "react-icons/fi";
-import { UserAvatar } from "@/features/avatar";
+import { UserAvatar } from "@/features/avatar/components/UserAvatar";
 import type { BlogPost } from "../../types/blog";
 
 interface BlogFeaturedCardProps {

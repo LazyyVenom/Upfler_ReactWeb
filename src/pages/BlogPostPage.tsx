@@ -10,7 +10,7 @@ import { BlogShareBar } from "@/features/blogs/components/navigation/BlogShareBa
 import { BlogAuthorBio } from "@/features/blogs/components/author/BlogAuthorBio";
 import { BlogCtaBanner } from "@/features/blogs/components/banner/BlogCtaBanner";
 import { BlogRelatedPosts } from "@/features/blogs/components/card/BlogRelatedPosts";
-import { UserAvatar } from "@/features/avatar";
+import { UserAvatar } from "@/features/avatar/components/UserAvatar";
 import { FiClock, FiCalendar, FiChevronRight } from "react-icons/fi";
 import { FailureView } from "@/shared/components/Failure";
 

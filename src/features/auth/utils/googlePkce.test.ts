@@ -1,4 +1,4 @@
-import { AxiosError, AxiosHeaders } from "axios";
+import { HttpError } from "@/core/api/http";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const exchangeGoogleCode = vi.fn();
@@ -42,12 +42,12 @@ async function redeemWith(mod: PkceModule, query: string) {
   return result;
 }
 
-function axiosError(status: number, detail?: string) {
-  const config = { headers: new AxiosHeaders() };
-  return new AxiosError("failed", String(status), config, null, {
+function httpError(status: number, detail?: string) {
+  const config = { url: "/auth/google/exchange", method: "post" };
+  return new HttpError("failed", String(status), config, {
     status,
     statusText: "",
-    headers: {},
+    headers: new Headers(),
     config,
     data: detail ? { detail } : {},
   });
@@ -228,7 +228,7 @@ describe("completeGoogleSignIn", () => {
   ])("maps exchange status %i to %s and clears the entry", async (status, kind, reason) => {
     const mod = await loadModule();
     const handle = await mod.createGoogleChallenge({ username: null, returnPath: null });
-    exchangeGoogleCode.mockRejectedValueOnce(axiosError(status, "An account exists"));
+    exchangeGoogleCode.mockRejectedValueOnce(httpError(status, "An account exists"));
 
     const result = await redeemWith(mod, `code=c8&flow=${handle}`);
 

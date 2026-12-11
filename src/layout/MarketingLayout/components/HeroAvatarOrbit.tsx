@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { useReducedMotion } from "motion/react";
+import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
 import { FaFireAlt } from "react-icons/fa";
 import { FiAward, FiCheck, FiZap } from "react-icons/fi";
 import type { IconType } from "react-icons";
-import { UserAvatar } from "@/features/avatar";
+import { UserAvatar } from "@/features/avatar/components/UserAvatar";
 
 type Friend = {
   username: string;
@@ -49,7 +49,7 @@ function curve(a: Friend, b: Friend) {
 }
 
 export const HeroAvatarOrbit: React.FC = () => {
-  const reduce = useReducedMotion();
+  const reduce = useMediaQuery("(prefers-reduced-motion: reduce)");
   const [active, setActive] = useState(0);
   const [tick, setTick] = useState(0);
   const [hovered, setHovered] = useState<number | null>(null);
