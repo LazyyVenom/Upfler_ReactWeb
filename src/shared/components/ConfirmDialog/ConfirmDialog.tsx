@@ -1,4 +1,5 @@
 import Modal from "@/shared/components/Modal/Modal";
+import { useModalClose } from "@/shared/components/Modal/modalClose";
 import { Button } from "@/shared/components/Button";
 
 interface ConfirmDialogProps {
@@ -27,9 +28,7 @@ function ConfirmDialog({
       className="max-w-sm w-full text-left"
     >
       <div className="flex items-center justify-end gap-2">
-        <Button type="button" variant="outline" size="sm" onClick={onClose}>
-          Cancel
-        </Button>
+        <CancelButton onClose={onClose} />
         <Button
           type="button"
           variant="danger"
@@ -45,3 +44,12 @@ function ConfirmDialog({
 }
 
 export default ConfirmDialog;
+
+function CancelButton({ onClose }: { onClose: () => void }) {
+  const close = useModalClose(onClose);
+  return (
+    <Button type="button" variant="outline" size="sm" onClick={close}>
+      Cancel
+    </Button>
+  );
+}

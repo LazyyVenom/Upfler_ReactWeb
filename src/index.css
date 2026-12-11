@@ -628,6 +628,27 @@ body,
   }
 }
 
+@keyframes sheetDown {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes scrimIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes scrimOut {
+  to {
+    opacity: 0;
+  }
+}
+
 @utility post-markdown {
   overflow-wrap: anywhere;
   line-height: 1.6;
