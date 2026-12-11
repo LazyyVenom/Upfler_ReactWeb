@@ -58,7 +58,7 @@ export function chunkGroups(root: string) {
   };
 
   const baseGroup = (id: string, meta: ManualChunkMeta): string | undefined => {
-    if (VENDOR_REACT.test(id)) return "vendor-react";
+    if (VENDOR_REACT.test(id) || id.includes("commonjsHelpers")) return "vendor-react";
     if (!appRoutes) {
       const table = meta.getModuleInfo(routeTable);
       if (!table) return undefined;

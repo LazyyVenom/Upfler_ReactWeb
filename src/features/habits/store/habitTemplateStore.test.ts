@@ -7,6 +7,7 @@ vi.mock("@/features/habits/services/habitsApi", () => ({
 }));
 
 import { updateHabitTemplate, deleteHabitTemplate } from "@/features/habits/services/habitsApi";
+import { HttpError } from "@/core/api/http";
 import { useTemplateDataStore } from "./habitTemplateStore";
 import { useUserHabitDataStore } from "./userHabitProgressStore";
 import type { TemplateData, UserHabitProgress } from "@/features/habits/types/habits";
@@ -69,16 +70,18 @@ describe("habit template owner actions", () => {
   });
 
   it("keeps the template and surfaces the server message when delete is refused", async () => {
-    vi.mocked(deleteHabitTemplate).mockRejectedValue({
-      isAxiosError: true,
-      response: {
+    const config = { method: "delete", url: "/habit-templates/t1" };
+    const detail = "Other people use this template, so it can't be deleted";
+    vi.mocked(deleteHabitTemplate).mockRejectedValue(
+      new HttpError("Request failed with status code 409", "ERR_BAD_REQUEST", config, {
+        data: { detail },
         status: 409,
-        data: { detail: "Other people use this template, so it can't be deleted" },
-      },
-    });
-    await expect(useTemplateDataStore.getState().deleteTemplate("t1")).rejects.toThrow(
-      /Other people use this template|Failed to delete template/,
+        statusText: "Conflict",
+        headers: new Headers(),
+        config,
+      }),
     );
+    await expect(useTemplateDataStore.getState().deleteTemplate("t1")).rejects.toThrow(new Error(detail));
     expect(useTemplateDataStore.getState().yourTemplates).toEqual([template]);
   });
 });

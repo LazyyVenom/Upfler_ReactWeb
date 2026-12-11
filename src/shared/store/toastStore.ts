@@ -13,7 +13,7 @@ interface ToastState {
   dismiss: (id: string) => void;
 }
 
-const TOAST_DURATION_MS = 2500;
+export const TOAST_DURATION_MS = 2500;
 let counter = 0;
 
 export const useToastStore = create<ToastState>((set, get) => ({
@@ -26,7 +26,6 @@ export const useToastStore = create<ToastState>((set, get) => ({
     counter += 1;
     const id = `toast-${Date.now()}-${counter}`;
     set((state) => ({ toasts: [...state.toasts, { ...toast, id }] }));
-    setTimeout(() => get().dismiss(id), TOAST_DURATION_MS);
     return id;
   },
   dismiss: (id) =>
