@@ -4,6 +4,7 @@ import {
   type LearningItem,
   type CreateLearningData,
   fetchLearningsApi,
+  fetchLearningCategoriesApi,
   createLearningApi,
   deleteLearningApi,
   updateLearningApi,
@@ -15,9 +16,12 @@ import { registerUserScopedReset } from "@/core/session/userScope";
 
 interface LearningsState {
   learnings: LearningItem[];
+  categories: string[];
   loading: boolean;
   error: string | null;
   fetchLearnings: () => Promise<void>;
+  fetchCategories: () => Promise<void>;
+  rememberCategory: (category?: string | null) => void;
   addLearning: (data: CreateLearningData) => Promise<LearningItem>;
   updateLearning: (
     id: string,
@@ -28,10 +32,19 @@ interface LearningsState {
 }
 
 let requestId = 0;
+let categoriesRequestId = 0;
 let epoch = 0;
+
+function withCategory(categories: string[], category?: string | null): string[] {
+  const name = category?.trim();
+  if (!name) return categories;
+  const key = name.toLowerCase();
+  return [name, ...categories.filter((item) => item.toLowerCase() !== key)];
+}
 
 export const useLearningsStore = create<LearningsState>((set, get) => ({
   learnings: [],
+  categories: [],
   loading: false,
   error: null,
 
@@ -51,13 +64,31 @@ export const useLearningsStore = create<LearningsState>((set, get) => ({
     }
   },
 
+  fetchCategories: async () => {
+    const id = ++categoriesRequestId;
+    try {
+      const categories = await fetchLearningCategoriesApi();
+      if (id !== categoriesRequestId) return;
+      set({ categories });
+    } catch {
+      return;
+    }
+  },
+
+  rememberCategory: (category) => {
+    set((state) => ({ categories: withCategory(state.categories, category) }));
+  },
+
   addLearning: async (data) => {
     const startEpoch = epoch;
     const created = await createLearningApi(data);
     track("learning_created", { source: "form" });
     if (startEpoch !== epoch) return created;
     announceRewardsAndSyncXp(created.rewards);
-    set((state) => ({ learnings: [created, ...state.learnings] }));
+    set((state) => ({
+      learnings: [created, ...state.learnings],
+      categories: withCategory(state.categories, created.category),
+    }));
     if (get().loading) void get().fetchLearnings();
     return created;
   },
@@ -70,6 +101,7 @@ export const useLearningsStore = create<LearningsState>((set, get) => ({
       learnings: state.learnings.map((item) =>
         item.id === id ? updated : item,
       ),
+      categories: withCategory(state.categories, updated.category),
     }));
     return updated;
   },
@@ -114,8 +146,9 @@ export const useLearningsStore = create<LearningsState>((set, get) => ({
 
   clearLearnings: () => {
     requestId++;
+    categoriesRequestId++;
     epoch++;
-    set({ learnings: [], loading: false, error: null });
+    set({ learnings: [], categories: [], loading: false, error: null });
   },
 }));
 

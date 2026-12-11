@@ -6,7 +6,7 @@ export interface LearningItem {
   id: string;
   user_id: string;
   title: string;
-  takeaway: string;
+  takeaway?: string | null;
   category?: string | null;
   publishing_type: PublishingType;
   created_at: string;
@@ -25,7 +25,7 @@ export interface LearningAuthor {
 export interface LearningDetail {
   id: string;
   title: string;
-  takeaway: string;
+  takeaway?: string | null;
   category?: string | null;
   publishing_type: PublishingType;
   created_at: string;
@@ -36,13 +36,20 @@ export interface LearningDetail {
 
 export interface CreateLearningData {
   title: string;
-  takeaway: string;
-  category?: string;
+  takeaway?: string | null;
+  category?: string | null;
   publishing_type?: PublishingType;
 }
 
 export async function fetchLearningsApi(): Promise<LearningItem[]> {
   const res = await api.get<{ items?: LearningItem[] } | undefined>(endpoints.learnings);
+  return res.data?.items || [];
+}
+
+export async function fetchLearningCategoriesApi(): Promise<string[]> {
+  const res = await api.get<{ items?: string[] } | undefined>(
+    `${endpoints.learnings}/me/categories`,
+  );
   return res.data?.items || [];
 }
 

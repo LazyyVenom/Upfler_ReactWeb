@@ -29,7 +29,7 @@ export type UserLearning = {
   id: string;
   user_id: string;
   title: string;
-  takeaway: string;
+  takeaway?: string | null;
   category?: string | null;
   publishing_type?: PublishingType;
   created_at: string;

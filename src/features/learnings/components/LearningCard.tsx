@@ -7,7 +7,7 @@ import { formatLearningDate } from "../utils/formatLearningDate";
 interface LearningCardProps {
   id: string;
   title: string;
-  takeaway: string;
+  takeaway?: string | null;
   category?: string | null;
   createdAt: string;
   actions?: ReactNode;

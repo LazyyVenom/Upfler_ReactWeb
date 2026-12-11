@@ -66,18 +66,25 @@ function LearningView({ learningId }: { learningId: string }) {
   const learning = current?.status === "ready" ? current.learning : null;
   const path = `/l/${learningId}`;
 
+  const description = learning
+    ? summarize(
+        learning.takeaway?.trim() ||
+          `A learning shared by ${learning.author.name || `@${learning.author.username}`} on UpFler.`,
+      )
+    : "";
+
   usePageMeta(
     learning
       ? {
           title: `${learning.title} \u00b7 ${learning.author.name || `@${learning.author.username}`} on UpFler`,
-          description: summarize(learning.takeaway),
+          description,
           path,
           type: "article",
           jsonLd: {
             "@context": "https://schema.org",
             "@type": "Article",
             headline: learning.title,
-            description: summarize(learning.takeaway),
+            description,
             datePublished: learning.created_at,
             dateModified: learning.updated_at,
             url: absoluteUrl(path),

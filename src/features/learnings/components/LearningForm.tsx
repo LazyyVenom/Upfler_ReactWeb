@@ -5,10 +5,11 @@ import { Button } from "@/shared/components/Button";
 import { VisibilityToggle } from "@/shared/components/Tabs";
 import { PublishingType } from "@/shared/types/publishing_types";
 import type { CreateLearningData } from "../services/learningsApi";
+import LearningCategoryInput from "./LearningCategoryInput";
 
 interface LearningFormInitial {
   title: string;
-  takeaway: string;
+  takeaway?: string | null;
   category?: string | null;
   publishing_type?: PublishingType | null;
 }
@@ -32,14 +33,14 @@ function LearningForm({ initial, onSubmit, onCancel }: LearningFormProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (submitting || !title.trim() || !takeaway.trim()) return;
+    if (submitting || !title.trim()) return;
     setSubmitError(null);
     setSubmitting(true);
     try {
       await onSubmit({
         title: title.trim(),
-        takeaway: takeaway.trim(),
-        category: isEditing ? category.trim() : category.trim() || undefined,
+        takeaway: takeaway.trim() || null,
+        category: category.trim() || null,
         publishing_type: publishingType,
       });
     } catch (err) {
@@ -61,23 +62,24 @@ function LearningForm({ initial, onSubmit, onCancel }: LearningFormProps) {
         <input
           type="text"
           required
+          maxLength={200}
+          aria-label="Title"
           placeholder="Topic / Title (e.g. Distributed Consensus)"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           className="px-3.5 py-2 text-xs sm:text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent"
         />
-        <input
-          type="text"
-          placeholder="Category tag (e.g. System Design, Health)"
+        <LearningCategoryInput
           value={category}
-          onChange={(e) => setCategory(e.target.value)}
+          onChange={setCategory}
           className="px-3.5 py-2 text-xs sm:text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent"
         />
       </div>
       <textarea
-        required
         rows={3}
-        placeholder="What is the core insight, takeaway, or lesson you learned?"
+        maxLength={5000}
+        aria-label="Takeaway"
+        placeholder="Key takeaway (optional)"
         value={takeaway}
         onChange={(e) => setTakeaway(e.target.value)}
         className="px-3.5 py-2 text-xs sm:text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent resize-none leading-relaxed"
@@ -93,7 +95,7 @@ function LearningForm({ initial, onSubmit, onCancel }: LearningFormProps) {
         <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
           Cancel
         </Button>
-        <Button type="submit" size="sm" isLoading={submitting}>
+        <Button type="submit" size="sm" isLoading={submitting} disabled={!title.trim()}>
           Save Learning
         </Button>
       </div>
