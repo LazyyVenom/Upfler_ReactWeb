@@ -164,6 +164,7 @@ export const TimerHistoryWidget: React.FC = () => {
 
                     <span className="text-[10px] text-ui-text-muted tabular-nums">
                       {formatTimeAgo(item.ended_at)}
+                      {isTimer && !item.completed && " · Ended early"}
                     </span>
                   </div>
                 </div>

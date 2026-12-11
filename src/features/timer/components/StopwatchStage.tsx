@@ -1,15 +1,17 @@
 import React, { useEffect, useState, useRef, useMemo } from "react";
-import { useStopwatchStore } from "../store/stopwatchStore";
+import { MIN_RECORD_SECONDS, useStopwatchStore } from "../store/stopwatchStore";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import { sortHabitsByTimeDetection } from "../utils/habitTimeDetector";
 import { getHabitIconComponent } from "@/features/habits/utils/habitIconHelper";
 import { ProgressCapsule } from "@/shared/components/Progress";
 import { CardItem } from "@/shared/components/Card";
-import { OdometerDigit } from "./OdometerDigit";
 import { CelebrationRewards } from "./CelebrationRewards";
+import { FlipClock } from "./FlipClock";
+import { SecondaryControl, SessionControls, type EndAction } from "./SessionControls";
+import { FocusFullscreen, FullscreenToggle } from "./FocusFullscreen";
+import { useFullscreen } from "@/shared/hooks/useFullscreen";
+import { formatDuration } from "../utils/duration";
 import {
-  FaPlay,
-  FaPause,
   FaRedo,
   FaPaperclip,
   FaCheck,
@@ -37,6 +39,12 @@ export const StopwatchStage: React.FC = () => {
 
   const [isAttachOpen, setIsAttachOpen] = useState(false);
   const attachRef = useRef<HTMLDivElement>(null);
+  const {
+    ref: fullscreenRef,
+    active: isFullscreen,
+    enter: enterFullscreen,
+    exit: exitFullscreen,
+  } = useFullscreen<HTMLDivElement>();
 
   useEffect(() => {
     if (!habitsLoaded) void fetchUserHabit();
@@ -60,88 +68,60 @@ export const StopwatchStage: React.FC = () => {
 
   const attachedHabit = userHabits.find((h) => h.template_id === selectedHabitId);
 
-  const hours = Math.floor(elapsedSeconds / 3600);
-  const minutes = Math.floor((elapsedSeconds % 3600) / 60);
-  const seconds = elapsedSeconds % 60;
+  const showHours = elapsedSeconds >= 3600;
+  const endAction: EndAction | null =
+    elapsedSeconds > 0
+      ? {
+          prompt:
+            elapsedSeconds < MIN_RECORD_SECONDS
+              ? "End without saving?"
+              : attachedHabit
+                ? `Log ${formatDuration(elapsedSeconds)} to ${attachedHabit.name}?`
+                : `Save ${formatDuration(elapsedSeconds)} to history?`,
+          onConfirm: () => void logAndReset(),
+        }
+      : null;
 
-  const h1 = Math.floor(hours / 10);
-  const h2 = hours % 10;
-  const m1 = Math.floor(minutes / 10);
-  const m2 = minutes % 10;
-  const s1 = Math.floor(seconds / 10);
-  const s2 = seconds % 10;
+  const renderControls = (size: "md" | "lg", withEnd: boolean) => (
+    <SessionControls
+      isRunning={isRunning}
+      startLabel={elapsedSeconds > 0 ? "Resume" : "Start"}
+      onStart={start}
+      onPause={pause}
+      end={withEnd ? endAction : null}
+      size={size}
+    >
+      {!withEnd && !isRunning && elapsedSeconds > 0 && (
+        <SecondaryControl
+          icon={<FaRedo size={11} />}
+          label="Reset"
+          onClick={() => reset()}
+          size={size}
+        />
+      )}
+    </SessionControls>
+  );
 
   return (
     <div className="w-full flex flex-col items-center gap-4">
       <div className="w-full flex flex-col items-center justify-center gap-8 py-14 sm:py-20 px-6 sm:px-8 rounded-3xl border border-ui-border bg-ui-surface-raised shadow-xs relative overflow-hidden select-none">
-        <div className="flex flex-col items-center gap-6">
-          <div className="flex items-center gap-2 sm:gap-3">
-            {hours > 0 && (
-              <>
-                <div className="flex items-center gap-1 sm:gap-1.5">
-                  <OdometerDigit digit={h1} />
-                  <OdometerDigit digit={h2} />
-                </div>
-                <div className="flex flex-col items-center justify-center gap-2 sm:gap-3 px-1 sm:px-2">
-                  <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-ui-text-muted/60" />
-                  <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-ui-text-muted/60" />
-                </div>
-              </>
-            )}
+        <FullscreenToggle onClick={enterFullscreen} />
+        <FlipClock totalSeconds={elapsedSeconds} showHours={showHours} />
 
-            <div className="flex items-center gap-1 sm:gap-1.5">
-              <OdometerDigit digit={m1} />
-              <OdometerDigit digit={m2} />
-            </div>
-
-            <div className="flex flex-col items-center justify-center gap-2 sm:gap-3 px-1 sm:px-2">
-              <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-ui-text-muted/60" />
-              <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-ui-text-muted/60" />
-            </div>
-
-            <div className="flex items-center gap-1 sm:gap-1.5">
-              <OdometerDigit digit={s1} />
-              <OdometerDigit digit={s2} />
-            </div>
-          </div>
-        </div>
-
-        <div className="flex items-center justify-center gap-3 relative z-10">
-          <button
-            type="button"
-            onClick={isRunning ? pause : start}
-            className={`px-10 py-3.5 rounded-full font-bold text-sm tracking-wide flex items-center justify-center gap-2.5 transition-all cursor-pointer shadow-xs active:scale-95 min-w-[170px] ${
-              isRunning
-                ? "bg-ui-surface border border-ui-border text-ui-text hover:bg-ui-surface-raised hover:border-ui-border-bold"
-                : "bg-ui-accent text-ui-accent-contrast hover:opacity-90"
-            }`}
-          >
-            {isRunning ? (
-              <>
-                <FaPause size={13} />
-                <span>Pause</span>
-              </>
-            ) : (
-              <>
-                <FaPlay size={13} className="ml-0.5" />
-                <span>{elapsedSeconds > 0 ? "Resume" : "Start"}</span>
-              </>
-            )}
-          </button>
-
-          {!isRunning && elapsedSeconds > 0 && (
-            <button
-              type="button"
-              onClick={() => reset()}
-              className="px-5 py-3.5 rounded-full font-semibold text-xs tracking-wide flex items-center justify-center gap-1.5 bg-ui-surface border border-ui-border text-ui-text-muted hover:text-ui-text hover:bg-ui-surface-raised hover:border-ui-border-bold transition-all cursor-pointer shadow-2xs active:scale-95"
-              title="Reset stopwatch"
-            >
-              <FaRedo size={11} />
-              <span>Reset</span>
-            </button>
-          )}
-        </div>
+        <div className="relative z-10">{renderControls("md", false)}</div>
       </div>
+
+      {isFullscreen && (
+        <FocusFullscreen
+          ref={fullscreenRef}
+          onExit={exitFullscreen}
+          title="Stopwatch"
+          subtitle={attachedHabit?.name}
+          status={isRunning ? "running" : elapsedSeconds > 0 ? "paused" : "idle"}
+          clock={<FlipClock totalSeconds={elapsedSeconds} showHours={showHours} size="fluid" />}
+          controls={renderControls("lg", true)}
+        />
+      )}
 
       <div className="flex flex-wrap items-center justify-center gap-2.5 relative z-10">
         <div ref={attachRef} className="relative">
