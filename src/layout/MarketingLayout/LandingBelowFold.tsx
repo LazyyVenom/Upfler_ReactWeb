@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import HowItWorks from "./sections/HowItWorks";
 import FeatureBento from "./sections/FeatureBento";
 import AppShowcase from "./sections/AppShowcase";
+import OpenSource from "./sections/OpenSource";
 import FinalCta from "./sections/FinalCta";
 
 export default function LandingBelowFold() {
@@ -15,6 +16,7 @@ export default function LandingBelowFold() {
       <HowItWorks />
       <FeatureBento />
       <AppShowcase />
+      <OpenSource />
       <FinalCta />
     </>
   );

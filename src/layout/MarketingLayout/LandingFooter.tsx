@@ -1,4 +1,10 @@
 import { Link } from "react-router-dom";
+import { SOURCE_URL, SPONSOR_URL } from "@/shared/seo/openSource";
+
+const EXTERNAL_LINKS = [
+  { href: SOURCE_URL, label: "Contribute" },
+  { href: SPONSOR_URL, label: "Sponsor" },
+];
 
 const FOOTER_LINKS = [
   { to: "/habits", label: "Habits" },
@@ -20,6 +26,17 @@ export default function LandingFooter() {
             <Link key={link.to} to={link.to} className="lp-link inline-flex items-center h-11 px-2">
               {link.label}
             </Link>
+          ))}
+          {EXTERNAL_LINKS.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="lp-link inline-flex items-center h-11 px-2"
+            >
+              {link.label}
+            </a>
           ))}
         </nav>
       </div>

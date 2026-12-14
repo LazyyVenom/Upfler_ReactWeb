@@ -16,7 +16,12 @@ export function LegalText({ text }: { text: string }) {
           );
         }
         return (
-          <a key={index} href={part.href} className={LINK_CLASS}>
+          <a
+            key={index}
+            href={part.href}
+            className={LINK_CLASS}
+            {...(part.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          >
             {part.text}
           </a>
         );

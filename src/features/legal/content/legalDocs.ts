@@ -1,3 +1,5 @@
+import { CONTRIBUTING_URL, SOURCE_URL, SPONSOR_URL } from "../../../shared/seo/openSource";
+
 export const SUPPORT_EMAIL = "upfler25@gmail.com";
 export const LEGAL_UPDATED = "2026-12-11";
 export const LEGAL_UPDATED_LABEL = "11 December 2026";
@@ -339,7 +341,7 @@ export const SUPPORT: LegalDoc = {
   heading: "Support",
   title: "Support | UpFler",
   description:
-    "Get help with UpFler: contact us, sign in with Google or Apple, set up the Apple Watch app, report or block someone, and delete your account.",
+    "Get help with UpFler: contact us, sign in with Google or Apple, set up the Apple Watch app, report or block someone, delete your account, contribute or sponsor.",
   intro: [
     "Stuck on something, found a bug or have an idea? We'd love to hear from you.",
   ],
@@ -384,6 +386,16 @@ export const SUPPORT: LegalDoc = {
         p("No. UpFler has no ads and we never sell your data. See our [Privacy Policy](/privacy) for exactly what we collect and why."),
         h3("Is UpFler free?"),
         p("Yes. UpFler is free to use on iPhone, Android, Apple Watch and the web."),
+      ],
+    },
+    {
+      id: "open-source",
+      heading: "Open source and sponsoring",
+      blocks: [
+        p(`UpFler is open source under the AGPL-3.0 license. The website, backend, iPhone, Android and Apple Watch apps are all on [GitHub](${SOURCE_URL}).`),
+        p(`Found a bug or have an idea? Open an issue or a pull request. The [contributing guide](${CONTRIBUTING_URL}) explains how to run UpFler locally.`),
+        p(`UpFler is built and run by one independent developer, with no ads. If it helps you, you can support its development on [GitHub Sponsors](${SPONSOR_URL}).`),
+        p("Please report security issues privately by email, not in a public issue."),
       ],
     },
   ],
