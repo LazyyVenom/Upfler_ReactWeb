@@ -27,6 +27,7 @@ import { useAuthStore } from "@/features/auth/store/authStore";
 import { useLoginRedirect } from "@/features/auth/hooks/useLoginRedirect";
 import { usePageMeta } from "@/shared/seo/usePageMeta";
 import { useBlockStore } from "@/features/moderation/store/blockStore";
+import { isUsername } from "@/core/api/path";
 
 const TABS: TabItem<FollowListMode>[] = [
   { key: "followers", label: "Followers" },
@@ -37,7 +38,7 @@ interface FollowListPageProps {
   mode: FollowListMode;
 }
 
-function FollowListPage({ mode }: FollowListPageProps) {
+function FollowListView({ mode }: FollowListPageProps) {
   const { username = "" } = useParams<{ username: string }>();
   const navigate = useNavigate();
   const selfUsername = useUserDataStore((s) => s.username);
@@ -201,6 +202,12 @@ function FollowListPage({ mode }: FollowListPageProps) {
       )}
     </div>
   );
+}
+
+function FollowListPage({ mode }: FollowListPageProps) {
+  const { username = "" } = useParams<{ username: string }>();
+  if (!isUsername(username)) return <FailureView variant="panel" kind="notFound" />;
+  return <FollowListView mode={mode} />;
 }
 
 export default FollowListPage;

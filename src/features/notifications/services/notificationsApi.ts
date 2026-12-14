@@ -6,6 +6,7 @@ import type {
   NotificationPreferences,
   NotificationResponse,
 } from "../types/notification";
+import { apiPath } from "@/core/api/path";
 
 interface NotificationQuery {
   category?: NotificationCategory;
@@ -31,11 +32,11 @@ export async function markAllReadApi(): Promise<void> {
 }
 
 export async function setReadApi(id: string, read: boolean): Promise<void> {
-  await api.patch(`${endpoints.notifications}/${id}`, { read });
+  await api.patch(apiPath(endpoints.notifications, id), { read });
 }
 
 export async function deleteNotificationApi(id: string): Promise<void> {
-  await api.delete(`${endpoints.notifications}/${id}`);
+  await api.delete(apiPath(endpoints.notifications, id));
 }
 
 export async function fetchPreferencesApi(): Promise<NotificationPreferences> {

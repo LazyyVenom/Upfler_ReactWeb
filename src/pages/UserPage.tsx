@@ -20,6 +20,7 @@ import { useAuthStore } from "@/features/auth/store/authStore";
 import { useLoginRedirect } from "@/features/auth/hooks/useLoginRedirect";
 import { usePageMeta } from "@/shared/seo/usePageMeta";
 import { absoluteUrl } from "@/shared/seo/site";
+import { isUsername } from "@/core/api/path";
 
 function profileDescription(userInfo: UserInfo, habitNames: string[]): string {
   if (userInfo.bio) return userInfo.bio;
@@ -192,6 +193,7 @@ function UserProfile({ username }: { username: string }) {
 
 function UserPage() {
   const { username = "" } = useParams<{ username: string }>();
+  if (!isUsername(username)) return <FailureView variant="panel" kind="notFound" />;
   return <UserProfile key={username} username={username} />;
 }
 

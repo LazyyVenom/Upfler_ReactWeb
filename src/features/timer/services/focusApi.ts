@@ -5,6 +5,7 @@ import type {
   FocusSettings,
   FocusStats,
 } from "../types/focus";
+import { apiPath } from "@/core/api/path";
 
 export async function postFocusSession(
   payload: FocusSessionCreate,
@@ -32,7 +33,7 @@ export async function deleteFocusSession(
   id: string,
   revertLog = true,
 ): Promise<void> {
-  await api.delete(`${endpoints.focus_sessions}/${id}`, {
+  await api.delete(apiPath(endpoints.focus_sessions, id), {
     params: { revert_log: revertLog },
   });
 }

@@ -1,6 +1,7 @@
 import api, { endpoints } from "@/core/api/client";
 import type { RewardSummary } from "@/core/api/types";
 import type { PublishingType } from "@/shared/types/publishing_types";
+import { apiPath } from "@/core/api/path";
 
 export interface LearningItem {
   id: string;
@@ -48,14 +49,14 @@ export async function fetchLearningsApi(): Promise<LearningItem[]> {
 
 export async function fetchLearningCategoriesApi(): Promise<string[]> {
   const res = await api.get<{ items?: string[] } | undefined>(
-    `${endpoints.learnings}/me/categories`,
+    apiPath(endpoints.learnings, "me", "categories"),
   );
   return res.data?.items || [];
 }
 
 export async function getLearning(id: string): Promise<LearningDetail> {
   const res = await api.get<LearningDetail>(
-    `${endpoints.learnings}/${encodeURIComponent(id)}`,
+    apiPath(endpoints.learnings, id),
   );
   return res.data;
 }
@@ -66,13 +67,13 @@ export async function createLearningApi(data: CreateLearningData): Promise<Learn
 }
 
 export async function deleteLearningApi(id: string): Promise<void> {
-  await api.delete(`${endpoints.learnings}/${id}`);
+  await api.delete(apiPath(endpoints.learnings, id));
 }
 
 export async function updateLearningApi(
   id: string,
   data: Partial<CreateLearningData>,
 ): Promise<LearningItem> {
-  const res = await api.patch<LearningItem>(`${endpoints.learnings}/${id}`, data);
+  const res = await api.patch<LearningItem>(apiPath(endpoints.learnings, id), data);
   return res.data;
 }

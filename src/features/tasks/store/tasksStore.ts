@@ -13,6 +13,7 @@ import type { RewardSummary } from "@/core/api/types";
 import { registerUserScopedReset } from "@/core/session/userScope";
 import { expectArray, persistStore } from "@/core/cache/dataCache";
 import { failureKindFromError, type FailureKind } from "@/shared/components/Failure/failureKind";
+import { apiPath } from "@/core/api/path";
 
 interface TaskBase {
   title: string;
@@ -96,7 +97,7 @@ export const useTasksStore = create<TasksState>((set, get) => {
     }));
 
     try {
-      const res = await api.patch<TaskResponse>(`${endpoints.tasks}/${task_id}`, {
+      const res = await api.patch<TaskResponse>(apiPath(endpoints.tasks, task_id), {
         completed,
       });
       if (!isLatest()) return;
@@ -219,7 +220,7 @@ export const useTasksStore = create<TasksState>((set, get) => {
         });
       };
       try {
-        const res = await api.delete(`${endpoints.tasks}/${task_id}`);
+        const res = await api.delete(apiPath(endpoints.tasks, task_id));
         if (res.status !== 204) {
           restore("Failed to delete task");
           return;
@@ -238,7 +239,7 @@ export const useTasksStore = create<TasksState>((set, get) => {
       set({ error: null });
       try {
         const res = await api.patch<TaskResponse>(
-          `${endpoints.tasks}/${task_id}`,
+          apiPath(endpoints.tasks, task_id),
           updates,
         );
         if (startEpoch !== epoch) return;

@@ -2,6 +2,7 @@ import api, { endpoints } from "@/core/api/client";
 import { getWithPrefetch } from "@/core/api/prefetch";
 import { CATEGORIES_SIZE } from "@/core/api/pageSizes";
 import type { Page } from "@/core/api/types";
+import { apiPath } from "@/core/api/path";
 
 export interface CategoryResponse {
   id: string;
@@ -34,9 +35,9 @@ export async function fetchMyInterests(): Promise<CategoryResponse[]> {
 }
 
 export async function addInterest(categoryId: string): Promise<void> {
-  await api.post(`${endpoints.user_interests}/${categoryId}`);
+  await api.post(apiPath(endpoints.user_interests, categoryId));
 }
 
 export async function removeInterest(categoryId: string): Promise<void> {
-  await api.delete(`${endpoints.user_interests}/${categoryId}`);
+  await api.delete(apiPath(endpoints.user_interests, categoryId));
 }

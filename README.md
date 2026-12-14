@@ -43,6 +43,7 @@ For the big picture (what Upfler is, how the repos fit together, and a quickstar
    | `VITE_API_BASE_URL` | yes | Base URL of the API. Use `http://127.0.0.1:8000` for a local backend. The app refuses to start without it. |
    | `VITE_POSTHOG_KEY` | no | PostHog project key. Set it to an empty value (`VITE_POSTHOG_KEY=`) to turn analytics off during local work. |
    | `VITE_POSTHOG_HOST` | no | PostHog host. Defaults to `https://us.i.posthog.com`. |
+   | `VITE_APP_ENV` | no | Environment tag sent with analytics: `production`, `test` or `development`. When unset, builds served from `upfler.com` report `production` and everything else, including localhost, reports `development`. Test site builds set `VITE_APP_ENV=test`. |
    | `VITE_AUTH_REDIRECT_BASE_URL` | no | Base URL used for the Google sign-in redirect. Defaults to `VITE_API_BASE_URL`. |
    | `VITE_SW_KILL` | no | Set to `1` to turn off the service worker and the local data cache. |
 

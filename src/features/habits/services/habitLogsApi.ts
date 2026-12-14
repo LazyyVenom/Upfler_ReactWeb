@@ -1,6 +1,7 @@
 import { track } from "@/lib/analytics";
 import api, { endpoints } from "@/core/api/client";
 import type { RewardSummary } from "@/core/api/types";
+import { apiPath } from "@/core/api/path";
 
 type HabitLogStatus = "COMPLETE" | "INCOMPLETE" | "SKIPPED";
 type LogMode = "SET" | "INCREMENT";
@@ -54,5 +55,5 @@ export async function listHabitLogs(params: {
 }
 
 export async function deleteHabitLog(logId: string): Promise<void> {
-  await api.delete(`${endpoints.habits_logs}/${logId}`);
+  await api.delete(apiPath(endpoints.habits_logs, logId));
 }

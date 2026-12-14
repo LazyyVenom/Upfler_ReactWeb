@@ -8,6 +8,7 @@ import {
   TEMPLATE_SIDEBAR_PAGE_SIZE,
   USER_POSTS_PAGE_SIZE,
 } from "@/core/api/pageSizes";
+import { apiPath, isUsername } from "@/core/api/path";
 
 const allPages = { page: 1, size: ALL_PAGES_SIZE };
 
@@ -52,14 +53,14 @@ function primePage(path: string) {
 }
 
 function userPostsUrl(username: string): string {
-  return `${endpoints.social_users}/${encodeURIComponent(username)}/posts`;
+  return apiPath(endpoints.social_users, username, "posts");
 }
 
 const USER_POSTS_PARAMS = { page: 1, size: USER_POSTS_PAGE_SIZE };
 
 export function primeUserProfile(username: string) {
   try {
-    prefetch(`${endpoints.user_profile}/${username}`);
+    prefetch(apiPath(endpoints.user_profile, username));
     prefetch(userPostsUrl(username), USER_POSTS_PARAMS);
   } catch {
     return;
@@ -80,8 +81,10 @@ function primePath(target: string) {
   }
   const profile = /^\/u\/([^/]+)$/.exec(path);
   if (profile) {
+    const username = decodeURIComponent(profile[1]);
+    if (!isUsername(username)) return;
     prefetch(endpoints.me);
-    primeUserProfile(decodeURIComponent(profile[1]));
+    primeUserProfile(username);
   }
 }
 

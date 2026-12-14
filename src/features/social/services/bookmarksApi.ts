@@ -1,5 +1,6 @@
 import api, { endpoints } from "@/core/api/client";
 import type { Page } from "@/core/api/types";
+import { apiPath } from "@/core/api/path";
 
 export type BookmarkTarget = "POST" | "HABIT_TEMPLATE";
 
@@ -29,12 +30,12 @@ export async function addBookmark(
   type: BookmarkTarget,
   id: string,
 ): Promise<void> {
-  await api.put(`${endpoints.bookmarks}/${type}/${id}`);
+  await api.put(apiPath(endpoints.bookmarks, type, id));
 }
 
 export async function removeBookmark(
   type: BookmarkTarget,
   id: string,
 ): Promise<void> {
-  await api.delete(`${endpoints.bookmarks}/${type}/${id}`);
+  await api.delete(apiPath(endpoints.bookmarks, type, id));
 }

@@ -37,8 +37,16 @@ describe("primeSession", () => {
 
   it("primes a profile page", async () => {
     const { primeSession } = await load();
+    primeSession("/u/maya_runs");
+    expect(primed()).toEqual(["/users/me", "/users/profile/maya_runs", "/social/users/maya_runs/posts"]);
+  });
+
+  it("skips profile paths that are not plain usernames", async () => {
+    const { primeSession } = await load();
+    primeSession("/u/..%2F..%2Fadmin");
     primeSession("/u/maya%20runs");
-    expect(primed()).toEqual(["/users/me", "/users/profile/maya runs", "/social/users/maya%20runs/posts"]);
+    primeSession("/u/..");
+    expect(primed()).toEqual([]);
   });
 
   it("never throws on a malformed profile path", async () => {

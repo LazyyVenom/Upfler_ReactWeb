@@ -11,6 +11,7 @@ import PublicPageLayout from "@/layout/PublicPageLayout/PublicPageLayout";
 import { usePublicFallback } from "@/layout/PublicPageLayout/usePublicFallback";
 import { usePageMeta } from "@/shared/seo/usePageMeta";
 import { absoluteUrl, summarize } from "@/shared/seo/site";
+import { isUuid } from "@/core/api/path";
 
 function PostView({ postId }: { postId: string }) {
   const navigate = useNavigate();
@@ -82,7 +83,7 @@ function PostPage() {
 
   return (
     <PublicPageLayout heading="Post">
-      {post_id && <PostView postId={post_id} />}
+      {isUuid(post_id) ? <PostView postId={post_id} /> : <FailureView variant="bare" kind="notFound" />}
     </PublicPageLayout>
   );
 }
