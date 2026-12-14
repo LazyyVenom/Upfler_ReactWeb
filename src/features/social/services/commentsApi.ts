@@ -1,11 +1,12 @@
 import api, { endpoints } from "@/core/api/client";
 import { track } from "@/lib/analytics";
 import type { CommentList, PostComment } from "../types/comment";
+import { apiPath } from "@/core/api/path";
 
 export const COMMENTS_PAGE_SIZE = 50;
 
 function commentsUrl(postId: string): string {
-  return `${endpoints.social_posts}/${encodeURIComponent(postId)}/comments`;
+  return apiPath(endpoints.social_posts, postId, "comments");
 }
 
 export async function listComments(
@@ -33,6 +34,6 @@ export async function createComment(
 
 export async function deleteComment(commentId: string): Promise<void> {
   await api.delete(
-    `${endpoints.social_comments}/${encodeURIComponent(commentId)}`,
+    apiPath(endpoints.social_comments, commentId),
   );
 }

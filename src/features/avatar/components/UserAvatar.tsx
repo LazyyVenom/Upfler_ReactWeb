@@ -87,6 +87,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
 
   return (
     <div
+      data-replay-block=""
       onClick={onClick}
       style={{
         width: pixelSize,

@@ -29,6 +29,7 @@ import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import { usePageMeta } from "@/shared/seo/usePageMeta";
 import { absoluteUrl } from "@/shared/seo/site";
+import { isUsername, isUuid } from "@/core/api/path";
 
 type LoadState =
   | { key: string; status: "missing" }
@@ -63,7 +64,7 @@ async function loadHabit(username: string, habitId: string) {
   return { profile, habit, stats, template };
 }
 
-function UserHabitPage() {
+function UserHabitView() {
   const { username = "", habit_id = "" } = useParams<{
     username: string;
     habit_id: string;
@@ -276,6 +277,12 @@ function UserHabitPage() {
       </div>
     </>
   );
+}
+
+function UserHabitPage() {
+  const { username = "", habit_id = "" } = useParams<{ username: string; habit_id: string }>();
+  if (!isUsername(username) || !isUuid(habit_id)) return <FailureView variant="panel" kind="notFound" />;
+  return <UserHabitView />;
 }
 
 export default UserHabitPage;

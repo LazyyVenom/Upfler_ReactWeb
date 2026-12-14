@@ -1,15 +1,16 @@
 import api, { endpoints } from "@/core/api/client";
 import type { Page } from "@/core/api/types";
 import type { BlockedUser, ReportPayload, ReportTarget } from "../types/moderation";
+import { apiPath } from "@/core/api/path";
 
 function reportUrl(target: ReportTarget): string {
   switch (target.kind) {
     case "post":
-      return `${endpoints.social_posts}/${encodeURIComponent(target.postId)}/report`;
+      return apiPath(endpoints.social_posts, target.postId, "report");
     case "comment":
-      return `${endpoints.social_comments}/${encodeURIComponent(target.commentId)}/report`;
+      return apiPath(endpoints.social_comments, target.commentId, "report");
     case "user":
-      return `${endpoints.users}/${encodeURIComponent(target.username)}/report`;
+      return apiPath(endpoints.users, target.username, "report");
   }
 }
 
@@ -21,11 +22,11 @@ export async function reportApi(
 }
 
 export async function blockUserApi(username: string): Promise<void> {
-  await api.post(`${endpoints.users}/${encodeURIComponent(username)}/block`);
+  await api.post(apiPath(endpoints.users, username, "block"));
 }
 
 export async function unblockUserApi(username: string): Promise<void> {
-  await api.delete(`${endpoints.users}/${encodeURIComponent(username)}/block`);
+  await api.delete(apiPath(endpoints.users, username, "block"));
 }
 
 export async function listBlocksApi(

@@ -1,5 +1,6 @@
 import api, { endpoints } from "@/core/api/client";
 import type { Page } from "@/core/api/types";
+import { apiPath } from "@/core/api/path";
 
 export interface FollowListItem {
   username: string;
@@ -18,7 +19,7 @@ export async function listFollows(
   size = 20,
 ): Promise<Page<FollowListItem>> {
   const res = await api.get<Page<FollowListItem>>(
-    `${endpoints.users}/${username}/${mode}`,
+    apiPath(endpoints.users, username, mode),
     { params: { page, size } },
   );
   return res.data;

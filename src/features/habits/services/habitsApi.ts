@@ -1,6 +1,7 @@
 import api, { endpoints } from "@/core/api/client";
 import type { Page, TargetTypeApi } from "@/core/api/types";
 import type { PublishingType } from "@/shared/types/publishing_types";
+import { apiPath } from "@/core/api/path";
 
 export interface HabitTemplateDetails {
   id: string;
@@ -31,7 +32,7 @@ export async function fetchHabitTemplate(
   templateId: string,
 ): Promise<HabitTemplateDetails> {
   const res = await api.get<HabitTemplateDetails>(
-    `${endpoints.habits_templates}/${templateId}`,
+    apiPath(endpoints.habits_templates, templateId),
   );
   return res.data;
 }
@@ -41,14 +42,14 @@ export async function updateHabitTemplate(
   payload: UpdateTemplatePayload,
 ): Promise<HabitTemplateDetails> {
   const res = await api.patch<HabitTemplateDetails>(
-    `${endpoints.habits_templates}/${templateId}`,
+    apiPath(endpoints.habits_templates, templateId),
     payload,
   );
   return res.data;
 }
 
 export async function deleteHabitTemplate(templateId: string): Promise<void> {
-  await api.delete(`${endpoints.habits_templates}/${templateId}`);
+  await api.delete(apiPath(endpoints.habits_templates, templateId));
 }
 
 export async function fetchCategoryTemplates(

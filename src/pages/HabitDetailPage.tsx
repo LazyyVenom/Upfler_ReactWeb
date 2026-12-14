@@ -17,8 +17,9 @@ import {
 } from "@/shared/components/Failure";
 import { usePageMeta } from "@/shared/seo/usePageMeta";
 import { absoluteUrl } from "@/shared/seo/site";
+import { isUuid } from "@/core/api/path";
 
-function HabitDetailPage() {
+function HabitDetailView() {
   const { habit_id } = useParams<{ habit_id: string }>();
   const [result, setResult] = useState<{
     id: string;
@@ -124,6 +125,12 @@ function HabitDetailPage() {
       />
     </>
   );
+}
+
+function HabitDetailPage() {
+  const { habit_id } = useParams<{ habit_id: string }>();
+  if (!isUuid(habit_id)) return <FailureView variant="panel" kind="notFound" />;
+  return <HabitDetailView />;
 }
 
 export default HabitDetailPage;

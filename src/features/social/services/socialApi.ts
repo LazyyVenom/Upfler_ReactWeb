@@ -9,12 +9,13 @@ import type {
   SnapshotData,
 } from "../types/feed";
 import { PublishingType } from "@/shared/types/publishing_types";
+import { apiPath } from "@/core/api/path";
 
 export async function followUser(
   username: string,
   source: FollowSource,
 ): Promise<void> {
-  await api.put(`${endpoints.follow_unfollow}/${username}`);
+  await api.put(apiPath(endpoints.follow_unfollow, username));
   track("user_followed", { source });
 }
 
@@ -22,7 +23,7 @@ export async function unfollowUser(
   username: string,
   source: FollowSource,
 ): Promise<void> {
-  await api.delete(`${endpoints.follow_unfollow}/${username}`);
+  await api.delete(apiPath(endpoints.follow_unfollow, username));
   track("user_unfollowed", { source });
 }
 
@@ -120,7 +121,7 @@ export async function fetchUserPostsApi(
   excludePostId?: string
 ): Promise<{ items: FeedPost[]; total: number }> {
   const res = await getWithPrefetch<{ items?: RawPostResponse[]; total?: number }>(
-    `${endpoints.social_users}/${encodeURIComponent(username)}/posts`,
+    apiPath(endpoints.social_users, username, "posts"),
     { params: { page, size, exclude_post_id: excludePostId } }
   );
   return {
@@ -130,7 +131,7 @@ export async function fetchUserPostsApi(
 }
 
 export async function fetchPostApi(postId: string): Promise<FeedPost> {
-  const res = await api.get<RawPostResponse>(`${endpoints.social_posts}/${postId}`);
+  const res = await api.get<RawPostResponse>(apiPath(endpoints.social_posts, postId));
   return mapRawPostToFeedPost(res.data);
 }
 
@@ -162,12 +163,12 @@ export async function toggleReactionApi(
   reactions: { fire: number; clap: number; rocket: number; inspired: number };
   user_reactions: { fire: boolean; clap: boolean; rocket: boolean; inspired: boolean };
 }> {
-  const res = await api.post<Awaited<ReturnType<typeof toggleReactionApi>>>(`${endpoints.social_posts}/${postId}/react`, {
+  const res = await api.post<Awaited<ReturnType<typeof toggleReactionApi>>>(apiPath(endpoints.social_posts, postId, "react"), {
     reaction_type: reactionType.toUpperCase(),
   });
   return res.data;
 }
 
 export async function deletePostApi(postId: string): Promise<void> {
-  await api.delete(`${endpoints.social_posts}/${postId}`);
+  await api.delete(apiPath(endpoints.social_posts, postId));
 }

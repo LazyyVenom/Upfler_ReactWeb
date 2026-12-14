@@ -1,5 +1,4 @@
-import type { CaptureResult, PostHog, Properties } from "posthog-js";
-import { env } from "@/core/config/env";
+import type { CaptureResult, PostHog, Properties, SessionRecordingOptions } from "posthog-js";
 import { whenSettled } from "@/shared/utils/whenSettled";
 import type { AnalyticsEventName, AnalyticsEvents } from "@/lib/analyticsEvents";
 
@@ -91,19 +90,57 @@ function beforeSend(result: CaptureResult | null): CaptureResult | null {
   }
 }
 
-function environmentFromApi(): "production" | "test" | "development" {
-  try {
-    const url = new URL(env.apiBaseUrl);
-    const host = url.hostname.toLowerCase();
-    if (host === "upfler.totest.fyi") return "test";
-    if (url.protocol === "https:" && (host === "upfler.com" || host.endsWith(".upfler.com"))) {
-      return "production";
-    }
-    return "development";
-  } catch {
-    return "development";
-  }
+export type AppEnvironment = "production" | "test" | "development";
+
+const APP_ENVIRONMENTS: readonly AppEnvironment[] = ["production", "test", "development"];
+
+function isAppEnvironment(value: string): value is AppEnvironment {
+  return (APP_ENVIRONMENTS as readonly string[]).includes(value);
 }
+
+export function resolveEnvironment(configured: string | undefined, hostname: string): AppEnvironment {
+  const value = configured?.trim().toLowerCase() ?? "";
+  if (isAppEnvironment(value)) return value;
+  const host = hostname.toLowerCase();
+  if (host === "upfler.com" || host.endsWith(".upfler.com")) return "production";
+  return "development";
+}
+
+const MASKED_ATTRIBUTES = new Set([
+  "alt",
+  "title",
+  "aria-label",
+  "aria-description",
+  "aria-valuetext",
+  "placeholder",
+  "value",
+  "content",
+  "label",
+]);
+const SOURCE_ATTRIBUTES = new Set(["src", "srcset", "poster"]);
+const LINK_ATTRIBUTES = new Set(["href", "xlink:href", "action"]);
+
+function isLocalPath(value: string): boolean {
+  return value.startsWith("/") && !value.startsWith("//") && !value.startsWith("/\\");
+}
+
+export function maskReplayAttribute(name: string, value: string): string {
+  const key = name.toLowerCase();
+  if (MASKED_ATTRIBUTES.has(key) || key.startsWith("data-")) return value ? "*" : value;
+  if (SOURCE_ATTRIBUTES.has(key)) return isLocalPath(value) ? value.split(/[?#]/)[0] : "";
+  if (LINK_ATTRIBUTES.has(key)) {
+    if (value.startsWith("#")) return "#";
+    return isLocalPath(value) ? routePattern(value.split(/[?#]/)[0]) : "";
+  }
+  return value;
+}
+
+export const REPLAY_MASKING = {
+  maskAllInputs: true,
+  maskTextSelector: "*",
+  blockSelector: "[data-replay-block]",
+  maskAttributeFn: maskReplayAttribute,
+} satisfies SessionRecordingOptions;
 
 function run(fn: (posthog: PostHog) => void) {
   if (!enabled) return;
@@ -140,13 +177,10 @@ function loadPosthog() {
         capture_dead_clicks: false,
         disable_session_recording: true,
         before_send: beforeSend,
-        session_recording: {
-          maskAllInputs: true,
-          maskTextSelector: ".ph-no-capture",
-        },
+        session_recording: REPLAY_MASKING,
       });
       posthog.register({
-        environment: environmentFromApi(),
+        environment: resolveEnvironment(import.meta.env.VITE_APP_ENV, window.location.hostname),
         platform: "web",
         app_version: APP_VERSION,
       });

@@ -1,6 +1,7 @@
 import api, { endpoints } from "@/core/api/client";
 import { getWithPrefetch } from "@/core/api/prefetch";
 import type { PetQuote, PetSpeciesId, UserPet } from "../types/pet";
+import { apiPath } from "@/core/api/path";
 
 export interface PetResponse {
   id: string;
@@ -83,27 +84,27 @@ export async function patchPetNickname(
   id: string,
   nickname: string,
 ): Promise<PetResponse> {
-  const res = await api.patch<PetResponse>(`${endpoints.pets}/${id}`, {
+  const res = await api.patch<PetResponse>(apiPath(endpoints.pets, id), {
     nickname,
   });
   return res.data;
 }
 
 export async function postPetPrimary(id: string): Promise<PetResponse> {
-  const res = await api.post<PetResponse>(`${endpoints.pets}/${id}/primary`);
+  const res = await api.post<PetResponse>(apiPath(endpoints.pets, id, "primary"));
   return res.data;
 }
 
 export async function postFeedPet(id: string): Promise<PetActionResponse> {
   const res = await api.post<PetActionResponse>(
-    `${endpoints.pets}/${id}/feed`,
+    apiPath(endpoints.pets, id, "feed"),
   );
   return res.data;
 }
 
 export async function postInteractPet(id: string): Promise<PetActionResponse> {
   const res = await api.post<PetActionResponse>(
-    `${endpoints.pets}/${id}/interact`,
+    apiPath(endpoints.pets, id, "interact"),
   );
   return res.data;
 }

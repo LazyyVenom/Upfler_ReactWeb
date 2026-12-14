@@ -26,6 +26,7 @@ import { copyLink } from "@/shared/utils/copyLink";
 import PublicPageLayout from "@/layout/PublicPageLayout/PublicPageLayout";
 import { usePageMeta } from "@/shared/seo/usePageMeta";
 import { absoluteUrl, summarize } from "@/shared/seo/site";
+import { isUuid } from "@/core/api/path";
 
 type LoadState =
   | { id: string; status: "ready"; learning: LearningDetail }
@@ -237,7 +238,11 @@ function LearningPage() {
 
   return (
     <PublicPageLayout heading="Learning">
-      {learning_id && <LearningView key={learning_id} learningId={learning_id} />}
+      {isUuid(learning_id) ? (
+        <LearningView key={learning_id} learningId={learning_id} />
+      ) : (
+        <FailureView variant="bare" kind="notFound" />
+      )}
     </PublicPageLayout>
   );
 }

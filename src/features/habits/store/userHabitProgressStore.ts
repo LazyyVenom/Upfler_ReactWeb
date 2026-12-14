@@ -10,6 +10,7 @@ import {
 } from "@/features/habits/services/habitsApi";
 import { registerUserScopedReset } from "@/core/session/userScope";
 import { expectArray, persistStore } from "@/core/cache/dataCache";
+import { apiPath } from "@/core/api/path";
 
 interface UserHabitProgressState {
   user_habits: UserHabitProgress[];
@@ -64,7 +65,7 @@ export const useUserHabitDataStore = create<UserHabitProgressState>((set, get) =
   },
   removeHabit: async (templateId: string) => {
     try {
-      await api.delete(`${endpoints.habits}/${templateId}`);
+      await api.delete(apiPath(endpoints.habits, templateId));
       set((state) => ({
         user_habits: state.user_habits.filter((h) => h.template_id !== templateId),
       }));

@@ -7,6 +7,7 @@ import type { PublishingType } from "@/shared/types/publishing_types";
 import { registerUserScopedReset } from "@/core/session/userScope";
 import { createFreshness } from "@/core/api/freshness";
 import { expectArray, persistStore } from "@/core/cache/dataCache";
+import { apiPath } from "@/core/api/path";
 
 interface GoalInput {
   title: string;
@@ -83,7 +84,7 @@ export const useGoalsStore = create<GoalsState>((set, get) => ({
   updateGoal: async (id, input) => {
     const startEpoch = epoch;
     try {
-      const res = await api.patch<GoalResponse>(`${endpoints.goals}/${id}`, input);
+      const res = await api.patch<GoalResponse>(apiPath(endpoints.goals, id), input);
       if (startEpoch !== epoch) return;
       mutationSeq++;
       set((state) => ({
@@ -97,7 +98,7 @@ export const useGoalsStore = create<GoalsState>((set, get) => ({
   deleteGoal: async (id) => {
     const startEpoch = epoch;
     try {
-      await api.delete(`${endpoints.goals}/${id}`);
+      await api.delete(apiPath(endpoints.goals, id));
       if (startEpoch !== epoch) return;
       mutationSeq++;
       set((state) => ({ goals: state.goals.filter((g) => g.id !== id) }));
