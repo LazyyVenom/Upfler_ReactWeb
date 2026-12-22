@@ -103,6 +103,7 @@ function LearningsMainSection() {
             variant={isCreating ? "outline" : "primary"}
             icon={isCreating ? <FaTimes size={10} /> : <FaPlus size={10} />}
             onClick={isCreating ? closeForm : openCreate}
+            className="max-sm:min-h-11"
           >
             {isCreating ? "Cancel" : "Add Learning"}
           </Button>

@@ -31,7 +31,7 @@ function DashboardLayout() {
           <Link
             to="/you"
             aria-label="You"
-            className="p-1 -ml-0.5 rounded-full active:opacity-70 transition-opacity"
+            className="p-2 -ml-1.5 rounded-full active:opacity-70 transition-opacity"
           >
             <UserAvatar src={avatarUrl} username={username} size={28} />
           </Link>
@@ -40,11 +40,11 @@ function DashboardLayout() {
           <Link
             to="/notifications"
             aria-label="Notifications"
-            className="relative p-2.5 -mr-1 rounded-full text-ui-text-muted hover:text-ui-text active:bg-ui-hover transition-colors"
+            className="relative size-11 flex items-center justify-center -mr-1.5 rounded-full text-ui-text-muted hover:text-ui-text active:bg-ui-hover transition-colors"
           >
             <FaBell size={17} />
             {unreadCount > 0 && (
-              <span className="absolute top-1 right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-ui-accent text-ui-accent-contrast text-[9px] font-bold flex items-center justify-center leading-none">
+              <span className="absolute top-1.5 right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-ui-accent text-ui-accent-contrast text-[9px] font-bold flex items-center justify-center leading-none">
                 {unreadCount > 99 ? "99+" : unreadCount}
               </span>
             )}

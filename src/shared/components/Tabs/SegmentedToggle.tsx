@@ -38,7 +38,7 @@ export function SegmentedToggle<T extends string = string>({
             aria-selected={isActive}
             onClick={() => onChange(option.key)}
             className={`flex items-center gap-1.5 font-semibold rounded-lg transition-all cursor-pointer select-none ${
-              isSmall ? "px-2.5 py-1 text-xs" : "px-3.5 py-1.5 text-xs"
+              isSmall ? "px-2.5 py-1 max-sm:min-h-9 text-xs" : "px-3.5 py-1.5 max-sm:min-h-10 text-xs"
             } ${
               isActive
                 ? "bg-ui-bold text-ui-text-inverse shadow-xs"

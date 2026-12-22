@@ -148,6 +148,7 @@ export const AvatarProfilePicker: React.FC<AvatarProfilePickerProps> = ({
             icon={<FaDice className={`text-ui-accent ${isRandomizing ? "animate-spin" : ""}`} />}
             onClick={() => void handleQuickRandomize()}
             title="Randomize avatar"
+            className="max-sm:min-h-11"
           >
             Randomize
           </Button>
@@ -157,6 +158,7 @@ export const AvatarProfilePicker: React.FC<AvatarProfilePickerProps> = ({
             size="xs"
             icon={<FaPencilAlt size={10} />}
             onClick={() => setIsStudioOpen(true)}
+            className="max-sm:min-h-11"
           >
             Customize
           </Button>

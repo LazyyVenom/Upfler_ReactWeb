@@ -366,6 +366,7 @@ function YouMainSection() {
       fullWidth={mobile}
       icon={savedSuccess ? <FaCheck className="text-ui-success" /> : undefined}
       isLoading={saving}
+      disabled={!dirty && !savedSuccess}
       onClick={handleSave}
       className={mobile ? "min-h-12 shadow-xl" : ""}
     >
@@ -374,7 +375,7 @@ function YouMainSection() {
   );
 
   return (
-    <div className="w-full flex flex-col gap-6">
+    <div className="w-full flex flex-col gap-6 max-lg:[&_input]:scroll-mb-24 max-lg:[&_textarea]:scroll-mb-24">
       {leaveGuard}
       <PageHeader
         title="You"
@@ -699,9 +700,11 @@ function YouMainSection() {
         </div>
       </div>
 
-      <div className="lg:hidden sticky bottom-above-tabbar z-20">
-        {renderSaveButton(true)}
-      </div>
+      {(dirty || saving || savedSuccess) && (
+        <div className="lg:hidden sticky bottom-above-tabbar z-20">
+          {renderSaveButton(true)}
+        </div>
+      )}
 
       {showDeleteModal && (
         <Modal

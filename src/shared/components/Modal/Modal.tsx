@@ -147,7 +147,7 @@ function Modal({
                     type="button"
                     onClick={requestClose}
                     aria-label="Close dialog"
-                    className="shrink-0 -my-1 -mr-2 p-2 text-ui-text-muted hover:text-ui-text hover:bg-ui-hover rounded-xl transition-colors cursor-pointer"
+                    className="shrink-0 -my-2 -mr-3 p-3 text-ui-text-muted hover:text-ui-text hover:bg-ui-hover rounded-xl transition-colors cursor-pointer"
                   >
                     <IoClose size={20} />
                   </button>

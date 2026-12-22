@@ -15,7 +15,7 @@ function AccentPicker({ className = "" }: AccentPickerProps) {
     <div
       role="radiogroup"
       aria-label="Account accent colour"
-      className={`flex items-center gap-1.5 flex-nowrap ${className}`}
+      className={`grid grid-cols-8 w-full sm:flex sm:w-auto sm:items-center sm:flex-nowrap ${className}`}
     >
       {ACCENT_IDS.map((id) => {
         const selected = id === accent;
@@ -28,13 +28,18 @@ function AccentPicker({ className = "" }: AccentPickerProps) {
             aria-label={ACCENTS[id].label}
             title={`${ACCENTS[id].label} (${theme === "dark" ? "Dark" : "Light"} shade)`}
             onClick={() => setAccent(id)}
-            style={{ backgroundColor: color }}
-            className={`h-3.5 w-3.5 rounded-full transition-all cursor-pointer hover:scale-125 shrink-0 ${
-              selected
-                ? "ring-2 ring-offset-1.5 ring-ui-text ring-offset-ui-surface scale-110"
-                : "opacity-85 hover:opacity-100"
-            }`}
-          />
+            className="group flex h-11 items-center justify-center cursor-pointer sm:size-7 shrink-0"
+          >
+            <span
+              aria-hidden="true"
+              style={{ backgroundColor: color }}
+              className={`size-5 sm:size-3.5 rounded-full transition-all group-hover:scale-125 ${
+                selected
+                  ? "ring-2 ring-offset-1.5 ring-ui-text ring-offset-ui-surface scale-110"
+                  : "opacity-85 group-hover:opacity-100"
+              }`}
+            />
+          </button>
         );
       })}
     </div>
