@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { FaEllipsisH } from "react-icons/fa";
 
 export interface ActionMenuItem {
@@ -29,11 +30,40 @@ function ActionMenu({
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [position, setPosition] = useState<CSSProperties>({ visibility: "hidden" });
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const place = () => {
+      const trigger = triggerRef.current?.getBoundingClientRect();
+      const menu = menuRef.current;
+      if (!trigger || !menu) return;
+      const gap = 6;
+      const height = menu.offsetHeight;
+      const width = menu.offsetWidth;
+      const below = window.innerHeight - trigger.bottom;
+      const top = below < height + gap && trigger.top > height + gap ? trigger.top - height - gap : trigger.bottom + gap;
+      const rawLeft = align === "left" ? trigger.left : trigger.right - width;
+      const left = Math.min(Math.max(8, rawLeft), window.innerWidth - width - 8);
+      setPosition({ top, left });
+    };
+    place();
+    const close = () => setOpen(false);
+    window.addEventListener("resize", close);
+    window.addEventListener("scroll", close, true);
+    return () => {
+      window.removeEventListener("resize", close);
+      window.removeEventListener("scroll", close, true);
+      setPosition({ visibility: "hidden" });
+    };
+  }, [open, align]);
 
   useEffect(() => {
     if (!open) return;
     const handlePointer = (event: MouseEvent) => {
-      if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
+      const target = event.target as Node;
+      if (!containerRef.current?.contains(target) && !menuRef.current?.contains(target)) setOpen(false);
     };
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -43,9 +73,9 @@ function ActionMenu({
     };
     document.addEventListener("mousedown", handlePointer);
     document.addEventListener("keydown", handleKey);
-    containerRef.current
+    menuRef.current
       ?.querySelector<HTMLButtonElement>('[role="menuitem"]')
-      ?.focus();
+      ?.focus({ preventScroll: true });
     return () => {
       document.removeEventListener("mousedown", handlePointer);
       document.removeEventListener("keydown", handleKey);
@@ -71,10 +101,12 @@ function ActionMenu({
       >
         <FaEllipsisH size={11} />
       </button>
-      {open && (
+      {open && createPortal(
         <div
+          ref={menuRef}
           role="menu"
-          className={`absolute ${align === "left" ? "left-0" : "right-0"} top-full z-40 mt-1.5 min-w-44 rounded-xl border border-ui-border bg-ui-surface shadow-2xl p-1 flex flex-col gap-0.5`}
+          style={position}
+          className="fixed z-50 min-w-44 rounded-xl border border-ui-border bg-ui-surface shadow-2xl p-1 flex flex-col gap-0.5"
         >
           {items.map((item) => (
             <button
@@ -93,7 +125,8 @@ function ActionMenu({
               <span className="truncate">{item.label}</span>
             </button>
           ))}
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );
