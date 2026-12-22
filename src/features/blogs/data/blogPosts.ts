@@ -28,7 +28,7 @@ export const BLOG_POSTS: BlogPost[] = [
       avatarUrl: AUTHOR_PIXEL_AVATAR,
     },
     seo: {
-      metaTitle: "What is UpFler? The Story, Mission & Name Meaning | UpFler",
+      metaTitle: "What is UpFler? The Story, Mission & Name Meaning",
       metaDescription: "What is UpFler? Discover why UpFler was created, what the Scandinavian name 'Fler' means, and how our gamified habit platform eliminates doomscrolling.",
       keywords: [
         "What is UpFler",
@@ -117,8 +117,6 @@ Welcome to the community. Let's make today count.
     excerpt: "Discover the exact blueprint for turning ambitious goals into effortless daily routines through the 4-stage habit loop, micro-commitments, and environmental design.",
     category: "Habit Building",
     tags: [
-      "UpFler",
-      "What is UpFler",
       "UpFler Habits",
       "Atomic Habits",
       "Consistency",
@@ -137,7 +135,6 @@ Welcome to the community. Let's make today count.
       metaTitle: "How to Build Unbreakable Habits: 2026 Science-Backed Guide | UpFler",
       metaDescription: "Learn how to build unbreakable daily habits using habit stacking, the cue-routine-reward loop, and friction reduction on UpFler. Stop relying on motivation alone.",
       keywords: [
-        "What is UpFler",
         "UpFler habit tracker",
         "UpFler guide",
         "habit building",
@@ -250,8 +247,6 @@ Start small, build unbreakable momentum, and let compounding do the heavy liftin
     excerpt: "Learn how game design principles—experience points, streak shields, quest boards, and tier unlocks—transform boring self-discipline into an exciting daily adventure.",
     category: "Gamification",
     tags: [
-      "UpFler",
-      "What is UpFler",
       "Gamification",
       "UpFler XP",
       "RPG Habit Tracker",
@@ -270,7 +265,6 @@ Start small, build unbreakable momentum, and let compounding do the heavy liftin
       metaTitle: "Gamifying Your Life: RPG Mechanics for Habit Tracking | UpFler",
       metaDescription: "What is UpFler's gamified habit tracker? Discover how RPG mechanics like XP, leveling up, and quest boards turn discipline into an engaging system.",
       keywords: [
-        "What is UpFler",
         "UpFler gamification",
         "gamify habits",
         "gamified productivity",
@@ -339,8 +333,6 @@ We built UpFler because traditional productivity apps felt like sterile spreadsh
     excerpt: "Why is a 30-day streak so powerful? Understand the neuroscience behind streak-based habit loops and how to recover without spiraling when you miss a day.",
     category: "Science & Psychology",
     tags: [
-      "UpFler",
-      "What is UpFler",
       "Streaks",
       "Neuroscience",
       "Momentum",
@@ -359,7 +351,6 @@ We built UpFler because traditional productivity apps felt like sterile spreadsh
       metaTitle: "The Psychology of Streaks: Neuroscience of Habit Momentum | UpFler",
       metaDescription: "What makes habit streaks so effective? Understand the neuroscience behind streak-based momentum on UpFler. Learn the 'Never Miss Twice' rule.",
       keywords: [
-        "What is UpFler",
         "UpFler streak tracker",
         "habit streak psychology",
         "neuroscience of habits",
@@ -436,8 +427,6 @@ If you are exhausted, scale the habit down to a micro-version (do 1 pushup, read
     excerpt: "A practical, scientifically grounded blueprint to recalibrate your baseline dopamine, beat procrastination, and rebuild your ability to do deep, meaningful work.",
     category: "Mindset & Focus",
     tags: [
-      "UpFler",
-      "What is UpFler",
       "Dopamine Detox",
       "Digital Minimalism",
       "Brainrot",
@@ -456,7 +445,6 @@ If you are exhausted, scale the habit down to a micro-version (do 1 pushup, read
       metaTitle: "Dopamine Detox Guide 2026: Escaping Brainrot & Rebuilding Focus | UpFler",
       metaDescription: "Learn how to do a realistic dopamine detox in 2026. Break free from short-form content loops, reset your attention span, and restore deep focus on UpFler.",
       keywords: [
-        "What is UpFler",
         "dopamine detox 2026",
         "how to stop doomscrolling",
         "escape brainrot",

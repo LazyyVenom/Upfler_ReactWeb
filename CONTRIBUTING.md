@@ -1,4 +1,4 @@
-# Contributing to Upfler Website
+# Contributing to UpFler Website
 
 Thanks for helping out. This repo is the web app. For how it fits with the API and the mobile apps, and where to open issues, see the [project index](https://github.com/LazyyVenom/Upfler).
 
@@ -36,7 +36,7 @@ src/
 
 ## Design rules
 
-Upfler's look is minimal, flat and quiet. Pull requests that change the UI should follow these rules.
+UpFler's look is minimal, flat and quiet. Pull requests that change the UI should follow these rules.
 
 - **Use the design tokens, never raw Tailwind colors.** Use the semantic `ui-*` classes (`bg-ui-surface`, `text-ui-text-muted`, `border-ui-border`, ...) so themes and accent colors keep working.
 - **No gradients.** No `bg-gradient-*`, no linear or radial CSS gradients, no gradient text. Backgrounds and fills stay solid.
