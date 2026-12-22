@@ -173,7 +173,7 @@ export const FloatingPetCompanion: React.FC = () => {
             >
               {moodStatus.label}
             </span>
-            <span className="text-[10px] text-ui-text-faded">
+            <span className="text-[10px] text-ui-text-muted">
               {speciesTitle}
             </span>
           </div>
@@ -193,7 +193,7 @@ export const FloatingPetCompanion: React.FC = () => {
                 size={88}
               />
             </button>
-            <span className="text-[10px] text-ui-text-faded mt-1 flex items-center gap-1">
+            <span className="text-[10px] text-ui-text-muted mt-1 flex items-center gap-1">
               <FaPaw size={9} />{" "}
               {cooldown > 0 ? `Bond again in ${cooldown}m` : "Tap to bond (+5 Bond)"}
             </span>

@@ -5,6 +5,7 @@ import { profileDateKey, useProfileTimeZone } from "@/features/profile/utils/pro
 import { FaCheck, FaChartLine } from "react-icons/fa";
 import { formatAmount } from "@/shared/utils/number";
 import { consistencyBadge } from "@/features/analytics/utils/consistency";
+import { unitLabel } from "@/shared/utils/plural";
 
 interface Props {
   stats: HabitStatsResponse;
@@ -182,7 +183,7 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
               <FaChartLine className="text-ui-accent" />
               <span>Total:</span>
               <strong className="text-ui-text font-bold">
-                {formatAmount(monthData.totalSum)} {unit}
+                {formatAmount(monthData.totalSum)} {unitLabel(monthData.totalSum, unit)}
               </strong>
             </span>
           )}
@@ -300,10 +301,10 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
         </div>
 
         {monthData.activeAverage > 0 && (
-          <span className="text-ui-text-faded text-[11px]">
+          <span className="text-ui-text-muted text-[11px]">
             Avg on active days:{" "}
             <strong className="text-ui-text font-bold">
-              {formatAmount(monthData.activeAverage)} {unit}
+              {formatAmount(monthData.activeAverage)} {unitLabel(monthData.activeAverage, unit)}
             </strong>
           </span>
         )}
@@ -327,10 +328,10 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
                 <span className="font-bold text-ui-accent">
                   {formatAmount(tooltip.value)}
                 </span>
-                <span>{unit}</span>
+                <span>{unitLabel(tooltip.value, unit)}</span>
               </>
             ) : (
-              <span className="text-ui-text-faded">No activity logged</span>
+              <span className="text-ui-text-muted">No activity logged</span>
             )}
           </div>
         </div>

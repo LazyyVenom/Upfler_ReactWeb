@@ -17,21 +17,11 @@ import {
   FaAt,
 } from "react-icons/fa";
 import { commentAnchor } from "@/features/social/types/comment";
+import { formatRelativeTime } from "@/features/social/utils/time";
 
 const ACTION_BUTTON =
   "size-10 lg:size-auto lg:p-1.5 flex items-center justify-center text-ui-text-muted hover:bg-ui-surface-overlay/80 rounded-full lg:rounded-lg transition-colors cursor-pointer";
 const ACTION_ICON = "size-3.5 lg:size-2.5";
-
-function relativeTime(iso: string): string {
-  const diffMin = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
-  if (diffMin < 1) return "now";
-  if (diffMin < 60) return `${diffMin}m ago`;
-  const diffHr = Math.floor(diffMin / 60);
-  if (diffHr < 24) return `${diffHr}h ago`;
-  const diffDays = Math.floor(diffHr / 24);
-  if (diffDays < 7) return `${diffDays}d ago`;
-  return new Date(iso).toLocaleDateString();
-}
 
 function payloadString(n: NotificationResponse, key: string): string | null {
   const value = n.payload?.[key];
@@ -164,7 +154,7 @@ function NotificationRow({ item }: { item: NotificationResponse }) {
               <span className="w-1.5 h-1.5 rounded-full bg-ui-accent shrink-0" />
             )}
             <span className="text-xs lg:text-[11px] text-ui-text-muted font-normal">
-              {relativeTime(item.created_at)}
+              {formatRelativeTime(item.created_at)}
             </span>
           </span>
         </div>

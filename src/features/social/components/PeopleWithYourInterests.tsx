@@ -160,7 +160,7 @@ function UserSearchBox({
       {term && (
         <ul className="flex flex-col lg:gap-1.5">
           {!current && (
-            <li className="text-xs text-ui-text-faded py-2 text-center">
+            <li className="text-xs text-ui-text-muted py-2 text-center">
               Searching...
             </li>
           )}
@@ -178,7 +178,7 @@ function UserSearchBox({
             </li>
           )}
           {current && !current.failed && results.length === 0 && (
-            <li className="text-xs text-ui-text-faded py-2 text-center">
+            <li className="text-xs text-ui-text-muted py-2 text-center">
               No people found
             </li>
           )}

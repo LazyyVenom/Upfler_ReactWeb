@@ -8,7 +8,6 @@ import {
   getRequiredXpForLevel,
   calculatePetMood,
   bondCooldownMinutes,
-  PET_SPECIES_CATALOG,
   STAGE_1_MAX_LEVEL,
   STAGE_2_MAX_LEVEL,
 } from "../data/petSpecies";
@@ -139,8 +138,6 @@ export const PetsMainSection: React.FC = () => {
     );
   }
 
-  const speciesConfig =
-    PET_SPECIES_CATALOG[primaryPet.speciesId] || PET_SPECIES_CATALOG.fox;
   const primaryMeta = species.find((sp) => sp.id === primaryPet.speciesId);
   const cooldown = bondCooldownMinutes(primaryPet);
   const stage = getStageFromLevel(primaryPet.level);
@@ -186,7 +183,7 @@ export const PetsMainSection: React.FC = () => {
         actions={
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-ui-border bg-ui-surface-raised shadow-2xs">
-              <FaDrumstickBite size={13} className="text-ui-warning" />
+              <FaDrumstickBite size={13} className="text-ui-text-muted" />
               <span className="text-xs font-bold text-ui-text">
                 {treatsCount} Treats Available
               </span>
@@ -198,18 +195,15 @@ export const PetsMainSection: React.FC = () => {
       <section className="flex flex-col gap-5 relative lg:p-6 lg:rounded-2xl lg:border lg:border-ui-border lg:bg-ui-surface-raised lg:shadow-xs">
         <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-ui-border">
           <div className="flex items-center gap-2.5">
-            <div
-              className="w-2.5 h-2.5 rounded-full"
-              style={{ backgroundColor: speciesConfig.palette.primary }}
-            />
-            <span className="text-xs font-bold uppercase tracking-wider text-ui-text-muted">
+            <div className="w-2.5 h-2.5 rounded-full bg-ui-accent" />
+            <span className="text-xs font-bold text-ui-text-muted">
               Active Primary Companion
             </span>
           </div>
 
           <div className="flex items-center gap-2">
             <span
-              className={`text-[10px] font-bold px-2 py-0.5 rounded-lg border uppercase tracking-wider ${moodStatus.badgeClass}`}
+              className={`text-[10px] font-bold px-2 py-0.5 rounded-lg border ${moodStatus.badgeClass}`}
             >
               {moodStatus.label}
             </span>
@@ -287,7 +281,7 @@ export const PetsMainSection: React.FC = () => {
                   style={{ width: `${Math.max(xpPercent, 4)}%` }}
                 />
               </div>
-              <div className="flex justify-between text-[10px] text-ui-text-faded">
+              <div className="flex justify-between text-[10px] text-ui-text-muted">
                 <span>
                   {primaryPet.level < 10
                     ? `Next evolution at Level ${STAGE_1_MAX_LEVEL + 1}`
@@ -301,7 +295,7 @@ export const PetsMainSection: React.FC = () => {
 
             <div className="grid grid-cols-4 gap-2">
               <div className="p-2.5 rounded-xl border border-ui-border bg-ui-surface flex flex-col items-center text-center gap-0.5 shadow-2xs">
-                <FaHeart size={13} className="text-ui-danger" />
+                <FaHeart size={13} className="text-ui-text-muted" />
                 <span className="text-xs font-bold text-ui-text">
                   {primaryPet.bondPoints}
                 </span>
@@ -309,7 +303,7 @@ export const PetsMainSection: React.FC = () => {
               </div>
 
               <div className="p-2.5 rounded-xl border border-ui-border bg-ui-surface flex flex-col items-center text-center gap-0.5 shadow-2xs">
-                <FaDrumstickBite size={13} className="text-ui-warning" />
+                <FaDrumstickBite size={13} className="text-ui-text-muted" />
                 <span className="text-xs font-bold text-ui-text">
                   {primaryPet.vitality}%
                 </span>
@@ -317,7 +311,7 @@ export const PetsMainSection: React.FC = () => {
               </div>
 
               <div className="p-2.5 rounded-xl border border-ui-border bg-ui-surface flex flex-col items-center text-center gap-0.5 shadow-2xs">
-                <FaBrain size={13} className="text-ui-info" />
+                <FaBrain size={13} className="text-ui-text-muted" />
                 <span className="text-xs font-bold text-ui-text">
                   {primaryPet.wisdomPoints}
                 </span>
@@ -344,7 +338,7 @@ export const PetsMainSection: React.FC = () => {
                     : "bg-ui-surface border border-ui-border text-ui-text-muted cursor-not-allowed opacity-60"
                 }`}
               >
-                <FaDrumstickBite size={13} className="text-ui-warning" />
+                <FaDrumstickBite size={13} />
                 <span>
                   {primaryPet.vitality >= 100
                     ? "Vitality full"
@@ -358,7 +352,7 @@ export const PetsMainSection: React.FC = () => {
 
       <section className="flex flex-col gap-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-          <h3 className="text-sm font-bold text-ui-text-heading uppercase tracking-wider">
+          <h3 className="text-sm font-bold text-ui-text-heading">
             Your Sanctuary Roster ({userPets.length}/{species.length || userPets.length})
           </h3>
           <span className="text-xs text-ui-text-muted">
@@ -456,7 +450,7 @@ export const PetsMainSection: React.FC = () => {
                       mood="content"
                       animated={false}
                       size={60}
-                      className="opacity-40 grayscale"
+                      className="opacity-40 dark:opacity-70 grayscale"
                     />
                   </div>
 

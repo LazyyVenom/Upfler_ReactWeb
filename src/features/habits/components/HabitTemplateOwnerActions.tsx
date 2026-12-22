@@ -3,7 +3,7 @@ import { FaEdit, FaTrash } from "react-icons/fa";
 import Modal from "@/shared/components/Modal/Modal";
 import { Button } from "@/shared/components/Button";
 import Dropdown from "@/shared/components/Dropdown/Dropdown";
-import ActionMenu from "@/shared/components/ActionMenu/ActionMenu";
+import ActionMenu, { type ActionMenuItem } from "@/shared/components/ActionMenu/ActionMenu";
 import {
   fetchCategories,
   type CategoryResponse,
@@ -32,7 +32,7 @@ interface OwnedTemplate {
 
 interface HabitTemplateOwnerActionsProps {
   template: OwnedTemplate;
-  variant?: "menu" | "buttons";
+  extraItems?: ActionMenuItem[];
   onUpdated?: (template: HabitTemplateDetails) => void;
   onDeleted?: () => void;
 }
@@ -214,7 +214,7 @@ function DeleteTemplateModal({
 
 function HabitTemplateOwnerActions({
   template,
-  variant = "buttons",
+  extraItems = [],
   onUpdated,
   onDeleted,
 }: HabitTemplateOwnerActionsProps) {
@@ -223,49 +223,27 @@ function HabitTemplateOwnerActions({
 
   return (
     <>
-      {variant === "menu" ? (
-        <ActionMenu
-          label="Template options"
-          triggerSize="size-11"
-          className="shrink-0"
-          items={[
-            {
-              key: "edit",
-              label: "Edit",
-              icon: <FaEdit size={11} />,
-              onSelect: () => setMode("edit"),
-            },
-            {
-              key: "delete",
-              label: "Delete",
-              icon: <FaTrash size={11} />,
-              danger: true,
-              onSelect: () => setMode("delete"),
-            },
-          ]}
-        />
-      ) : (
-        <>
-          <Button
-            type="button"
-            variant="outline"
-            size="xs"
-            leftIcon={<FaEdit size={11} />}
-            onClick={() => setMode("edit")}
-          >
-            Edit Template
-          </Button>
-          <Button
-            type="button"
-            variant="danger"
-            size="xs"
-            leftIcon={<FaTrash size={11} />}
-            onClick={() => setMode("delete")}
-          >
-            Delete Template
-          </Button>
-        </>
-      )}
+      <ActionMenu
+        label="Template options"
+        triggerSize="size-11"
+        className="shrink-0"
+        items={[
+          {
+            key: "edit",
+            label: "Edit template",
+            icon: <FaEdit size={11} />,
+            onSelect: () => setMode("edit"),
+          },
+          ...extraItems,
+          {
+            key: "delete",
+            label: "Delete template",
+            icon: <FaTrash size={11} />,
+            danger: true,
+            onSelect: () => setMode("delete"),
+          },
+        ]}
+      />
       {mode === "edit" && (
         <EditTemplateModal template={template} onClose={close} onUpdated={onUpdated} />
       )}

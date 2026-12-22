@@ -27,7 +27,7 @@ function MobileTabBar({ moreOpen, onOpenMore }: MobileTabBarProps) {
             key={item.link}
             to={item.link}
             className={({ isActive }) =>
-              `${TAB_CLASS} ${isActive ? "text-ui-text" : "text-ui-text-faded hover:text-ui-text-muted"}`
+              `${TAB_CLASS} ${isActive ? "text-ui-text" : "text-ui-text-muted hover:text-ui-text"}`
             }
           >
             <span className="text-[19px] leading-none">{item.icon}</span>
@@ -39,7 +39,7 @@ function MobileTabBar({ moreOpen, onOpenMore }: MobileTabBarProps) {
           onClick={onOpenMore}
           aria-expanded={moreOpen}
           aria-label="More"
-          className={`${TAB_CLASS} ${moreOpen || onSecondary ? "text-ui-text" : "text-ui-text-faded hover:text-ui-text-muted"}`}
+          className={`${TAB_CLASS} ${moreOpen || onSecondary ? "text-ui-text" : "text-ui-text-muted hover:text-ui-text"}`}
         >
           <span className="text-[19px] leading-none">
             <FaEllipsisH />

@@ -114,7 +114,7 @@ body,
 
   --ui-success: #22c55e;
   --ui-warning: #eab308;
-  --ui-danger: #ef4444;
+  --ui-danger: #dc2626;
   --ui-info: #3b82f6;
 
   --ui-series-indigo: #5f6cd6;
@@ -167,6 +167,7 @@ body,
   --ui-success: #4ade80;
   --ui-warning: #facc15;
   --ui-danger: #f87171;
+  --ui-danger-contrast: #1a0505;
   --ui-info: #60a5fa;
 
   --ui-series-indigo-text: #808ce6;

@@ -1,6 +1,7 @@
 import React from "react";
 import type { MultiHabitAnalyticsData } from "@/features/analytics/store/multiHabitAnalyticsStore";
 import { FaCheckCircle, FaExclamationCircle } from "react-icons/fa";
+import { countLabel, pluralize } from "@/shared/utils/plural";
 
 interface MultiHabitKpiBarProps {
   data: MultiHabitAnalyticsData;
@@ -51,7 +52,7 @@ export const MultiHabitKpiBar: React.FC<MultiHabitKpiBarProps> = ({ data }) => {
             Today's Routine
           </span>
           <span className="text-sm leading-tight font-bold text-ui-text tabular-nums lg:leading-normal lg:truncate">
-            {todayCompletedCount}/{totalHabitsCount} Habits Completed
+            {todayCompletedCount}/{totalHabitsCount} {pluralize(totalHabitsCount, "Habit")} Completed
           </span>
         </div>
       </div>
@@ -59,9 +60,9 @@ export const MultiHabitKpiBar: React.FC<MultiHabitKpiBarProps> = ({ data }) => {
       <div className="flex items-center gap-2.5 p-3 lg:rounded-xl lg:border lg:border-ui-border lg:bg-ui-surface lg:hover:border-ui-border-bold transition-all">
         <div className="w-9 h-9 rounded-lg bg-ui-surface-overlay/80 border border-ui-border flex items-center justify-center text-ui-text-secondary shrink-0">
           {pendingCount > 0 ? (
-            <FaExclamationCircle size={14} className="text-ui-warning" />
+            <FaExclamationCircle size={14} className="text-ui-text-muted" />
           ) : (
-            <FaCheckCircle size={14} className="text-ui-success" />
+            <FaCheckCircle size={14} className="text-ui-text-muted" />
           )}
         </div>
         <div className="flex flex-col min-w-0 flex-1">
@@ -70,7 +71,7 @@ export const MultiHabitKpiBar: React.FC<MultiHabitKpiBarProps> = ({ data }) => {
           </span>
           <span className="text-sm leading-tight font-bold text-ui-text tabular-nums lg:leading-normal lg:truncate">
             {pendingCount > 0
-              ? `${pendingCount} Habits Left`
+              ? `${countLabel(pendingCount, "Habit")} Left`
               : "All Habits Done"}
           </span>
         </div>

@@ -24,7 +24,7 @@ export const PetsRightSection: React.FC = () => {
         <div className="flex flex-col gap-3 p-1 text-left">
           <div className="flex items-center justify-between py-2 lg:p-3 lg:rounded-xl lg:border lg:border-ui-border lg:bg-ui-surface">
             <div className="flex items-center gap-2">
-              <FaDrumstickBite className="text-ui-warning" size={16} />
+              <FaDrumstickBite className="text-ui-text-muted" size={16} />
               <span className="text-xs font-bold text-ui-text">Available Treats</span>
             </div>
             <span className="text-sm font-extrabold text-ui-text-heading">
@@ -33,12 +33,12 @@ export const PetsRightSection: React.FC = () => {
           </div>
 
           <div className="flex flex-col gap-2 text-xs">
-            <span className="text-[11px] lg:text-[10px] font-bold uppercase tracking-wider text-ui-text-muted">
+            <span className="text-[11px] lg:text-[10px] font-bold text-ui-text-muted">
               How to Earn Treats
             </span>
 
             <div className="flex items-start gap-2 py-1.5 lg:p-2 lg:rounded-lg lg:bg-ui-surface lg:border lg:border-ui-border">
-              <FaCircleCheck className="text-ui-success shrink-0 mt-0.5" size={12} />
+              <FaCircleCheck className="text-ui-text-muted shrink-0 mt-0.5" size={12} />
               <div className="flex flex-col">
                 <span className="font-semibold text-ui-text text-xs lg:text-[11px]">
                   Complete Tasks
@@ -97,7 +97,7 @@ export const PetsRightSection: React.FC = () => {
 
           <div className="flex items-start gap-2.5 py-1.5 lg:p-2.5 lg:rounded-xl lg:border lg:border-ui-border lg:bg-ui-surface">
             <div className="w-7 h-7 rounded-lg bg-ui-surface-raised border border-ui-border flex items-center justify-center shrink-0">
-              <FaShieldHalved size={12} className="text-ui-info" />
+              <FaShieldHalved size={12} className="text-ui-text-muted" />
             </div>
             <div className="flex flex-col">
               <div className="flex items-center gap-1.5">
@@ -135,7 +135,7 @@ export const PetsRightSection: React.FC = () => {
         <div className="flex flex-col gap-2 p-1 text-left text-xs">
           <div className="flex items-center justify-between py-1.5 lg:p-2 lg:rounded-lg lg:bg-ui-surface lg:border lg:border-ui-border">
             <div className="flex items-center gap-2">
-              <FaHeart size={12} className="text-ui-danger" />
+              <FaHeart size={12} className="text-ui-text-muted" />
               <span className="font-semibold text-ui-text text-xs lg:text-[11px]">Bond</span>
             </div>
             <span className="text-[11px] lg:text-[10px] text-ui-text-muted">Daily Petting &amp; Visits</span>
@@ -143,7 +143,7 @@ export const PetsRightSection: React.FC = () => {
 
           <div className="flex items-center justify-between py-1.5 lg:p-2 lg:rounded-lg lg:bg-ui-surface lg:border lg:border-ui-border">
             <div className="flex items-center gap-2">
-              <FaDrumstickBite size={12} className="text-ui-warning" />
+              <FaDrumstickBite size={12} className="text-ui-text-muted" />
               <span className="font-semibold text-ui-text text-xs lg:text-[11px]">Vitality</span>
             </div>
             <span className="text-[11px] lg:text-[10px] text-ui-text-muted">Daily Food &amp; Feeding</span>
@@ -151,7 +151,7 @@ export const PetsRightSection: React.FC = () => {
 
           <div className="flex items-center justify-between py-1.5 lg:p-2 lg:rounded-lg lg:bg-ui-surface lg:border lg:border-ui-border">
             <div className="flex items-center gap-2">
-              <FaBrain size={12} className="text-ui-info" />
+              <FaBrain size={12} className="text-ui-text-muted" />
               <span className="font-semibold text-ui-text text-xs lg:text-[11px]">Wisdom</span>
             </div>
             <span className="text-[11px] lg:text-[10px] text-ui-text-muted">Completed Tasks</span>
