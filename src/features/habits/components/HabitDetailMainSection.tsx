@@ -14,9 +14,6 @@ import {
   FaCheckCircle,
   FaPlus,
   FaCalendarCheck,
-  FaLayerGroup,
-  FaRuler,
-  FaShieldAlt,
   FaArrowRight,
   FaMinusCircle,
   FaChartBar,
@@ -38,6 +35,7 @@ import {
   type FailureKind,
 } from "@/shared/components/Failure";
 import { unitLabel } from "@/shared/utils/plural";
+import { habitTypeLabel, unitDisplay } from "../utils/habitLabels";
 
 const PERIOD_LABELS: Record<TargetTypeApi, string> = {
   DAILY: "Today",
@@ -65,6 +63,8 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
   const saveHabit = useUserHabitDataStore((s) => s.saveHabit);
   const activeUserHabit = userHabits.find((h) => h.template_id === template.id);
   const unitSuffix = template.unit_abbreviation ? ` (${template.unit_abbreviation})` : "";
+  const unitText = unitDisplay(template.unit_name, template.unit_abbreviation);
+  const typeLabel = habitTypeLabel(template.habit_type);
 
   const [isEditing, setIsEditing] = useState(false);
 
@@ -187,9 +187,11 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
               <Badge variant="accent-subtle" size="sm" className="uppercase tracking-wider">
                 {template.category_name}
               </Badge>
-              <Badge variant="default" size="sm">
-                {template.habit_type} Habit
-              </Badge>
+              {typeLabel && (
+                <Badge variant="default" size="sm">
+                  {typeLabel} habit
+                </Badge>
+              )}
             </div>
 
             <h1 className="text-xl sm:text-2xl font-bold text-ui-text truncate">
@@ -197,14 +199,15 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
             </h1>
 
             <p className="text-sm text-ui-text-muted">
-              Measured in <span className="text-ui-text font-semibold">{template.unit_name}</span>{unitSuffix}
+              Measured in <span className="text-ui-text font-semibold">{unitText}</span>
             </p>
           </div>
         </div>
 
+        {(isLoggedIn || activeUserHabit) && (
         <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
           {isLoggedIn && <TemplateBookmarkButton templateId={template.id} />}
-          {activeUserHabit ? (
+          {activeUserHabit && (
             <>
               <Badge variant="success" size="md" icon={<FaCheckCircle size={13} />} className="rounded-xl">
                 Active in your routine
@@ -230,12 +233,9 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
                 Remove from my habits
               </Button>
             </>
-          ) : (
-            <span className="text-xs text-ui-text-muted">
-              Available to adopt
-            </span>
           )}
         </div>
+        )}
       </div>
 
       {template.is_owner && (
@@ -368,38 +368,6 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
           />
         </div>
       )}
-
-      <div className="flex flex-col rounded-2xl bg-ui-surface-raised divide-y divide-ui-border/60 lg:grid lg:grid-cols-3 lg:gap-3 lg:rounded-none lg:bg-transparent lg:divide-y-0">
-        <div className="px-4 py-3 flex items-center justify-between gap-3 min-w-0 lg:p-4 lg:flex-col lg:items-stretch lg:justify-start lg:gap-1 lg:rounded-xl lg:border lg:border-ui-border lg:bg-ui-surface-raised">
-          <div className="flex items-center gap-2 text-ui-text-muted text-xs shrink-0">
-            <FaLayerGroup className="text-ui-accent" />
-            <span>Category</span>
-          </div>
-          <span className="text-sm font-semibold text-ui-text truncate">
-            {template.category_name}
-          </span>
-        </div>
-
-        <div className="px-4 py-3 flex items-center justify-between gap-3 min-w-0 lg:p-4 lg:flex-col lg:items-stretch lg:justify-start lg:gap-1 lg:rounded-xl lg:border lg:border-ui-border lg:bg-ui-surface-raised">
-          <div className="flex items-center gap-2 text-ui-text-muted text-xs shrink-0">
-            <FaRuler className="text-ui-accent" />
-            <span>Unit of Measure</span>
-          </div>
-          <span className="text-sm font-semibold text-ui-text truncate">
-            {template.unit_name}{unitSuffix}
-          </span>
-        </div>
-
-        <div className="px-4 py-3 flex items-center justify-between gap-3 min-w-0 lg:p-4 lg:flex-col lg:items-stretch lg:justify-start lg:gap-1 lg:rounded-xl lg:border lg:border-ui-border lg:bg-ui-surface-raised">
-          <div className="flex items-center gap-2 text-ui-text-muted text-xs shrink-0">
-            <FaShieldAlt className="text-ui-accent" />
-            <span>Habit Type</span>
-          </div>
-          <span className="text-sm font-semibold text-ui-text truncate">
-            {template.habit_type}
-          </span>
-        </div>
-      </div>
     </div>
   );
 };

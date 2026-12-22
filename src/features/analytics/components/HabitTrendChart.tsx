@@ -9,6 +9,8 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { formatAmount } from "@/shared/utils/number";
+import { unitLabel } from "@/shared/utils/plural";
+import { hasOnlyWholeNumbers, yAxisWidth } from "../utils/chartAxis";
 
 interface Props {
   data: Record<string, number>;
@@ -26,16 +28,20 @@ interface CustomTooltipProps {
   active?: boolean;
   payload?: Array<{ value?: number }>;
   label?: string;
+  unit?: string;
 }
 
-function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
+function CustomTooltip({ active, payload, label, unit }: CustomTooltipProps) {
   if (!active || !payload?.length) return null;
+  const value = payload[0]?.value ?? 0;
+  const suffix = unitLabel(value, unit);
   return (
     <div className="px-3 py-2 rounded-xl bg-ui-surface border border-ui-border shadow-lg text-xs">
       <div className="font-semibold text-ui-text mb-0.5">{label}</div>
       <div className="text-ui-text-muted">
         Value:{" "}
-        <span className="font-bold text-ui-text">{formatAmount(payload[0]?.value ?? 0)}</span>
+        <span className="font-bold text-ui-text">{formatAmount(value)}</span>
+        {suffix ? ` ${suffix}` : ""}
       </div>
     </div>
   );
@@ -73,11 +79,12 @@ function HabitTrendChart({
     chartData.length > maxPoints
       ? chartData.filter((_, i) => i % Math.ceil(chartData.length / maxPoints) === 0)
       : chartData;
+  const values = displayData.map((d) => d.value);
 
   return (
     <div className={`w-full ${heightClass}`}>
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={displayData} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
+        <AreaChart data={displayData} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
           <CartesianGrid
             strokeDasharray="3 3"
             stroke="var(--ui-border)"
@@ -94,9 +101,11 @@ function HabitTrendChart({
             tick={{ fontSize: 10, fill: "var(--ui-text-muted)", fontFamily: "inherit" }}
             axisLine={false}
             tickLine={false}
-            unit={unitAbbreviation ? ` ${unitAbbreviation}` : ""}
+            width={yAxisWidth(values)}
+            allowDecimals={!hasOnlyWholeNumbers(values)}
+            tickFormatter={(v: number) => formatAmount(v)}
           />
-          <Tooltip content={<CustomTooltip />} cursor={{ stroke: "var(--ui-border)", strokeWidth: 1 }} />
+          <Tooltip content={<CustomTooltip unit={unitAbbreviation} />} cursor={{ stroke: "var(--ui-border)", strokeWidth: 1 }} />
           <Area
             type="monotone"
             dataKey="value"

@@ -76,6 +76,7 @@ function Profile({ name, avatar_url, username }: ProfileProps) {
 function ProfileElement() {
   const level = useXpDataStore((s) => s.level);
   const tier = useXpDataStore((s) => s.tier);
+  const level_name = useXpDataStore((s) => s.level_name);
   const xp_into_level = useXpDataStore((s) => s.xp_into_level);
   const xp_for_next_level = useXpDataStore((s) => s.xp_for_next_level);
   const is_max_level = useXpDataStore((s) => s.is_max_level);
@@ -110,6 +111,7 @@ function ProfileElement() {
           variant="compact"
           level={level}
           tier={tier}
+          level_name={level_name}
           xp_into_level={xp_into_level}
           xp_for_next_level={xp_for_next_level}
           is_max_level={is_max_level}

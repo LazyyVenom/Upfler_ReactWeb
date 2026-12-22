@@ -15,7 +15,7 @@ export const BlogCategoryFilter: React.FC<BlogCategoryFilterProps> = ({
   const allOptions: (BlogCategory | "All")[] = ["All", ...categories];
 
   return (
-    <div className="flex items-center gap-2 overflow-x-auto py-2 no-scrollbar max-md:-mx-4 max-md:px-4 sm:max-md:-mx-6 sm:max-md:px-6 md:w-full">
+    <div className="flex items-center gap-2 overflow-x-auto py-2 no-scrollbar max-md:-mx-4 max-md:px-4 sm:max-md:-mx-6 sm:max-md:px-6 md:w-full md:flex-wrap md:overflow-visible">
       {allOptions.map((cat) => {
         const isSelected = selectedCategory === cat;
         return (

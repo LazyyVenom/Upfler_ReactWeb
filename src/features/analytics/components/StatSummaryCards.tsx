@@ -2,26 +2,20 @@ import { IoFlame } from "react-icons/io5";
 import { FaCheckCircle, FaChartPie } from "react-icons/fa";
 import type { HabitStatsResponse } from "@/features/analytics/types/analytics";
 import { formatAmount } from "@/shared/utils/number";
+import { formatConsistency, periodNoun } from "../utils/consistency";
 
 interface Props {
   stats: HabitStatsResponse;
 }
 
 function StatSummaryCards({ stats }: Props) {
-  const completionPct = Math.round(stats.completion_rate * 100);
-  const periodLabel =
-    stats.target_type === "WEEKLY"
-      ? "weeks"
-      : stats.target_type === "MONTHLY"
-        ? "months"
-        : "days";
 
   const cards = [
     {
       icon: <IoFlame className="text-ui-warning" />,
       label: "Longest Streak",
       value: formatAmount(stats.longest_streak),
-      suffix: periodLabel,
+      suffix: periodNoun(stats.target_type, stats.longest_streak),
       accent: "text-ui-warning",
       bg: "bg-ui-warning/10 border-ui-warning/20",
     },
@@ -29,15 +23,15 @@ function StatSummaryCards({ stats }: Props) {
       icon: <FaCheckCircle className="text-ui-success" />,
       label: "Total Completions",
       value: formatAmount(stats.total_count),
-      suffix: `${periodLabel} logged`,
+      suffix: `${periodNoun(stats.target_type, stats.total_count)} logged`,
       accent: "text-ui-success",
       bg: "bg-ui-success/10 border-ui-success/20",
     },
     {
       icon: <FaChartPie className="text-ui-accent" />,
       label: "Consistency",
-      value: `${completionPct}%`,
-      suffix: `of ${periodLabel} completed`,
+      value: formatConsistency(stats.completion_rate),
+      suffix: `of ${periodNoun(stats.target_type, 2)} completed`,
       accent: "text-ui-accent",
       bg: "bg-ui-accent/10 border-ui-accent/20",
     },

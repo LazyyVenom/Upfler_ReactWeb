@@ -8,6 +8,7 @@ import {
 import { localDateKey } from "@/shared/utils/date";
 import { FaChartLine, FaTrophy } from "react-icons/fa";
 import { formatAmount } from "@/shared/utils/number";
+import { consistencyBadge } from "@/features/analytics/utils/consistency";
 
 interface Props {
   stats: HabitStatsResponse;
@@ -79,9 +80,6 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
     maxValue,
     yearLabel,
     totalSum,
-    completedDays,
-    totalDaysInRange,
-    completionRate,
     activeAverage,
     overallAverage,
   } = useMemo(() => {
@@ -134,8 +132,6 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
     const monthMarkers = computeMonthMarkers(weeks);
 
     const maxValue = Math.max(0, ...allDays.map((d) => d.value));
-    const completionRate =
-      totalDaysInRange > 0 ? Math.round((completedDays / totalDaysInRange) * 100) : 0;
     const activeAverage =
       completedDays > 0 ? totalSum / completedDays : 0;
     const overallAverage =
@@ -152,9 +148,6 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
       maxValue,
       yearLabel,
       totalSum,
-      completedDays,
-      totalDaysInRange,
-      completionRate,
       activeAverage,
       overallAverage,
     };
@@ -173,7 +166,7 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
             {yearLabel}
           </span>
           <span className="text-[11px] px-2 py-0.5 rounded-md bg-ui-accent/10 text-ui-accent font-semibold border border-ui-accent/20">
-            {completedDays} / {totalDaysInRange} Days Logged ({completionRate}%)
+            {consistencyBadge(stats)}
           </span>
         </div>
 

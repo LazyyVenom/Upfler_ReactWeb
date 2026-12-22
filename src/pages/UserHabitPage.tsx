@@ -13,6 +13,7 @@ import HabitProgressItem from "@/features/habits/components/HabitProgressItem";
 import { fetchUserHabitStats } from "@/features/analytics/services/analyticsApi";
 import type { HabitStatsResponse } from "@/features/analytics/types/analytics";
 import StatSummaryCards from "@/features/analytics/components/StatSummaryCards";
+import { formatConsistency } from "@/features/analytics/utils/consistency";
 import HabitHeatmapCalendar from "@/features/analytics/components/HabitHeatmapCalendar";
 import { UserAvatar } from "@/features/avatar/components/UserAvatar";
 import { useAuthStore } from "@/features/auth/store/authStore";
@@ -106,7 +107,7 @@ function UserHabitView() {
     ready
       ? {
           title: `${displayName}'s ${ready.habit.name} habit${ready.habit.streak > 0 ? ` · ${ready.habit.streak} ${PERIOD[ready.habit.target_type]} streak` : ""} · UpFler`,
-          description: `${displayName} tracks ${ready.habit.name} on UpFler with a ${ready.habit.target_type.toLowerCase()} target of ${ready.habit.target_value}${ready.habit.unit_abbreviation ? ` ${ready.habit.unit_abbreviation}` : ""}.${ready.stats ? ` Longest streak ${ready.stats.longest_streak}, ${Math.round(ready.stats.completion_rate * 100)}% consistency over the last year.` : ""} See the activity history and start tracking it yourself.`,
+          description: `${displayName} tracks ${ready.habit.name} on UpFler with a ${ready.habit.target_type.toLowerCase()} target of ${ready.habit.target_value}${ready.habit.unit_abbreviation ? ` ${ready.habit.unit_abbreviation}` : ""}.${ready.stats ? ` Longest streak ${ready.stats.longest_streak}, ${formatConsistency(ready.stats.completion_rate)} consistency over the last year.` : ""} See the activity history and start tracking it yourself.`,
           path: `/u/${ready.profile.username}/h/${ready.habit.template_id}`,
           type: "profile",
           jsonLd: {
@@ -216,13 +217,15 @@ function UserHabitView() {
               </div>
             </div>
           </div>
-          <Link
-            to={`/habits/${habit.template_id}`}
-            className="flex items-center gap-1.5 text-xs font-semibold text-ui-accent hover:underline shrink-0"
-          >
-            <span>{profile.mine ? "Manage habit" : "About this habit"}</span>
-            <FaArrowRight size={10} />
-          </Link>
+          {template && (
+            <Link
+              to={`/habits/${habit.template_id}`}
+              className="flex items-center gap-1.5 text-xs font-semibold text-ui-accent hover:underline shrink-0"
+            >
+              <span>{profile.mine ? "Manage habit" : "About this habit"}</span>
+              <FaArrowRight size={10} />
+            </Link>
+          )}
         </div>
 
         <HabitProgressItem
