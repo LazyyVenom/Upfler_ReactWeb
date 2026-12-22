@@ -33,13 +33,13 @@ function Block({ block }: { block: LegalBlock }) {
 export function LegalDocument({ doc }: { doc: LegalDoc }) {
   return (
     <article className="w-full max-w-2xl mx-auto px-5 sm:px-6 pt-28 sm:pt-32 pb-20">
-      <nav aria-label="Legal" className="flex flex-wrap gap-1.5 mb-8">
+      <nav aria-label="Legal" className="flex gap-1.5 mb-8 overflow-x-auto -mx-5 px-5 sm:mx-0 sm:px-0">
         {LEGAL_DOC_LIST.map((item) => (
           <Link
             key={item.key}
             to={item.path}
             aria-current={item.key === doc.key ? "page" : undefined}
-            className={`inline-flex items-center h-9 px-3.5 rounded-xl text-sm font-medium border transition-colors ${
+            className={`shrink-0 whitespace-nowrap inline-flex items-center h-11 px-3.5 rounded-xl text-sm font-medium border transition-colors ${
               item.key === doc.key
                 ? "bg-ui-bold text-ui-text-inverse border-transparent"
                 : "border-ui-border text-ui-text-secondary hover:text-ui-text hover:bg-ui-hover"

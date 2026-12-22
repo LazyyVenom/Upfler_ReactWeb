@@ -38,7 +38,7 @@ export const FAILURE_COPY: Record<FailureKind, FailureCopy> = {
   },
   update: {
     title: "A new version is ready",
-    body: "Upfler just got an update. Reload to get the latest.",
+    body: "UpFler just got an update. Reload to get the latest.",
     pet: { species: "dragon", mood: "ecstatic", anim: "happy" },
   },
 };

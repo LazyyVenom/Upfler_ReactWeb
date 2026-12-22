@@ -93,6 +93,7 @@ export const HeroAvatarOrbit: React.FC = () => {
       ref={rootRef}
       style={{ width: WIDTH, height: HEIGHT }}
       className="lp-net relative select-none"
+      aria-hidden="true"
     >
       <svg
         width={WIDTH}
@@ -152,21 +153,17 @@ export const HeroAvatarOrbit: React.FC = () => {
               {isFocus && !reduce && (
                 <span key={`ring-${tick}-${hovered}`} className="lp-sonar absolute inset-0 rounded-full border border-ui-text/60 pointer-events-none" />
               )}
-              <button
-                type="button"
-                aria-label={`@${f.username}, ${f.streak}-day streak`}
+              <div
                 onMouseEnter={() => setHovered(i)}
                 onMouseLeave={() => setHovered(null)}
-                onFocus={() => setHovered(i)}
-                onBlur={() => setHovered(null)}
-                className={`lp-node relative block h-full w-full rounded-full p-[3px] cursor-pointer bg-ui-surface outline-none transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`lp-node relative block h-full w-full rounded-full p-[3px] cursor-default bg-ui-surface transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   isFocus
                     ? "scale-[1.08] shadow-[0_0_0_1.5px_var(--ui-text),0_0_36px_-4px_color-mix(in_srgb,var(--ui-text)_45%,transparent)]"
                     : "shadow-[0_0_0_1px_var(--ui-border-bold),0_14px_30px_-14px_rgb(0_0_0/0.6)]"
                 }`}
               >
                 <UserAvatar username={f.username} size={f.size - 6} className="rounded-full overflow-hidden" />
-              </button>
+              </div>
 
               <div
                 className={`absolute top-1/2 -translate-y-1/2 whitespace-nowrap pointer-events-none transition-[opacity,translate] duration-300 ease-out ${

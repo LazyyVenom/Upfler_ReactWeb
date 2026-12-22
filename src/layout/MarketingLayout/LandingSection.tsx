@@ -131,7 +131,7 @@ export default function LandingSection() {
         </p>
 
         <form onSubmit={handleClaim} className="w-full max-w-md mt-9 sm:mt-10">
-          <div className="flex items-center h-[3.75rem] rounded-2xl bg-ui-surface border border-ui-border-bold/80 p-1.5 pl-4 shadow-[0_20px_50px_-24px_rgb(0_0_0/0.5)] transition-[border-color,box-shadow] duration-200 ease-out focus-within:border-ui-accent/70 focus-within:ring-4 focus-within:ring-ui-accent/15">
+          <div className="flex items-center h-[3.75rem] rounded-2xl bg-ui-surface border border-ui-border-bold/80 p-1.5 pl-4 shadow-[0_20px_50px_-24px_rgb(0_0_0/0.5)] transition-[border-color] duration-200 ease-out focus-within:border-ui-accent/70">
             <span className="pr-1 text-base font-semibold text-ui-text-muted select-none font-mono">
               u/
             </span>
