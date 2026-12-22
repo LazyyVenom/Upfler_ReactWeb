@@ -9,6 +9,7 @@ import {
   USER_POSTS_PAGE_SIZE,
 } from "@/core/api/pageSizes";
 import { apiPath, isUsername } from "@/core/api/path";
+import { DESKTOP_QUERY } from "@/shared/utils/breakpoints";
 
 const allPages = { page: 1, size: ALL_PAGES_SIZE };
 
@@ -31,12 +32,12 @@ function primeDashboard() {
   prefetch(endpoints.mine_xp);
   prefetch(endpoints.notifications_unread_count);
   prefetch(endpoints.pets_me);
-  prefetch(endpoints.pets_species);
 }
 
 function primePage(path: string) {
   if (path === "/home" || path === "/dashboard") {
     prefetch(endpoints.social_feed, { filter: "all", page: 1, size: FEED_PAGE_SIZE });
+    if (!window.matchMedia(DESKTOP_QUERY).matches) return;
     prefetch(endpoints.habits_me);
     prefetch(endpoints.goals_me, allPages);
     prefetch(endpoints.tasks_me, allPages);
@@ -49,6 +50,8 @@ function primePage(path: string) {
   } else if (path === "/tasks") {
     prefetch(endpoints.tasks_me, allPages);
     prefetch(endpoints.tasks_me_stats);
+  } else if (path === "/pets") {
+    prefetch(endpoints.pets_species);
   }
 }
 

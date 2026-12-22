@@ -11,17 +11,11 @@ import {
   FaTrophy,
   FaUserPlus,
   FaTrash,
-  FaRegEnvelope,
-  FaRegEnvelopeOpen,
   FaRegComment,
   FaAt,
 } from "react-icons/fa";
 import { commentAnchor } from "@/features/social/types/comment";
 import { formatRelativeTime } from "@/features/social/utils/time";
-
-const ACTION_BUTTON =
-  "size-10 lg:size-auto lg:p-1.5 flex items-center justify-center text-ui-text-muted hover:bg-ui-surface-overlay/80 rounded-full lg:rounded-lg transition-colors cursor-pointer";
-const ACTION_ICON = "size-3.5 lg:size-2.5";
 
 function payloadString(n: NotificationResponse, key: string): string | null {
   const value = n.payload?.[key];
@@ -90,7 +84,7 @@ function NotificationRow({ item }: { item: NotificationResponse }) {
   const link = notificationLink(item);
 
   const handleClick = () => {
-    if (!item.read) markRead(item.id, true);
+    if (!item.read) markRead(item.id);
   };
 
   const textClass = `text-sm lg:text-xs truncate ${
@@ -146,8 +140,12 @@ function NotificationRow({ item }: { item: NotificationResponse }) {
             >
               {notificationText(item)}
             </Link>
-          ) : (
+          ) : item.read ? (
             <span className={textClass}>{notificationText(item)}</span>
+          ) : (
+            <button type="button" className={`${textClass} text-left cursor-pointer`}>
+              {notificationText(item)}
+            </button>
           )}
           <span className="flex items-center gap-1.5 shrink-0">
             {!item.read && (
@@ -160,35 +158,17 @@ function NotificationRow({ item }: { item: NotificationResponse }) {
         </div>
       </div>
 
-      <div className="flex items-center lg:gap-0.5 shrink-0 -mr-2 lg:mr-0">
-        <button
-          type="button"
-          aria-label={item.read ? "Mark as unread" : "Mark as read"}
-          title={item.read ? "Mark as unread" : "Mark as read"}
-          onClick={(e) => {
-            e.stopPropagation();
-            markRead(item.id, !item.read);
-          }}
-          className={`${ACTION_BUTTON} hover:text-ui-text`}
-        >
-          {item.read ? (
-            <FaRegEnvelope className={ACTION_ICON} />
-          ) : (
-            <FaRegEnvelopeOpen className={ACTION_ICON} />
-          )}
-        </button>
-        <button
-          type="button"
-          aria-label="Delete notification"
-          onClick={(e) => {
-            e.stopPropagation();
-            remove(item.id);
-          }}
-          className={`${ACTION_BUTTON} hover:text-ui-danger`}
-        >
-          <FaTrash className={ACTION_ICON} />
-        </button>
-      </div>
+      <button
+        type="button"
+        aria-label="Delete notification"
+        onClick={(e) => {
+          e.stopPropagation();
+          remove(item.id);
+        }}
+        className="size-10 lg:size-auto lg:p-1.5 flex items-center justify-center shrink-0 -mr-2 lg:mr-0 text-ui-text-muted hover:text-ui-danger hover:bg-ui-surface-overlay/80 rounded-full lg:rounded-lg transition-colors cursor-pointer"
+      >
+        <FaTrash className="size-3.5 lg:size-2.5" />
+      </button>
     </div>
   );
 }

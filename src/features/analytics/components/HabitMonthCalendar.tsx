@@ -10,6 +10,7 @@ import { unitLabel } from "@/shared/utils/plural";
 interface Props {
   stats: HabitStatsResponse;
   unitAbbreviation?: string;
+  showSummary?: boolean;
 }
 
 const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -74,7 +75,7 @@ function getIntensityStyle(level: 0 | 1 | 2 | 3 | 4, skipped = false) {
   }
 }
 
-function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
+function HabitMonthCalendar({ stats, unitAbbreviation = "", showSummary = false }: Props) {
   const [tooltip, setTooltip] = useState<{
     x: number;
     y: number;
@@ -172,9 +173,11 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
           <span className="text-sm sm:text-base font-bold text-ui-text">
             {monthData.monthName} {monthData.year}
           </span>
-          <span className="text-[11px] px-2 py-0.5 rounded-md bg-ui-accent/10 text-ui-accent font-semibold border border-ui-accent/20">
-            {consistencyBadge(stats)}
-          </span>
+          {showSummary && (
+            <span className="text-[11px] px-2 py-0.5 rounded-md bg-ui-accent/10 text-ui-accent font-semibold border border-ui-accent/20">
+              {consistencyBadge(stats)}
+            </span>
+          )}
         </div>
 
         <div className="flex items-center gap-3 text-xs text-ui-text-muted">
@@ -276,7 +279,7 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
 
       <div className="flex items-center justify-between text-xs text-ui-text-muted pt-1.5 border-t border-ui-border flex-wrap gap-2">
         <div className="flex items-center gap-1.5 shrink-0">
-          <span className="text-[11px] mr-0.5">Intensity: Less</span>
+          <span className="text-[11px] mr-0.5">Less</span>
           {([0, 1, 2, 3, 4] as const).map((lvl) => {
             const swatch = getIntensityStyle(lvl);
             return (

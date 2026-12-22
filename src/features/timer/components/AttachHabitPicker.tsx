@@ -100,15 +100,6 @@ function AttachHabitList({ habits, selectedHabitId, onSelect, unitOf, onDone }: 
         })
       )}
 
-      {selectedHabitId && (
-        <button
-          type="button"
-          onClick={() => choose(null)}
-          className="mt-1 pt-1.5 max-sm:min-h-11 border-t border-ui-border/60 text-center text-xs text-ui-danger hover:underline cursor-pointer"
-        >
-          Detach Habit
-        </button>
-      )}
     </>
   );
 }
@@ -180,26 +171,19 @@ export const AttachHabitPicker: React.FC<Props> = ({ selectedHabitId, onSelect, 
           title="Attach time-based habit"
         >
           <FaPaperclip size={11} className="rotate-45 group-hover:text-ui-accent transition-colors" />
-          <span className="font-semibold">Attach Habit</span>
+          <span className="font-semibold">Attach habit</span>
         </button>
       )}
 
       {open &&
         (isPhone ? (
-          <Modal
-            title="Attach habit"
-            description={`${habits.length} time-based available`}
-            onClose={() => setOpen(false)}
-          >
+          <Modal title="Attach habit" onClose={() => setOpen(false)}>
             <div className="flex flex-col gap-1.5">{list}</div>
           </Modal>
         ) : (
           <div className="absolute right-0 top-full mt-2 z-50 w-80 max-h-72 overflow-y-auto rounded-2xl border border-ui-border bg-ui-surface-raised shadow-xl p-2.5 flex flex-col gap-1.5 backdrop-blur-md">
-            <div className="px-2 py-1 text-[11px] font-bold text-ui-text-muted flex items-center justify-between border-b border-ui-border/60 pb-1.5 mb-0.5">
-              <span>Attach Time-Based Habit</span>
-              <span className="text-[10px] font-medium text-ui-text-muted">
-                {habits.length} available
-              </span>
+            <div className="px-2 py-1 text-[11px] font-bold text-ui-text-muted border-b border-ui-border/60 pb-1.5 mb-0.5">
+              Attach habit
             </div>
             {list}
           </div>

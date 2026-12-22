@@ -94,7 +94,7 @@ function UserPageMainSection({
   const setupSteps: ProfileSetupStep[] = [
     { key: "bio", label: "Write a short bio", to: "/you", done: Boolean(userInfo.bio) },
     { key: "interests", label: "Pick your interests", to: "/you", done: hasInterests },
-    { key: "habit", label: "Adopt your first habit", to: "/habits", done: hasHabits },
+    { key: "habit", label: "Add your first habit", to: "/habits", done: hasHabits },
     { key: "post", label: "Share your first post", to: "/home", done: hasPosts },
   ];
   const postsEmptyState =
@@ -116,9 +116,11 @@ function UserPageMainSection({
               <h1 className="text-lg sm:text-xl font-bold text-ui-text-heading truncate">
                 {userInfo.name || `@${userInfo.username}`}
               </h1>
-              <span className="text-sm text-ui-text-muted">
-                @{userInfo.username}
-              </span>
+              {userInfo.name && (
+                <span className="text-sm text-ui-text-muted">
+                  @{userInfo.username}
+                </span>
+              )}
               {countryName(userInfo.country_code) && (
                 <span className="text-sm text-ui-text-muted">
                   &middot; {countryName(userInfo.country_code)}

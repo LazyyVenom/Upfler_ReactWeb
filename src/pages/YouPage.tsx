@@ -32,6 +32,7 @@ import {
   type CategoryResponse,
 } from "@/features/profile/services/categoriesApi";
 import {
+  FaBell,
   FaPalette,
   FaUser,
   FaTags,
@@ -44,6 +45,7 @@ import {
 import { FaXTwitter } from "react-icons/fa6";
 import { canonicalizeTimeZone } from "@/shared/utils/date";
 import { FailureInline } from "@/shared/components/Failure";
+import SocialAlertsSwitch from "@/features/notifications/components/SocialAlertsSwitch";
 import BlockedUsersSection from "@/features/moderation/components/BlockedUsersSection";
 import { canonicalCountryCode, countryOptions } from "@/shared/utils/countries";
 import { useUnsavedChangesGuard } from "@/shared/hooks/useUnsavedChangesGuard";
@@ -590,6 +592,14 @@ function YouMainSection() {
             />
           </div>
         </div>
+      </div>
+
+      <div className={sectionClass}>
+        <div className={sectionHeadClass}>
+          <FaBell className="text-ui-accent text-base" />
+          <h2 className="text-base font-semibold text-ui-text-heading">Notifications</h2>
+        </div>
+        <SocialAlertsSwitch />
       </div>
 
       <div className={sectionClass}>

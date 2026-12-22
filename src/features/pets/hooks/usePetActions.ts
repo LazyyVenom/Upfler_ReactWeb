@@ -60,12 +60,7 @@ export function usePetActions() {
 
 export function useDailyPetVisit() {
   const ensurePets = usePetStore((s) => s.ensurePets);
-  const ensureSpecies = usePetStore((s) => s.ensureSpecies);
   const recordDailyVisit = usePetStore((s) => s.recordDailyVisit);
-
-  useEffect(() => {
-    void ensureSpecies();
-  }, [ensureSpecies]);
 
   useEffect(() => {
     void (async () => {

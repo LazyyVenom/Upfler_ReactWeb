@@ -136,9 +136,7 @@ const TaskJarWidget: React.FC = () => {
               {completedJarsCount === 0 ? (
                 <div className="p-8 rounded-2xl border border-dashed border-ui-border bg-ui-surface-inset text-center flex flex-col items-center gap-2">
                   <FaArchive className="text-ui-text-muted text-2xl" />
-                  <p className="text-xs text-ui-text-muted max-w-xs">
-                    Your collection is waiting for its first sealed jar! Complete {JAR_CAPACITY} tasks to seal Jar #1.
-                  </p>
+                  <p className="text-xs text-ui-text-muted">No sealed jars yet</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-72 overflow-y-auto pr-1">
@@ -172,23 +170,13 @@ const TaskJarWidget: React.FC = () => {
                         </div>
 
                         <span className="text-xs font-bold text-ui-text">
-                          Jar #{jarNum}
+                          Jar {jarNum}
                         </span>
                       </div>
                     );
                   })}
                 </div>
               )}
-            </div>
-
-            <div className="flex justify-end pt-2 border-t border-ui-border">
-              <button
-                type="button"
-                onClick={() => setShowCollectionModal(false)}
-                className="px-4 py-2 text-xs font-semibold rounded-xl bg-ui-surface border border-ui-border hover:bg-ui-hover text-ui-text transition-colors cursor-pointer"
-              >
-                Close
-              </button>
             </div>
           </div>
         </Modal>
@@ -198,7 +186,7 @@ const TaskJarWidget: React.FC = () => {
         <div className="flex flex-col items-center gap-3 w-full text-center">
           <div className="flex items-center justify-between w-full px-1">
             <Badge variant="accent-subtle" size="md">
-              Jar #{currentJarNumber} Active
+              Jar {currentJarNumber}
             </Badge>
             <button
               type="button"
@@ -246,9 +234,6 @@ const TaskJarWidget: React.FC = () => {
                     /{JAR_CAPACITY}
                   </span>
                 </div>
-                <span className="text-[9px] font-semibold text-ui-text-muted mt-0.5">
-                  {jarFillPercent}%
-                </span>
               </div>
             </div>
 

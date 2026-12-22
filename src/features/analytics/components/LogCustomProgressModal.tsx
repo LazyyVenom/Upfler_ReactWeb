@@ -131,7 +131,6 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
           {item.title}
         </>
       }
-      description="Keep adding whenever you make progress at different times."
       headerAction={
         <>
           {onEditItem && (
@@ -192,13 +191,8 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
             />
           )}
           <div className="relative z-10 flex items-center justify-between gap-2 min-w-0">
-            <div className="flex items-center gap-2 min-w-0 flex-1">
-              <span
-                className={`w-1.5 h-1.5 rounded-full shrink-0 ${activeThemeDef.dotColor}`}
-              />
-              <span className="text-xs font-semibold text-ui-text truncate">
-                {item.title}
-              </span>
+            <span className="flex items-center gap-1.5 min-w-0 text-xs font-semibold text-ui-text tabular-nums">
+              <span className="truncate">{valueDisplay}</span>
               {percentage >= 100 && (
                 <FaCheck
                   size={9}
@@ -206,7 +200,7 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
                   title="Goal reached!"
                 />
               )}
-            </div>
+            </span>
             <span
               className={`text-xs font-bold tabular-nums shrink-0 ${activeThemeDef.textColor}`}
             >
@@ -214,16 +208,11 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
             </span>
           </div>
 
-          <div className="relative z-10 flex items-center gap-2.5">
-            <div className="flex-1 bg-ui-surface-overlay/80 rounded-full h-1.5 overflow-hidden">
-              <div
-                className={`h-full rounded-full transition-all duration-500 ease-out ${activeThemeDef.barColor}`}
-                style={{ width: `${Math.min(100, Math.max(0, percentage))}%` }}
-              />
-            </div>
-            <span className="text-[11px] font-medium text-ui-text-muted tabular-nums shrink-0 leading-none">
-              {valueDisplay}
-            </span>
+          <div className="relative z-10 w-full bg-ui-surface-overlay/80 rounded-full h-1.5 overflow-hidden">
+            <div
+              className={`h-full rounded-full transition-all duration-500 ease-out ${activeThemeDef.barColor}`}
+              style={{ width: `${Math.min(100, Math.max(0, percentage))}%` }}
+            />
           </div>
         </div>
 
@@ -252,7 +241,7 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
                 onClick={() => handleQuickAdd(val)}
                 className="py-2 px-2.5 rounded-xl border border-ui-border bg-ui-surface hover:border-ui-accent hover:bg-ui-accent/10 text-ui-text hover:text-ui-accent font-bold text-xs flex items-center justify-center gap-1 transition-all cursor-pointer shadow-2xs hover:scale-[1.02]"
               >
-                <FaPlus size={9} className="text-ui-accent" />
+                <FaPlus size={9} className="shrink-0 text-ui-accent" />
                 <span>
                   {formatAmount(val)} {item.unit}
                 </span>
@@ -262,8 +251,8 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
         </div>
 
         <form onSubmit={handleFormSubmit} className="flex flex-col gap-2.5 p-3 rounded-xl border border-ui-border bg-ui-surface-raised">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1 bg-ui-surface-overlay/80 p-0.5 rounded-lg border border-ui-border">
+          <div>
+            <div className="inline-flex items-center gap-1 bg-ui-surface-overlay/80 p-0.5 rounded-lg border border-ui-border">
               <button
                 type="button"
                 onClick={() => setMode("add")}
@@ -273,7 +262,7 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
                     : "text-ui-text-muted hover:text-ui-text"
                 }`}
               >
-                Add Increment (+)
+                Add
               </button>
               <button
                 type="button"
@@ -287,27 +276,9 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
                     : "text-ui-text-muted hover:text-ui-text"
                 }`}
               >
-                Set Total (=)
+                Set total
               </button>
             </div>
-            {onEditItem ? (
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onEditItem(item);
-                }}
-                className="text-[11px] text-ui-text-muted hover:text-ui-accent flex items-center gap-1 cursor-pointer transition-colors"
-                title="Change unit or settings"
-              >
-                <span>Unit: <strong className="text-ui-text underline decoration-dotted">{item.unit || "units"}</strong></span>
-                <FaEdit size={10} className="text-ui-accent" />
-              </button>
-            ) : (
-              <span className="text-[11px] text-ui-text-muted">
-                Unit: <strong className="text-ui-text">{item.unit || "units"}</strong>
-              </span>
-            )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -317,6 +288,7 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
                 step="any"
                 value={addAmount}
                 onChange={(e) => setAddAmount(e.target.value)}
+                aria-label="Amount to add"
                 placeholder={`Amount to add (e.g. ${item.step || 1})`}
                 className="w-full px-3 py-2 text-sm rounded-lg border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent"
               />
@@ -326,6 +298,7 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
                 step="any"
                 value={exactValue}
                 onChange={(e) => setExactValue(e.target.value)}
+                aria-label="New total value"
                 placeholder="New total value"
                 className="w-full px-3 py-2 text-sm rounded-lg border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent"
               />
@@ -335,13 +308,14 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
               type="text"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Optional reflection or note..."
+              aria-label="Note (optional)"
+              placeholder="Note (optional)"
               className="w-full px-3 py-2 text-sm rounded-lg border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent"
             />
           </div>
 
           <Button type="submit" variant="primary" size="sm" fullWidth isLoading={submitting}>
-            {mode === "add" ? "Log Progress Update" : "Update Total"}
+            Save
           </Button>
         </form>
 
@@ -399,12 +373,6 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
               ))}
             </div>
           )}
-        </div>
-
-        <div className="flex items-center justify-end pt-2 border-t border-ui-border">
-          <Button type="button" variant="outline" size="sm" onClick={onClose}>
-            Done
-          </Button>
         </div>
       </div>
     </Modal>

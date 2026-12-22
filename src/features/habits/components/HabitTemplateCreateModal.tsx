@@ -93,7 +93,7 @@ function HabitTemplateCreateModal() {
     <Modal
       onClose={close}
       className="max-w-lg w-full"
-      title="Create Habit Template"
+      title="New template"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>

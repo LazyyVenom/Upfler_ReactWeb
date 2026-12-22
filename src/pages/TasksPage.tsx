@@ -1,6 +1,6 @@
 import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
 import { TasksMainSection } from "@/features/tasks/components/TasksMainSection";
-import { TasksRightSection } from "@/features/tasks/components/TasksRightSection";
+import TaskJarWidget from "@/features/tasks/components/TaskJarWidget";
 
 function TasksPage() {
   return (
@@ -8,7 +8,7 @@ function TasksPage() {
       <title>Tasks &middot; UpFler</title>
       <DashboardBase
         main={<TasksMainSection />}
-        right={<TasksRightSection />}
+        right={<TaskJarWidget />}
       />
     </>
   );

@@ -418,6 +418,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
               <div className="flex items-center gap-1.5 flex-wrap">
                 <button
                   type="button"
+                  aria-expanded={activePicker === "habit"}
                   onClick={() =>
                     setActivePicker(activePicker === "habit" ? null : "habit")
                   }
@@ -433,6 +434,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
 
                 <button
                   type="button"
+                  aria-expanded={activePicker === "learning"}
                   onClick={() =>
                     setActivePicker(
                       activePicker === "learning" ? null : "learning",
@@ -450,6 +452,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
 
                 <button
                   type="button"
+                  aria-expanded={activePicker === "goal"}
                   onClick={() =>
                     setActivePicker(activePicker === "goal" ? null : "goal")
                   }
@@ -465,6 +468,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
 
                 <button
                   type="button"
+                  aria-expanded={activePicker === "task"}
                   onClick={() =>
                     setActivePicker(activePicker === "task" ? null : "task")
                   }
@@ -496,15 +500,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                     </option>
                   ))}
                 </select>
-                <div className="flex justify-end gap-2 pt-1">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="xs"
-                    onClick={() => setActivePicker(null)}
-                  >
-                    Cancel
-                  </Button>
+                <div className="flex justify-end pt-1">
                   <Button
                     type="button"
                     size="xs"
@@ -512,7 +508,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                     onClick={handleAddHabitAttachment}
                     disabled={!selectedHabitId}
                   >
-                    Attach Habit
+                    Attach
                   </Button>
                 </div>
               </div>
@@ -583,15 +579,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                   </select>
                 )}
 
-                <div className="flex justify-end gap-2 pt-1">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="xs"
-                    onClick={() => setActivePicker(null)}
-                  >
-                    Cancel
-                  </Button>
+                <div className="flex justify-end pt-1">
                   <Button
                     type="button"
                     size="xs"
@@ -603,7 +591,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                         : !selectedLearningId
                     }
                   >
-                    Attach Learning
+                    Attach
                   </Button>
                 </div>
               </div>
@@ -624,15 +612,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                     </option>
                   ))}
                 </select>
-                <div className="flex justify-end gap-2 pt-1">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="xs"
-                    onClick={() => setActivePicker(null)}
-                  >
-                    Cancel
-                  </Button>
+                <div className="flex justify-end pt-1">
                   <Button
                     type="button"
                     size="xs"
@@ -640,7 +620,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                     onClick={handleAddGoalAttachment}
                     disabled={!selectedGoalId}
                   >
-                    Attach Goal
+                    Attach
                   </Button>
                 </div>
               </div>
@@ -661,15 +641,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                     </option>
                   ))}
                 </select>
-                <div className="flex justify-end gap-2 pt-1">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="xs"
-                    onClick={() => setActivePicker(null)}
-                  >
-                    Cancel
-                  </Button>
+                <div className="flex justify-end pt-1">
                   <Button
                     type="button"
                     size="xs"
@@ -677,7 +649,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                     onClick={handleAddTaskAttachment}
                     disabled={!selectedTaskId}
                   >
-                    Attach Task
+                    Attach
                   </Button>
                 </div>
               </div>

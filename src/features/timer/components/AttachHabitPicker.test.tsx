@@ -70,12 +70,12 @@ describe("AttachHabitPicker", () => {
     await act(async () => {
       root.render(<AttachHabitPicker selectedHabitId={null} onSelect={onSelect} unitOf={(h) => h.unit_abbreviation} />);
     });
-    await press(button("Attach Habit"));
+    await press(button("Attach habit"));
     expect(document.querySelector('[role="dialog"]')).toBeNull();
-    expect(container.textContent).toContain("Attach Time-Based Habit");
+    expect(button("Deep Work")).toBeTruthy();
     await press(button("Deep Work"));
     expect(onSelect).toHaveBeenCalledWith("h1");
-    expect(container.textContent).not.toContain("Attach Time-Based Habit");
+    expect(() => button("Deep Work")).toThrow();
   });
 
   it("opens as a bottom sheet on phones and selects from it", async () => {
@@ -84,12 +84,30 @@ describe("AttachHabitPicker", () => {
     await act(async () => {
       root.render(<AttachHabitPicker selectedHabitId={null} onSelect={onSelect} unitOf={(h) => h.unit_abbreviation} />);
     });
-    await press(button("Attach Habit"));
+    await press(button("Attach habit"));
     const dialog = document.querySelector('[role="dialog"]');
     expect(dialog?.textContent).toContain("Attach habit");
     await press(button("Deep Work"));
     expect(onSelect).toHaveBeenCalledWith("h1");
     expect(document.querySelector('[role="dialog"]')).toBeNull();
+  });
+});
+
+describe("AttachHabitPicker with an attached habit", () => {
+  it.each([
+    ["the selected habit again", async () => {
+      await press(document.querySelector<HTMLButtonElement>('[title="Attached: Deep Work"]')!);
+      await press([...document.querySelectorAll("button")].find((b) => b.textContent?.includes("Attached"))!);
+    }],
+    ["the chip's X", () => press(button("Detach habit"))],
+  ])("detaches from %s", async (_, detach) => {
+    setPhone(false);
+    const onSelect = vi.fn();
+    await act(async () => {
+      root.render(<AttachHabitPicker selectedHabitId="h1" onSelect={onSelect} unitOf={(h) => h.unit_abbreviation} />);
+    });
+    await detach();
+    expect(onSelect).toHaveBeenCalledWith(null);
   });
 });
 

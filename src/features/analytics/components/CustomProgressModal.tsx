@@ -107,30 +107,11 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
     else setError(useCustomProgressStore.getState().error ?? "Failed to save tracker");
   };
 
-  const previewCurrent = parseFloat(currentValue) || 0;
-  const previewTarget = parseFloat(targetValue) || 100;
-  const previewPct = Math.min(
-    100,
-    previewTarget > 0 ? (previewCurrent / previewTarget) * 100 : 0
-  );
-  const activeThemeDef = COLOR_THEMES[colorTheme];
-
-  let previewDisplay = "";
-  if (unit === "₹") {
-    previewDisplay = `₹${previewCurrent.toLocaleString()} / ₹${previewTarget.toLocaleString()}`;
-  } else if (unitPosition === "prefix" && unit) {
-    previewDisplay = `${unit}${previewCurrent.toLocaleString()} / ${unit}${previewTarget.toLocaleString()}`;
-  } else if (unit) {
-    previewDisplay = `${previewCurrent.toLocaleString()} / ${previewTarget.toLocaleString()} ${unit}`;
-  } else {
-    previewDisplay = `${previewCurrent.toLocaleString()} / ${previewTarget.toLocaleString()}`;
-  }
-
   return (
     <Modal
       onClose={onClose}
-      title={editItem ? "Edit Progress Tracker" : "Create Custom Progress"}
-      description="Track book chapters, savings goals, course modules, or any milestone at your own pace."
+      title={editItem ? "Edit tracker" : "New tracker"}
+      description={editItem ? undefined : "Chapters, savings, courses: anything you count."}
       className="max-w-md w-full"
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4 text-left">
@@ -139,47 +120,6 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
             {error}
           </div>
         )}
-
-        <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-semibold text-ui-text-muted">
-            Card Preview
-          </label>
-          <div className="relative w-full rounded-xl border border-ui-border bg-ui-surface p-3 flex flex-col gap-1.5 shadow-2xs overflow-hidden">
-            {previewPct > 0 && (
-              <div
-                className={`absolute inset-y-0 left-0 transition-all duration-500 ease-out pointer-events-none ${activeThemeDef.bgTint}`}
-                style={{ width: `${previewPct}%` }}
-              />
-            )}
-            <div className="relative z-10 flex items-center justify-between gap-2 min-w-0">
-              <div className="flex items-center gap-2 min-w-0 flex-1">
-                <span
-                  className={`w-1.5 h-1.5 rounded-full shrink-0 ${activeThemeDef.dotColor}`}
-                />
-                <span className="text-xs font-semibold text-ui-text truncate">
-                  {title.trim() || "Example: Book Chapters"}
-                </span>
-              </div>
-              <span
-                className={`text-xs font-bold tabular-nums shrink-0 ${activeThemeDef.textColor}`}
-              >
-                {previewPct.toFixed(1)}%
-              </span>
-            </div>
-
-            <div className="relative z-10 flex items-center gap-2.5">
-              <div className="flex-1 bg-ui-surface-overlay/80 rounded-full h-1.5 overflow-hidden">
-                <div
-                  className={`h-full rounded-full transition-all duration-500 ease-out ${activeThemeDef.barColor}`}
-                  style={{ width: `${previewPct}%` }}
-                />
-              </div>
-              <span className="text-[11px] font-medium text-ui-text-muted tabular-nums shrink-0 leading-none">
-                {previewDisplay}
-              </span>
-            </div>
-          </div>
-        </div>
 
         <div className="flex flex-col gap-1">
           <label className="text-xs font-semibold text-ui-text">
@@ -236,10 +176,11 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
         />
 
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-semibold text-ui-text">
-            Default Increment Step
+          <label htmlFor="tracker-step" className="text-xs font-semibold text-ui-text">
+            + button adds
           </label>
           <input
+            id="tracker-step"
             type="number"
             min="0.1"
             step="any"
@@ -248,9 +189,6 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
             placeholder="e.g. 1 (or 5000 for savings)"
             className="w-full px-3 py-2 text-sm rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
           />
-          <span className="text-[10px] text-ui-text-muted">
-            The amount added when clicking the quick "+" button on the card.
-          </span>
         </div>
 
         <div className="flex flex-col gap-1.5">
@@ -298,7 +236,7 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
             Cancel
           </Button>
           <Button type="submit" variant="primary" size="sm" disabled={submitting}>
-            {editItem ? "Save Changes" : "Create Tracker"}
+            Save
           </Button>
         </div>
       </form>

@@ -11,7 +11,6 @@ import HabitTargetForm, { type HabitTargetValues } from "./HabitTargetForm";
 import HabitLogList from "./HabitLogList";
 import {
   FaCheck,
-  FaCheckCircle,
   FaPlus,
   FaCalendarCheck,
   FaArrowRight,
@@ -143,8 +142,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
       {showRemoveModal && (
         <Modal
           onClose={() => setShowRemoveModal(false)}
-          title={`Remove ${template.name} from your habits?`}
-          description="Stop tracking this habit. The template stays available."
+          title={`Remove ${template.name}?`}
           icon={
             <div className="p-3 rounded-full bg-ui-danger/10 border border-ui-danger/20 text-ui-danger">
               <FaMinusCircle size={18} />
@@ -154,7 +152,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
         >
           <div className="flex flex-col gap-4 text-left">
             <p className="text-sm text-ui-text leading-relaxed">
-              Remove <span className="font-semibold text-ui-text">{template.name}</span> from your habits? Its logs and streak will be deleted. The template itself is not deleted, so you can add it again later.
+              Its logs and streak will be deleted. You can add it again later.
             </p>
 
             {removeError && (
@@ -177,7 +175,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
                 isLoading={isRemoving}
                 onClick={handleRemoveHabit}
               >
-                Remove from my habits
+                Remove
               </Button>
             </div>
           </div>
@@ -220,21 +218,16 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
           <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
             {isLoggedIn && <TemplateBookmarkButton templateId={template.id} />}
             {activeUserHabit && (
-              <>
-                <Badge variant="success" size="md" icon={<FaCheckCircle size={13} />} className="rounded-xl">
-                  Active in your routine
-                </Badge>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="xs"
-                  leftIcon={<FaEdit size={11} />}
-                  onClick={() => setIsEditing((v) => !v)}
-                  isActive={isEditing}
-                >
-                  Edit
-                </Button>
-              </>
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                leftIcon={<FaEdit size={11} />}
+                onClick={() => setIsEditing((v) => !v)}
+                isActive={isEditing}
+              >
+                Edit
+              </Button>
             )}
             {template.is_owner ? (
               <HabitTemplateOwnerActions
@@ -257,7 +250,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold text-ui-text flex items-center gap-2">
               <FaCalendarCheck className="text-ui-accent text-base" />
-              <span>Your Current Progress</span>
+              <span>Progress</span>
             </h2>
             <StreakBadge streak={activeUserHabit.streak} size="xs" period={activeUserHabit.target_type} />
           </div>
@@ -324,12 +317,13 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold text-ui-text flex items-center gap-2">
               <FaChartBar className="text-ui-accent text-base" />
-              <span>Activity & Consistency History</span>
+              <span>Activity</span>
             </h2>
           </div>
           <HabitHeatmapCalendar
             stats={habitStats}
             unitAbbreviation={template.unit_abbreviation ?? undefined}
+            showSummary
           />
         </div>
       )}
@@ -349,19 +343,14 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
 
       {canAdopt && !activeUserHabit && (
         <div className="flex flex-col gap-5 p-4 lg:p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
-          <div className="flex flex-col gap-1">
-            <h2 className="text-base font-semibold text-ui-text flex items-center gap-2">
-              <FaPlus className="text-ui-accent text-sm" />
-              <span>Adopt this Habit</span>
-            </h2>
-            <p className="text-sm text-ui-text-muted">
-              Configure your personal target and add this habit to your daily tracking dashboard.
-            </p>
-          </div>
+          <h2 className="text-base font-semibold text-ui-text flex items-center gap-2">
+            <FaPlus className="text-ui-accent text-sm" />
+            <span>Add to your habits</span>
+          </h2>
 
           <HabitTargetForm
             unitSuffix={unitSuffix}
-            submitLabel="Add to My Habits"
+            submitLabel="Add"
             submitIcon={<FaArrowRight size={12} />}
             onSubmit={handleAdopt}
           />

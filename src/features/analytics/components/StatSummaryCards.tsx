@@ -18,15 +18,15 @@ function StatSummaryCards({ stats }: Props) {
     },
     {
       icon: <FaCheckCircle />,
-      label: "Total Completions",
+      label: "Completed",
       value: formatAmount(stats.total_count),
-      suffix: `${periodNoun(stats.target_type, stats.total_count)} logged`,
+      suffix: periodNoun(stats.target_type, stats.total_count),
     },
     {
       icon: <FaChartPie />,
       label: "Consistency",
       value: formatConsistency(stats.completion_rate),
-      suffix: `of ${periodNoun(stats.target_type, 2)} completed`,
+      suffix: `of ${periodNoun(stats.target_type, 2)}`,
     },
   ];
 

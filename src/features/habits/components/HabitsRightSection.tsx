@@ -71,7 +71,7 @@ function YourHabitTemplates() {
         className="flex items-center justify-center gap-1.5 w-full py-1.5 px-2.5 max-lg:min-h-11 rounded-lg border border-ui-accent/30 bg-ui-accent/10 text-ui-accent hover:bg-ui-accent/20 text-xs font-semibold transition-colors cursor-pointer"
       >
         <FaPlus size={10} />
-        <span>Create New Template</span>
+        <span>New template</span>
       </Link>
 
       {error ? (
@@ -82,7 +82,7 @@ function YourHabitTemplates() {
         <div className="flex flex-col items-center justify-center py-3 text-center gap-1 border border-dashed border-ui-border rounded-xl p-2.5">
           <FaLeaf className="text-ui-text-muted text-xs opacity-50" />
           <p className="text-[11px] text-ui-text-muted">
-            No custom templates created yet.
+            No templates yet
           </p>
         </div>
       ) : (
@@ -193,7 +193,7 @@ function HabitTemplatesYouTaken() {
 function HabitTemplateRightSection() {
   return (
     <div className="flex flex-col gap-3 w-full">
-      <RightSideWrapper heading="Start New Habit" maxHeight="none">
+      <RightSideWrapper heading="Add a habit" maxHeight="none">
         <HabitTemplatesYouTaken />
       </RightSideWrapper>
       <RightSideWrapper heading="Your Templates" maxHeight="lg:max-h-72">

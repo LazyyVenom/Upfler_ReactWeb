@@ -12,7 +12,6 @@ export function buildCelebration(
   return {
     habitName: habit.name,
     formattedAmount: `${res.logged_value} ${habit.unit_abbreviation ?? ""}`.trim(),
-    rewards: res.rewards,
     timestamp: Date.now(),
   };
 }

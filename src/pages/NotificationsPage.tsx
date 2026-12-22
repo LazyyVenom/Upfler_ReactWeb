@@ -1,25 +1,20 @@
 import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import { useEffect } from "react";
 import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
-import { CardItem, RightSideWrapper } from "@/shared/components";
 import { Button } from "@/shared/components/Button";
 import UnderlineTabs, {
   type TabItem,
 } from "@/shared/components/Tabs/UnderlineTabs";
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
-import { Badge } from "@/shared/components/Badge";
 import { useNotificationsStore } from "@/features/notifications/store/notificationsStore";
 import type { NotificationFilter } from "@/features/notifications/types/notification";
 import NotificationRow from "@/features/notifications/components/NotificationRow";
 import { FailureInline } from "@/shared/components/Failure";
-import { FaBell, FaRegHeart, FaCheckDouble } from "react-icons/fa";
+import { FaBell, FaCheckDouble } from "react-icons/fa";
 
 const TABS: TabItem<NotificationFilter>[] = [
   { key: "all", label: "All" },
   { key: "unread", label: "Unread" },
-  { key: "SOCIAL", label: "Social" },
-  { key: "PROGRESS", label: "Progress" },
-  { key: "SYSTEM", label: "System" },
 ];
 
 function NotificationsMainSection() {
@@ -41,13 +36,6 @@ function NotificationsMainSection() {
     <div className="w-full flex flex-col gap-3.5">
       <PageHeader
         title="Notifications"
-        badge={
-          unreadCount > 0 ? (
-            <Badge variant="accent-subtle" pill size="sm">
-              {unreadCount} new
-            </Badge>
-          ) : undefined
-        }
         actions={
           unreadCount > 0 ? (
             <Button
@@ -111,88 +99,11 @@ function NotificationsMainSection() {
   );
 }
 
-function NotificationsRightSection() {
-  const preferences = useNotificationsStore((s) => s.preferences);
-  const fetchPreferences = useNotificationsStore((s) => s.fetchPreferences);
-  const updatePreferences = useNotificationsStore((s) => s.updatePreferences);
-
-  useEffect(() => {
-    fetchPreferences();
-  }, [fetchPreferences]);
-
-  const items = [
-    {
-      id: "social_alerts" as const,
-      title: "Social alerts",
-      icon: <FaRegHeart className="text-ui-text-muted" size={11} />,
-    },
-  ];
-
-  return (
-    <RightSideWrapper
-      heading="Notification Preferences"
-      maxHeight="none"
-    >
-      <div className="flex flex-col gap-1.5 w-full">
-        {items.map((pref) => {
-          const enabled = preferences?.[pref.id] ?? false;
-          const toggle = () => {
-            if (preferences) updatePreferences({ [pref.id]: !enabled });
-          };
-          return (
-            <CardItem
-              key={pref.id}
-              as="div"
-              onClick={toggle}
-              className="flex items-center justify-between gap-2.5 cursor-pointer"
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-7 h-7 rounded-lg bg-ui-surface-overlay/80 border border-ui-border/80 flex items-center justify-center shrink-0 shadow-2xs">
-                  {pref.icon}
-                </div>
-                <span className="text-xs font-semibold text-ui-text truncate">
-                  {pref.title}
-                </span>
-              </div>
-
-              <button
-                type="button"
-                role="switch"
-                aria-checked={enabled}
-                aria-label={`Toggle ${pref.title}`}
-                disabled={!preferences}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  toggle();
-                }}
-                className={`w-8 h-[18px] flex items-center rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${
-                  enabled
-                    ? "bg-ui-accent"
-                    : "bg-ui-surface-overlay/90 border border-ui-border"
-                }`}
-              >
-                <div
-                  className={`bg-ui-surface w-3.5 h-3.5 rounded-full shadow-2xs transform transition-transform ${
-                    enabled ? "translate-x-3.5" : "translate-x-0"
-                  }`}
-                />
-              </button>
-            </CardItem>
-          );
-        })}
-      </div>
-    </RightSideWrapper>
-  );
-}
-
 function NotificationsPage() {
   return (
     <>
       <title>Notifications &middot; UpFler</title>
-      <DashboardBase
-        main={<NotificationsMainSection />}
-        right={<NotificationsRightSection />}
-      />
+      <DashboardBase main={<NotificationsMainSection />} />
     </>
   );
 }

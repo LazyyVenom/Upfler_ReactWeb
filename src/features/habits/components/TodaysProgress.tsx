@@ -32,14 +32,14 @@ const TodaysProgressChild: React.FC = () => {
     return (
       <EmptyRow
         icon={<FaBullseye size={13} />}
-        text="No habits adopted yet"
+        text="No habits yet"
         action={
           <Link
             to="/habits"
             className="inline-flex items-center gap-1.5 h-9 lg:h-auto px-3.5 lg:px-2.5 lg:py-1 rounded-full lg:rounded-lg bg-ui-bold lg:bg-ui-surface-raised text-ui-text-inverse lg:text-ui-text lg:border lg:border-ui-border lg:hover:bg-ui-hover lg:hover:text-ui-accent text-sm lg:text-xs font-semibold transition-colors"
           >
             <FaPlus size={10} className="lg:text-ui-accent" />
-            <span>Adopt</span>
+            <span>Add</span>
           </Link>
         }
       />
@@ -75,7 +75,7 @@ function TodaysProgress() {
   return (
     <RightSideWrapper
       children={<TodaysProgressChild />}
-      heading="Today's Progress"
+      heading="Today's Habits"
       count={totalCount > 0 ? `${completedCount}/${totalCount}` : undefined}
       edit_redirect="/habits"
       is_owner={true}

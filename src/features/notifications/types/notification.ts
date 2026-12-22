@@ -5,8 +5,8 @@ export type NotificationType =
   | "MENTION"
   | "LEVEL_UP"
   | "SYSTEM";
-export type NotificationCategory = "SOCIAL" | "PROGRESS" | "SYSTEM";
-export type NotificationFilter = "all" | "unread" | NotificationCategory;
+type NotificationCategory = "SOCIAL" | "PROGRESS" | "SYSTEM";
+export type NotificationFilter = "all" | "unread";
 
 interface NotificationActor {
   username: string;

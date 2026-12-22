@@ -179,7 +179,7 @@ export const PetsMainSection: React.FC = () => {
   return (
     <>
       <PageHeader
-        title="Companions & Sanctuary"
+        title="Pets"
         actions={
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-ui-border bg-ui-surface-raised shadow-2xs">
@@ -193,24 +193,15 @@ export const PetsMainSection: React.FC = () => {
       />
 
       <section className="flex flex-col gap-5 relative lg:p-6 lg:rounded-2xl lg:border lg:border-ui-border lg:bg-ui-surface-raised lg:shadow-xs">
-        <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-ui-border">
-          <div className="flex items-center gap-2.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-ui-accent" />
-            <span className="text-xs font-bold text-ui-text-muted">
-              Active Primary Companion
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span
-              className={`text-[10px] font-bold px-2 py-0.5 rounded-lg border ${moodStatus.badgeClass}`}
-            >
-              {moodStatus.label}
-            </span>
-            <Badge variant="accent-subtle" size="sm">
-              {stageLabels[stage]} Form
-            </Badge>
-          </div>
+        <div className="flex items-center gap-2 pb-3 border-b border-ui-border">
+          <span
+            className={`text-[10px] font-bold px-2 py-0.5 rounded-lg border ${moodStatus.badgeClass}`}
+          >
+            {moodStatus.label}
+          </span>
+          <Badge variant="accent-subtle" size="sm">
+            {stageLabels[stage]}
+          </Badge>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
@@ -252,11 +243,9 @@ export const PetsMainSection: React.FC = () => {
                   </span>
                 )}
               </div>
-              {primaryMeta && (primaryMeta.title || primaryMeta.description) && (
+              {primaryMeta?.description && (
                 <p className="text-xs text-ui-text-muted mt-0.5 leading-relaxed">
-                  {[primaryMeta.title, primaryMeta.description]
-                    .filter(Boolean)
-                    .join(" \u2022 ")}
+                  {primaryMeta.description}
                 </p>
               )}
               {primaryMeta?.perk && (
@@ -272,7 +261,7 @@ export const PetsMainSection: React.FC = () => {
                   Level {primaryPet.level}
                 </span>
                 <span className="text-ui-text-muted font-medium text-[11px]">
-                  {primaryPet.xp} / {requiredXp} XP ({xpPercent}%)
+                  {primaryPet.xp} / {requiredXp} XP
                 </span>
               </div>
               <div className="w-full h-2 rounded-full bg-ui-surface-inset overflow-hidden border border-ui-border">
@@ -342,7 +331,7 @@ export const PetsMainSection: React.FC = () => {
                 <span>
                   {primaryPet.vitality >= 100
                     ? "Vitality full"
-                    : `Feed Treat (${treatsCount} available)`}
+                    : "Feed (1 treat)"}
                 </span>
               </button>
             </div>
@@ -351,14 +340,9 @@ export const PetsMainSection: React.FC = () => {
       </section>
 
       <section className="flex flex-col gap-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-          <h3 className="text-sm font-bold text-ui-text-heading">
-            Your Sanctuary Roster ({userPets.length}/{species.length || userPets.length})
-          </h3>
-          <span className="text-xs text-ui-text-muted">
-            Switch your active companion or adopt new species
-          </span>
-        </div>
+        <h3 className="text-sm font-bold text-ui-text-heading">
+          All pets {userPets.length}/{species.length || userPets.length}
+        </h3>
 
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
           {userPets.map((pet) => {
@@ -394,13 +378,15 @@ export const PetsMainSection: React.FC = () => {
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-ui-text">
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 text-xs">
+                    <span className="font-semibold text-ui-text whitespace-nowrap">
                       Level {pet.level}
                     </span>
-                    <span className="text-[10px] text-ui-text-muted">
-                      {pet.bondPoints} Bond &bull; {pet.vitality}% Vitality
-                    </span>
+                    {!isPrimary && (
+                      <span className="text-[10px] text-ui-text-muted">
+                        {pet.bondPoints} Bond &bull; {pet.vitality}% Vitality
+                      </span>
+                    )}
                   </div>
                 </div>
 

@@ -7,7 +7,7 @@ import {
   fetchPreferencesApi,
   fetchUnreadCountApi,
   markAllReadApi,
-  setReadApi,
+  markReadApi,
   updatePreferencesApi,
 } from "../services/notificationsApi";
 import type {
@@ -39,7 +39,7 @@ interface NotificationsState {
   fetchPage: (reset?: boolean) => Promise<void>;
   fetchUnreadCount: () => Promise<void>;
   ensureUnreadCount: () => Promise<void>;
-  markRead: (id: string, read: boolean) => Promise<void>;
+  markRead: (id: string) => Promise<void>;
   markAllRead: () => Promise<void>;
   remove: (id: string) => Promise<void>;
   fetchPreferences: () => Promise<void>;
@@ -94,7 +94,6 @@ export const useNotificationsStore = create<NotificationsState>((set, get) => ({
         page: Math.floor(offset / PAGE_SIZE) + 1,
         size: PAGE_SIZE,
         unread_only: filter === "unread" ? true : undefined,
-        category: filter === "all" || filter === "unread" ? undefined : filter,
       });
       if (id !== requestId || get().filter !== filter) return;
       set((s) => {
@@ -128,25 +127,21 @@ export const useNotificationsStore = create<NotificationsState>((set, get) => ({
     }
   },
 
-  markRead: async (id, read) => {
+  markRead: async (id) => {
     const target = get().notifications.find((n) => n.id === id);
-    if (!target || target.read === read) return;
+    if (!target || target.read) return;
     mutationSeq++;
-    const delta = read ? -1 : 1;
-    set((s) => ({
-      notifications: s.notifications.map((n) => (n.id === id ? { ...n, read } : n)),
-      unreadCount: Math.max(0, s.unreadCount + delta),
-    }));
+    const setRead = (read: boolean, delta: number) =>
+      set((s) => ({
+        notifications: s.notifications.map((n) => (n.id === id ? { ...n, read } : n)),
+        unreadCount: Math.max(0, s.unreadCount + delta),
+      }));
+    setRead(true, -1);
     try {
-      await setReadApi(id, read);
+      await markReadApi(id);
     } catch {
       notifyError("Could not update notification");
-      set((s) => ({
-        notifications: s.notifications.map((n) =>
-          n.id === id ? { ...n, read: !read } : n,
-        ),
-        unreadCount: Math.max(0, s.unreadCount - delta),
-      }));
+      setRead(false, 1);
     }
   },
 

@@ -47,8 +47,8 @@ function overview(): HabitOverviewResponse {
 }
 
 describe("computeAnalyticsData", () => {
-  it("derives Routine Synergy from the per-habit cells for each day", () => {
-    const data = useMultiHabitAnalyticsStore.getState().computeAnalyticsData(overview(), []);
+  it("derives the All habits row from the per-habit cells for each day", () => {
+    const data = useMultiHabitAnalyticsStore.getState().computeAnalyticsData(overview());
     expect(data.dailySynergy.map((d) => d.completedCount)).toEqual([0, 2, 0]);
     expect(data.dailySynergy.map((d) => d.percentage)).toEqual([0, 100, 0]);
     expect(data.dailySynergy.map((d) => d.isPerfectDay)).toEqual([false, true, false]);
@@ -60,8 +60,9 @@ describe("computeAnalyticsData", () => {
   });
 
   it("keeps the today KPI period-based", () => {
-    const data = useMultiHabitAnalyticsStore.getState().computeAnalyticsData(overview(), []);
+    const data = useMultiHabitAnalyticsStore.getState().computeAnalyticsData(overview());
     expect(data.todayCompletedCount).toBe(1);
-    expect(data.pendingCount).toBe(1);
+    expect(data.totalHabitsCount).toBe(2);
+    expect(data.overallTodayRate).toBe(50);
   });
 });

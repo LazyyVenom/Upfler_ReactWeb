@@ -1,7 +1,6 @@
 import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
 import { Suspense, useEffect, useState } from "react";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
-import { CardItem } from "@/shared/components";
 import XpBar from "@/features/gamification/components/XpBar";
 import { useXpDataStore } from "@/features/gamification/store/userXpStore";
 import { subscribeRewards } from "@/features/gamification/store/rewardStore";
@@ -9,7 +8,6 @@ import { getXpHistory } from "@/features/gamification/services/rewardsApi";
 import { lazyPage } from "@/shared/utils/lazyPage";
 import { shiftDateKey } from "@/shared/utils/date";
 import { profileDateKey } from "@/features/profile/utils/profileDate";
-import { FaStar } from "react-icons/fa";
 
 const HabitTrendChart = lazyPage(() => import("@/features/analytics/components/HabitTrendChart"));
 
@@ -71,20 +69,6 @@ function XpSummaryWidgetChild() {
 
   return (
     <div className="flex flex-col gap-3 w-full">
-      <CardItem className="flex items-center gap-2.5">
-        <div className="w-8 h-8 rounded-lg bg-ui-accent/10 border border-ui-accent/20 flex items-center justify-center shrink-0">
-          <FaStar className="text-ui-accent text-sm" />
-        </div>
-        <div className="flex flex-col min-w-0">
-          <span className="text-xs font-bold text-ui-text truncate">
-            {level_name || tier}
-          </span>
-          <span className="text-[11px] text-ui-text-muted">
-            Level {level} · {tier}
-          </span>
-        </div>
-      </CardItem>
-
       <XpBar
         level={level}
         tier={tier}
@@ -110,9 +94,8 @@ function XpSummaryWidgetChild() {
 }
 
 function XpSummaryWidget() {
-  const level = useXpDataStore((s) => s.level);
   return (
-    <RightSideWrapper heading="Your Level" count={level ? `Lvl ${level}` : undefined}>
+    <RightSideWrapper heading="Your Level">
       <XpSummaryWidgetChild />
     </RightSideWrapper>
   );

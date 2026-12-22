@@ -6,7 +6,7 @@ import {
   type DayCell,
 } from "@/features/analytics/utils/heatmap";
 import { localDateKey } from "@/shared/utils/date";
-import { FaChartLine, FaTrophy } from "react-icons/fa";
+import { FaChartLine } from "react-icons/fa";
 import { formatAmount } from "@/shared/utils/number";
 import { consistencyBadge } from "@/features/analytics/utils/consistency";
 import { unitLabel } from "@/shared/utils/plural";
@@ -14,6 +14,7 @@ import { unitLabel } from "@/shared/utils/plural";
 interface Props {
   stats: HabitStatsResponse;
   unitAbbreviation?: string;
+  showSummary?: boolean;
 }
 
 const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -64,7 +65,7 @@ function getIntensityStyle(level: 0 | 1 | 2 | 3 | 4, skipped = false) {
   }
 }
 
-function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
+function HabitYearHeatmap({ stats, unitAbbreviation = "", showSummary = false }: Props) {
   const unit = stats.unit_abbreviation ?? unitAbbreviation;
   const [tooltip, setTooltip] = useState<{
     x: number;
@@ -78,11 +79,9 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
   const {
     weeks,
     monthMarkers,
-    maxValue,
     yearLabel,
     totalSum,
     activeAverage,
-    overallAverage,
   } = useMemo(() => {
     const startDate = new Date(stats.start_date + "T00:00:00");
     const endDate = new Date(stats.end_date + "T00:00:00");
@@ -97,7 +96,6 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
 
     let totalSum = 0;
     let completedDays = 0;
-    let totalDaysInRange = 0;
 
     const allDays: ({ date: string; value: number; inRange: boolean } & DayCell)[] = [];
     const cur = new Date(paddedStart);
@@ -109,7 +107,6 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
       const cell = resolveDayCell(dayStat, stats.target_value);
 
       if (inRange) {
-        totalDaysInRange++;
         if (value > 0) {
           completedDays++;
           totalSum += value;
@@ -132,11 +129,8 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
 
     const monthMarkers = computeMonthMarkers(weeks);
 
-    const maxValue = Math.max(0, ...allDays.map((d) => d.value));
     const activeAverage =
       completedDays > 0 ? totalSum / completedDays : 0;
-    const overallAverage =
-      totalDaysInRange > 0 ? totalSum / totalDaysInRange : 0;
 
     const startYear = startDate.getFullYear();
     const endYear = endDate.getFullYear();
@@ -146,11 +140,9 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
     return {
       weeks,
       monthMarkers,
-      maxValue,
       yearLabel,
       totalSum,
       activeAverage,
-      overallAverage,
     };
   }, [stats]);
 
@@ -166,9 +158,11 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
           <span className="text-sm sm:text-base font-bold text-ui-text">
             {yearLabel}
           </span>
-          <span className="text-[11px] px-2 py-0.5 rounded-md bg-ui-accent/10 text-ui-accent font-semibold border border-ui-accent/20">
-            {consistencyBadge(stats)}
-          </span>
+          {showSummary && (
+            <span className="text-[11px] px-2 py-0.5 rounded-md bg-ui-accent/10 text-ui-accent font-semibold border border-ui-accent/20">
+              {consistencyBadge(stats)}
+            </span>
+          )}
         </div>
 
         <div className="flex items-center gap-3 text-xs text-ui-text-muted">
@@ -178,15 +172,6 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
               <span>Total:</span>
               <strong className="text-ui-text font-bold">
                 {formatAmount(totalSum)} {unitLabel(totalSum, unit)}
-              </strong>
-            </span>
-          )}
-          {maxValue > 0 && (
-            <span className="flex items-center gap-1 text-[11px]">
-              <FaTrophy className="text-ui-accent" />
-              <span>Peak day:</span>
-              <strong className="text-ui-text font-bold">
-                {formatAmount(maxValue)} {unitLabel(maxValue, unit)}
               </strong>
             </span>
           )}
@@ -300,7 +285,7 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
 
       <div className="flex items-center justify-between text-xs text-ui-text-muted pt-1.5 border-t border-ui-border flex-wrap gap-2">
         <div className="flex items-center gap-1.5 shrink-0">
-          <span className="text-[11px] mr-0.5">Intensity: Less</span>
+          <span className="text-[11px] mr-0.5">Less</span>
           {([0, 1, 2, 3, 4] as const).map((lvl) => {
             const style = getIntensityStyle(lvl);
             return (
@@ -324,25 +309,14 @@ function HabitYearHeatmap({ stats, unitAbbreviation = "" }: Props) {
           <span className="text-[11px] ml-0.5">More</span>
         </div>
 
-        <div className="flex items-center gap-3 text-[11px] text-ui-text-muted flex-wrap">
-          {activeAverage > 0 && (
-            <span>
-              Avg on active days:{" "}
-              <strong className="text-ui-text font-bold">
-                {formatAmount(activeAverage)} {unitLabel(activeAverage, unit)}
-              </strong>
-            </span>
-          )}
-          {overallAverage > 0 && (
-            <span>
-              (Daily avg:{" "}
-              <strong className="text-ui-text font-semibold">
-                {formatAmount(overallAverage)} {unitLabel(overallAverage, unit)}
-              </strong>
-              )
-            </span>
-          )}
-        </div>
+        {activeAverage > 0 && (
+          <span className="text-[11px]">
+            Avg on active days:{" "}
+            <strong className="text-ui-text font-bold">
+              {formatAmount(activeAverage)} {unitLabel(activeAverage, unit)}
+            </strong>
+          </span>
+        )}
       </div>
 
       {tooltip && (

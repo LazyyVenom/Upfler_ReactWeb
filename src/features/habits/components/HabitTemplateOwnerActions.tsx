@@ -179,7 +179,6 @@ function DeleteTemplateModal({
     <Modal
       onClose={onClose}
       title={`Delete template "${template.name}"?`}
-      description="This permanently deletes the template you created"
       icon={
         <div className="p-3 rounded-full bg-ui-danger/10 border border-ui-danger/20 text-ui-danger">
           <FaTrash size={18} />
@@ -189,7 +188,7 @@ function DeleteTemplateModal({
     >
       <div className="flex flex-col gap-4 text-left">
         <p className="text-sm text-ui-text leading-relaxed">
-          The template will disappear from Your Templates and Start New Habit. If it is in your
+          The template will disappear from Your Templates and Add a habit. If it is in your
           habits, it will be removed along with its logs and streak. This can't be undone.
         </p>
         {error && <p className="text-xs text-ui-danger">{error}</p>}

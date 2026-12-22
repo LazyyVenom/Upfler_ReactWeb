@@ -38,7 +38,6 @@ interface TaskUpdateRequest {
 
 interface TaskStatsResponse {
   completed_total: number;
-  open_total: number;
 }
 
 type TaskCreationRequest = TaskBase;
@@ -46,7 +45,6 @@ type TaskCreationRequest = TaskBase;
 interface TasksState {
   tasks: TaskResponse[];
   completedTotal: number | null;
-  openTotal: number | null;
   loading: boolean;
   error: string | null;
   loadFailure: FailureKind | null;
@@ -92,7 +90,6 @@ export const useTasksStore = create<TasksState>((set, get) => {
         t.id === task_id ? { ...t, completed } : t,
       ),
       completedTotal: adjustTotal(state.completedTotal, delta),
-      openTotal: adjustTotal(state.openTotal, -delta),
       error: null,
     }));
 
@@ -119,7 +116,6 @@ export const useTasksStore = create<TasksState>((set, get) => {
           t.id === task_id ? { ...t, completed: !completed } : t,
         ),
         completedTotal: adjustTotal(state.completedTotal, -delta),
-        openTotal: adjustTotal(state.openTotal, delta),
       }));
     }
   };
@@ -127,7 +123,6 @@ export const useTasksStore = create<TasksState>((set, get) => {
   return {
     tasks: [],
     completedTotal: null,
-    openTotal: null,
     loading: false,
     error: null,
     loadFailure: null,
@@ -159,7 +154,6 @@ export const useTasksStore = create<TasksState>((set, get) => {
         if (startEpoch !== epoch || seq !== totalSeq) return;
         set({
           completedTotal: res.data.completed_total,
-          openTotal: res.data.open_total,
         });
         statsFreshness.markFresh();
       } catch (err) {
@@ -178,7 +172,6 @@ export const useTasksStore = create<TasksState>((set, get) => {
         set((state) => ({
           tasks: [...state.tasks, res.data],
           completedTotal: adjustTotal(state.completedTotal, res.data.completed ? 1 : 0),
-          openTotal: adjustTotal(state.openTotal, res.data.completed ? 0 : 1),
         }));
       } catch (err) {
         const message = getApiError(err, "Failed to create task");
@@ -196,11 +189,9 @@ export const useTasksStore = create<TasksState>((set, get) => {
       const index = get().tasks.findIndex((t) => t.id === task_id);
       const removed = index >= 0 ? get().tasks[index] : null;
       const delta = removed?.completed ? -1 : 0;
-      const openDelta = removed && !removed.completed ? -1 : 0;
       set((state) => ({
         tasks: state.tasks.filter((t) => t.id !== task_id),
         completedTotal: adjustTotal(state.completedTotal, delta),
-        openTotal: adjustTotal(state.openTotal, openDelta),
         error: null,
       }));
       const restore = (message: string) => {
@@ -214,7 +205,6 @@ export const useTasksStore = create<TasksState>((set, get) => {
           return {
             tasks,
             completedTotal: adjustTotal(state.completedTotal, -delta),
-            openTotal: adjustTotal(state.openTotal, -openDelta),
             error: message,
           };
         });
@@ -249,7 +239,6 @@ export const useTasksStore = create<TasksState>((set, get) => {
           return {
             tasks: state.tasks.map((t) => (t.id === res.data.id ? res.data : t)),
             completedTotal: adjustTotal(state.completedTotal, delta),
-            openTotal: adjustTotal(state.openTotal, -delta),
           };
         });
       } catch (err) {
@@ -267,7 +256,6 @@ export const useTasksStore = create<TasksState>((set, get) => {
       set({
         tasks: [],
         completedTotal: null,
-        openTotal: null,
         loading: false,
         error: null,
         loadFailure: null,
@@ -280,11 +268,10 @@ registerUserScopedReset(() => useTasksStore.getState().clearTasks());
 
 persistStore(useTasksStore, {
   name: "tasks-me",
-  deps: (s) => [s.tasks, s.completedTotal, s.openTotal],
-  pick: (s) => ({ tasks: s.tasks, completedTotal: s.completedTotal, openTotal: s.openTotal }),
-  apply: (data: Pick<TasksState, "tasks" | "completedTotal" | "openTotal">) => ({
+  deps: (s) => [s.tasks, s.completedTotal],
+  pick: (s) => ({ tasks: s.tasks, completedTotal: s.completedTotal }),
+  apply: (data: Pick<TasksState, "tasks" | "completedTotal">) => ({
     tasks: expectArray(data.tasks),
     completedTotal: data.completedTotal,
-    openTotal: data.openTotal,
   }),
 });

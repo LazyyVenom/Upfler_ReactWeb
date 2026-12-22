@@ -98,19 +98,19 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
   return (
     <Modal
       onClose={handleClose}
-      title={initialTask ? "Edit Task" : "Add New Task"}
+      title={initialTask ? "Edit task" : "New task"}
       className="max-w-lg w-full text-left"
     >
       <div className="flex flex-col gap-4 text-left">
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-ui-text">
-              Task Title
+            <label htmlFor="task-title" className="text-xs font-semibold text-ui-text">
+              Title
             </label>
             <input
+              id="task-title"
               type="text"
               required
-              placeholder="Task title..."
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               className="w-full px-3.5 py-2.5 text-xs bg-ui-surface-raised border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"

@@ -89,7 +89,7 @@ const YourGoalsChild: React.FC<YourGoalsChildProps> = ({ onEdit }) => {
 
   if (goals.length === 0) {
     return (
-      <EmptyRow icon={<FaTrophy size={12} />} text="No long-term goals set" />
+      <EmptyRow icon={<FaTrophy size={12} />} text="No goals yet" />
     );
   }
 
@@ -109,7 +109,7 @@ function YourGoals() {
   return (
     <>
       <RightSideWrapper
-        heading="Goals You Mentioned"
+        heading="Goals"
         count={goals.length > 0 ? goals.length : undefined}
         actions={
           <button

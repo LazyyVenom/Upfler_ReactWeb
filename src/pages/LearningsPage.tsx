@@ -13,7 +13,7 @@ import LearningCard from "@/features/learnings/components/LearningCard";
 import LearningActions from "@/features/learnings/components/LearningActions";
 import LearningDeleteDialog from "@/features/learnings/components/LearningDeleteDialog";
 import { Button } from "@/shared/components/Button";
-import { FaLightbulb, FaPlus, FaTimes } from "react-icons/fa";
+import { FaLightbulb, FaPlus } from "react-icons/fa";
 import { FailureInline } from "@/shared/components/Failure";
 
 function LearningsMainSection() {
@@ -85,7 +85,7 @@ function LearningsMainSection() {
       : learnings.filter((l) => categoryKey(l.category) === activeCategory);
 
   const categoryTabs: TabItem<string>[] = [
-    { key: "all", label: "All Learnings", count: learnings.length },
+    { key: "all", label: "All", count: learnings.length },
     ...categories.map((key) => ({
       key,
       label: `#${categoryLabels.get(key)}`,
@@ -98,15 +98,16 @@ function LearningsMainSection() {
       <PageHeader
         title="Learnings"
         actions={
-          <Button
-            size="sm"
-            variant={isCreating ? "outline" : "primary"}
-            icon={isCreating ? <FaTimes size={10} /> : <FaPlus size={10} />}
-            onClick={isCreating ? closeForm : openCreate}
-            className="max-sm:min-h-11"
-          >
-            {isCreating ? "Cancel" : "Add Learning"}
-          </Button>
+          isCreating ? undefined : (
+            <Button
+              size="sm"
+              icon={<FaPlus size={10} />}
+              onClick={openCreate}
+              className="max-sm:min-h-11"
+            >
+              Add Learning
+            </Button>
+          )
         }
       />
 
@@ -163,16 +164,9 @@ function LearningsMainSection() {
               No learnings recorded yet
             </h3>
             <p className="text-xs text-ui-text-muted max-w-sm">
-              Capture insights and takeaways as you study, work, and build habits. You can also attach them directly to your social posts!
+              Save what you learn and attach it to posts.
             </p>
           </div>
-          <Button
-            size="sm"
-            icon={<FaPlus size={10} />}
-            onClick={openCreate}
-          >
-            Record First Learning
-          </Button>
         </div>
       )}
 

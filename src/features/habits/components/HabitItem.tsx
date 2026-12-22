@@ -1,7 +1,7 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useId, useRef } from "react";
 import { Link } from "react-router-dom";
 import StreakBadge from "@/shared/components/Badge/StreakBadge";
-import { FaMinusCircle, FaShareAlt, FaCheck, FaEdit } from "react-icons/fa";
+import { FaMinusCircle, FaLink, FaCheck, FaEdit } from "react-icons/fa";
 import { IoEllipsisVertical } from "react-icons/io5";
 import type { UserHabitProgress } from "@/features/habits/types/habits";
 import { postHabitLog } from "@/features/habits/services/habitLogsApi";
@@ -34,6 +34,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
   const isComplete = percent >= 100;
   const isDaily = habit.target_type === "DAILY";
 
+  const fieldId = useId();
   const [showModal, setShowModal] = useState(false);
   const [logValue, setLogValue] = useState("");
   const [logNote, setLogNote] = useState("");
@@ -145,8 +146,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
       {showRemoveModal && (
         <Modal
           onClose={() => setShowRemoveModal(false)}
-          title={`Remove ${habit.name} from your habits?`}
-          description="Stop tracking this habit. The template stays available."
+          title={`Remove ${habit.name}?`}
           icon={
             <div className="p-3 rounded-full bg-ui-danger/10 border border-ui-danger/20 text-ui-danger">
               <FaMinusCircle size={18} />
@@ -156,7 +156,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
         >
           <div className="flex flex-col gap-4 text-left">
             <p className="text-sm text-ui-text leading-relaxed">
-              Remove <span className="font-semibold text-ui-text">{habit.name}</span> from your habits? Its logs and streak will be deleted. The template itself is not deleted, so you can add it again later.
+              Its logs and streak will be deleted. You can add it again later.
             </p>
             {removeError && (
               <p className="text-xs text-ui-danger">{removeError}</p>
@@ -177,7 +177,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
                 isLoading={isRemoving}
                 onClick={handleRemove}
               >
-                Remove from my habits
+                Remove
               </Button>
             </div>
           </div>
@@ -212,10 +212,11 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
         >
           <div className="flex flex-col gap-3 text-left mb-2">
             <div>
-              <label className="text-sm font-medium text-ui-text-muted mb-1 block">
+              <label htmlFor={`${fieldId}-value`} className="text-sm font-medium text-ui-text-muted mb-1 block">
                 {isDaily ? "Value" : "Add"} ({habit.unit_abbreviation})
               </label>
               <input
+                id={`${fieldId}-value`}
                 type="number"
                 value={logValue}
                 onChange={(e) => setLogValue(e.target.value)}
@@ -224,14 +225,14 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
               />
             </div>
             <div>
-              <label className="text-sm font-medium text-ui-text-muted mb-1 block">
+              <label htmlFor={`${fieldId}-note`} className="text-sm font-medium text-ui-text-muted mb-1 block">
                 Note (optional)
               </label>
               <input
+                id={`${fieldId}-note`}
                 type="text"
                 value={logNote}
                 onChange={(e) => setLogNote(e.target.value)}
-                placeholder="Add a reflection note..."
                 className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
               />
             </div>
@@ -248,7 +249,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
             fullWidth
             className="mt-2"
           >
-            Submit Progress
+            Log
           </Button>
         </Modal>
       )}
@@ -266,7 +267,6 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
         <div className="flex-1 min-w-0 flex items-center gap-3">
           <StoryProgressRing
             percent={percent}
-            size="md"
             isComplete={isComplete}
             onClick={openLogModal}
             title="Click to log habit progress"
@@ -356,12 +356,12 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
                   {copied ? (
                     <>
                       <FaCheck size={11} className="text-ui-success shrink-0" />
-                      <span className="text-ui-success font-semibold">Link Copied!</span>
+                      <span className="text-ui-success font-semibold">Link copied</span>
                     </>
                   ) : (
                     <>
-                      <FaShareAlt size={11} className="text-ui-text-muted shrink-0" />
-                      <span>Share Habit</span>
+                      <FaLink size={11} className="text-ui-text-muted shrink-0" />
+                      <span>Copy link</span>
                     </>
                   )}
                 </button>
@@ -375,7 +375,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
                   className="flex items-center gap-2.5 w-full px-3 py-2 text-xs font-medium rounded-lg text-ui-text hover:bg-ui-hover transition-colors cursor-pointer text-left"
                 >
                   <FaEdit size={11} className="text-ui-text-muted shrink-0" />
-                  <span>Edit Habit</span>
+                  <span>Edit</span>
                 </button>
 
                 <button
@@ -387,7 +387,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
                   className="flex items-center gap-2.5 w-full px-3 py-2 text-xs font-medium rounded-lg text-ui-danger hover:bg-ui-danger/10 transition-colors cursor-pointer text-left"
                 >
                   <FaMinusCircle size={11} className="shrink-0" />
-                  <span>Remove from my habits</span>
+                  <span>Remove</span>
                 </button>
               </div>
             )}
