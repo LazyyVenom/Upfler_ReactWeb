@@ -323,7 +323,7 @@ export const FocusStage: React.FC = () => {
             </div>
             <div className="flex flex-col gap-0.5">
               <span className="text-sm font-bold text-ui-text">
-                Session Completed
+                Session complete
               </span>
               <span className="text-xs text-ui-text">
                 <strong>{lastCelebration.formattedAmount}</strong> to{" "}

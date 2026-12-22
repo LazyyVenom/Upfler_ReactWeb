@@ -127,7 +127,7 @@ function EditTemplateModal({
           />
         </div>
         <div>
-          <span className="block mb-1 text-sm">Habit Type</span>
+          <span className="block mb-1 text-sm">Type</span>
           <Dropdown
             className="w-full"
             options={HABIT_TYPE_OPTIONS}

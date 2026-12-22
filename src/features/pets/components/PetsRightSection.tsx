@@ -64,7 +64,7 @@ export const PetsRightSection: React.FC = () => {
               <FaEgg size={12} className="text-ui-accent" />
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-xs font-bold text-ui-text-heading">Baby Form</span>
+              <span className="text-xs font-bold text-ui-text-heading">Baby</span>
               <span className="text-[10px] lg:text-[9px] font-semibold text-ui-text-muted">
                 Lvl 1 &ndash; {STAGE_1_MAX_LEVEL}
               </span>
@@ -76,7 +76,7 @@ export const PetsRightSection: React.FC = () => {
               <FaShieldHalved size={12} className="text-ui-text-muted" />
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-xs font-bold text-ui-text-heading">Companion Form</span>
+              <span className="text-xs font-bold text-ui-text-heading">Companion</span>
               <span className="text-[10px] lg:text-[9px] font-semibold text-ui-text-muted">
                 Lvl {STAGE_1_MAX_LEVEL + 1} &ndash; {STAGE_2_MAX_LEVEL}
               </span>
@@ -88,8 +88,8 @@ export const PetsRightSection: React.FC = () => {
               <FaCrown size={12} className="text-ui-accent" />
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-xs font-bold text-ui-text-heading">Awakened Form</span>
-              <span className="text-[10px] lg:text-[9px] font-semibold text-ui-accent font-mono">
+              <span className="text-xs font-bold text-ui-text-heading">Awakened</span>
+              <span className="text-[10px] lg:text-[9px] font-semibold text-ui-accent">
                 Lvl {STAGE_2_MAX_LEVEL + 1}+
               </span>
             </div>

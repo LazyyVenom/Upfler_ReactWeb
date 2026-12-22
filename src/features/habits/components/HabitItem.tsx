@@ -207,7 +207,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
       {showModal && (
         <Modal
           onClose={() => setShowModal(false)}
-          title={`Log: ${habit.name}`}
+          title={habit.name}
           className="max-w-md w-full"
         >
           <div className="flex flex-col gap-3 text-left mb-2">

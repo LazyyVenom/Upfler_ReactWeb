@@ -123,13 +123,13 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
 
         <div className="flex flex-col gap-1">
           <label className="text-xs font-semibold text-ui-text">
-            Tracker Name <span className="text-ui-accent">*</span>
+            Name
           </label>
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g. Book Chapters: Designing Data Systems"
+            placeholder="e.g. Read 12 books"
             className="w-full px-3 py-2 text-sm rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
             autoFocus
           />
@@ -138,7 +138,7 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
         <div className="grid grid-cols-2 gap-3">
           <div className="flex flex-col gap-1">
             <label className="text-xs font-semibold text-ui-text">
-              Target Total <span className="text-ui-accent">*</span>
+              Target
             </label>
             <input
               type="number"
@@ -152,7 +152,7 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
           </div>
           <div className="flex flex-col gap-1">
             <label className="text-xs font-semibold text-ui-text">
-              Current Progress
+              Current
             </label>
             <input
               type="number"
@@ -193,7 +193,7 @@ export const CustomProgressModal: React.FC<CustomProgressModalProps> = ({
 
         <div className="flex flex-col gap-1.5">
           <label className="text-xs font-semibold text-ui-text">
-            Card Theme
+            Color
           </label>
           <div className="grid grid-cols-5 gap-2">
             {THEME_KEYS.map((key) => {

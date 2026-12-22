@@ -493,7 +493,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                   disabled={habitLogOptions.length === 0}
                   className="px-3.5 py-2 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent disabled:opacity-60"
                 >
-                  <option value="">Select log...</option>
+                  <option value="">Choose</option>
                   {habitLogOptions.map((o) => (
                     <option key={o.log.id} value={o.log.id}>
                       {o.label}
@@ -523,7 +523,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                       checked={learningMode === "new"}
                       onChange={() => setLearningMode("new")}
                     />
-                    <span>Create New</span>
+                    <span>New</span>
                   </label>
                   <label className="flex items-center gap-1 text-ui-text-muted cursor-pointer">
                     <input
@@ -531,7 +531,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                       checked={learningMode === "existing"}
                       onChange={() => setLearningMode("existing")}
                     />
-                    <span>From Library</span>
+                    <span>Saved</span>
                   </label>
                 </div>
 
@@ -540,7 +540,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <input
                         type="text"
-                        placeholder="Learning Title / Topic"
+                        placeholder="Title"
                         aria-label="Learning title"
                         value={newLearningTitle}
                         maxLength={200}
@@ -555,7 +555,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                     </div>
                     <textarea
                       rows={2}
-                      placeholder="Key takeaway or principle (optional)"
+                      placeholder="Takeaway (optional)"
                       aria-label="Key takeaway"
                       value={newLearningTakeaway}
                       maxLength={5000}
@@ -570,7 +570,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                     onChange={(e) => setSelectedLearningId(e.target.value)}
                     className="w-full px-3.5 py-2 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent"
                   >
-                    <option value="">Select saved learning...</option>
+                    <option value="">Choose</option>
                     {learnings.map((l) => (
                       <option key={l.id} value={l.id}>
                         {learningOptionLabel(l)}
@@ -605,7 +605,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                   onChange={(e) => setSelectedGoalId(e.target.value)}
                   className="w-full px-3.5 py-2 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent"
                 >
-                  <option value="">Select from your goals...</option>
+                  <option value="">Choose</option>
                   {goals.map((g) => (
                     <option key={g.id} value={g.id}>
                       {g.title}
@@ -634,7 +634,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                   onChange={(e) => setSelectedTaskId(e.target.value)}
                   className="w-full px-3.5 py-2 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent"
                 >
-                  <option value="">Select from your tasks...</option>
+                  <option value="">Choose</option>
                   {tasks.map((t) => (
                     <option key={t.id} value={t.id}>
                       {t.completed ? "[Done] " : ""} {t.title}

@@ -22,6 +22,10 @@ describe("yAxisWidth", () => {
     expect(yAxisWidth([12500])).toBe("12,500".length * 6 + 10);
   });
 
+  it("fits a top tick with more digits than the data", () => {
+    expect(yAxisWidth([92])).toBe("100".length * 6 + 10);
+  });
+
   it("accounts for negative values", () => {
     expect(yAxisWidth([-1000, 5])).toBe("-1,000".length * 6 + 10);
   });

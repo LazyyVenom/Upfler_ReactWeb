@@ -97,7 +97,7 @@ function HabitTemplateCreateModal() {
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block mb-1">Name:</label>
+          <label className="block mb-1">Name</label>
           <input
             className="w-full border border-ui-border rounded-xl px-3.5 py-2.5 bg-ui-surface lg:border-current lg:rounded lg:px-2 lg:py-1 lg:bg-transparent"
             value={name}
@@ -106,7 +106,7 @@ function HabitTemplateCreateModal() {
           />
         </div>
         <div>
-          <label className="block mb-1">Category:</label>
+          <label className="block mb-1">Category</label>
           <Dropdown
             className="w-full"
             options={categories.map((c) => ({ value: c.id, label: c.name }))}
@@ -117,7 +117,7 @@ function HabitTemplateCreateModal() {
           />
         </div>
         <div>
-          <label className="block mb-1">Habit Type:</label>
+          <label className="block mb-1">Type</label>
           <Dropdown
             className="w-full"
             options={HABIT_TYPE_OPTIONS}
@@ -126,7 +126,7 @@ function HabitTemplateCreateModal() {
           />
         </div>
         <div>
-          <label className="block mb-1">Unit:</label>
+          <label className="block mb-1">Unit</label>
           <Dropdown
             className="w-full"
             options={units.map((u) => ({

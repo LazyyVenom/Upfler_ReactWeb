@@ -145,7 +145,7 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
               Cancel
             </Button>
             <Button type="submit" size="sm" isLoading={loading}>
-              {initialTask ? "Save" : "Add Task"}
+              {initialTask ? "Save" : "Add"}
             </Button>
           </div>
         </form>

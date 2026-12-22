@@ -38,7 +38,7 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
       <div className="w-full lg:overflow-x-auto lg:pb-2">
         <div className="lg:min-w-[540px] flex flex-col gap-1.5">
           <div className="flex items-center gap-2 pb-1.5 border-b border-ui-border/70 lg:px-1.5">
-            <div className="w-28 lg:w-56 shrink-0 text-xs font-semibold text-ui-text-muted pr-2 min-w-0">
+            <div className="w-28 sm:w-44 lg:w-56 shrink-0 text-xs font-semibold text-ui-text-muted pr-2 min-w-0">
               Habit
             </div>
 
@@ -74,7 +74,7 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
                 aria-label={row.habit.name}
                 className="flex items-center gap-2 py-1 max-lg:min-h-11 lg:px-1.5 rounded-xl lg:hover:bg-ui-hover/60 transition-colors group"
               >
-                <div className="w-28 lg:w-56 shrink-0 flex items-center pr-2 min-w-0">
+                <div className="w-28 sm:w-44 lg:w-56 shrink-0 flex items-center pr-2 min-w-0">
                   <span
                     className="text-xs leading-tight font-semibold text-ui-text line-clamp-1 group-hover:text-ui-accent transition-colors"
                     title={row.habit.name}
@@ -134,7 +134,7 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
           })}
 
           <div className="flex items-center gap-2 pt-2 mt-1 border-t border-ui-border lg:px-1.5">
-            <div className="w-28 lg:w-56 shrink-0 flex items-center gap-2 pr-2 min-w-0 text-xs font-semibold text-ui-text">
+            <div className="w-28 sm:w-44 lg:w-56 shrink-0 flex items-center gap-2 pr-2 min-w-0 text-xs font-semibold text-ui-text">
               <FaFire size={12} className="text-ui-text-muted shrink-0" />
               <span className="leading-tight line-clamp-1">All habits</span>
             </div>

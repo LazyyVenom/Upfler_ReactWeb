@@ -1,4 +1,5 @@
 import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
+import { countLabel } from "@/shared/utils/plural";
 import React, { useEffect, useRef, useState } from "react";
 import { usePetStore } from "../store/petStore";
 import { usePetActions } from "../hooks/usePetActions";
@@ -185,7 +186,7 @@ export const PetsMainSection: React.FC = () => {
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-ui-border bg-ui-surface-raised shadow-2xs">
               <FaDrumstickBite size={13} className="text-ui-text-muted" />
               <span className="text-xs font-bold text-ui-text">
-                {treatsCount} Treats Available
+                {countLabel(treatsCount, "treat")}
               </span>
             </div>
           </div>
@@ -229,7 +230,7 @@ export const PetsMainSection: React.FC = () => {
 
             <span className="text-xs text-ui-text-muted mt-2 flex items-center gap-1.5 font-medium">
               <FaPaw size={11} className="text-ui-accent" />
-              {cooldown > 0 ? `Bond again in ${cooldown}m` : "Tap to bond (+5 Bond)"}
+              {cooldown > 0 ? `Bond again in ${cooldown}m` : "Tap to bond +5"}
             </span>
           </div>
 
@@ -394,7 +395,7 @@ export const PetsMainSection: React.FC = () => {
                   {isPrimary ? (
                     <div className="w-full min-h-10 lg:min-h-0 py-1.5 rounded-xl bg-ui-accent/10 border border-ui-accent/20 text-ui-accent text-xs font-bold text-center flex items-center justify-center gap-1.5 select-none">
                       <FaCheck size={11} />
-                      <span>Active Companion</span>
+                      <span>Active</span>
                     </div>
                   ) : (
                     <button
@@ -402,7 +403,7 @@ export const PetsMainSection: React.FC = () => {
                       onClick={() => void setPrimaryPet(pet.id)}
                       className="w-full min-h-10 lg:min-h-0 py-1.5 rounded-xl border border-ui-border bg-ui-surface hover:bg-ui-hover hover:border-ui-border-bold text-ui-text text-xs font-semibold cursor-pointer shadow-2xs"
                     >
-                      Make Primary
+                      Make active
                     </button>
                   )}
                 </div>

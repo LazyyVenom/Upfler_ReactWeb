@@ -190,7 +190,7 @@ export const FloatingPetCompanion: React.FC = () => {
             </button>
             <span className="text-[10px] text-ui-text-muted mt-1 flex items-center gap-1">
               <FaPaw size={9} />{" "}
-              {cooldown > 0 ? `Bond again in ${cooldown}m` : "Tap to bond (+5 Bond)"}
+              {cooldown > 0 ? `Bond again in ${cooldown}m` : "Tap to bond +5"}
             </span>
           </div>
 

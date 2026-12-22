@@ -117,7 +117,7 @@ function YourGoals() {
             onClick={() => setModal({ goal: null })}
             title="Add goal"
             aria-label="Add goal"
-            className="text-ui-text-muted hover:text-ui-text transition-colors p-1 cursor-pointer"
+            className="relative text-ui-text-muted hover:text-ui-text transition-colors p-1 cursor-pointer pointer-coarse:after:absolute pointer-coarse:after:content-[''] pointer-coarse:after:-inset-3"
           >
             <FaPlus size={11} />
           </button>
