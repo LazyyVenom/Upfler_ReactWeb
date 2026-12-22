@@ -37,7 +37,7 @@ export default function FeedPostMarkdown({ content, mentions }: FeedPostMarkdown
             <a
               href={href}
               {...withoutNode(props)}
-              className="text-ui-accent hover:underline font-medium transition-colors"
+              className="text-ui-accent underline underline-offset-2 decoration-ui-border-bold hover:decoration-current font-medium break-words transition-colors"
               target="_blank"
               rel="noreferrer"
             >

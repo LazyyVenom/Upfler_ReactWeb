@@ -45,16 +45,21 @@ const variantStyles: Record<ButtonVariant, string> = {
     "bg-ui-danger text-ui-danger-contrast hover:opacity-90 active:scale-[0.98]",
 };
 
+const TOUCH_AREA =
+  "relative pointer-coarse:after:absolute pointer-coarse:after:content-[''] pointer-coarse:after:top-1/2 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:h-11";
+const TOUCH_AREA_TEXT = `${TOUCH_AREA} pointer-coarse:after:inset-x-0`;
+const TOUCH_AREA_ICON = `${TOUCH_AREA} pointer-coarse:after:left-1/2 pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:w-11`;
+
 const sizeStyles: Record<ButtonSize, string> = {
-  xs: "px-2.5 py-1 text-xs rounded-lg gap-1.5",
-  sm: "px-3.5 py-1.5 text-xs font-semibold rounded-xl gap-1.5",
+  xs: `px-2.5 py-1 text-xs rounded-lg gap-1.5 ${TOUCH_AREA_TEXT}`,
+  sm: `px-3.5 py-1.5 text-xs font-semibold rounded-xl gap-1.5 ${TOUCH_AREA_TEXT}`,
   md: "px-4 py-2 text-sm font-semibold rounded-xl gap-2",
   lg: "px-5 py-2.5 text-base font-semibold rounded-2xl gap-2.5",
 };
 
 const iconOnlySizeStyles: Record<ButtonSize, string> = {
-  xs: "p-1.5 text-xs rounded-lg",
-  sm: "p-2 text-xs rounded-xl",
+  xs: `p-1.5 text-xs rounded-lg ${TOUCH_AREA_ICON}`,
+  sm: `p-2 text-xs rounded-xl ${TOUCH_AREA_ICON}`,
   md: "p-2.5 text-sm rounded-xl",
   lg: "p-3 text-base rounded-2xl",
 };

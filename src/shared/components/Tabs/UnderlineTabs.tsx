@@ -19,8 +19,15 @@ export interface UnderlineTabsProps<T extends string = string> {
 const BLEED_CLASS = "-mx-4 sm:-mx-6 lg:mx-0";
 const BLEED_INNER_CLASS = "px-4 sm:px-6 lg:px-0";
 
+function fadeMask(left: boolean, right: boolean): string {
+  if (left && right) return "[mask-image:linear-gradient(to_right,transparent,black_48px,black_calc(100%-48px),transparent)]";
+  if (right) return "[mask-image:linear-gradient(to_right,black_calc(100%-48px),transparent)]";
+  if (left) return "[mask-image:linear-gradient(to_right,transparent,black_48px)]";
+  return "";
+}
+
 const ARROW_CLASS =
-  "absolute top-1/2 -translate-y-1/2 z-10 flex items-center justify-center w-7 h-7 rounded-full border border-ui-border bg-ui-surface-raised text-ui-text-muted shadow-md hover:text-ui-text cursor-pointer";
+  "absolute top-1/2 -translate-y-1/2 z-10 flex items-center justify-center w-7 h-7 rounded-full border border-ui-border bg-ui-surface-raised text-ui-text-muted shadow-md hover:text-ui-text cursor-pointer pointer-coarse:after:absolute pointer-coarse:after:content-[''] pointer-coarse:after:-inset-2";
 
 export function UnderlineTabs<T extends string = string>({
   tabs,
@@ -79,7 +86,7 @@ export function UnderlineTabs<T extends string = string>({
       <div
         ref={scrollRef}
         role="tablist"
-        className={`relative flex gap-0.5 sm:gap-1 overflow-x-auto ${bleed ? BLEED_INNER_CLASS : ""}`}
+        className={`relative flex gap-0.5 sm:gap-1 overflow-x-auto ${bleed ? BLEED_INNER_CLASS : ""} ${fadeMask(overflow.left, overflow.right)}`}
       >
         {tabs.map((tab) => {
           const isActive = activeKey === tab.key;

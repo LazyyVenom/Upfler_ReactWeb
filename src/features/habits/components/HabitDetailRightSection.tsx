@@ -44,20 +44,30 @@ export const HabitDetailRightSection: React.FC<HabitDetailRightSectionProps> = (
     .filter((t) => t.id !== currentTemplateId)
     .slice(0, RELATED_LIMIT);
 
-  if (relatedTemplates.length === 0) return null;
+  const loading = templates === null;
+  if (!loading && relatedTemplates.length === 0) return null;
 
   return (
     <div className="w-full lg:w-80 xl:w-88 shrink-0 lg:h-full border-t border-ui-border px-4 pt-5 pb-6 sm:px-6 lg:p-4 lg:rounded-2xl lg:border lg:bg-ui-surface flex flex-col gap-4 lg:shadow-2xs lg:overflow-y-auto">
       <RightSideWrapper heading="Related habits">
         <div className="flex flex-col divide-y divide-ui-border/60 lg:divide-y-0 lg:gap-2 w-full">
-          {relatedTemplates.map((tpl) => (
-            <HabitTemplateSmall
-              key={tpl.id}
-              template_id={tpl.id}
-              name={tpl.name}
-              category={tpl.category_name}
-            />
-          ))}
+          {loading
+            ? Array.from({ length: 3 }, (_, i) => (
+                <div
+                  key={i}
+                  data-testid="related-skeleton"
+                  aria-hidden="true"
+                  className="h-12 lg:h-11 rounded-xl bg-ui-surface-raised animate-pulse"
+                />
+              ))
+            : relatedTemplates.map((tpl) => (
+                <HabitTemplateSmall
+                  key={tpl.id}
+                  template_id={tpl.id}
+                  name={tpl.name}
+                  category={tpl.category_name}
+                />
+              ))}
 
           <Link
             to="/habits"

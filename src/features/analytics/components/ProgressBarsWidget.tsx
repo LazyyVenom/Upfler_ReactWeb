@@ -65,7 +65,7 @@ export function ProgressBarsWidget() {
               setEditingItem(null);
               setIsCreateOpen(true);
             }}
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-semibold bg-ui-surface hover:bg-ui-hover border border-ui-border text-ui-text hover:text-ui-accent transition-colors shadow-2xs cursor-pointer"
+            className="relative inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-semibold pointer-coarse:after:absolute pointer-coarse:after:content-[''] pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-3 bg-ui-surface hover:bg-ui-hover border border-ui-border text-ui-text hover:text-ui-accent transition-colors shadow-2xs cursor-pointer"
           >
             <FaPlus size={8} className="text-ui-accent" />
             <span>New</span>
@@ -90,7 +90,7 @@ export function ProgressBarsWidget() {
                 <button
                   type="button"
                   onClick={() => setIsCreateOpen(true)}
-                  className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-ui-accent text-ui-accent-contrast shadow-xs hover:brightness-110 cursor-pointer"
+                  className="relative px-2.5 py-1 rounded-lg text-xs font-semibold bg-ui-accent text-ui-accent-contrast shadow-xs hover:brightness-110 cursor-pointer pointer-coarse:after:absolute pointer-coarse:after:content-[''] pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2.5"
                 >
                   Create Tracker
                 </button>
