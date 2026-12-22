@@ -3,6 +3,7 @@ import { FaEdit, FaTrash } from "react-icons/fa";
 import Modal from "@/shared/components/Modal/Modal";
 import { Button } from "@/shared/components/Button";
 import Dropdown from "@/shared/components/Dropdown/Dropdown";
+import ActionMenu from "@/shared/components/ActionMenu/ActionMenu";
 import {
   fetchCategories,
   type CategoryResponse,
@@ -31,7 +32,7 @@ interface OwnedTemplate {
 
 interface HabitTemplateOwnerActionsProps {
   template: OwnedTemplate;
-  variant?: "icons" | "buttons";
+  variant?: "menu" | "buttons";
   onUpdated?: (template: HabitTemplateDetails) => void;
   onDeleted?: () => void;
 }
@@ -222,27 +223,27 @@ function HabitTemplateOwnerActions({
 
   return (
     <>
-      {variant === "icons" ? (
-        <div className="flex items-center gap-0.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => setMode("edit")}
-            aria-label={`Edit template ${template.name}`}
-            title="Edit template"
-            className="w-9 h-9 lg:w-7 lg:h-7 flex items-center justify-center rounded-lg text-ui-text-muted hover:text-ui-text hover:bg-ui-hover transition-colors cursor-pointer"
-          >
-            <FaEdit size={11} />
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode("delete")}
-            aria-label={`Delete template ${template.name}`}
-            title="Delete template"
-            className="w-9 h-9 lg:w-7 lg:h-7 flex items-center justify-center rounded-lg text-ui-text-muted hover:text-ui-danger hover:bg-ui-danger/10 transition-colors cursor-pointer"
-          >
-            <FaTrash size={11} />
-          </button>
-        </div>
+      {variant === "menu" ? (
+        <ActionMenu
+          label="Template options"
+          triggerSize="size-11"
+          className="shrink-0"
+          items={[
+            {
+              key: "edit",
+              label: "Edit",
+              icon: <FaEdit size={11} />,
+              onSelect: () => setMode("edit"),
+            },
+            {
+              key: "delete",
+              label: "Delete",
+              icon: <FaTrash size={11} />,
+              danger: true,
+              onSelect: () => setMode("delete"),
+            },
+          ]}
+        />
       ) : (
         <>
           <Button
