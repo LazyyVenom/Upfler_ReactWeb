@@ -67,9 +67,10 @@ describe("HabitTemplateOwnerActions", () => {
   it("asks for confirmation before deleting and cancel keeps the template", async () => {
     const onDeleted = vi.fn();
     await act(async () => {
-      root.render(<HabitTemplateOwnerActions template={template} variant="icons" onDeleted={onDeleted} />);
+      root.render(<HabitTemplateOwnerActions template={template} variant="menu" onDeleted={onDeleted} />);
     });
-    await click(button("Delete template QA Custom Habit"));
+    await click(button("Template options"));
+    await click(button("Delete"));
     expect(document.body.textContent).toContain('Delete template "QA Custom Habit"?');
     await click(button("Cancel"));
     expect(deleteHabitTemplate).not.toHaveBeenCalled();
@@ -86,6 +87,18 @@ describe("HabitTemplateOwnerActions", () => {
     await click(button("Delete Template", document.querySelector('[role="dialog"]')!));
     expect(deleteHabitTemplate).toHaveBeenCalledWith("t1");
     expect(onDeleted).toHaveBeenCalled();
+  });
+
+  it("opens the edit dialog from the options menu", async () => {
+    await act(async () => {
+      root.render(<HabitTemplateOwnerActions template={template} variant="menu" />);
+    });
+    expect(document.querySelectorAll("button")).toHaveLength(1);
+    await click(button("Template options"));
+    const items = [...document.querySelectorAll('[role="menuitem"]')].map((el) => el.textContent?.trim());
+    expect(items).toEqual(["Edit", "Delete"]);
+    await click(button("Edit"));
+    expect(document.querySelector("#template-name-t1")).not.toBeNull();
   });
 
   it("renames through the edit dialog", async () => {

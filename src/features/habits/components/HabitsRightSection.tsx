@@ -17,30 +17,35 @@ interface HabitTemplateSmallProps {
   template_id: string;
   name: string;
   category: string;
+  actions?: React.ReactNode;
 }
 
 export function HabitTemplateSmall({
   template_id,
   name,
   category,
+  actions,
 }: HabitTemplateSmallProps) {
   return (
-    <Link
-      to={`/habits/${template_id}`}
-      className="flex items-center gap-3 py-2.5 transition-all group cursor-pointer lg:gap-2.5 lg:px-2.5 lg:py-1.5 lg:border lg:border-ui-border/70 lg:rounded-xl lg:bg-ui-surface/60 lg:hover:border-ui-border-bold lg:hover:bg-ui-hover/60 lg:shadow-2xs"
-    >
-      <div className="w-9 h-9 lg:w-6.5 lg:h-6.5 rounded-lg bg-ui-surface-raised border border-ui-border flex items-center justify-center shrink-0 overflow-hidden">
-        <HabitIcon name={name} category={category} className="text-ui-text-secondary text-sm lg:text-[11px]" />
-      </div>
-      <div className="flex flex-col min-w-0 flex-1">
-        <span className="font-semibold text-sm lg:text-xs text-ui-text group-hover:text-ui-accent transition-colors truncate leading-tight">
-          {name}
-        </span>
-        <span className="text-[11px] text-ui-text-muted truncate leading-tight mt-0.5">
-          {category}
-        </span>
-      </div>
-    </Link>
+    <div className="flex items-center gap-1 transition-all group lg:px-2.5 lg:border lg:border-ui-border/70 lg:rounded-xl lg:bg-ui-surface/60 lg:hover:border-ui-border-bold lg:hover:bg-ui-hover/60 lg:shadow-2xs">
+      <Link
+        to={`/habits/${template_id}`}
+        className="flex items-center gap-3 py-2.5 min-w-0 flex-1 cursor-pointer lg:gap-2.5 lg:py-1.5"
+      >
+        <div className="w-9 h-9 lg:w-6.5 lg:h-6.5 rounded-lg bg-ui-surface-raised border border-ui-border flex items-center justify-center shrink-0 overflow-hidden">
+          <HabitIcon name={name} category={category} className="text-ui-text-secondary text-sm lg:text-[11px]" />
+        </div>
+        <div className="flex flex-col min-w-0 flex-1">
+          <span className="font-semibold text-sm lg:text-xs text-ui-text group-hover:text-ui-accent transition-colors truncate leading-tight">
+            {name}
+          </span>
+          <span className="text-[11px] text-ui-text-muted truncate leading-tight mt-0.5">
+            {category}
+          </span>
+        </div>
+      </Link>
+      {actions && <div className="shrink-0 -mr-2 lg:-my-1.5">{actions}</div>}
+    </div>
   );
 }
 
@@ -79,16 +84,15 @@ function YourHabitTemplates() {
       ) : (
         <div className="flex flex-col divide-y divide-ui-border/60 lg:divide-y-0 lg:gap-1.5">
           {yourTemplates.map((tpl) => (
-            <div key={tpl.id} className="flex items-center gap-1 min-w-0">
-              <div className="flex-1 min-w-0">
-                <HabitTemplateSmall
-                  name={tpl.name}
-                  template_id={tpl.id}
-                  category={tpl.category_name}
-                />
-              </div>
-              {tpl.is_owner && <HabitTemplateOwnerActions template={tpl} variant="icons" />}
-            </div>
+            <HabitTemplateSmall
+              key={tpl.id}
+              name={tpl.name}
+              template_id={tpl.id}
+              category={tpl.category_name}
+              actions={
+                tpl.is_owner && <HabitTemplateOwnerActions template={tpl} variant="menu" />
+              }
+            />
           ))}
         </div>
       )}

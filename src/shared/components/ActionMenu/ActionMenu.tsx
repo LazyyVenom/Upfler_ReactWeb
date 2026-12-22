@@ -15,6 +15,7 @@ interface ActionMenuProps {
   variant?: "plain" | "outline";
   className?: string;
   align?: "left" | "right";
+  triggerSize?: string;
 }
 
 function ActionMenu({
@@ -23,6 +24,7 @@ function ActionMenu({
   variant = "plain",
   className = "",
   align = "right",
+  triggerSize = "size-10 lg:size-auto lg:p-1.5",
 }: ActionMenuProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -52,8 +54,8 @@ function ActionMenu({
 
   const triggerStyle =
     variant === "outline"
-      ? "size-10 lg:size-auto lg:p-1.5 flex items-center justify-center rounded-full lg:rounded-lg border border-ui-border bg-ui-surface hover:border-ui-border-bold"
-      : "size-10 lg:size-auto lg:p-1.5 flex items-center justify-center rounded-full lg:rounded-lg";
+      ? `${triggerSize} flex items-center justify-center rounded-full lg:rounded-lg border border-ui-border bg-ui-surface hover:border-ui-border-bold`
+      : `${triggerSize} flex items-center justify-center rounded-full lg:rounded-lg`;
 
   return (
     <div ref={containerRef} className={`relative inline-flex ${className}`}>
