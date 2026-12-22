@@ -48,6 +48,19 @@ async function renderSection() {
 const tpl = (id: string, name: string) => ({ id, name, category_name: "Career & Professional" });
 
 describe("HabitDetailRightSection", () => {
+  it("keeps its place with placeholders while related templates load", async () => {
+    fetchCategoryTemplates.mockReturnValue(new Promise(() => {}));
+    await act(async () => {
+      root.render(
+        <MemoryRouter>
+          <HabitDetailRightSection currentTemplateId="t1" categoryName="Career & Professional" />
+        </MemoryRouter>,
+      );
+    });
+    expect(container.textContent).toContain("Related habits");
+    expect(container.querySelectorAll('[data-testid="related-skeleton"]').length).toBe(3);
+  });
+
   it("renders nothing when the only template is the current one", async () => {
     fetchCategoryTemplates.mockResolvedValue([tpl("t1", "Network With Peers")]);
     await renderSection();

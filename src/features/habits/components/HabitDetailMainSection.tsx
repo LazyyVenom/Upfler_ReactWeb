@@ -217,38 +217,38 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
         </div>
 
         {(isLoggedIn || activeUserHabit) && (
-        <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
-          {isLoggedIn && <TemplateBookmarkButton templateId={template.id} />}
-          {activeUserHabit && (
-            <>
-              <Badge variant="success" size="md" icon={<FaCheckCircle size={13} />} className="rounded-xl">
-                Active in your routine
-              </Badge>
-              <Button
-                type="button"
-                variant="outline"
-                size="xs"
-                leftIcon={<FaEdit size={11} />}
-                onClick={() => setIsEditing((v) => !v)}
-                isActive={isEditing}
-              >
-                Edit
-              </Button>
-            </>
-          )}
-          {template.is_owner ? (
-            <HabitTemplateOwnerActions
-              template={template}
-              extraItems={removeItems}
-              onUpdated={onTemplateUpdated}
-              onDeleted={onTemplateDeleted}
-            />
-          ) : (
-            removeItems.length > 0 && (
-              <ActionMenu label="Habit options" triggerSize="size-11" className="shrink-0" items={removeItems} />
-            )
-          )}
-        </div>
+          <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+            {isLoggedIn && <TemplateBookmarkButton templateId={template.id} />}
+            {activeUserHabit && (
+              <>
+                <Badge variant="success" size="md" icon={<FaCheckCircle size={13} />} className="rounded-xl">
+                  Active in your routine
+                </Badge>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="xs"
+                  leftIcon={<FaEdit size={11} />}
+                  onClick={() => setIsEditing((v) => !v)}
+                  isActive={isEditing}
+                >
+                  Edit
+                </Button>
+              </>
+            )}
+            {template.is_owner ? (
+              <HabitTemplateOwnerActions
+                template={template}
+                extraItems={removeItems}
+                onUpdated={onTemplateUpdated}
+                onDeleted={onTemplateDeleted}
+              />
+            ) : (
+              removeItems.length > 0 && (
+                <ActionMenu label="Habit options" triggerSize="size-11" className="shrink-0" items={removeItems} />
+              )
+            )}
+          </div>
         )}
       </div>
 

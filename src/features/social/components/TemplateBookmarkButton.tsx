@@ -18,8 +18,9 @@ function TemplateBookmarkButton({ templateId }: { templateId: string }) {
       disabled={!loaded}
       onClick={() => void toggle(templateId)}
       title={saved ? "Saved" : "Save template"}
+      aria-label={saved ? "Saved" : "Save template"}
       aria-pressed={saved}
-      className={`p-1.5 rounded-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default ${
+      className={`relative p-1.5 rounded-lg pointer-coarse:after:absolute pointer-coarse:after:content-[''] pointer-coarse:after:-inset-2.5 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default ${
         saved
           ? "text-ui-accent"
           : "text-ui-text-muted hover:text-ui-text hover:bg-ui-hover"

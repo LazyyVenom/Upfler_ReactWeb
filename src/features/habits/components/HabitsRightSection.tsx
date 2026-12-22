@@ -64,7 +64,7 @@ function YourHabitTemplates() {
     <div className="flex flex-col gap-2 w-full">
       <Link
         to="/habits/create"
-        className="flex items-center justify-center gap-1.5 w-full py-1.5 px-2.5 rounded-lg border border-ui-accent/30 bg-ui-accent/10 text-ui-accent hover:bg-ui-accent/20 text-xs font-semibold transition-colors cursor-pointer"
+        className="flex items-center justify-center gap-1.5 w-full py-1.5 px-2.5 max-lg:min-h-11 rounded-lg border border-ui-accent/30 bg-ui-accent/10 text-ui-accent hover:bg-ui-accent/20 text-xs font-semibold transition-colors cursor-pointer"
       >
         <FaPlus size={10} />
         <span>Create New Template</span>
