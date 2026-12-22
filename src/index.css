@@ -390,43 +390,9 @@ body,
   }
 }
 
-@keyframes lpLinePulse {
-  0%,
-  100% {
-    stroke-opacity: 0.1;
-  }
-  50% {
-    stroke-opacity: 0.38;
-  }
-}
-
-@keyframes lpCue {
-  0% {
-    translate: 0 0;
-    opacity: 0;
-  }
-  30% {
-    opacity: 1;
-  }
-  80% {
-    translate: 0 10px;
-    opacity: 0;
-  }
-  100% {
-    translate: 0 10px;
-    opacity: 0;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .lp-float {
     animation: lpFloat 7s ease-in-out infinite;
-  }
-  .lp-line-pulse {
-    animation: lpLinePulse 5s ease-in-out infinite;
-  }
-  .lp-cue-dot {
-    animation: lpCue 2s ease-out infinite;
   }
 }
 

@@ -6,7 +6,6 @@ interface FollowButtonProps {
   isFollowing: boolean;
   followsYou?: boolean;
   onToggle: () => Promise<void> | void;
-  className?: string;
   size?: "xs" | "sm" | "md";
 }
 
@@ -14,7 +13,6 @@ export const FollowButton: React.FC<FollowButtonProps> = ({
   isFollowing,
   followsYou = false,
   onToggle,
-  className = "",
   size = "sm",
 }) => {
   const [loading, setLoading] = useState(false);
@@ -37,7 +35,7 @@ export const FollowButton: React.FC<FollowButtonProps> = ({
         isLoading={loading}
         icon={<FaUserCheck size={11} className="text-ui-accent" />}
         onClick={handleClick}
-        className={`min-w-20 max-sm:min-h-11 text-ui-text-muted hover:text-ui-text ${className}`}
+        className="min-w-20 max-sm:min-h-11 text-ui-text-muted hover:text-ui-text"
       >
         Following
       </Button>
@@ -51,7 +49,7 @@ export const FollowButton: React.FC<FollowButtonProps> = ({
       isLoading={loading}
       icon={<FaUserPlus size={11} className="text-ui-accent" />}
       onClick={handleClick}
-      className={`min-w-20 max-sm:min-h-11 text-ui-text hover:text-ui-accent hover:border-ui-border-bold ${className}`}
+      className="min-w-20 max-sm:min-h-11 text-ui-text hover:text-ui-accent hover:border-ui-border-bold"
     >
       {followsYou ? "Follow Back" : "Follow"}
     </Button>

@@ -161,7 +161,7 @@ function WatchMock() {
   );
 }
 
-const POINTS = ["One-tap logging from the watch face", "Streak complications", "Syncs with the web app"];
+const POINTS = ["Streak complications", "Syncs with the web app"];
 
 export default function AppShowcase() {
   return (
@@ -177,9 +177,6 @@ export default function AppShowcase() {
         </Reveal>
 
         <Reveal className="order-1 lg:order-2 flex flex-col items-start gap-5 lg:pl-6">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ui-text-muted">
-            iPhone & Apple Watch
-          </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.035em] leading-[1.05] text-ui-text text-balance">
             On your iPhone and on your wrist.
           </h2>

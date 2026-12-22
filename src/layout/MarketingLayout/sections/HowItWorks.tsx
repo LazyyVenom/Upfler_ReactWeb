@@ -109,7 +109,7 @@ export default function HowItWorks() {
   return (
     <section id="how-it-works" className="relative w-full scroll-mt-8 border-t border-ui-border-subtle py-20 sm:py-32">
       <div className="max-w-6xl mx-auto px-5 sm:px-6">
-        <SectionHeading eyebrow="How it works" title="Three steps. Every day." />
+        <SectionHeading title="Three steps. Every day." />
         <div className="mt-14 sm:mt-16 grid gap-4 sm:gap-5 lg:grid-cols-3">
           {STEPS.map((step, i) => (
             <Reveal key={step.title} delay={i * 0.08} className="h-full">

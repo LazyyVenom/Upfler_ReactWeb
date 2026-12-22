@@ -121,11 +121,6 @@ export function writeCached(name: string, data: unknown, uid: string | null = cu
   }
 }
 
-export function removeCached(name: string) {
-  const uid = currentUserId();
-  if (uid) remove(keyFor(uid, name));
-}
-
 export function wipeDataCache(reason?: CacheClearReason): number {
   generation++;
   const keys = ownKeys();

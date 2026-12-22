@@ -2,9 +2,6 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FiArrowRight, FiGlobe, FiSmartphone, FiWatch } from "react-icons/fi";
 import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
-import { useThemeStore } from "@/shared/store/themeStore";
-import upflerIconDark from "@/assets/icons/upfler-icon.svg";
-import upflerIconLight from "@/assets/icons/upfler-icon-light.svg";
 import HeroBackground from "./components/HeroBackground";
 import HeroMobileVisuals from "./components/HeroMobileVisuals";
 import { lazyPage } from "@/shared/utils/lazyPage";
@@ -53,7 +50,6 @@ function useHeroParallax(enabled: boolean) {
 }
 
 export default function LandingSection() {
-  const theme = useThemeStore((s) => s.theme);
   const navigate = useNavigate();
   const isWide = useMediaQuery("(min-width: 1280px)");
   const finePointer = useMediaQuery("(hover: hover) and (pointer: fine)");
@@ -113,15 +109,7 @@ export default function LandingSection() {
           className="lp-glow absolute left-1/2 top-[34%] -translate-x-1/2 -translate-y-1/2 w-[46rem] h-[30rem] max-w-[200vw] rounded-full pointer-events-none -z-10"
         />
 
-        <div className="hidden sm:block sm:w-24 sm:h-24 sm:rounded-[1.7rem] border border-ui-border bg-ui-surface p-2 shadow-[0_20px_50px_-18px_rgb(0_0_0/0.45)]">
-          <img
-            src={theme === "dark" ? upflerIconLight : upflerIconDark}
-            alt="UpFler logo"
-            className="w-full h-full object-contain"
-          />
-        </div>
-
-        <h1 className="sm:mt-10 text-[clamp(2.6rem,11.6vw,3.6rem)] sm:text-7xl lg:text-8xl xl:text-[5rem] 2xl:text-[6rem] font-extrabold tracking-[-0.05em] leading-[0.92] text-ui-text whitespace-nowrap">
+        <h1 className="text-[clamp(2.6rem,11.6vw,3.6rem)] sm:text-7xl lg:text-8xl xl:text-[5rem] 2xl:text-[6rem] font-extrabold tracking-[-0.05em] leading-[0.92] text-ui-text whitespace-nowrap">
           Only progress.
         </h1>
 
@@ -179,7 +167,7 @@ export default function LandingSection() {
         </form>
 
         {!isWide && (
-          <div className="w-full flex justify-center mt-14 sm:mt-12">
+          <div className="w-full hidden sm:flex justify-center mt-12">
             <HeroMobileVisuals />
           </div>
         )}
@@ -192,8 +180,6 @@ export default function LandingSection() {
             </li>
           ))}
         </ul>
-
-
       </div>
 
       {isWide && (
@@ -203,16 +189,6 @@ export default function LandingSection() {
           </Suspense>
         </div>
       )}
-
-      <a
-        href="#how-it-works"
-        aria-label="Scroll to how it works"
-        className="hidden md:flex absolute bottom-6 left-1/2 -translate-x-1/2 z-20 w-11 h-11 items-center justify-center rounded-full text-ui-text-muted hover:text-ui-text transition-colors duration-200"
-      >
-        <span className="relative w-6 h-9 rounded-full border border-current flex justify-center">
-          <span className="lp-cue-dot absolute top-2 w-1 h-1.5 rounded-full bg-current" />
-        </span>
-      </a>
     </section>
   );
 }

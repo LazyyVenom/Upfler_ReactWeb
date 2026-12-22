@@ -27,7 +27,6 @@ interface AuthState {
   signInFailure: SignInFailure | null;
   setSignInFailure: (failure: SignInFailure | null) => void;
   logout: () => void;
-  setNotice: (message: string | null) => void;
   setAccessToken: (token: string) => void;
   applyTokens: (accessToken: string, refreshToken: string) => void;
   expireSession: (message: string) => void;
@@ -61,10 +60,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ accessToken: null, notice: null });
     resetUserScopedState("logout");
     clearDeviceUserState();
-  },
-
-  setNotice: (message) => {
-    set({ notice: message });
   },
 
   setAccessToken: (token: string) => {

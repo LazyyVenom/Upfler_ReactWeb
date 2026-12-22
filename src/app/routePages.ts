@@ -8,7 +8,6 @@ export const DashboardPage = lazyPage(() => import("@/pages/DashboardPage"));
 export const HabitTemplatePage = lazyPage(() => import("@/pages/HabitTemplatePage"));
 export const TasksPage = lazyPage(() => import("@/pages/TasksPage"));
 export const NotificationsPage = lazyPage(() => import("@/pages/NotificationsPage"));
-// export const LeaderboardsPage = lazyPage(() => import("@/pages/LeaderboardsPage"));
 export const SavedPage = lazyPage(() => import("@/pages/SavedPage"));
 export const PostPage = lazyPage(() => import("@/pages/PostPage"));
 export const LearningPage = lazyPage(() => import("@/pages/LearningPage"));

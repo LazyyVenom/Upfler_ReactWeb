@@ -5,13 +5,11 @@ import { buildAvatarShapes } from "../utils/avatarShapes";
 interface PixelAvatarSvgProps {
   config: PixelAvatarConfig;
   size?: number;
-  className?: string;
 }
 
 const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
   config,
   size = 120,
-  className = "",
 }) => {
   const shapes = useMemo(() => buildAvatarShapes(config), [config]);
 
@@ -22,7 +20,7 @@ const PixelAvatarSvg: React.FC<PixelAvatarSvgProps> = ({
       viewBox="0 0 32 32"
       width={size}
       height={size}
-      className={`select-none ${className}`}
+      className="select-none"
       shapeRendering="crispEdges"
       style={{ imageRendering: "pixelated" }}
     >

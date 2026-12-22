@@ -193,8 +193,6 @@ const router = createBrowserRouter(
             <Route path="create" element={<HabitTemplateCreateModal />} />
           </Route>
           <Route path="/notifications" element={<NotificationsPage />} />
-          {/* Leaderboards disabled for now
-          <Route path="/leaderboards" element={<LeaderboardsPage />} /> */}
           <Route
             path="/leaderboards"
             element={<Navigate to="/home" replace />}

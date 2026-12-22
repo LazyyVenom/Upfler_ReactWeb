@@ -120,9 +120,6 @@ function AuthPageGen() {
             <h1 className="text-2xl font-bold tracking-tight text-ui-text">
               Welcome to UpFler
             </h1>
-            <p className="text-xs sm:text-sm text-ui-text-secondary">
-              Join the community and start building daily habits
-            </p>
           </div>
 
           <div className="flex flex-col gap-5">
@@ -193,7 +190,7 @@ function AuthPageGen() {
       </main>
 
       <footer className="w-full max-w-md text-center text-xs text-ui-text-muted py-2">
-        © {new Date().getFullYear()} UpFler. Distraction-free habit growth.
+        © {new Date().getFullYear()} UpFler
       </footer>
     </div>
   );

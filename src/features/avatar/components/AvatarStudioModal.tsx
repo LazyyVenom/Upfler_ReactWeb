@@ -34,14 +34,12 @@ import {
   AVATAR_EXPRESSIONS,
   getRandomPixelAvatar,
   pixelAvatarToDataUri,
-  downloadAvatarSvg,
   saveStoredAvatarConfig,
 } from "../utils/avatarUtils";
 import { fetchAvatarManifest } from "../services/avatarApi";
 import {
   FaDice,
   FaRedo,
-  FaDownload,
   FaCheck,
   FaTimes,
 } from "react-icons/fa";
@@ -216,7 +214,6 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
 }) => {
   const [config, setConfig] = useState<PixelAvatarConfig>(initialConfig);
   const [activeTab, setActiveTab] = useState<StudioTab>("face");
-  const [copiedNotification, setCopiedNotification] = useState(false);
   const [isRolling, setIsRolling] = useState(false);
   const [manifest, setManifest] = useState<AvatarManifestResponse | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -296,12 +293,6 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
     }
   };
 
-  const handleDownload = () => {
-    downloadAvatarSvg(config, "my-pixel-avatar.svg");
-    setCopiedNotification(true);
-    setTimeout(() => setCopiedNotification(false), 2000);
-  };
-
   const skinTonesToShow = slotOptions(manifest, "skinTone", SKIN_TONES, config.skinTone);
   const eyeColorsToShow = slotOptions(manifest, "eyeColor", EYE_COLORS, config.eyeColor);
   const hairColorsToShow = slotOptions(manifest, "hairColor", HAIR_COLORS, config.hairColor);
@@ -370,8 +361,7 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
   return (
     <Modal
       onClose={onClose}
-      title="Custom Pixel Avatar"
-      description="Customize your personal profile avatar"
+      title="Avatar"
       headerAction={
         <>
           <button
@@ -401,31 +391,9 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
     >
       <div className="flex flex-col min-h-[440px] h-[75vh] md:h-[440px] max-h-[calc(85vh-4rem)]">
         <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden">
-          <div className="w-full md:w-[210px] bg-ui-surface-raised border-b md:border-b-0 md:border-r border-ui-border p-4 flex flex-col items-center justify-between gap-3 shrink-0">
-            <div className="flex flex-col items-center gap-2.5 w-full my-auto">
-              <div className="w-[148px] h-[148px] rounded-full overflow-hidden border-2 border-ui-border-bold/50 bg-ui-surface-inset shadow-md flex items-center justify-center p-0">
-                <PixelAvatarSvg config={config} size={148} />
-              </div>
-            </div>
-
-            <div className="w-full flex items-center justify-center">
-              <button
-                type="button"
-                onClick={handleDownload}
-                className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium text-ui-text-muted hover:text-ui-text rounded-lg border border-ui-border bg-ui-surface hover:bg-ui-hover transition-colors cursor-pointer"
-              >
-                {copiedNotification ? (
-                  <>
-                    <FaCheck className="text-ui-success" />
-                    <span>SVG Exported!</span>
-                  </>
-                ) : (
-                  <>
-                    <FaDownload size={10} />
-                    <span>Export SVG</span>
-                  </>
-                )}
-              </button>
+          <div className="w-full md:w-[210px] bg-ui-surface-raised border-b md:border-b-0 md:border-r border-ui-border p-4 flex items-center justify-center shrink-0">
+            <div className="w-[148px] h-[148px] rounded-full overflow-hidden border-2 border-ui-border-bold/50 bg-ui-surface-inset shadow-md flex items-center justify-center p-0">
+              <PixelAvatarSvg config={config} size={148} />
             </div>
           </div>
 
@@ -1017,12 +985,8 @@ export const AvatarStudioModal: React.FC<AvatarStudioModalProps> = ({
         </div>
 
         <div className="flex items-center justify-between px-5 py-3 border-t border-ui-border bg-ui-surface shrink-0">
-          {saveError ? (
+          {saveError && (
             <span className="text-[11px] text-ui-danger truncate">{saveError}</span>
-          ) : (
-            <span className="text-[11px] text-ui-text-muted hidden sm:inline">
-              Saved avatar applies across your public profile, posts{/* , and leaderboard */}
-            </span>
           )}
           <div className="flex items-center gap-2 ml-auto">
             <Button variant="outline" size="sm" onClick={onClose}>

@@ -1,7 +1,6 @@
 import { NavLink, useLocation } from "react-router-dom";
 import { FaEllipsisH } from "react-icons/fa";
 import { PRIMARY_NAV_ITEMS, SECONDARY_NAV_ITEMS } from "@/layout/DashboardLayout/navItems";
-import { useNotificationsStore } from "@/features/notifications/store/notificationsStore";
 
 interface MobileTabBarProps {
   moreOpen: boolean;
@@ -9,11 +8,10 @@ interface MobileTabBarProps {
 }
 
 const TAB_CLASS =
-  "relative flex-1 flex flex-col items-center justify-center gap-1 h-full text-[10px] font-semibold tracking-wide transition-colors cursor-pointer select-none";
+  "flex-1 flex flex-col items-center justify-center gap-1 h-full text-[10px] font-semibold tracking-wide transition-colors cursor-pointer select-none";
 
 function MobileTabBar({ moreOpen, onOpenMore }: MobileTabBarProps) {
   const { pathname } = useLocation();
-  const unreadCount = useNotificationsStore((s) => s.unreadCount);
   const onSecondary = SECONDARY_NAV_ITEMS.some((item) => pathname.startsWith(item.link));
 
   return (
@@ -31,7 +29,7 @@ function MobileTabBar({ moreOpen, onOpenMore }: MobileTabBarProps) {
             }
           >
             <span className="text-[19px] leading-none">{item.icon}</span>
-            <span>{item.shortTitle ?? item.title}</span>
+            <span>{item.title}</span>
           </NavLink>
         ))}
         <button
@@ -45,9 +43,6 @@ function MobileTabBar({ moreOpen, onOpenMore }: MobileTabBarProps) {
             <FaEllipsisH />
           </span>
           <span>More</span>
-          {unreadCount > 0 && (
-            <span className="absolute top-2 left-1/2 ml-2 w-2 h-2 rounded-full bg-ui-accent" />
-          )}
         </button>
       </div>
     </nav>

@@ -5,7 +5,6 @@ interface SearchInputProps {
   value: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   placeholder?: string;
-  className?: string;
   size?: "sm" | "md";
 }
 
@@ -13,16 +12,13 @@ function SearchInput({
   value,
   onChange,
   placeholder = "Search...",
-  className = "",
   size = "md",
 }: SearchInputProps) {
   const isSm = size === "sm";
 
   return (
     <div
-      className={`flex w-full items-center ${
-        isSm ? "" : "mb-3"
-      } ${className}`}
+      className={`flex w-full items-center ${isSm ? "" : "mb-3"}`}
     >
       <div className="relative w-full">
         <div

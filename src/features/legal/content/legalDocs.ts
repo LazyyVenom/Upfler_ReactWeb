@@ -342,9 +342,7 @@ export const SUPPORT: LegalDoc = {
   title: "Support | UpFler",
   description:
     "Get help with UpFler: contact us, sign in with Google or Apple, set up the Apple Watch app, report or block someone, delete your account, contribute or sponsor.",
-  intro: [
-    "Stuck on something, found a bug or have an idea? We'd love to hear from you.",
-  ],
+  intro: [],
   sections: [
     {
       id: "contact",
@@ -360,7 +358,7 @@ export const SUPPORT: LegalDoc = {
       heading: "Frequently asked questions",
       blocks: [
         h3("How do I sign in?"),
-        p("UpFler uses your Google or Apple account, so there is no new password to remember. Tap Continue with Google or Sign in with Apple. Your first sign-in creates your account, and later sign-ins use the same one, as long as you choose the same Google or Apple account."),
+        p("Tap Continue with Google or Sign in with Apple. Your first sign-in creates your account."),
         h3("I can't sign in. What should I try?"),
         list(
           "Check that you are choosing the same Google or Apple account you signed up with.",
@@ -394,7 +392,7 @@ export const SUPPORT: LegalDoc = {
       blocks: [
         p(`UpFler is open source under the AGPL-3.0 license. The website, backend, iPhone, Android and Apple Watch apps are all on [GitHub](${SOURCE_URL}).`),
         p(`Found a bug or have an idea? Open an issue or a pull request. The [contributing guide](${CONTRIBUTING_URL}) explains how to run UpFler locally.`),
-        p(`UpFler is built and run by one independent developer, with no ads. If it helps you, you can support its development on [GitHub Sponsors](${SPONSOR_URL}).`),
+        p(`UpFler is built and run by one independent developer. If it helps you, you can support its development on [GitHub Sponsors](${SPONSOR_URL}).`),
         p("Please report security issues privately by email, not in a public issue."),
       ],
     },

@@ -12,7 +12,6 @@ export interface CardItemProps {
   onClick?: (e: React.MouseEvent) => void;
   as?: "div" | "li" | "button";
   className?: string;
-  title?: string;
   id?: string;
   mobileRow?: boolean;
 }
@@ -36,7 +35,6 @@ export const CardItem = forwardRef<HTMLElement, CardItemProps>(
       onClick,
       as,
       className = "",
-      title,
       id,
       mobileRow = false,
     },
@@ -59,7 +57,6 @@ export const CardItem = forwardRef<HTMLElement, CardItemProps>(
           to={to}
           ref={ref as React.Ref<HTMLAnchorElement>}
           className={`${baseClasses} block cursor-pointer`}
-          title={title}
           id={id}
           onClick={onClick}
         >
@@ -75,7 +72,6 @@ export const CardItem = forwardRef<HTMLElement, CardItemProps>(
           ref={ref as React.Ref<HTMLButtonElement>}
           onClick={onClick}
           className={`${baseClasses} text-left cursor-pointer`}
-          title={title}
           id={id}
         >
           {children}
@@ -88,7 +84,6 @@ export const CardItem = forwardRef<HTMLElement, CardItemProps>(
         <li
           ref={ref as React.Ref<HTMLLIElement>}
           className={baseClasses}
-          title={title}
           id={id}
           onClick={onClick}
         >
@@ -101,7 +96,6 @@ export const CardItem = forwardRef<HTMLElement, CardItemProps>(
       <div
         ref={ref as React.Ref<HTMLDivElement>}
         className={`${baseClasses} ${onClick ? "text-left cursor-pointer" : ""}`}
-        title={title}
         id={id}
         onClick={onClick}
       >

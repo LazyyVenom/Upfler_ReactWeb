@@ -9,7 +9,6 @@ import { BlogFeaturedCard } from "@/features/blogs/components/card/BlogFeaturedC
 import { BlogCategoryFilter } from "@/features/blogs/components/filter/BlogCategoryFilter";
 import { BlogSearchBar } from "@/features/blogs/components/filter/BlogSearchBar";
 import { BlogCtaBanner } from "@/features/blogs/components/banner/BlogCtaBanner";
-import { Button } from "@/shared/components/Button";
 import { pluralize } from "@/shared/utils/plural";
 
 export function BlogListPage() {
@@ -23,6 +22,7 @@ export function BlogListPage() {
     return BlogService.searchPosts(searchQuery, selectedCategory);
   }, [searchQuery, selectedCategory]);
 
+  const latestPosts = filteredPosts.filter((post) => post.id !== featuredPost?.id);
   const isFiltering = searchQuery.trim() !== "" || selectedCategory !== "All";
 
   return (
@@ -33,16 +33,12 @@ export function BlogListPage() {
 
       <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-28 pb-16">
         <header className="text-center max-w-2xl mx-auto mb-10">
-          <div className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-ui-surface-overlay text-ui-text border border-ui-border-subtle mb-3">
-            <span>UpFler Knowledge & Strategy</span>
-          </div>
-
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-ui-text mb-3 leading-tight">
-            Habit Systems, Momentum & Focus
+            Blog
           </h1>
 
           <p className="text-sm sm:text-base text-ui-text-secondary leading-relaxed">
-            Practical breakdowns, streak mechanics, and actionable frameworks to eliminate distractions and build consistency.
+            Guides on habits, streaks and focus.
           </p>
         </header>
 
@@ -89,21 +85,9 @@ export function BlogListPage() {
               </div>
             ) : (
               <div className="text-center py-16 px-4 rounded-2xl border border-ui-border bg-ui-surface">
-                <h3 className="text-base font-bold text-ui-text mb-1">
+                <h3 className="text-base font-bold text-ui-text">
                   No articles found
                 </h3>
-                <p className="text-xs text-ui-text-muted max-w-sm mx-auto mb-4">
-                  We couldn't find any articles matching your search query. Try another keyword or explore other categories.
-                </p>
-                <Button
-                  size="sm"
-                  onClick={() => {
-                    setSearchQuery("");
-                    setSelectedCategory("All");
-                  }}
-                >
-                  View All Articles
-                </Button>
               </div>
             )}
           </div>
@@ -112,19 +96,12 @@ export function BlogListPage() {
             {featuredPost && <BlogFeaturedCard post={featuredPost} />}
 
             <section>
-              <div className="flex items-center justify-between mb-5">
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-ui-text">
-                    Latest Articles
-                  </h2>
-                  <p className="text-xs text-ui-text-muted mt-0.5">
-                    Blueprints on habit consistency and personal systems
-                  </p>
-                </div>
-              </div>
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-ui-text mb-5">
+                Latest Articles
+              </h2>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {filteredPosts.map((post) => (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {latestPosts.map((post) => (
                   <BlogCard key={post.id} post={post} />
                 ))}
               </div>

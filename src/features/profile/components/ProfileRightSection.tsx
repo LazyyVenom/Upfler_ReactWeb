@@ -113,7 +113,7 @@ function UserPageRightSection({
         <RightSideWrapper
           heading={
             <>
-              <span>Habits Progress</span>
+              <span>Habits</span>
               <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-ui-surface-overlay/70 border border-ui-border/80 text-ui-text-muted tabular-nums">
                 {completedHabitsCount}/{user_habits.length}
               </span>

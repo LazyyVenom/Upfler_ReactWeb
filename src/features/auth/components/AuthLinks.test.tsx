@@ -2,7 +2,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { AuthLinks } from "@/features/auth/components/AuthLinks";
+import { AuthLinks, JoinCta } from "@/features/auth/components/AuthLinks";
 
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
@@ -48,8 +48,16 @@ describe("AuthLinks", () => {
     expect(join.className).toContain("lp-btn");
   });
 
-  it("hides Join on phones only when asked to", () => {
-    expect(render(<AuthLinks />)[1].className).not.toContain("max-sm:hidden");
-    expect(render(<AuthLinks joinOnPhone={false} />)[1].className).toContain("max-sm:hidden");
+  it("hides Join on phones", () => {
+    expect(render(<AuthLinks />)[1].className).toContain("max-sm:hidden");
+  });
+});
+
+describe("JoinCta", () => {
+  it("shows its title and only a Join link that stays visible on phones", () => {
+    const links = render(<JoinCta title="Sign in to start tracking a habit" />);
+    expect(container.textContent).toContain("Sign in to start tracking a habit");
+    expect(links.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([["Join", "/signup"]]);
+    expect(links[0].className).not.toContain("max-sm:hidden");
   });
 });

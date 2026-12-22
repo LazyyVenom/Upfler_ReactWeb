@@ -16,7 +16,6 @@ export type FailureShownKind =
   | "update";
 export type CacheClearReason =
   | "rapid_refresh"
-  | "manual"
   | "logout"
   | "user_switch"
   | "new_build"

@@ -37,16 +37,14 @@ import {
   FaTags,
   FaGlobe,
   FaGithub,
-  FaTwitter,
   FaLinkedin,
   FaCheck,
   FaExclamationTriangle,
-  FaDatabase,
 } from "react-icons/fa";
+import { FaXTwitter } from "react-icons/fa6";
 import { canonicalizeTimeZone } from "@/shared/utils/date";
 import { FailureInline } from "@/shared/components/Failure";
 import BlockedUsersSection from "@/features/moderation/components/BlockedUsersSection";
-import { clearCachedDataAndReload } from "@/core/cache/boot";
 import { canonicalCountryCode, countryOptions } from "@/shared/utils/countries";
 import { useUnsavedChangesGuard } from "@/shared/hooks/useUnsavedChangesGuard";
 
@@ -83,7 +81,7 @@ function buildSocialItems(fields: {
 }): { items: SocialProfileItem[]; error: string | null } {
   const entries: [SocialPlatform, string, string][] = [
     ["GITHUB", fields.github.trim() && handleToUrl(fields.github, "https://github.com/"), "GitHub"],
-    ["TWITTER", fields.twitter.trim() && handleToUrl(fields.twitter, "https://x.com/"), "Twitter"],
+    ["TWITTER", fields.twitter.trim() && handleToUrl(fields.twitter, "https://x.com/"), "X"],
     ["LINKEDIN", fields.linkedin.trim(), "LinkedIn"],
     ["WEBSITE", fields.website.trim(), "Website"],
   ];
@@ -105,35 +103,6 @@ function timezoneOptions(current: string): string[] {
     new Set(supported.map((tz) => canonicalizeTimeZone(tz))),
   ).sort((a, b) => a.localeCompare(b));
   return current && !zones.includes(current) ? [current, ...zones] : zones;
-}
-
-function CachedDataSection() {
-  const [clearing, setClearing] = useState(false);
-
-  const clear = () => {
-    if (clearing) return;
-    setClearing(true);
-    void clearCachedDataAndReload();
-  };
-
-  return (
-    <div className={sectionClass}>
-      <div className={sectionHeadClass}>
-        <FaDatabase className="text-ui-accent text-base" />
-        <h2 className="text-base font-semibold text-ui-text-heading">Storage</h2>
-      </div>
-
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <span className="text-sm font-semibold text-ui-text block">Cached data</span>
-          <span className="text-xs text-ui-text-muted">Stored on this device for faster loading</span>
-        </div>
-        <Button type="button" variant="secondary" size="md" onClick={clear} isLoading={clearing} className="shrink-0">
-          Clear cached data
-        </Button>
-      </div>
-    </div>
-  );
 }
 
 function YouMainSection() {
@@ -389,7 +358,7 @@ function YouMainSection() {
         <div className={sectionHeadClass}>
           <FaUser className="text-ui-accent text-base" />
           <h2 className="text-base font-semibold text-ui-text-heading">
-            Public Profile Details
+            Profile
           </h2>
         </div>
 
@@ -518,30 +487,23 @@ function YouMainSection() {
 
         <div className="flex flex-col gap-1.5">
           <label className="text-sm font-medium text-ui-text-heading">
-            Bio & Headline
+            Bio
           </label>
           <textarea
             rows={3}
             value={formBio}
             onChange={(e) => setFormBio(e.target.value)}
             maxLength={500}
-            placeholder="Tell the community about your core habits, interests, or what you are currently building..."
+            placeholder="What are you working on?"
             className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors resize-none leading-relaxed"
           />
         </div>
       </div>
 
       <div className={sectionClass}>
-        <div className={`${sectionHeadClass} justify-between`}>
-          <div className="flex items-center gap-2">
-            <FaTags className="text-ui-accent text-base" />
-            <h2 className="text-base font-semibold text-ui-text-heading">
-              Interests & Focus Areas
-            </h2>
-          </div>
-          <span className="text-xs text-ui-text-muted font-medium">
-            {selectedInterests.length} selected
-          </span>
+        <div className={sectionHeadClass}>
+          <FaTags className="text-ui-accent text-base" />
+          <h2 className="text-base font-semibold text-ui-text-heading">Interests</h2>
         </div>
 
         <div className="flex flex-wrap gap-2 pt-1">
@@ -571,14 +533,14 @@ function YouMainSection() {
         <div className={sectionHeadClass}>
           <FaGlobe className="text-ui-accent text-base" />
           <h2 className="text-base font-semibold text-ui-text-heading">
-            Social Profiles & Links
+            Links
           </h2>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="flex flex-col gap-1.5">
             <label className="text-sm font-medium text-ui-text-heading flex items-center gap-1.5">
-              <FaGithub /> GitHub Username
+              <FaGithub /> GitHub
             </label>
             <input
               type="text"
@@ -591,7 +553,7 @@ function YouMainSection() {
 
           <div className="flex flex-col gap-1.5">
             <label className="text-sm font-medium text-ui-text-heading flex items-center gap-1.5">
-              <FaTwitter /> Twitter / X Handle
+              <FaXTwitter /> X
             </label>
             <input
               type="text"
@@ -604,7 +566,7 @@ function YouMainSection() {
 
           <div className="flex flex-col gap-1.5">
             <label className="text-sm font-medium text-ui-text-heading flex items-center gap-1.5">
-              <FaLinkedin /> LinkedIn URL
+              <FaLinkedin /> LinkedIn
             </label>
             <input
               type="text"
@@ -617,7 +579,7 @@ function YouMainSection() {
 
           <div className="flex flex-col gap-1.5">
             <label className="text-sm font-medium text-ui-text-heading flex items-center gap-1.5">
-              <FaGlobe /> Website / Portfolio
+              <FaGlobe /> Website
             </label>
             <input
               type="text"
@@ -634,36 +596,20 @@ function YouMainSection() {
         <div className={sectionHeadClass}>
           <FaPalette className="text-ui-accent text-base" />
           <h2 className="text-base font-semibold text-ui-text-heading">
-            Appearance & Theme
+            Appearance
           </h2>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <span className="text-sm font-semibold text-ui-text block">
-              Color Mode
-            </span>
-            <span className="text-xs text-ui-text-muted">
-              Toggle between light and dark UI themes
-            </span>
-          </div>
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-sm font-semibold text-ui-text">Color Mode</span>
           <ThemeToggle />
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-          <div>
-            <span className="text-sm font-semibold text-ui-text block">
-              Accent Color
-            </span>
-            <span className="text-xs text-ui-text-muted">
-              Choose your personal UI accent shade
-            </span>
-          </div>
+          <span className="text-sm font-semibold text-ui-text">Accent Color</span>
           <AccentPicker />
         </div>
       </div>
-
-      <CachedDataSection />
 
       <div className="flex flex-col gap-4 lg:p-5 lg:rounded-2xl lg:border lg:border-ui-danger/30 lg:bg-ui-danger/5 lg:shadow-2xs">
         <div className="flex items-center gap-2 lg:border-b lg:border-ui-danger/20 lg:pb-3">
@@ -674,14 +620,9 @@ function YouMainSection() {
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex flex-col gap-0.5">
-            <span className="text-sm font-semibold text-ui-text block">
-              Delete Account
-            </span>
-            <span className="text-xs text-ui-text-muted">
-              Permanently delete your account and all associated habit tracking, streaks, and progress.
-            </span>
-          </div>
+          <p className="text-xs text-ui-text-muted">
+            Permanently delete your account and all associated habit tracking, streaks, and progress.
+          </p>
 
           <Button
             type="button"
@@ -710,7 +651,6 @@ function YouMainSection() {
         <Modal
           onClose={() => setShowDeleteModal(false)}
           title="Delete UpFler Account?"
-          description="This action is permanent and cannot be undone."
           icon={
             <div className="p-3 rounded-full bg-ui-danger/10 border border-ui-danger/20 text-ui-danger">
               <FaExclamationTriangle size={18} />
@@ -720,7 +660,7 @@ function YouMainSection() {
         >
           <div className="flex flex-col gap-4 text-left">
             <p className="text-sm text-ui-text leading-relaxed">
-              Are you sure you want to delete your account? All your habits, streaks, XP achievements, and posted logs will be permanently wiped.
+              Your habits, streaks, XP and posts will be deleted. This can't be undone.
             </p>
 
             {hasPassword && (

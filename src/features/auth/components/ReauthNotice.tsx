@@ -10,7 +10,7 @@ function ReauthNotice() {
 
   return (
     <div className="flex flex-col gap-2 text-sm text-ui-danger">
-      <span>For your security, please sign in again before making this change.</span>
+      <span>Sign in again to make this change.</span>
       <Button type="button" variant="outline" size="sm" onClick={signInAgain}>
         Sign in again
       </Button>

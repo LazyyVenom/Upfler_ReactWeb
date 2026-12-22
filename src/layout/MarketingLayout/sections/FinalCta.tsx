@@ -29,9 +29,6 @@ export default function FinalCta() {
             <h2 className="relative mt-8 text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-[-0.045em] leading-[1] text-ui-text text-balance">
               Start your streak today.
             </h2>
-            <p className="relative mt-5 text-base sm:text-lg text-ui-text-muted">
-              Free to join.
-            </p>
             <Link
               to="/signup"
               className="lp-btn relative mt-9 inline-flex items-center justify-center gap-2 min-h-12 rounded-2xl bg-ui-accent px-7 py-3.5 text-[15px] sm:text-base font-semibold text-ui-accent-contrast"

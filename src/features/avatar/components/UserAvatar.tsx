@@ -1,16 +1,12 @@
 import React, { useState, useMemo } from "react";
-import type { PixelAvatarConfig } from "../types/avatar";
 import { getDeterministicAvatarConfig, pixelAvatarToDataUri } from "../utils/avatarUtils";
 
 interface UserAvatarProps {
   src?: string | null;
   username?: string;
   name?: string;
-  config?: PixelAvatarConfig;
   size?: number | "xs" | "sm" | "md" | "lg" | "xl";
-  shape?: "circle" | "squircle";
   className?: string;
-  onClick?: () => void;
 }
 
 const SIZE_MAP = {
@@ -50,29 +46,22 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
   src,
   username,
   name,
-  config,
   size = "md",
-  shape = "circle",
   className = "",
-  onClick,
 }) => {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const pixelSize = typeof size === "number" ? size : SIZE_MAP[size] || 40;
-  const shapeClass = shape === "squircle" ? "rounded-2xl" : "rounded-full";
 
   const avatarSrc = useMemo(() => {
     if (src && src.trim()) {
       return normalizeAvatarSrc(src);
-    }
-    if (config) {
-      return pixelAvatarToDataUri(config);
     }
     const seed = username || name;
     if (seed && seed.trim()) {
       return pixelAvatarToDataUri(getDeterministicAvatarConfig(seed));
     }
     return null;
-  }, [src, config, username, name]);
+  }, [src, username, name]);
 
   const hasError = failedSrc === avatarSrc;
 
@@ -88,16 +77,13 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
   return (
     <div
       data-replay-block=""
-      onClick={onClick}
       style={{
         width: pixelSize,
         height: pixelSize,
         minWidth: pixelSize,
         minHeight: pixelSize,
       }}
-      className={`relative inline-flex items-center justify-center font-bold text-xs select-none shrink-0 ${shapeClass} overflow-hidden border border-ui-border-bold/40 shadow-xs bg-ui-surface-overlay transition-transform ${
-        onClick ? "cursor-pointer hover:scale-105 hover:border-ui-accent/50" : ""
-      } ${className}`}
+      className={`relative inline-flex items-center justify-center font-bold text-xs select-none shrink-0 rounded-full overflow-hidden border border-ui-border-bold/40 shadow-xs bg-ui-surface-overlay ${className}`}
     >
       {avatarSrc && !hasError ? (
         <img

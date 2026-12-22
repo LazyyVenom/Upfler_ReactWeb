@@ -5,7 +5,6 @@ import { SegmentedToggle } from "./SegmentedToggle";
 interface VisibilityToggleProps {
   value: PublishingType;
   onChange: (value: PublishingType) => void;
-  className?: string;
 }
 
 const OPTIONS = [
@@ -14,14 +13,13 @@ const OPTIONS = [
   { key: PublishingType.PRIVATE, label: "Private", icon: <FaLock size={10} /> },
 ];
 
-export function VisibilityToggle({ value, onChange, className }: VisibilityToggleProps) {
+export function VisibilityToggle({ value, onChange }: VisibilityToggleProps) {
   return (
     <SegmentedToggle<PublishingType>
       options={OPTIONS}
       activeKey={value}
       onChange={onChange}
       size="sm"
-      className={className}
     />
   );
 }

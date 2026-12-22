@@ -131,15 +131,10 @@ export const PostAttachmentCard: React.FC<PostAttachmentCardProps> = ({
   if (attachment_type === "GOAL") {
     return (
       <Link to={isOwn ? "/you" : authorLink} className="block group cursor-pointer">
-        <CardItem className="flex items-center justify-between group-hover:border-ui-border-bold transition-all">
-          <div className="flex items-center gap-2 min-w-0">
-            <FaTrophy size={12} className="text-ui-accent shrink-0" />
-            <span className="font-semibold text-ui-text text-xs leading-tight truncate group-hover:text-ui-accent transition-colors">
-              {snapshot_data?.title || "Goal Milestone"}
-            </span>
-          </div>
-          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md shrink-0 bg-ui-accent/15 text-ui-accent border border-ui-accent/30">
-            Milestone
+        <CardItem className="flex items-center gap-2 min-w-0 group-hover:border-ui-border-bold transition-all">
+          <FaTrophy size={12} className="text-ui-accent shrink-0" />
+          <span className="font-semibold text-ui-text text-xs leading-tight truncate group-hover:text-ui-accent transition-colors">
+            {snapshot_data?.title || "Goal Milestone"}
           </span>
         </CardItem>
       </Link>

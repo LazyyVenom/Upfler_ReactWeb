@@ -5,7 +5,6 @@ import { ProgressCapsule } from "@/shared/components/Progress/ProgressCapsule";
 export interface ProfileSetupStep {
   key: string;
   label: string;
-  hint: string;
   to: string;
   done: boolean;
 }
@@ -23,7 +22,6 @@ export function ProfileSetupChecklist({ steps }: { steps: ProfileSetupStep[] }) 
             {doneCount} of {steps.length}
           </span>
         </div>
-        <p className="text-sm text-ui-text-muted">Help friends find you and follow your progress.</p>
         <ProgressCapsule value={doneCount} max={steps.length} size="sm" />
       </div>
 
@@ -33,7 +31,7 @@ export function ProfileSetupChecklist({ steps }: { steps: ProfileSetupStep[] }) 
             <Link
               to={step.to}
               aria-disabled={step.done}
-              className={`flex items-center gap-3 py-3 min-h-14 group ${step.done ? "pointer-events-none" : ""}`}
+              className={`flex items-center gap-3 py-2 min-h-12 group ${step.done ? "pointer-events-none" : ""}`}
             >
               <span
                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border ${
@@ -44,15 +42,12 @@ export function ProfileSetupChecklist({ steps }: { steps: ProfileSetupStep[] }) 
               >
                 <FaCheck size={11} />
               </span>
-              <span className="flex flex-col min-w-0 flex-1">
-                <span
-                  className={`text-sm font-semibold truncate ${
-                    step.done ? "text-ui-text-muted line-through" : "text-ui-text group-hover:text-ui-accent"
-                  }`}
-                >
-                  {step.label}
-                </span>
-                {!step.done && <span className="text-xs text-ui-text-muted truncate">{step.hint}</span>}
+              <span
+                className={`flex-1 min-w-0 text-sm font-semibold truncate ${
+                  step.done ? "text-ui-text-muted line-through" : "text-ui-text group-hover:text-ui-accent"
+                }`}
+              >
+                {step.label}
               </span>
               {!step.done && <FaChevronRight size={11} className="shrink-0 text-ui-text-faded" />}
             </Link>

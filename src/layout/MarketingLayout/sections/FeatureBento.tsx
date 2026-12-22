@@ -260,9 +260,8 @@ export default function FeatureBento() {
     <section className="relative w-full border-t border-ui-border-subtle py-20 sm:py-32">
       <div className="max-w-6xl mx-auto px-5 sm:px-6">
         <SectionHeading
-          eyebrow="Everything in one place"
           title="Built for showing up."
-          description="Streaks, levels, a pet, focus sessions and your notes. Small rewards for every day you keep going."
+          description="Small rewards for every day you keep going."
         />
         <div className="mt-14 sm:mt-16 grid gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-4 lg:auto-rows-[minmax(17rem,auto)]">
           <Tile

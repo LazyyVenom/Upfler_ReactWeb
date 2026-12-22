@@ -27,21 +27,17 @@ export function announceRewards(
     !rewards.leveled_up;
   if (empty) return false;
 
-  const push = useToastStore.getState().push;
-  if (rewards.xp !== 0) {
-    push({ icon: createElement(FaBolt, { size: 12 }), text: `+${rewards.xp} XP` });
-  }
-  if (rewards.treats !== 0) {
-    push({
-      icon: createElement(FaCoins, { size: 12 }),
-      text: `+${countLabel(rewards.treats, "treat")}`,
-    });
-  }
-  if (rewards.leveled_up && rewards.new_level !== null) {
-    push({
-      icon: createElement(FaTrophy, { size: 12 }),
-      text: `Level ${rewards.new_level}`,
-    });
+  const leveledUp = rewards.leveled_up && rewards.new_level !== null;
+  const parts = [
+    rewards.xp !== 0 && `+${rewards.xp} XP`,
+    rewards.treats !== 0 && `+${countLabel(rewards.treats, "treat")}`,
+    leveledUp && `Level ${rewards.new_level}`,
+  ].filter(Boolean);
+  if (parts.length > 0) {
+    const icon = leveledUp ? FaTrophy : rewards.xp !== 0 ? FaBolt : FaCoins;
+    useToastStore
+      .getState()
+      .push({ icon: createElement(icon, { size: 12 }), text: parts.join(" · ") });
   }
 
   void useXpDataStore.getState().fetchXpData();

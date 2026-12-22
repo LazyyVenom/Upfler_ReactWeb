@@ -27,9 +27,3 @@ export function reloadAfterFailure() {
   wipeDataCache();
   void applyUpdate();
 }
-
-export async function clearCachedDataAndReload(): Promise<void> {
-  wipeDataCache("manual");
-  await clearServiceWorkerCaches({ unregister: true }).catch(() => undefined);
-  window.location.reload();
-}

@@ -12,6 +12,7 @@ export interface SegmentedToggleProps<T extends string = string> {
   onChange: (key: T) => void;
   size?: "sm" | "md";
   className?: string;
+  ariaLabel?: string;
 }
 
 export function SegmentedToggle<T extends string = string>({
@@ -20,6 +21,7 @@ export function SegmentedToggle<T extends string = string>({
   onChange,
   size = "md",
   className = "",
+  ariaLabel,
 }: SegmentedToggleProps<T>) {
   const isSmall = size === "sm";
 
@@ -27,6 +29,7 @@ export function SegmentedToggle<T extends string = string>({
     <div
       className={`inline-flex items-center gap-1 p-1 rounded-xl bg-ui-surface-raised border border-ui-border max-w-full overflow-x-auto ${className}`}
       role="tablist"
+      aria-label={ariaLabel}
     >
       {options.map((option) => {
         const isActive = activeKey === option.key;

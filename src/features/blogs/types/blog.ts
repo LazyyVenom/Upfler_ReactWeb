@@ -9,7 +9,6 @@ export interface BlogAuthor {
   name: string;
   role: string;
   avatarUrl: string;
-  bio: string;
 }
 
 interface BlogSeo {
