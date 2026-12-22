@@ -8,7 +8,7 @@ export const BlogCtaBanner: React.FC = () => {
       <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
         <div className="max-w-xl">
           <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-ui-text mb-2">
-            Build consistency and track habits with UpFler.
+            Start building better habits.
           </h3>
 
           <p className="text-xs sm:text-sm text-ui-text-secondary leading-relaxed">

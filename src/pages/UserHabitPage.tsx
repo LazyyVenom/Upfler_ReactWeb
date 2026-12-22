@@ -257,7 +257,7 @@ function UserHabitView() {
           </div>
         )}
 
-        {!isLoggedIn && <JoinCta title={`Track ${habit.name} with UpFler`} />}
+        {!isLoggedIn && <JoinCta title={`Track ${habit.name} too`} />}
       </div>
 
       {otherHabits.length > 0 && (

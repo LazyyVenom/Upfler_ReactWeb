@@ -1,8 +1,8 @@
-# Upfler Website
+# UpFler Website
 
-The web app for [Upfler](https://upfler.com), a social habit tracker. It includes the public landing and blog pages, public profiles and posts, and the signed-in app: habits, tasks, the focus timer, learnings, the social feed, pets and progress analytics.
+The web app for [UpFler](https://upfler.com), a social habit tracker. It includes the public landing and blog pages, public profiles and posts, and the signed-in app: habits, tasks, the focus timer, learnings, the social feed, pets and progress analytics.
 
-For the big picture (what Upfler is, how the repos fit together, and a quickstart for the whole stack) see the project index: [LazyyVenom/Upfler](https://github.com/LazyyVenom/Upfler).
+For the big picture (what UpFler is, how the repos fit together, and a quickstart for the whole stack) see the project index: [LazyyVenom/Upfler](https://github.com/LazyyVenom/Upfler).
 
 ## Tech stack
 
@@ -20,7 +20,7 @@ For the big picture (what Upfler is, how the repos fit together, and a quickstar
 ## Prerequisites
 
 - Node.js 20.19+ or 22.12+ (required by Vite 7) and npm
-- A running Upfler API. Run the [backend](https://github.com/LazyyVenom/Upfler_Backend) locally, see its README.
+- A running UpFler API. Run the [backend](https://github.com/LazyyVenom/Upfler_Backend) locally, see its README.
 
 ## Local setup
 
@@ -104,4 +104,4 @@ Imports use the `@/` alias for `src/`, for example `import { Button } from "@/sh
 
 ## License
 
-Upfler Website is licensed under the [GNU Affero General Public License v3.0](LICENSE) (`AGPL-3.0-only`).
+UpFler Website is licensed under the [GNU Affero General Public License v3.0](LICENSE) (`AGPL-3.0-only`).

@@ -660,7 +660,7 @@ function YouMainSection() {
       {showDeleteModal && (
         <Modal
           onClose={() => setShowDeleteModal(false)}
-          title="Delete UpFler Account?"
+          title="Delete account?"
           icon={
             <div className="p-3 rounded-full bg-ui-danger/10 border border-ui-danger/20 text-ui-danger">
               <FaExclamationTriangle size={18} />
