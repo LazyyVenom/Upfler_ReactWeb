@@ -4,6 +4,7 @@ import { resolveDayCell } from "@/features/analytics/utils/heatmap";
 import { profileDateKey, useProfileTimeZone } from "@/features/profile/utils/profileDate";
 import { FaCheck, FaChartLine } from "react-icons/fa";
 import { formatAmount } from "@/shared/utils/number";
+import { consistencyBadge } from "@/features/analytics/utils/consistency";
 
 interface Props {
   stats: HabitStatsResponse;
@@ -108,8 +109,6 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
 
     let totalSum = 0;
     let activeCount = 0;
-    let completedCount = 0;
-    let elapsedCount = 0;
 
     for (let day = 1; day <= daysInMonth; day++) {
       const monthPadded = String(month + 1).padStart(2, "0");
@@ -120,12 +119,10 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
       const isCompleted = dayStat?.status === "COMPLETE";
       const { level, skipped } = resolveDayCell(dayStat, stats.target_value);
 
-      if (isCompleted) completedCount++;
       if (value > 0) {
         activeCount++;
         totalSum += value;
       }
-      if (dateKey <= todayStr) elapsedCount++;
 
       const d = new Date(dateKey + "T00:00:00");
       const formattedDate = d.toLocaleDateString("en-US", {
@@ -151,8 +148,6 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
     const totalSlotsUsed = firstDayIndex + daysInMonth;
     const trailingCount = (7 - (totalSlotsUsed % 7)) % 7;
 
-    const completionRate =
-      elapsedCount > 0 ? Math.round((completedCount / elapsedCount) * 100) : 0;
     const activeAverage = activeCount > 0 ? totalSum / activeCount : 0;
 
     return {
@@ -165,9 +160,6 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
       trailingCount,
       days,
       totalSum,
-      completedCount,
-      elapsedCount,
-      completionRate,
       activeAverage,
     };
   }, [stats, timeZone]);
@@ -180,7 +172,7 @@ function HabitMonthCalendar({ stats, unitAbbreviation = "" }: Props) {
             {monthData.monthName} {monthData.year}
           </span>
           <span className="text-[11px] px-2 py-0.5 rounded-md bg-ui-accent/10 text-ui-accent font-semibold border border-ui-accent/20">
-            {monthData.completedCount} / {monthData.elapsedCount} Days ({monthData.completionRate}%)
+            {consistencyBadge(stats)}
           </span>
         </div>
 

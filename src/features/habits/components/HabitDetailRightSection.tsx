@@ -20,7 +20,7 @@ export const HabitDetailRightSection: React.FC<HabitDetailRightSectionProps> = (
   currentTemplateId,
   categoryName,
 }) => {
-  const [templates, setTemplates] = React.useState<HabitTemplateDetails[]>([]);
+  const [templates, setTemplates] = React.useState<HabitTemplateDetails[] | null>(null);
 
   React.useEffect(() => {
     let isCancelled = false;
@@ -40,28 +40,24 @@ export const HabitDetailRightSection: React.FC<HabitDetailRightSectionProps> = (
     };
   }, [categoryName]);
 
-  const relatedTemplates = templates
+  const relatedTemplates = (templates ?? [])
     .filter((t) => t.id !== currentTemplateId)
     .slice(0, RELATED_LIMIT);
 
+  if (relatedTemplates.length === 0) return null;
+
   return (
     <div className="w-full lg:w-80 xl:w-88 shrink-0 lg:h-full border-t border-ui-border px-4 pt-5 pb-6 sm:px-6 lg:p-4 lg:rounded-2xl lg:border lg:bg-ui-surface flex flex-col gap-4 lg:shadow-2xs lg:overflow-y-auto">
-      <RightSideWrapper heading={categoryName ? `${categoryName}` : "More Habits"}>
+      <RightSideWrapper heading="Related habits">
         <div className="flex flex-col divide-y divide-ui-border/60 lg:divide-y-0 lg:gap-2 w-full">
-          {relatedTemplates.length === 0 ? (
-            <div className="text-xs text-ui-text-muted text-center py-2">
-              No other templates found.
-            </div>
-          ) : (
-            relatedTemplates.map((tpl) => (
-              <HabitTemplateSmall
-                key={tpl.id}
-                template_id={tpl.id}
-                name={tpl.name}
-                category={tpl.category_name}
-              />
-            ))
-          )}
+          {relatedTemplates.map((tpl) => (
+            <HabitTemplateSmall
+              key={tpl.id}
+              template_id={tpl.id}
+              name={tpl.name}
+              category={tpl.category_name}
+            />
+          ))}
 
           <Link
             to="/habits"

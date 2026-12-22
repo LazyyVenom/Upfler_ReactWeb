@@ -19,6 +19,7 @@ function XpBar({
   is_max_level,
   variant = "full",
 }: XpBarProps) {
+  const name = level_name || tier;
   const max = is_max_level || xp_for_next_level === null ? 1 : xp_for_next_level;
   const value = is_max_level ? 1 : xp_for_next_level === null ? 0 : xp_into_level;
 
@@ -36,7 +37,7 @@ function XpBar({
       <div className="flex flex-col w-full gap-1.5">
         <div className="flex items-center justify-between text-xs">
           <span className="text-ui-text-secondary text-xs font-medium truncate">
-            {tier} (LVL {level})
+            {name} &middot; LVL {level}
           </span>
           <span className="text-[11px] text-ui-text-muted font-medium shrink-0 tabular-nums">
             {label}
@@ -51,7 +52,7 @@ function XpBar({
     <div className="w-full flex flex-col gap-1.5">
       <div className="flex items-baseline justify-between text-xs">
         <span className="font-medium text-ui-text-secondary">
-          {level_name || tier} &middot; LVL {level}
+          {name} &middot; LVL {level}
         </span>
         <span className="text-[11px] text-ui-text-muted tabular-nums">
           {label}

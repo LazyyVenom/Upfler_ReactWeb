@@ -46,12 +46,12 @@ export function BlogListPage() {
           </p>
         </header>
 
-        <div className="flex flex-col md:flex-row items-center justify-between gap-3 mb-8 pb-6 border-b border-ui-border-subtle">
-          <div className="w-full md:w-72">
+        <div className="flex flex-col items-stretch gap-3 mb-8 pb-6 border-b border-ui-border-subtle">
+          <div className="w-full md:max-w-sm">
             <BlogSearchBar value={searchQuery} onChange={setSearchQuery} />
           </div>
 
-          <div className="w-full md:flex-1 md:max-w-md">
+          <div className="w-full">
             <BlogCategoryFilter
               categories={categories}
               selectedCategory={selectedCategory}

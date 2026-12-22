@@ -1,8 +1,18 @@
 import React from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { FaInfoCircle, FaHashtag } from "react-icons/fa";
+import type { IconType } from "react-icons";
+import { FaInfoCircle, FaHashtag, FaRegLightbulb, FaExclamationCircle, FaExclamationTriangle } from "react-icons/fa";
 import { withoutNode } from "@/shared/utils/markdown";
+import { isCalloutType, remarkCallouts, type CalloutType } from "./remarkCallouts";
+
+const CALLOUT_STYLES: Record<CalloutType, { label: string; Icon: IconType; tone: string }> = {
+  NOTE: { label: "Note", Icon: FaInfoCircle, tone: "text-ui-text-muted" },
+  TIP: { label: "Tip", Icon: FaRegLightbulb, tone: "text-ui-accent" },
+  IMPORTANT: { label: "Important", Icon: FaExclamationCircle, tone: "text-ui-accent" },
+  WARNING: { label: "Warning", Icon: FaExclamationTriangle, tone: "text-ui-warning" },
+  CAUTION: { label: "Caution", Icon: FaExclamationTriangle, tone: "text-ui-danger" },
+};
 
 interface BlogMarkdownRendererProps {
   content: string;
@@ -21,7 +31,7 @@ export const BlogMarkdownRenderer: React.FC<BlogMarkdownRendererProps> = ({ cont
   return (
     <div className="blog-content w-full text-ui-text text-base leading-relaxed max-w-none">
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
+        remarkPlugins={[remarkGfm, remarkCallouts]}
         components={{
           h2: ({ children, ...props }) => {
             const textContent = React.Children.toArray(children).join("");
@@ -91,49 +101,24 @@ export const BlogMarkdownRenderer: React.FC<BlogMarkdownRendererProps> = ({ cont
               </li>
             );
           },
-          blockquote: ({ children }) => {
-            const childrenArray = React.Children.toArray(children);
-            const firstChild = childrenArray[0];
+          blockquote: ({ children, ...props }) => {
+            const calloutType = (props as Record<string, unknown>)["data-callout"];
 
-            let alertType: "TIP" | "NOTE" | "WARNING" | "IMPORTANT" | null = null;
-            const strippedChildren = children;
-
-            if (
-              React.isValidElement<{ children?: React.ReactNode }>(firstChild) &&
-              firstChild.props &&
-              firstChild.props.children
-            ) {
-              const inner = firstChild.props.children;
-              const innerText = Array.isArray(inner) ? inner[0] : inner;
-              if (typeof innerText === "string") {
-                if (innerText.startsWith("[!TIP]")) {
-                  alertType = "TIP";
-                } else if (innerText.startsWith("[!NOTE]")) {
-                  alertType = "NOTE";
-                } else if (innerText.startsWith("[!WARNING]")) {
-                  alertType = "WARNING";
-                } else if (innerText.startsWith("[!IMPORTANT]")) {
-                  alertType = "IMPORTANT";
-                }
-              }
-            }
-
-            if (alertType) {
-              const labels = {
-                TIP: "Pro Tip",
-                NOTE: "Note",
-                WARNING: "Caution",
-                IMPORTANT: "Key Principle",
-              };
-
+            if (isCalloutType(calloutType)) {
+              const { label, Icon, tone } = CALLOUT_STYLES[calloutType];
               return (
-                <div className="p-4 rounded-xl border border-ui-border bg-ui-surface-inset my-5 flex gap-3 items-start">
-                  <FaInfoCircle className="text-ui-text-muted shrink-0 text-base mt-0.5" />
-                  <div className="flex-1 text-xs sm:text-sm text-ui-text-secondary leading-relaxed [&>p]:mb-1 [&>p:last-child]:mb-0">
-                    <div className="font-bold text-xs uppercase tracking-wider text-ui-text mb-1">{labels[alertType]}</div>
-                    {strippedChildren}
+                <aside
+                  role="note"
+                  aria-label={label}
+                  data-callout={calloutType}
+                  className="my-5 flex gap-3 items-start rounded-xl border border-ui-border bg-ui-surface-inset p-4"
+                >
+                  <Icon className={`${tone} shrink-0 text-base mt-0.5`} aria-hidden="true" />
+                  <div className="flex-1 min-w-0 text-sm sm:text-base text-ui-text-secondary leading-relaxed [&_p]:mb-2 [&_p:last-child]:mb-0 [&_ul]:mb-0 [&_ol]:mb-0">
+                    <div className="font-semibold text-xs uppercase tracking-wider text-ui-text mb-1.5">{label}</div>
+                    {children}
                   </div>
-                </div>
+                </aside>
               );
             }
 

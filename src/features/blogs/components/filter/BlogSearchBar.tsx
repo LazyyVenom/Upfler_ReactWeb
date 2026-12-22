@@ -10,7 +10,7 @@ interface BlogSearchBarProps {
 export const BlogSearchBar: React.FC<BlogSearchBarProps> = ({
   value,
   onChange,
-  placeholder = "Search articles by title, topic, or keyword...",
+  placeholder = "Search articles",
 }) => {
   return (
     <div className="relative w-full">
