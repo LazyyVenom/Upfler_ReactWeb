@@ -230,9 +230,6 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
         )}
 
         <div className="flex flex-col gap-2">
-          <label className="text-xs font-semibold text-ui-text">
-            Quick Add Progress
-          </label>
           <div className="grid grid-cols-4 gap-2">
             {quickChips.map((val) => (
               <button
@@ -323,7 +320,7 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-ui-text flex items-center gap-1.5">
               <FaHistory size={11} className="text-ui-text-muted" />
-              <span>Progress History</span>
+              <span>History</span>
               {history && history.length > 0 && (
                 <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-ui-surface-overlay text-ui-text-muted font-bold">
                   {history.length}

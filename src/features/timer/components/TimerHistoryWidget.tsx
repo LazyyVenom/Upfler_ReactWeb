@@ -60,7 +60,7 @@ export const TimerHistoryWidget: React.FC = () => {
 
   return (
     <RightSideWrapper
-      heading="Session History"
+      heading="History"
       count={records.length > 0 ? `${records.length}` : undefined}
       maxHeight="max-h-80"
     >

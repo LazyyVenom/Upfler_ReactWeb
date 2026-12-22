@@ -39,7 +39,7 @@ export const CustomUnitsPicker: React.FC<CustomUnitsPickerProps> = ({
     );
     return [
       { key: "all", label: "All" },
-      { key: "custom", label: `My Custom (${customUnits.length})` },
+      { key: "custom", label: `Mine (${customUnits.length})` },
       ...categories.map((c) => ({ key: c, label: capitalize(c) })),
     ];
   }, [standardUnits, customUnits.length]);
@@ -77,7 +77,7 @@ export const CustomUnitsPicker: React.FC<CustomUnitsPickerProps> = ({
     <div className="flex flex-col gap-2 p-3 rounded-xl border border-ui-border bg-ui-surface-raised">
       <div className="flex items-center justify-between">
         <label className="text-xs font-semibold text-ui-text">
-          Unit of Measure
+          Unit
         </label>
         <div role="group" aria-label="Unit position" className="flex items-center gap-1 text-[11px] text-ui-text-muted">
           <button
@@ -129,7 +129,7 @@ export const CustomUnitsPicker: React.FC<CustomUnitsPickerProps> = ({
         <div className="flex flex-col gap-2 p-2.5 rounded-xl border border-ui-accent/30 bg-ui-accent/5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-ui-accent">
-              Create New Custom Unit
+              New unit
             </span>
             <button
               type="button"
@@ -196,7 +196,7 @@ export const CustomUnitsPicker: React.FC<CustomUnitsPickerProps> = ({
               disabled={!newUnitLabel.trim()}
               className="px-3 py-1 text-xs font-bold rounded-lg bg-ui-accent text-ui-accent-contrast shadow-2xs hover:brightness-110 disabled:opacity-50 cursor-pointer"
             >
-              Save & Pick Unit
+              Add
             </button>
           </div>
         </div>

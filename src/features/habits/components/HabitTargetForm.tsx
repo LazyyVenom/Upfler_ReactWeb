@@ -86,7 +86,7 @@ export const HabitTargetForm: React.FC<HabitTargetFormProps> = ({
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="habit-cadence" className="text-sm font-semibold text-ui-text">
-            Cadence
+            Repeats
           </label>
           <select
             id="habit-cadence"
