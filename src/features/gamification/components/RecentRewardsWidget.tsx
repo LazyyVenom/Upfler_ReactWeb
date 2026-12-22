@@ -87,7 +87,7 @@ function RecentRewardsWidget() {
               <span className="font-medium text-ui-text truncate">
                 {SOURCE_LABELS[event.source_type] ?? event.source_type}
               </span>
-              <span className="text-[11px] text-ui-text-faded shrink-0">
+              <span className="text-[11px] text-ui-text-muted shrink-0">
                 {new Date(event.created_at).toLocaleDateString("en-US", {
                   month: "short",
                   day: "numeric",

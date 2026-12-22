@@ -27,6 +27,7 @@ import { formatAmount } from "@/shared/utils/number";
 import TemplateBookmarkButton from "@/features/social/components/TemplateBookmarkButton";
 import { HabitIcon } from "./HabitIcon";
 import HabitTemplateOwnerActions from "./HabitTemplateOwnerActions";
+import ActionMenu, { type ActionMenuItem } from "@/shared/components/ActionMenu/ActionMenu";
 import type { TargetTypeApi } from "@/core/api/types";
 import { JoinCta } from "@/features/auth/components/AuthLinks";
 import {
@@ -71,6 +72,17 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
   const [showRemoveModal, setShowRemoveModal] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
   const [removeError, setRemoveError] = useState<string | null>(null);
+  const removeItems: ActionMenuItem[] = activeUserHabit
+    ? [
+        {
+          key: "remove",
+          label: "Remove from my habits",
+          icon: <FaMinusCircle size={11} />,
+          danger: true,
+          onSelect: () => setShowRemoveModal(true),
+        },
+      ]
+    : [];
 
   const [habitStats, setHabitStats] = useState<HabitStatsResponse | null>(null);
   const [statsFailure, setStatsFailure] = useState<FailureKind | null>(null);
@@ -222,36 +234,23 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
               >
                 Edit
               </Button>
-              <Button
-                type="button"
-                variant="danger"
-                size="xs"
-                leftIcon={<FaMinusCircle size={11} />}
-                onClick={() => setShowRemoveModal(true)}
-                title="Remove from my habits"
-              >
-                Remove from my habits
-              </Button>
             </>
+          )}
+          {template.is_owner ? (
+            <HabitTemplateOwnerActions
+              template={template}
+              extraItems={removeItems}
+              onUpdated={onTemplateUpdated}
+              onDeleted={onTemplateDeleted}
+            />
+          ) : (
+            removeItems.length > 0 && (
+              <ActionMenu label="Habit options" triggerSize="size-11" className="shrink-0" items={removeItems} />
+            )
           )}
         </div>
         )}
       </div>
-
-      {template.is_owner && (
-        <div className="flex items-center justify-between gap-3 flex-wrap px-4 py-3 rounded-2xl border border-ui-border bg-ui-surface-raised">
-          <span className="text-xs text-ui-text-muted">
-            You created this template. Changes apply to the template itself.
-          </span>
-          <div className="flex items-center gap-2">
-            <HabitTemplateOwnerActions
-              template={template}
-              onUpdated={onTemplateUpdated}
-              onDeleted={onTemplateDeleted}
-            />
-          </div>
-        </div>
-      )}
 
       {activeUserHabit && (
         <div className="flex flex-col gap-4 p-4 lg:p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">

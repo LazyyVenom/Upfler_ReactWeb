@@ -27,7 +27,7 @@ export const TasksRightSection: React.FC = () => {
           <div className="grid grid-cols-3 gap-2 w-full">
             <div className="p-2.5 rounded-xl border border-ui-border bg-ui-surface flex flex-col gap-0.5 text-left">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold text-ui-text-muted">
-                <FaClock size={10} className="text-ui-warning" />
+                <FaClock size={10} className="text-ui-text-muted" />
                 <span>Pending</span>
               </div>
               <span className="text-base font-bold text-ui-text tabular-nums">
@@ -47,10 +47,10 @@ export const TasksRightSection: React.FC = () => {
 
             <div className="p-2.5 rounded-xl border border-ui-border bg-ui-surface flex flex-col gap-0.5 text-left">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold text-ui-text-muted">
-                <FaCheckCircle size={10} className="text-ui-success" />
+                <FaCheckCircle size={10} className="text-ui-text-muted" />
                 <span>Done</span>
               </div>
-              <span className="text-base font-bold text-ui-success tabular-nums">
+              <span className="text-base font-bold text-ui-text tabular-nums">
                 {completed}
               </span>
             </div>

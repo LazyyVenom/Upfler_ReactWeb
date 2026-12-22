@@ -383,7 +383,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                 >
                   <FaCheckSquare size={11} />
                 </button>
-                <span className="text-xs text-ui-text-faded ml-auto pr-1">
+                <span className="text-xs text-ui-text-muted ml-auto pr-1">
                   Markdown Supported
                 </span>
               </div>

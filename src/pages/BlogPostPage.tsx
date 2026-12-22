@@ -163,7 +163,7 @@ export function BlogPostPage() {
         <BlogRelatedPosts posts={relatedPosts} />
       </main>
 
-      <footer className="w-full py-5 text-center text-xs text-ui-text-faded border-t border-ui-border-subtle relative z-10 bg-ui-surface">
+      <footer className="w-full py-5 text-center text-xs text-ui-text-muted border-t border-ui-border-subtle relative z-10 bg-ui-surface">
         <div className="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <span>© {new Date().getFullYear()} UpFler.</span>
           <div className="flex items-center gap-4">

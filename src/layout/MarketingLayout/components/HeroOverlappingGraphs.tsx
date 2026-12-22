@@ -105,7 +105,7 @@ function TrendChart() {
           </>
         )}
       </div>
-      <div className="flex justify-between pt-2.5 text-[11px] text-ui-text-faded">
+      <div className="flex justify-between pt-2.5 text-[11px] text-ui-text-muted">
         {TREND_DATA.map((d) => (
           <span key={d.day}>{d.day}</span>
         ))}
@@ -258,7 +258,7 @@ export const HeroOverlappingGraphs: React.FC = () => {
           <div className="w-full h-1.5 rounded-full bg-ui-surface-overlay/60 overflow-hidden mb-1.5">
             <div className="h-full bg-ui-accent rounded-full w-[62%]" />
           </div>
-          <div className="flex justify-end text-[11px] text-ui-text-faded tabular-nums">
+          <div className="flex justify-end text-[11px] text-ui-text-muted tabular-nums">
             2,480 / 4,000 XP
           </div>
         </div>

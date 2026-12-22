@@ -67,7 +67,7 @@ function LearningCard({
         {actions}
       </div>
       <LearningTakeaway takeaway={takeaway} clamp={clamp} />
-      <span className="text-[11px] text-ui-text-faded pt-0.5">
+      <span className="text-[11px] text-ui-text-muted pt-0.5">
         Saved {formatLearningDate(createdAt)}
       </span>
     </div>

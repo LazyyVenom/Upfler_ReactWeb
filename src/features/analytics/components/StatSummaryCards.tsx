@@ -9,31 +9,24 @@ interface Props {
 }
 
 function StatSummaryCards({ stats }: Props) {
-
   const cards = [
     {
-      icon: <IoFlame className="text-ui-warning" />,
+      icon: <IoFlame />,
       label: "Longest Streak",
       value: formatAmount(stats.longest_streak),
       suffix: periodNoun(stats.target_type, stats.longest_streak),
-      accent: "text-ui-warning",
-      bg: "bg-ui-warning/10 border-ui-warning/20",
     },
     {
-      icon: <FaCheckCircle className="text-ui-success" />,
+      icon: <FaCheckCircle />,
       label: "Total Completions",
       value: formatAmount(stats.total_count),
       suffix: `${periodNoun(stats.target_type, stats.total_count)} logged`,
-      accent: "text-ui-success",
-      bg: "bg-ui-success/10 border-ui-success/20",
     },
     {
-      icon: <FaChartPie className="text-ui-accent" />,
+      icon: <FaChartPie />,
       label: "Consistency",
       value: formatConsistency(stats.completion_rate),
       suffix: `of ${periodNoun(stats.target_type, 2)} completed`,
-      accent: "text-ui-accent",
-      bg: "bg-ui-accent/10 border-ui-accent/20",
     },
   ];
 
@@ -44,8 +37,8 @@ function StatSummaryCards({ stats }: Props) {
           key={card.label}
           className="p-3 min-w-0 flex flex-col gap-2 lg:p-4 lg:rounded-xl lg:border lg:border-ui-border lg:bg-ui-surface-raised lg:shadow-2xs"
         >
-          <div className={`flex items-center gap-2 text-xs font-medium ${card.accent}`}>
-            <div className={`max-lg:hidden w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 ${card.bg}`}>
+          <div className="flex items-center gap-2 text-xs font-medium text-ui-text-muted">
+            <div className="max-lg:hidden w-7 h-7 rounded-lg border border-ui-border bg-ui-surface-overlay/80 flex items-center justify-center shrink-0">
               {card.icon}
             </div>
             <span className="text-ui-text-muted leading-tight">{card.label}</span>
@@ -54,7 +47,7 @@ function StatSummaryCards({ stats }: Props) {
             <span className="text-xl lg:text-2xl font-bold text-ui-text leading-none">
               {card.value}
             </span>
-            <span className="text-[11px] leading-tight lg:text-xs text-ui-text-faded">{card.suffix}</span>
+            <span className="text-[11px] leading-tight lg:text-xs text-ui-text-muted">{card.suffix}</span>
           </div>
         </div>
       ))}

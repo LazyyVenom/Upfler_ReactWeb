@@ -90,7 +90,7 @@ function YourHabitTemplates() {
               template_id={tpl.id}
               category={tpl.category_name}
               actions={
-                tpl.is_owner && <HabitTemplateOwnerActions template={tpl} variant="menu" />
+                tpl.is_owner && <HabitTemplateOwnerActions template={tpl} />
               }
             />
           ))}

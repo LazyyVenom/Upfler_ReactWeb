@@ -192,7 +192,7 @@ function AuthPageGen() {
         </div>
       </main>
 
-      <footer className="w-full max-w-md text-center text-xs text-ui-text-faded py-2">
+      <footer className="w-full max-w-md text-center text-xs text-ui-text-muted py-2">
         © {new Date().getFullYear()} UpFler. Distraction-free habit growth.
       </footer>
     </div>
