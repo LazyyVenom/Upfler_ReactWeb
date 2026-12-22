@@ -13,6 +13,7 @@ import { cleanClaimUsername } from "@/features/auth/utils/googleReturn";
 import { track } from "@/lib/analytics";
 import { createGoogleChallenge } from "@/features/auth/utils/googlePkce";
 import { SignInFailureCard } from "@/features/auth/components/SignInFailureCard";
+import { AuthConsent } from "@/features/auth/components/AuthConsent";
 import {
   sanitizeUsernameInput,
   validateUsername,
@@ -186,6 +187,7 @@ function AuthPageGen() {
             >
               Continue with Google
             </Button>
+            <AuthConsent />
           </div>
         </div>
       </main>
