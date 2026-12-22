@@ -55,6 +55,7 @@ function NotificationsMainSection() {
               variant="outline"
               icon={<FaCheckDouble size={10} className="text-ui-accent" />}
               onClick={markAllRead}
+              className="max-sm:min-h-11"
             >
               Mark all read
             </Button>
@@ -189,7 +190,6 @@ function NotificationsPage() {
     <>
       <title>Notifications &middot; UpFler</title>
       <DashboardBase
-        fillViewport
         main={<NotificationsMainSection />}
         right={<NotificationsRightSection />}
       />

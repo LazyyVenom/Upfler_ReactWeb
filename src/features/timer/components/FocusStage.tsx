@@ -1,10 +1,7 @@
-import React, { useEffect, useState, useRef, useMemo } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { MIN_RECORD_SECONDS, useTimerStore } from "../store/timerStore";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
-import { sortHabitsByTimeDetection } from "../utils/habitTimeDetector";
-import { getHabitIconComponent } from "@/features/habits/utils/habitIconHelper";
-import { ProgressCapsule } from "@/shared/components/Progress";
-import { CardItem } from "@/shared/components/Card";
+import { AttachHabitPicker } from "./AttachHabitPicker";
 import { CelebrationRewards } from "./CelebrationRewards";
 import FocusSettingsPopover from "./FocusSettingsPopover";
 import { FlipClock } from "./FlipClock";
@@ -14,14 +11,10 @@ import type { FocusPetStatus } from "./FocusPet";
 import { useFullscreen } from "@/shared/hooks/useFullscreen";
 import { formatDuration } from "../utils/duration";
 import {
-  FaPaperclip,
-  FaCheck,
   FaTimes,
   FaCheckCircle,
   FaForward,
 } from "react-icons/fa";
-import { formatAmount } from "@/shared/utils/number";
-import { unitLabel } from "@/shared/utils/plural";
 
 const MODE_TITLE = {
   FOCUS: "Focus",
@@ -53,8 +46,6 @@ export const FocusStage: React.FC = () => {
 
   const [isCustomOpen, setIsCustomOpen] = useState(false);
   const [customInputValue, setCustomInputValue] = useState(String(durationMinutes));
-  const [isAttachOpen, setIsAttachOpen] = useState(false);
-  const attachRef = useRef<HTMLDivElement>(null);
   const customRef = useRef<HTMLDivElement>(null);
   const {
     ref: fullscreenRef,
@@ -69,22 +60,15 @@ export const FocusStage: React.FC = () => {
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
-      if (attachRef.current && !attachRef.current.contains(e.target as Node)) {
-        setIsAttachOpen(false);
-      }
       if (customRef.current && !customRef.current.contains(e.target as Node)) {
         setIsCustomOpen(false);
       }
     }
-    if (isAttachOpen || isCustomOpen) {
+    if (isCustomOpen) {
       document.addEventListener("mousedown", handleClickOutside);
       return () => document.removeEventListener("mousedown", handleClickOutside);
     }
-  }, [isAttachOpen, isCustomOpen]);
-
-  const timeBasedHabits = useMemo(() => {
-    return sortHabitsByTimeDetection(userHabits).detected;
-  }, [userHabits]);
+  }, [isCustomOpen]);
 
   const attachedHabit = userHabits.find((h) => h.template_id === selectedHabitId);
 
@@ -193,7 +177,7 @@ export const FocusStage: React.FC = () => {
                     setIsCustomOpen(false);
                     setCustomMinutes(mins);
                   }}
-                  className={`px-3 py-1.5 rounded-xl font-semibold transition-all cursor-pointer tabular-nums text-xs ${
+                  className={`px-3 py-1.5 max-sm:min-h-10 rounded-xl font-semibold transition-all cursor-pointer tabular-nums text-xs ${
                     isSelected
                       ? "bg-ui-surface-raised text-ui-accent border border-ui-border shadow-xs font-bold"
                       : "text-ui-text-muted hover:text-ui-text"
@@ -210,9 +194,8 @@ export const FocusStage: React.FC = () => {
               onClick={() => {
                 setCustomInputValue(String(durationMinutes));
                 setIsCustomOpen(!isCustomOpen);
-                setIsAttachOpen(false);
               }}
-              className={`px-3 py-1.5 rounded-xl font-semibold transition-all cursor-pointer text-xs ${
+              className={`px-3 py-1.5 max-sm:min-h-10 rounded-xl font-semibold transition-all cursor-pointer text-xs ${
                 ![15, 25, 60].includes(durationMinutes)
                   ? "bg-ui-surface-raised text-ui-accent border border-ui-border shadow-xs font-bold"
                   : isCustomOpen
@@ -329,147 +312,11 @@ export const FocusStage: React.FC = () => {
           )}
         </div>
 
-        <div ref={attachRef} className="relative">
-          {attachedHabit ? (
-            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-ui-surface border border-ui-accent/40 text-xs shadow-2xs group">
-              <button
-                type="button"
-                onClick={() => setIsAttachOpen(!isAttachOpen)}
-                className="flex items-center gap-1.5 text-ui-accent font-semibold hover:opacity-85 cursor-pointer max-w-[170px] sm:max-w-[220px] truncate"
-                title={`Attached: ${attachedHabit.name}`}
-              >
-                {(() => {
-                  const AttachedIcon = getHabitIconComponent(attachedHabit.name);
-                  return <AttachedIcon size={12} className="shrink-0 text-ui-accent" />;
-                })()}
-                <span className="truncate">{attachedHabit.name}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => selectHabit(null)}
-                title="Detach habit"
-                className="text-ui-text-muted hover:text-ui-text p-0.5 cursor-pointer shrink-0 transition-colors"
-              >
-                <FaTimes size={10} />
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setIsAttachOpen(!isAttachOpen)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-ui-surface border border-ui-border hover:border-ui-border-bold text-xs text-ui-text-muted hover:text-ui-text transition-all cursor-pointer shadow-2xs group"
-              title="Attach time-based habit"
-            >
-              <FaPaperclip size={11} className="rotate-45 group-hover:text-ui-accent transition-colors" />
-              <span className="font-semibold">Attach Habit</span>
-            </button>
-          )}
-
-          {isAttachOpen && (
-            <div className="absolute left-1/2 -translate-x-1/2 sm:left-auto sm:right-0 sm:translate-x-0 top-full mt-2 z-50 w-80 max-w-[calc(100vw-2.5rem)] max-h-72 overflow-y-auto rounded-2xl border border-ui-border bg-ui-surface-raised shadow-xl p-2.5 flex flex-col gap-1.5 backdrop-blur-md">
-              <div className="px-2 py-1 text-[11px] font-bold text-ui-text-muted flex items-center justify-between border-b border-ui-border/60 pb-1.5 mb-0.5">
-                <span>Attach Time-Based Habit</span>
-                <span className="text-[10px] font-medium text-ui-text-muted">
-                  {timeBasedHabits.length} available
-                </span>
-              </div>
-
-              {timeBasedHabits.length === 0 ? (
-                <div className="p-4 text-center text-xs text-ui-text-muted">
-                  No time-based habits found.
-                </div>
-              ) : (
-                timeBasedHabits.map(({ habit }) => {
-                  const isSelected = habit.template_id === selectedHabitId;
-                  const Icon = getHabitIconComponent(habit.name);
-                  const isCompleted =
-                    habit.target_value > 0 && habit.value >= habit.target_value;
-
-                  return (
-                    <CardItem
-                      key={habit.template_id}
-                      as="button"
-                      onClick={() => {
-                        selectHabit(isSelected ? null : habit.template_id);
-                        setIsAttachOpen(false);
-                      }}
-                      variant={isSelected ? "highlighted" : isCompleted ? "completed" : "default"}
-                      size="sm"
-                      className={`flex flex-col gap-1.5 text-left cursor-pointer transition-all ${
-                        isSelected ? "ring-1 ring-ui-accent border-ui-accent bg-ui-accent/[0.04]" : ""
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2 min-w-0 w-full">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <div
-                            className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 transition-colors ${
-                              isSelected
-                                ? "text-ui-accent"
-                                : "text-ui-text-muted group-hover:text-ui-text"
-                            }`}
-                          >
-                            <Icon size={12} />
-                          </div>
-                          <span
-                            className={`text-xs font-semibold truncate transition-colors ${
-                              isSelected
-                                ? "text-ui-accent font-bold"
-                                : "text-ui-text group-hover:text-ui-accent"
-                            }`}
-                            title={habit.name}
-                          >
-                            {habit.name}
-                          </span>
-                        </div>
-
-                        {isSelected && (
-                          <span className="text-[10px] font-bold text-ui-accent shrink-0 px-1.5 py-0.5 rounded-md bg-ui-accent/10 border border-ui-accent/20">
-                            Attached
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-2.5 w-full">
-                        <div className="flex-1">
-                          <ProgressCapsule
-                            value={habit.value}
-                            max={habit.target_value}
-                            size="xs"
-                          />
-                        </div>
-
-                        <div className="flex items-center gap-1 shrink-0 text-[11px] font-medium tabular-nums leading-none text-ui-text-muted">
-                          <span className="font-semibold text-ui-text text-xs">
-                            {formatAmount(habit.value)}
-                          </span>
-                          <span>
-                            /{formatAmount(habit.target_value)} {unitLabel(habit.target_value, habit.unit_abbreviation ?? habit.unit_name)}
-                          </span>
-                          {isCompleted && (
-                            <FaCheck size={8} className="text-ui-accent ml-0.5" />
-                          )}
-                        </div>
-                      </div>
-                    </CardItem>
-                  );
-                })
-              )}
-
-              {selectedHabitId && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    selectHabit(null);
-                    setIsAttachOpen(false);
-                  }}
-                  className="mt-1 pt-1.5 border-t border-ui-border/60 text-center text-xs text-ui-danger hover:underline cursor-pointer"
-                >
-                  Detach Habit
-                </button>
-              )}
-            </div>
-          )}
-        </div>
+        <AttachHabitPicker
+          selectedHabitId={selectedHabitId}
+          onSelect={selectHabit}
+          unitOf={(habit) => habit.unit_abbreviation ?? habit.unit_name}
+        />
         <FocusSettingsPopover />
       </div>
 

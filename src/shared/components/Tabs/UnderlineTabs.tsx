@@ -90,7 +90,7 @@ export function UnderlineTabs<T extends string = string>({
               role="tab"
               aria-selected={isActive}
               onClick={() => onChange(tab.key)}
-              className={`shrink-0 flex items-center gap-1.5 whitespace-nowrap transition-colors border-b-2 cursor-pointer ${
+              className={`shrink-0 flex items-center gap-1.5 whitespace-nowrap transition-colors border-b-2 cursor-pointer max-sm:min-h-11 ${
                 isSmall
                   ? "px-2 sm:px-2.5 py-1.5 text-xs"
                   : "px-2.5 sm:px-3.5 py-2 text-sm font-medium"
