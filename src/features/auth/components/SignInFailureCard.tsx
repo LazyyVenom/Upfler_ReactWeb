@@ -2,10 +2,9 @@ import { FailurePet } from "@/shared/components/Failure/FailurePet";
 import { FAILURE_COPY, type FailureCopy } from "@/shared/components/Failure/failureCopy";
 import type { SignInFailure, SignInFailureKind } from "@/features/auth/store/authStore";
 
-const COPY: Record<SignInFailureKind, { title: string; body: string; pet: FailureCopy["pet"] }> = {
+const COPY: Record<SignInFailureKind, { title: string; body?: string; pet: FailureCopy["pet"] }> = {
   cancelled: {
     title: "Sign-in cancelled",
-    body: "No worries. Continue whenever you're ready.",
     pet: { species: "kitty", mood: "content", anim: "idle" },
   },
   expired: {
@@ -30,13 +29,14 @@ const COPY: Record<SignInFailureKind, { title: string; body: string; pet: Failur
   },
   failed: {
     title: "Google sign-in didn't go through",
-    body: "Something hiccuped along the way. Give it another try.",
+    body: "Please try again.",
     pet: { species: "fox", mood: "hungry", anim: "idle" },
   },
 };
 
 export function SignInFailureCard({ failure }: { failure: SignInFailure }) {
   const copy = COPY[failure.kind];
+  const body = failure.detail ?? copy.body;
   return (
     <div
       role="alert"
@@ -50,9 +50,9 @@ export function SignInFailureCard({ failure }: { failure: SignInFailure }) {
       />
       <div className="flex-1 min-w-0 flex flex-col gap-0.5">
         <span className="text-xs sm:text-sm font-semibold text-ui-text-heading">{copy.title}</span>
-        <span className="text-[11px] sm:text-xs text-ui-text-muted leading-relaxed">
-          {failure.detail ?? copy.body}
-        </span>
+        {body && (
+          <span className="text-[11px] sm:text-xs text-ui-text-muted leading-relaxed">{body}</span>
+        )}
       </div>
     </div>
   );

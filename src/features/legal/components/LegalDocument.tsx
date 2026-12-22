@@ -55,13 +55,15 @@ export function LegalDocument({ doc }: { doc: LegalDoc }) {
         <p className="mt-3 text-sm text-ui-text-muted">
           Last updated <time dateTime={LEGAL_UPDATED}>{LEGAL_UPDATED_LABEL}</time>
         </p>
-        <div className="mt-6 text-base sm:text-[17px] leading-7 sm:leading-8 text-ui-text-secondary">
-          {doc.intro.map((text) => (
-            <p key={text} className="mb-4 last:mb-0">
-              <LegalText text={text} />
-            </p>
-          ))}
-        </div>
+        {doc.intro.length > 0 && (
+          <div className="mt-6 text-base sm:text-[17px] leading-7 sm:leading-8 text-ui-text-secondary">
+            {doc.intro.map((text) => (
+              <p key={text} className="mb-4 last:mb-0">
+                <LegalText text={text} />
+              </p>
+            ))}
+          </div>
+        )}
       </header>
 
       <div className="text-[15px] sm:text-base leading-7 text-ui-text-secondary">

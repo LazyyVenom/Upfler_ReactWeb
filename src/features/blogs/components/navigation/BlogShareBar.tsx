@@ -4,13 +4,12 @@ import { FiLink, FiCheck } from "react-icons/fi";
 
 interface BlogShareBarProps {
   title: string;
-  url?: string;
 }
 
-export const BlogShareBar: React.FC<BlogShareBarProps> = ({ title, url }) => {
+export const BlogShareBar: React.FC<BlogShareBarProps> = ({ title }) => {
   const [copied, setCopied] = useState(false);
 
-  const shareUrl = url || (typeof window !== "undefined" ? window.location.href : "");
+  const shareUrl = window.location.href;
   const encodedUrl = encodeURIComponent(shareUrl);
   const encodedTitle = encodeURIComponent(title);
 
@@ -50,7 +49,7 @@ export const BlogShareBar: React.FC<BlogShareBarProps> = ({ title, url }) => {
   return (
     <div className="flex flex-wrap items-center gap-2.5 py-4 border-y border-ui-border-subtle my-8">
       <span className="text-xs font-bold text-ui-text-muted uppercase tracking-wider mr-1">
-        Share Article:
+        Share
       </span>
 
       <div className="flex items-center gap-2">
@@ -71,7 +70,7 @@ export const BlogShareBar: React.FC<BlogShareBarProps> = ({ title, url }) => {
         <button
           type="button"
           onClick={handleCopy}
-          title="Copy Article Link"
+          title="Copy link"
           className="h-11 px-3.5 rounded-xl border border-ui-border bg-ui-surface flex items-center gap-1.5 text-xs font-medium text-ui-text-secondary hover:text-ui-text hover:bg-ui-hover hover:border-ui-border-bold transition-all active:scale-95 cursor-pointer"
         >
           {copied ? (
@@ -82,7 +81,7 @@ export const BlogShareBar: React.FC<BlogShareBarProps> = ({ title, url }) => {
           ) : (
             <>
               <FiLink size={13} />
-              <span>Copy Link</span>
+              <span>Copy link</span>
             </>
           )}
         </button>

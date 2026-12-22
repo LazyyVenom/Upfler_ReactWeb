@@ -32,17 +32,6 @@ export const BlogCard: React.FC<BlogCardProps> = ({ post }) => {
         <p className="text-xs sm:text-sm text-ui-text-secondary line-clamp-3 leading-relaxed mb-5 flex-1">
           {post.excerpt}
         </p>
-
-        <div className="flex flex-wrap gap-1.5 mb-5">
-          {post.tags.slice(0, 3).map((tag) => (
-            <span
-              key={tag}
-              className="text-[11px] px-2 py-0.5 rounded-md bg-ui-surface-inset text-ui-text-muted border border-ui-border-subtle"
-            >
-              #{tag}
-            </span>
-          ))}
-        </div>
       </div>
 
       <div className="pt-4 border-t border-ui-border-subtle flex items-center justify-between gap-3">

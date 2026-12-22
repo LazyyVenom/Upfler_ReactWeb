@@ -12,7 +12,6 @@ interface ModalProps {
   icon?: React.ReactNode;
   headerAction?: React.ReactNode;
   headerClassName?: string;
-  showCloseButton?: boolean;
 }
 
 const SHEET_EXIT_MS = 200;
@@ -36,7 +35,6 @@ function Modal({
   icon,
   headerAction,
   headerClassName = "mb-5",
-  showCloseButton = true,
 }: ModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -142,16 +140,14 @@ function Modal({
                     {headerAction}
                   </div>
                 )}
-                {showCloseButton && (
-                  <button
-                    type="button"
-                    onClick={requestClose}
-                    aria-label="Close dialog"
-                    className="shrink-0 -my-2 -mr-3 p-3 text-ui-text-muted hover:text-ui-text hover:bg-ui-hover rounded-xl transition-colors cursor-pointer"
-                  >
-                    <IoClose size={20} />
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={requestClose}
+                  aria-label="Close dialog"
+                  className="shrink-0 -my-2 -mr-3 p-3 text-ui-text-muted hover:text-ui-text hover:bg-ui-hover rounded-xl transition-colors cursor-pointer"
+                >
+                  <IoClose size={20} />
+                </button>
               </div>
               {description && (
                 <p

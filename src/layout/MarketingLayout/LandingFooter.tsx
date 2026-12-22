@@ -12,8 +12,6 @@ const FOOTER_LINKS = [
   { to: "/support", label: "Support" },
   { to: "/privacy", label: "Privacy" },
   { to: "/terms", label: "Terms" },
-  { to: "/login", label: "Log In" },
-  { to: "/signup", label: "Get Started" },
 ];
 
 export default function LandingFooter() {

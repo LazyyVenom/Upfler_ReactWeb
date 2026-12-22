@@ -36,28 +36,20 @@ export function JoinLink({ returnHere = false, className = "" }: AuthLinkProps) 
   );
 }
 
-interface AuthLinksProps {
-  returnHere?: boolean;
-  joinOnPhone?: boolean;
-}
-
-export function AuthLinks({ returnHere = true, joinOnPhone = true }: AuthLinksProps) {
+export function AuthLinks({ returnHere = false }: Pick<AuthLinkProps, "returnHere">) {
   return (
     <div className="flex items-center gap-0.5 sm:gap-1.5 shrink-0">
       <LoginLink returnHere={returnHere} />
-      <JoinLink
-        returnHere={returnHere}
-        className={joinOnPhone ? "" : "max-sm:hidden"}
-      />
+      <JoinLink returnHere={returnHere} className="max-sm:hidden" />
     </div>
   );
 }
 
 export function JoinCta({ title }: { title: string }) {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
+    <div className="flex items-center justify-between gap-3 p-5 rounded-2xl border border-ui-border bg-ui-surface-raised shadow-2xs">
       <span className="text-sm font-semibold text-ui-text">{title}</span>
-      <AuthLinks />
+      <JoinLink returnHere className="shrink-0" />
     </div>
   );
 }

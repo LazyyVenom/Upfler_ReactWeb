@@ -14,9 +14,6 @@ export const BlogFeaturedCard: React.FC<BlogFeaturedCardProps> = ({ post }) => {
       <div className="relative z-10 flex flex-col justify-between h-full">
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-4">
-            <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-ui-bold text-ui-text-inverse uppercase tracking-wider">
-              Featured Story
-            </span>
             <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-ui-surface-overlay text-ui-text border border-ui-border-subtle">
               {post.category}
             </span>
@@ -35,17 +32,6 @@ export const BlogFeaturedCard: React.FC<BlogFeaturedCardProps> = ({ post }) => {
           <p className="text-sm sm:text-base text-ui-text-secondary leading-relaxed mb-6 max-w-3xl">
             {post.subtitle || post.excerpt}
           </p>
-
-          <div className="flex flex-wrap gap-2 mb-6">
-            {post.tags.map((tag) => (
-              <span
-                key={tag}
-                className="text-xs px-2.5 py-1 rounded-lg bg-ui-surface-overlay text-ui-text-muted font-medium border border-ui-border-subtle"
-              >
-                #{tag}
-              </span>
-            ))}
-          </div>
         </div>
 
         <div className="pt-5 border-t border-ui-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-4">

@@ -9,24 +9,16 @@ const PERIOD_LABELS: Record<TargetTypeApi, string> = {
 
 interface StreakBadgeProps {
   streak?: number | null;
-  className?: string;
   size?: "xs" | "sm" | "md" | "lg";
-  suffix?: string;
-  showZero?: boolean;
-  variant?: "clean" | "pill";
   period?: TargetTypeApi;
 }
 
 export function StreakBadge({
   streak,
-  className = "",
   size = "sm",
-  suffix = "",
-  showZero = false,
-  variant = "clean",
   period = "DAILY",
 }: StreakBadgeProps) {
-  if (streak === undefined || streak === null || (!showZero && streak <= 0)) {
+  if (streak === undefined || streak === null || streak <= 0) {
     return null;
   }
 
@@ -47,17 +39,10 @@ export function StreakBadge({
   return (
     <span
       title={`${streak} ${PERIOD_LABELS[period]} Streak`}
-      className={`inline-flex items-center font-medium tabular-nums text-ui-warning shrink-0 leading-none ${
-        variant === "pill"
-          ? "bg-ui-warning/10 border border-ui-warning/20 px-1.5 py-0.5 rounded-md"
-          : ""
-      } ${sizeClasses[size]} ${className}`}
+      className={`inline-flex items-center font-medium tabular-nums text-ui-warning shrink-0 leading-none ${sizeClasses[size]}`}
     >
       <IoFlame size={iconSizes[size]} className="shrink-0 text-ui-warning" />
-      <span>
-        {streak}
-        {suffix}
-      </span>
+      <span>{streak}</span>
     </span>
   );
 }

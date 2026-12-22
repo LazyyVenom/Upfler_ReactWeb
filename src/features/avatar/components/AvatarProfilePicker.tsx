@@ -8,18 +8,12 @@ import {
   loadStoredAvatarConfig,
   saveStoredAvatarConfig,
   pixelAvatarToDataUri,
-  getRandomPixelAvatar,
   getDeterministicAvatarConfig,
 } from "../utils/avatarUtils";
 import { fetchMyAvatar, saveMyAvatar } from "../services/avatarApi";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
-import {
-  FaDice,
-  FaPencilAlt,
-} from "react-icons/fa";
+import { FaPencilAlt } from "react-icons/fa";
 import { Button } from "@/shared/components/Button";
-import { useToastStore } from "@/shared/store/toastStore";
-import { getApiError } from "@/core/api/errors";
 
 interface AvatarProfilePickerProps {
   currentAvatarUrl?: string | null;
@@ -45,7 +39,6 @@ export const AvatarProfilePicker: React.FC<AvatarProfilePickerProps> = ({
   const [isStudioOpen, setIsStudioOpen] = useState(
     () => searchParams.get("studio") === "1",
   );
-  const [isRandomizing, setIsRandomizing] = useState(false);
   const onAvatarChangeRef = useRef(onAvatarChange);
   const changedLocallyRef = useRef(false);
 
@@ -92,28 +85,9 @@ export const AvatarProfilePicker: React.FC<AvatarProfilePickerProps> = ({
     onAvatarChange(dataUri, newConfig);
   };
 
-  const handleQuickRandomize = async () => {
-    setIsRandomizing(true);
-    setTimeout(() => setIsRandomizing(false), 300);
-    const random = getRandomPixelAvatar();
-    const dataUri = pixelAvatarToDataUri(random);
-    try {
-      await saveMyAvatar(random, dataUri);
-    } catch (err) {
-      useToastStore
-        .getState()
-        .push({ text: getApiError(err, "Could not save avatar") });
-      return;
-    }
-    changedLocallyRef.current = true;
-    setConfig(random);
-    saveStoredAvatarConfig(random);
-    onAvatarChange(dataUri, random);
-  };
-
   return (
     <div className="flex flex-col gap-4 p-5 rounded-2xl border border-ui-border bg-ui-surface shadow-2xs transition-all">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-4 min-w-0">
           <div
             className="relative group cursor-pointer shrink-0"
@@ -130,39 +104,18 @@ export const AvatarProfilePicker: React.FC<AvatarProfilePickerProps> = ({
             </div>
           </div>
 
-          <div className="flex flex-col min-w-0">
-            <h3 className="text-sm font-semibold text-ui-text-heading">
-              Custom Pixel Avatar
-            </h3>
-            <p className="text-xs text-ui-text-muted mt-0.5 leading-relaxed">
-              Design your unique pixel avatar with custom hairstyles, colors, accessories, and backdrops.
-            </p>
-          </div>
+          <h3 className="text-sm font-semibold text-ui-text-heading">Avatar</h3>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
-          <Button
-            type="button"
-            variant="outline"
-            size="xs"
-            icon={<FaDice className={`text-ui-accent ${isRandomizing ? "animate-spin" : ""}`} />}
-            onClick={() => void handleQuickRandomize()}
-            title="Randomize avatar"
-            className="max-sm:min-h-11"
-          >
-            Randomize
-          </Button>
-
-          <Button
-            type="button"
-            size="xs"
-            icon={<FaPencilAlt size={10} />}
-            onClick={() => setIsStudioOpen(true)}
-            className="max-sm:min-h-11"
-          >
-            Customize
-          </Button>
-        </div>
+        <Button
+          type="button"
+          size="xs"
+          icon={<FaPencilAlt size={10} />}
+          onClick={() => setIsStudioOpen(true)}
+          className="shrink-0 max-sm:min-h-11"
+        >
+          Customize
+        </Button>
       </div>
 
       <AvatarStudioModal

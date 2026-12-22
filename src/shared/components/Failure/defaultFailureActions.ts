@@ -13,9 +13,7 @@ export function defaultFailureActions(
   switch (kind) {
     case "notFound":
       return [
-        isLoggedIn
-          ? { label: "Back to your dashboard", to: "/home", primary: true }
-          : { label: "Go home", to: "/", primary: true },
+        { label: "Go home", to: home, primary: true },
         { label: "Browse habits", to: "/habits" },
       ];
     case "crash":

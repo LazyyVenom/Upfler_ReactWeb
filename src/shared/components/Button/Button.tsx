@@ -18,12 +18,9 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon?: ReactNode;
   leftIcon?: ReactNode;
   rightIcon?: ReactNode;
-  iconPosition?: "left" | "right";
-  iconClassName?: string;
   iconOnly?: boolean;
   isLoading?: boolean;
   loading?: boolean;
-  loadingText?: string;
   isActive?: boolean;
   fullWidth?: boolean;
   children?: ReactNode;
@@ -72,12 +69,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       icon,
       leftIcon,
       rightIcon,
-      iconPosition = "left",
-      iconClassName = "",
       iconOnly = false,
       isLoading = false,
       loading = false,
-      loadingText,
       isActive = false,
       fullWidth = false,
       children,
@@ -91,10 +85,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const isSpinnerActive = isLoading || loading;
     const isDisabled = disabled || isSpinnerActive;
 
-    const effectiveLeftIcon =
-      leftIcon ?? (iconPosition === "left" ? icon : undefined);
-    const effectiveRightIcon =
-      rightIcon ?? (iconPosition === "right" ? icon : undefined);
+    const effectiveLeftIcon = leftIcon ?? icon;
 
     const baseClasses =
       "inline-flex items-center justify-center font-semibold transition-all duration-150 select-none whitespace-nowrap cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none disabled:active:scale-100";
@@ -117,7 +108,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           <>
             <svg
               className={`animate-spin h-3.5 w-3.5 shrink-0 text-current ${
-                children || loadingText ? "-ml-0.5 mr-1.5" : ""
+                children ? "-ml-0.5 mr-1.5" : ""
               }`}
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
@@ -138,16 +129,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
                 d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
               />
             </svg>
-            {(loadingText || children) && (
-              <span>{loadingText || children}</span>
-            )}
+            {children && <span>{children}</span>}
           </>
         ) : (
           <>
             {effectiveLeftIcon && (
-              <span
-                className={`shrink-0 inline-flex items-center justify-center ${iconClassName}`.trim()}
-              >
+              <span className="shrink-0 inline-flex items-center justify-center">
                 {effectiveLeftIcon}
               </span>
             )}
@@ -156,11 +143,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
                 {children}
               </span>
             )}
-            {effectiveRightIcon && (
-              <span
-                className={`shrink-0 inline-flex items-center justify-center ${iconClassName}`.trim()}
-              >
-                {effectiveRightIcon}
+            {rightIcon && (
+              <span className="shrink-0 inline-flex items-center justify-center">
+                {rightIcon}
               </span>
             )}
           </>

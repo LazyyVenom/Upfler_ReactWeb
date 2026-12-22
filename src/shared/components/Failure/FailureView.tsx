@@ -18,7 +18,6 @@ export type FailureViewVariant = "page" | "panel" | "bare";
 interface FailureViewProps {
   kind: FailureKind;
   title?: string;
-  body?: string;
   onRetry?: () => void;
   actions?: FailureAction[];
   variant?: FailureViewVariant;
@@ -33,7 +32,6 @@ const SHELL: Record<FailureViewVariant, string> = {
 export function FailureView({
   kind,
   title,
-  body,
   onRetry,
   actions,
   variant = "page",
@@ -90,7 +88,7 @@ export function FailureView({
           <h1 className={`font-bold tracking-tight text-ui-text-heading ${page ? "text-2xl sm:text-3xl" : "text-xl"}`}>
             {title ?? copy.title}
           </h1>
-          <p className="text-sm text-ui-text-muted leading-relaxed">{body ?? copy.body}</p>
+          <p className="text-sm text-ui-text-muted leading-relaxed">{copy.body}</p>
         </div>
         <FailureActions actions={resolved} />
       </div>

@@ -311,8 +311,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
   return (
     <Modal
       onClose={handleClose}
-      title="Create Community Post"
-      description="Share your milestones, habits, or learnings with the UpFler community."
+      title="New post"
       headerAction={<div className="hidden sm:flex">{modeToggle}</div>}
       headerClassName="mb-4 pb-3 border-b border-ui-border"
       className="max-w-2xl w-full text-left"
@@ -324,7 +323,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
           <div className="flex flex-col gap-1">
             <input
               type="text"
-              placeholder="Headline / Title (optional)"
+              placeholder="Title (optional)"
               value={title}
               maxLength={200}
               onChange={(e) => setTitle(e.target.value)}
@@ -383,15 +382,12 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                 >
                   <FaCheckSquare size={11} />
                 </button>
-                <span className="text-xs text-ui-text-muted ml-auto pr-1">
-                  Markdown Supported
-                </span>
               </div>
 
               <MentionTextarea
                 id="post-markdown-input"
                 rows={5}
-                placeholder="What did you learn or achieve today? Use Markdown lists, checklists (- [x]), code blocks, quotes..."
+                placeholder="What did you learn or achieve today?"
                 value={content}
                 onChange={setContent}
                 onMentionInserted={() => track("mention_inserted", { surface: "post" })}
@@ -408,7 +404,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                 </Suspense>
               ) : (
                 <span className="text-xs text-ui-text-muted italic">
-                  Nothing to preview yet. Write something in Markdown!
+                  Nothing to preview
                 </span>
               )}
             </div>
@@ -417,7 +413,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
           <div className="flex flex-col gap-2">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <span className="text-sm font-semibold text-ui-text-heading whitespace-nowrap">
-                Attach Activities & Milestones
+                Attach
               </span>
               <div className="flex items-center gap-1.5 flex-wrap">
                 <button
@@ -486,11 +482,8 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
 
             {activePicker === "habit" && (
               <div className="p-3.5 rounded-xl border border-ui-border bg-ui-surface-raised flex flex-col gap-2.5">
-                <span className="text-sm font-semibold text-ui-text-heading flex items-center gap-1.5">
-                  <IoFlame size={13} className="text-ui-warning" />
-                  <span>Attach Habit Check-in</span>
-                </span>
                 <select
+                  aria-label="Habit log"
                   value={selectedHabitId}
                   onChange={(e) => setSelectedHabitId(e.target.value)}
                   disabled={habitLogOptions.length === 0}
@@ -527,29 +520,23 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
 
             {activePicker === "learning" && (
               <div className="p-3.5 rounded-xl border border-ui-border bg-ui-surface-raised flex flex-col gap-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-ui-text-heading flex items-center gap-1.5">
-                    <FaLightbulb size={12} className="text-ui-accent" />
-                    <span>Attach Key Learning / Principle</span>
-                  </span>
-                  <div className="flex gap-2 text-xs font-medium">
-                    <label className="flex items-center gap-1 text-ui-text-muted cursor-pointer">
-                      <input
-                        type="radio"
-                        checked={learningMode === "new"}
-                        onChange={() => setLearningMode("new")}
-                      />
-                      <span>Create New</span>
-                    </label>
-                    <label className="flex items-center gap-1 text-ui-text-muted cursor-pointer">
-                      <input
-                        type="radio"
-                        checked={learningMode === "existing"}
-                        onChange={() => setLearningMode("existing")}
-                      />
-                      <span>From Library</span>
-                    </label>
-                  </div>
+                <div className="flex gap-3 text-xs font-medium">
+                  <label className="flex items-center gap-1 text-ui-text-muted cursor-pointer">
+                    <input
+                      type="radio"
+                      checked={learningMode === "new"}
+                      onChange={() => setLearningMode("new")}
+                    />
+                    <span>Create New</span>
+                  </label>
+                  <label className="flex items-center gap-1 text-ui-text-muted cursor-pointer">
+                    <input
+                      type="radio"
+                      checked={learningMode === "existing"}
+                      onChange={() => setLearningMode("existing")}
+                    />
+                    <span>From Library</span>
+                  </label>
                 </div>
 
                 {learningMode === "new" ? (
@@ -582,6 +569,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                   </div>
                 ) : (
                   <select
+                    aria-label="Saved learning"
                     value={selectedLearningId}
                     onChange={(e) => setSelectedLearningId(e.target.value)}
                     className="w-full px-3.5 py-2 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent"
@@ -623,11 +611,8 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
 
             {activePicker === "goal" && (
               <div className="p-3.5 rounded-xl border border-ui-border bg-ui-surface-raised flex flex-col gap-2.5">
-                <span className="text-sm font-semibold text-ui-text-heading flex items-center gap-1.5">
-                  <FaBullseye size={12} className="text-ui-accent" />
-                  <span>Attach Goal Milestone</span>
-                </span>
                 <select
+                  aria-label="Goal"
                   value={selectedGoalId}
                   onChange={(e) => setSelectedGoalId(e.target.value)}
                   className="w-full px-3.5 py-2 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent"
@@ -663,11 +648,8 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
 
             {activePicker === "task" && (
               <div className="p-3.5 rounded-xl border border-ui-border bg-ui-surface-raised flex flex-col gap-2.5">
-                <span className="text-sm font-semibold text-ui-text-heading flex items-center gap-1.5">
-                  <FaCheckSquare size={12} className="text-ui-accent" />
-                  <span>Attach Completed Task</span>
-                </span>
                 <select
+                  aria-label="Task"
                   value={selectedTaskId}
                   onChange={(e) => setSelectedTaskId(e.target.value)}
                   className="w-full px-3.5 py-2 text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent"
@@ -745,9 +727,6 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-ui-border">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-medium text-ui-text-muted">
-                Audience:
-              </span>
               <SegmentedToggle<PublishingType>
                 options={[
                   {
@@ -769,6 +748,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                 activeKey={publishingType}
                 onChange={setPublishingType}
                 size="sm"
+                ariaLabel="Audience"
               />
             </div>
 
@@ -787,7 +767,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                 isLoading={isSubmitting}
                 disabled={!canPublish}
               >
-                Publish Post
+                Post
               </Button>
             </div>
           </div>

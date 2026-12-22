@@ -11,16 +11,9 @@ export const BlogRelatedPosts: React.FC<BlogRelatedPostsProps> = ({ posts }) => 
 
   return (
     <section className="mt-12 pt-10 border-t border-ui-border-subtle">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-ui-text">
-            Recommended Reads
-          </h2>
-          <p className="text-xs text-ui-text-muted mt-0.5">
-            Articles to keep your momentum going
-          </p>
-        </div>
-      </div>
+      <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-ui-text mb-6">
+        More articles
+      </h2>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {posts.map((post) => (

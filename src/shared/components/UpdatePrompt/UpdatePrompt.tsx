@@ -33,10 +33,7 @@ export function UpdatePrompt() {
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ui-accent-muted text-ui-accent">
               <FiRefreshCw className="h-4 w-4" />
             </span>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-ui-text-heading leading-tight">New version available</p>
-              <p className="text-xs text-ui-text-muted leading-snug mt-0.5">Reload to get the latest UpFler.</p>
-            </div>
+            <p className="flex-1 min-w-0 text-sm font-semibold text-ui-text-heading leading-tight">New version available</p>
             <button
               type="button"
               onClick={update}

@@ -2,11 +2,7 @@ import { useAccentStore } from "@/shared/store/accentStore";
 import { useThemeStore } from "@/shared/store/themeStore";
 import { ACCENTS, ACCENT_IDS } from "@/shared/theme/accents";
 
-interface AccentPickerProps {
-  className?: string;
-}
-
-function AccentPicker({ className = "" }: AccentPickerProps) {
+function AccentPicker() {
   const accent = useAccentStore((s) => s.accent);
   const setAccent = useAccentStore((s) => s.setAccent);
   const theme = useThemeStore((s) => s.theme);
@@ -15,7 +11,7 @@ function AccentPicker({ className = "" }: AccentPickerProps) {
     <div
       role="radiogroup"
       aria-label="Account accent colour"
-      className={`grid grid-cols-8 w-full sm:flex sm:w-auto sm:items-center sm:flex-nowrap ${className}`}
+      className="grid grid-cols-8 w-full sm:flex sm:w-auto sm:items-center sm:flex-nowrap"
     >
       {ACCENT_IDS.map((id) => {
         const selected = id === accent;

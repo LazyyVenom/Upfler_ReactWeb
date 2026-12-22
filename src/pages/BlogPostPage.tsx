@@ -7,11 +7,10 @@ import { BlogMarkdownRenderer } from "@/features/blogs/components/renderer/BlogM
 import { BlogReadingProgress } from "@/features/blogs/components/navigation/BlogReadingProgress";
 import { BlogTableOfContents } from "@/features/blogs/components/navigation/BlogTableOfContents";
 import { BlogShareBar } from "@/features/blogs/components/navigation/BlogShareBar";
-import { BlogAuthorBio } from "@/features/blogs/components/author/BlogAuthorBio";
 import { BlogCtaBanner } from "@/features/blogs/components/banner/BlogCtaBanner";
 import { BlogRelatedPosts } from "@/features/blogs/components/card/BlogRelatedPosts";
 import { UserAvatar } from "@/features/avatar/components/UserAvatar";
-import { FiClock, FiCalendar, FiChevronRight } from "react-icons/fi";
+import { FiClock, FiCalendar, FiChevronLeft } from "react-icons/fi";
 import { FailureView } from "@/shared/components/Failure";
 
 export function BlogPostPage() {
@@ -59,19 +58,13 @@ export function BlogPostPage() {
       <LandingNavBar />
 
       <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-28 pb-16">
-        <nav className="flex items-center gap-1.5 text-xs text-ui-text-muted mb-6 overflow-x-auto whitespace-nowrap py-1">
-          <Link to="/" className="hover:text-ui-text transition-colors">
-            Home
-          </Link>
-          <FiChevronRight size={11} className="text-ui-text-faded shrink-0" />
-          <Link to="/blogs" className="hover:text-ui-text transition-colors">
-            Blog
-          </Link>
-          <FiChevronRight size={11} className="text-ui-text-faded shrink-0" />
-          <span className="text-ui-text font-medium">{post.category}</span>
-          <FiChevronRight size={11} className="text-ui-text-faded shrink-0" />
-          <span className="text-ui-text-muted truncate max-w-xs">{post.title}</span>
-        </nav>
+        <Link
+          to="/blogs"
+          className="inline-flex items-center gap-1 h-11 -ml-1 mb-3 text-xs text-ui-text-muted hover:text-ui-text transition-colors"
+        >
+          <FiChevronLeft size={14} />
+          Blog
+        </Link>
 
         <header className="max-w-3xl mb-8">
           <div className="flex flex-wrap items-center gap-2.5 mb-3.5">
@@ -122,41 +115,11 @@ export function BlogPostPage() {
 
             <BlogShareBar title={post.title} />
 
-            <div className="flex flex-wrap items-center gap-1.5 my-6">
-              <span className="text-xs font-semibold text-ui-text-muted mr-1">Tags:</span>
-              {post.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="text-xs px-2.5 py-0.5 rounded-lg bg-ui-surface border border-ui-border text-ui-text-muted"
-                >
-                  #{tag}
-                </span>
-              ))}
-            </div>
-
-            <BlogAuthorBio author={post.author} />
-
             <BlogCtaBanner />
           </article>
 
-          <aside className="hidden lg:block lg:col-span-4 sticky top-24 self-start space-y-5">
+          <aside className="hidden lg:block lg:col-span-4 sticky top-24 self-start">
             <BlogTableOfContents key={post.slug} />
-
-              <div className="p-4 rounded-2xl border border-ui-border bg-ui-surface text-center">
-                <h4 className="text-xs sm:text-sm font-bold text-ui-text mb-1">
-                  Ready to build consistent habits?
-                </h4>
-                <p className="text-xs text-ui-text-muted mb-3.5">
-                  Join UpFler to track streaks and earn XP.
-                  {/* Join UpFler to track streaks, earn XP, and compete on leaderboards. */}
-                </p>
-                <Link
-                  to="/signup"
-                  className="w-full inline-flex items-center justify-center py-2 px-3 rounded-xl bg-ui-bold text-ui-text-inverse text-xs font-bold hover:opacity-90 transition-all active:scale-95 cursor-pointer"
-                >
-                  Get Started Free
-                </Link>
-              </div>
           </aside>
         </div>
 

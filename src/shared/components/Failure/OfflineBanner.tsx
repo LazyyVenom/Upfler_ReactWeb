@@ -45,7 +45,7 @@ export function OfflineBanner() {
             className="pointer-events-auto flex items-center gap-2 rounded-full bg-ui-bold text-ui-text-inverse px-4 py-2 text-xs font-semibold shadow-lg"
           >
             {online ? <FiWifi className="w-3.5 h-3.5 shrink-0" /> : <FiWifiOff className="w-3.5 h-3.5 shrink-0" />}
-            <span>{online ? "Back online" : "You're offline — we'll retry when you're back"}</span>
+            <span>{online ? "Back online" : "You're offline"}</span>
           </motion.div>
         )}
       </AnimatePresence>

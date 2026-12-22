@@ -4,13 +4,11 @@ import { FiSearch, FiX } from "react-icons/fi";
 interface BlogSearchBarProps {
   value: string;
   onChange: (value: string) => void;
-  placeholder?: string;
 }
 
 export const BlogSearchBar: React.FC<BlogSearchBarProps> = ({
   value,
   onChange,
-  placeholder = "Search articles",
 }) => {
   return (
     <div className="relative w-full">
@@ -22,7 +20,7 @@ export const BlogSearchBar: React.FC<BlogSearchBarProps> = ({
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
+        placeholder="Search articles"
         className="w-full pl-9 pr-9 py-2 rounded-xl border border-ui-border bg-ui-surface text-xs sm:text-sm text-ui-text placeholder:text-ui-text-faded focus:outline-hidden focus:border-ui-border-bold transition-colors"
       />
       {value && (

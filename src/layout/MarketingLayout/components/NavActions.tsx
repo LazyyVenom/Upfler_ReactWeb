@@ -25,7 +25,7 @@ export function NavActions({ returnHere = false }: { returnHere?: boolean }) {
           <FiArrowRight className="lp-arrow w-3.5 h-3.5" />
         </Link>
       ) : (
-        <AuthLinks returnHere={returnHere} joinOnPhone={false} />
+        <AuthLinks returnHere={returnHere} />
       )}
     </div>
   );

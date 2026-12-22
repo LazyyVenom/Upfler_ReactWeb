@@ -25,7 +25,6 @@ export function useUnsavedChangesGuard(dirty: boolean) {
   return blocker.state === "blocked" ? (
     <ConfirmDialog
       title="Discard unsaved changes?"
-      description="You have changes on this page that haven't been saved."
       confirmLabel="Discard"
       onConfirm={() => blocker.proceed()}
       onClose={() => blocker.reset()}

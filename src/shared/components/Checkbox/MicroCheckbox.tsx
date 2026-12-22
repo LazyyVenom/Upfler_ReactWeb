@@ -6,7 +6,6 @@ export interface MicroCheckboxProps {
   disabled?: boolean;
   size?: "xs" | "sm";
   ariaLabel?: string;
-  className?: string;
 }
 
 const SIZE_CLASSES = {
@@ -25,7 +24,6 @@ export const MicroCheckbox: React.FC<MicroCheckboxProps> = ({
   disabled = false,
   size = "xs",
   ariaLabel,
-  className = "",
 }) => {
   return (
     <button
@@ -41,7 +39,7 @@ export const MicroCheckbox: React.FC<MicroCheckboxProps> = ({
         checked
           ? "bg-ui-accent border-ui-accent text-ui-accent-contrast shadow-2xs"
           : "border-ui-border-bold/70 bg-ui-surface hover:border-ui-accent"
-      } ${className}`}
+      }`}
     >
       {checked && <FaCheck size={ICON_SIZES[size]} />}
     </button>

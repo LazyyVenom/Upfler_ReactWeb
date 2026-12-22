@@ -273,19 +273,3 @@ export function pixelAvatarToDataUri(config: PixelAvatarConfig): string {
   const svg = pixelAvatarToSvgMarkup(config);
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
-
-export function downloadAvatarSvg(
-  config: PixelAvatarConfig,
-  filename = "upfler-pixel-avatar.svg",
-): void {
-  const svg = pixelAvatarToSvgMarkup(config);
-  const blob = new Blob([svg], { type: "image/svg+xml" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}

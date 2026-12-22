@@ -14,25 +14,25 @@ import {
 
 export interface NavItem {
   title: string;
-  shortTitle?: string;
   link: string;
   icon: ReactNode;
   showUnread?: boolean;
   primary?: boolean;
+  inTopBar?: boolean;
 }
 
 export const NAV_ITEMS: NavItem[] = [
   { title: "Home", link: "/home", icon: <FaHome />, primary: true },
-  { title: "Your Habits", shortTitle: "Habits", link: "/habits", icon: <FaLeaf />, primary: true },
+  { title: "Habits", link: "/habits", icon: <FaLeaf />, primary: true },
   { title: "Tasks", link: "/tasks", icon: <FaTasks />, primary: true },
-  { title: "Notifications", link: "/notifications", icon: <FaBell />, showUnread: true },
+  { title: "Notifications", link: "/notifications", icon: <FaBell />, showUnread: true, inTopBar: true },
   { title: "Saved", link: "/saved", icon: <FaBookmark /> },
   { title: "Progress", link: "/progress", icon: <FaChartLine /> },
   { title: "Timer", link: "/timer", icon: <FaClock />, primary: true },
   { title: "Learnings", link: "/learnings", icon: <FaLightbulb /> },
   { title: "Pets", link: "/pets", icon: <FaPaw /> },
-  { title: "You", link: "/you", icon: <FaUser /> },
+  { title: "You", link: "/you", icon: <FaUser />, inTopBar: true },
 ];
 
 export const PRIMARY_NAV_ITEMS = NAV_ITEMS.filter((item) => item.primary);
-export const SECONDARY_NAV_ITEMS = NAV_ITEMS.filter((item) => !item.primary);
+export const SECONDARY_NAV_ITEMS = NAV_ITEMS.filter((item) => !item.primary && !item.inTopBar);

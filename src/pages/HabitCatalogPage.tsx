@@ -90,7 +90,9 @@ function HabitCatalogPage() {
 
   return (
     <PublicPageLayout heading="Habit templates">
-      <p className="text-sm text-ui-text-muted">{HABITS_DESCRIPTION}</p>
+      <p className="text-sm text-ui-text-muted">
+        Pick a habit, set a target, track your streak.
+      </p>
       <JoinCta title="Sign in to start tracking a habit" />
       <SearchInput
         size="sm"
@@ -123,6 +125,7 @@ function HabitCatalogPage() {
                   template_id={template.id}
                   name={template.name}
                   category={template.category_name}
+                  showCategory={false}
                 />
               ))}
             </div>

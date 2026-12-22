@@ -12,8 +12,7 @@ export default function OpenSource() {
     >
       <div className="max-w-6xl mx-auto px-5 sm:px-6">
         <SectionHeading
-          eyebrow="Open source"
-          title="Built in the open."
+          title="Open source"
           description="Every line of UpFler is public under AGPL-3.0. Read the code, report a bug or send a pull request."
         />
         <div className="mt-14 sm:mt-16 grid gap-4 sm:gap-5 sm:grid-cols-3">

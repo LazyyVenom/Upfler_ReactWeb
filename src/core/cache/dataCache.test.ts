@@ -151,7 +151,7 @@ describe("wipes", () => {
   it("only touches its own keys", () => {
     localStorage.setItem("theme", "dark");
     writeCached("habits", [1]);
-    expect(wipeDataCache("manual")).toBe(1);
+    expect(wipeDataCache("rapid_refresh")).toBe(1);
     expect(localStorage.getItem("theme")).toBe("dark");
     expect(localStorage.getItem("access_token")).toBe(token("user-a"));
   });

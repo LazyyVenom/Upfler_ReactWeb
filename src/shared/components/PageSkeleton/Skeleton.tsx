@@ -13,14 +13,13 @@ export function SkeletonLine({ className = "w-full" }: SkeletonLineProps) {
 
 interface SkeletonCardProps {
   lines?: number;
-  className?: string;
 }
 
-export function SkeletonCard({ lines = 2, className = "" }: SkeletonCardProps) {
+export function SkeletonCard({ lines = 2 }: SkeletonCardProps) {
   return (
     <div
       aria-hidden="true"
-      className={`w-full rounded-xl border border-ui-border bg-ui-surface p-3 flex flex-col gap-2 ${className}`}
+      className="w-full rounded-xl border border-ui-border bg-ui-surface p-3 flex flex-col gap-2"
     >
       <SkeletonLine className="w-1/2" />
       {Array.from({ length: Math.max(0, lines - 1) }, (_, i) => (

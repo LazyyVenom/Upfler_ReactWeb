@@ -8,7 +8,6 @@ type Theme = "light" | "dark";
 interface ThemeState {
   theme: Theme;
   toggleTheme: () => void;
-  setTheme: (theme: Theme) => void;
   applyThemeLocal: (theme: Theme) => void;
 }
 
@@ -83,12 +82,6 @@ export const useThemeStore = create<ThemeState>((set, get) => {
       const next: Theme = previous === "light" ? "dark" : "light";
       get().applyThemeLocal(next);
       syncTheme(next, previous);
-    },
-
-    setTheme: (theme) => {
-      const previous = get().theme;
-      get().applyThemeLocal(theme);
-      syncTheme(theme, previous);
     },
   };
 });

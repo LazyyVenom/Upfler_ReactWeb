@@ -20,9 +20,7 @@ import ProfileSetupChecklist, {
 } from "@/features/profile/components/ProfileSetupChecklist";
 import ProfileEmptyState from "@/features/profile/components/ProfileEmptyState";
 import {
-  FaCheckCircle,
   FaBullseye,
-  FaQuoteLeft,
   FaLightbulb,
 } from "react-icons/fa";
 import { countryName } from "@/shared/utils/countries";
@@ -44,12 +42,9 @@ function UserGoals({
           key={goal.id}
           className="flex items-center justify-between gap-3 p-3 rounded-xl border border-ui-border bg-ui-surface-raised"
         >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <FaCheckCircle className="text-ui-accent text-sm shrink-0" />
-            <span className="text-sm font-medium text-ui-text truncate">
-              {goal.title}
-            </span>
-          </div>
+          <span className="text-sm font-medium text-ui-text truncate min-w-0">
+            {goal.title}
+          </span>
           {is_owner && goal.publishing_type && (
             <PublishingTypeBadge publishing_type={goal.publishing_type} />
           )}
@@ -97,19 +92,17 @@ function UserPageMainSection({
     learnings.length > 0 ||
     hasSideContent;
   const setupSteps: ProfileSetupStep[] = [
-    { key: "bio", label: "Write a short bio", hint: "Tell people what you're working on", to: "/you", done: Boolean(userInfo.bio) },
-    { key: "interests", label: "Pick your interests", hint: "Find people who care about the same things", to: "/you", done: hasInterests },
-    { key: "habit", label: "Adopt your first habit", hint: "Start a streak you can share", to: "/habits", done: hasHabits },
-    { key: "post", label: "Share your first post", hint: "A win, a learning or a milestone", to: "/home", done: hasPosts },
+    { key: "bio", label: "Write a short bio", to: "/you", done: Boolean(userInfo.bio) },
+    { key: "interests", label: "Pick your interests", to: "/you", done: hasInterests },
+    { key: "habit", label: "Adopt your first habit", to: "/habits", done: hasHabits },
+    { key: "post", label: "Share your first post", to: "/home", done: hasPosts },
   ];
   const postsEmptyState =
-    !is_owner && !hasProfileContent ? (
-      <ProfileEmptyState name={userInfo.name || `@${userInfo.username}`} />
-    ) : null;
+    !is_owner && !hasProfileContent ? <ProfileEmptyState /> : null;
 
   return (
     <div className="w-full lg:flex-1 min-w-0 lg:h-full px-4 pt-5 pb-6 sm:px-6 lg:p-7 lg:rounded-2xl lg:border lg:border-ui-border lg:bg-ui-surface lg:overflow-y-auto lg:shadow-2xs flex flex-col gap-5">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 lg:pb-5 lg:border-b lg:border-ui-border">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap items-start sm:items-center justify-between gap-4 lg:pb-5 lg:border-b lg:border-ui-border">
         <div className="flex items-center gap-4 min-w-0 w-full sm:w-auto sm:flex-1">
           <UserAvatar
             src={userInfo.avatar_url}
@@ -170,6 +163,12 @@ function UserPageMainSection({
           </div>
         </div>
 
+        {userInfo.bio && (
+          <p className="w-full sm:order-last text-sm text-ui-text leading-relaxed break-words">
+            {userInfo.bio}
+          </p>
+        )}
+
         <div className="flex flex-col items-stretch sm:items-end gap-3 sm:gap-2.5 w-full sm:w-auto shrink-0">
           {!is_owner ? (
             <div className="flex items-center gap-2">
@@ -203,22 +202,10 @@ function UserPageMainSection({
             <ProfileSetupChecklist steps={setupSteps} />
           )}
 
-        {userInfo.bio && (
-          <section className={`${SECTION_CLASS} gap-2`}>
-            <div className="flex items-center gap-2 text-sm font-semibold text-ui-text-heading">
-              <FaQuoteLeft className="text-ui-accent text-xs" />
-              <span>About</span>
-            </div>
-            <p className="text-sm text-ui-text leading-relaxed">
-              {userInfo.bio}
-            </p>
-          </section>
-        )}
-
         {hasInterests && (
           <section className={`${SECTION_CLASS} gap-3`}>
             <span className="text-sm font-semibold text-ui-text-heading">
-              Interests & Focus Areas
+              Interests
             </span>
             <InterestChips interests={userInfo.interests} />
           </section>
@@ -229,7 +216,7 @@ function UserPageMainSection({
             <div className="flex items-center gap-2">
               <FaBullseye className="text-ui-accent text-sm" />
               <span className="text-sm font-semibold text-ui-text-heading">
-                Current Goals
+                Goals
               </span>
             </div>
             <UserGoals goals={goals} is_owner={is_owner} />
