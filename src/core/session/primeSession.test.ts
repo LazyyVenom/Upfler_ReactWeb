@@ -35,6 +35,19 @@ describe("primeSession", () => {
     );
   });
 
+  it("primes only the feed for Home on phones", async () => {
+    const matchMedia = vi
+      .spyOn(window, "matchMedia")
+      .mockReturnValue({ matches: false } as MediaQueryList);
+    const { primeSession } = await load();
+    primeSession("/home");
+    matchMedia.mockRestore();
+    expect(primed()).toContain("/social/feed");
+    for (const url of ["/habits/me", "/goals/me", "/tasks/me", "/users/suggested"]) {
+      expect(primed()).not.toContain(url);
+    }
+  });
+
   it("primes a profile page", async () => {
     const { primeSession } = await load();
     primeSession("/u/maya_runs");

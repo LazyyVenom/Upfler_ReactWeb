@@ -79,10 +79,10 @@ export const CustomUnitsPicker: React.FC<CustomUnitsPickerProps> = ({
         <label className="text-xs font-semibold text-ui-text">
           Unit of Measure
         </label>
-        <div className="flex items-center gap-1 text-[11px] text-ui-text-muted">
-          <span>Placement:</span>
+        <div role="group" aria-label="Unit position" className="flex items-center gap-1 text-[11px] text-ui-text-muted">
           <button
             type="button"
+            aria-pressed={selectedPosition === "prefix"}
             onClick={() => onSelectUnit(selectedUnit, "prefix")}
             className={`px-1.5 py-0.5 rounded cursor-pointer transition-colors ${
               selectedPosition === "prefix"
@@ -90,10 +90,11 @@ export const CustomUnitsPicker: React.FC<CustomUnitsPickerProps> = ({
                 : "hover:text-ui-text bg-ui-surface border border-ui-border"
             }`}
           >
-            Prefix (₹100)
+            Before
           </button>
           <button
             type="button"
+            aria-pressed={selectedPosition === "suffix"}
             onClick={() => onSelectUnit(selectedUnit, "suffix")}
             className={`px-1.5 py-0.5 rounded cursor-pointer transition-colors ${
               selectedPosition === "suffix"
@@ -101,7 +102,7 @@ export const CustomUnitsPicker: React.FC<CustomUnitsPickerProps> = ({
                 : "hover:text-ui-text bg-ui-surface border border-ui-border"
             }`}
           >
-            Suffix (10 Ch)
+            After
           </button>
         </div>
       </div>
@@ -225,7 +226,7 @@ export const CustomUnitsPicker: React.FC<CustomUnitsPickerProps> = ({
       <div className="flex flex-wrap gap-1 max-h-36 overflow-y-auto pr-1">
         {filteredUnits.length === 0 ? (
           <div className="w-full text-center py-3 text-xs text-ui-text-muted">
-            No units in this category. Click "+ Custom" above to add your own!
+            No units here
           </div>
         ) : (
           filteredUnits.map((u) => {

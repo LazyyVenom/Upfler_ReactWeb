@@ -4,7 +4,7 @@ import { PetsMainSection, PetsRightSection } from "@/features/pets";
 function PetsPage() {
   return (
     <>
-      <title>Companions & Sanctuary &middot; UpFler</title>
+      <title>Pets &middot; UpFler</title>
       <DashboardBase
         main={<PetsMainSection />}
         right={<PetsRightSection />}

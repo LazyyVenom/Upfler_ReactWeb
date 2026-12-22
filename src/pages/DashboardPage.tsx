@@ -5,6 +5,8 @@ import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
 import TodaysProgress from "@/features/habits/components/TodaysProgress";
 import YourGoals from "@/features/goals/components/YourGoals";
 import YourTodaysTask from "@/features/tasks/components/YourTodaysTask";
+import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
+import { DESKTOP_QUERY } from "@/shared/utils/breakpoints";
 
 function DashboardMainSection() {
   return (
@@ -27,12 +29,13 @@ function DashboardRightSection() {
 }
 
 function DashboardPage() {
+  const isDesktop = useMediaQuery(DESKTOP_QUERY);
   return (
     <>
       <title>Home &middot; UpFler</title>
       <DashboardBase
         main={<DashboardMainSection />}
-        right={<DashboardRightSection />}
+        right={isDesktop ? <DashboardRightSection /> : undefined}
       />
     </>
   );

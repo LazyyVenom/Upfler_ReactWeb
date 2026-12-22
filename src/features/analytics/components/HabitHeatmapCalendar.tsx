@@ -6,9 +6,10 @@ import HabitYearHeatmap from "./HabitYearHeatmap";
 interface Props {
   stats: HabitStatsResponse;
   unitAbbreviation?: string;
+  showSummary?: boolean;
 }
 
-function HabitHeatmapCalendar({ stats, unitAbbreviation = "" }: Props) {
+function HabitHeatmapCalendar({ stats, unitAbbreviation = "", showSummary = false }: Props) {
   const isSingleMonth = useMemo(() => {
     const start = new Date(stats.start_date + "T00:00:00");
     const end = new Date(stats.end_date + "T00:00:00");
@@ -22,6 +23,7 @@ function HabitHeatmapCalendar({ stats, unitAbbreviation = "" }: Props) {
       <HabitMonthCalendar
         stats={stats}
         unitAbbreviation={unitAbbreviation}
+        showSummary={showSummary}
       />
     );
   }
@@ -30,6 +32,7 @@ function HabitHeatmapCalendar({ stats, unitAbbreviation = "" }: Props) {
     <HabitYearHeatmap
       stats={stats}
       unitAbbreviation={unitAbbreviation}
+      showSummary={showSummary}
     />
   );
 }

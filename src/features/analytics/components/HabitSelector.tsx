@@ -33,7 +33,7 @@ function HabitSelector() {
     return (
       <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-ui-border bg-ui-surface-raised text-xs text-ui-text-muted">
         <FaLeaf className="text-ui-accent shrink-0" />
-        <span>No habits adopted yet — go to Habits to get started</span>
+        <span>No habits yet</span>
       </div>
     );
   }

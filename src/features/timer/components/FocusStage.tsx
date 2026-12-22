@@ -2,7 +2,6 @@ import React, { useEffect, useState, useRef } from "react";
 import { MIN_RECORD_SECONDS, useTimerStore } from "../store/timerStore";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import { AttachHabitPicker } from "./AttachHabitPicker";
-import { CelebrationRewards } from "./CelebrationRewards";
 import FocusSettingsPopover from "./FocusSettingsPopover";
 import { FlipClock } from "./FlipClock";
 import { SecondaryControl, SessionControls, type EndAction } from "./SessionControls";
@@ -237,6 +236,7 @@ export const FocusStage: React.FC = () => {
                 <div className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-ui-surface border border-ui-border focus-within:border-ui-accent transition-colors">
                   <input
                     type="number"
+                    aria-label="Minutes"
                     min="1"
                     max="180"
                     value={customInputValue}
@@ -273,26 +273,21 @@ export const FocusStage: React.FC = () => {
                 </button>
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <span className="text-[10px] font-semibold text-ui-text-muted uppercase tracking-wider">
-                  Quick Presets
-                </span>
-                <div className="grid grid-cols-5 gap-1.5">
-                  {[5, 10, 30, 45, 90].map((mins) => (
-                    <button
-                      key={mins}
-                      type="button"
-                      onClick={() => setCustomInputValue(String(mins))}
-                      className={`py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
-                        customInputValue === String(mins)
-                          ? "bg-ui-accent/15 border-ui-accent/40 text-ui-accent font-bold"
-                          : "bg-ui-surface border-ui-border text-ui-text-muted hover:text-ui-text hover:border-ui-border-bold"
-                      }`}
-                    >
-                      {mins}m
-                    </button>
-                  ))}
-                </div>
+              <div className="grid grid-cols-5 gap-1.5">
+                {[5, 10, 30, 45, 90].map((mins) => (
+                  <button
+                    key={mins}
+                    type="button"
+                    onClick={() => setCustomInputValue(String(mins))}
+                    className={`py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                      customInputValue === String(mins)
+                        ? "bg-ui-accent/15 border-ui-accent/40 text-ui-accent font-bold"
+                        : "bg-ui-surface border-ui-border text-ui-text-muted hover:text-ui-text hover:border-ui-border-bold"
+                    }`}
+                  >
+                    {mins}m
+                  </button>
+                ))}
               </div>
 
               <button
@@ -306,7 +301,7 @@ export const FocusStage: React.FC = () => {
                 }}
                 className="w-full py-2 rounded-xl bg-ui-accent hover:opacity-90 text-ui-accent-contrast font-bold text-xs transition-opacity cursor-pointer shadow-xs text-center"
               >
-                Set to {customInputValue || 25} minutes
+                Set
               </button>
             </div>
           )}
@@ -334,10 +329,6 @@ export const FocusStage: React.FC = () => {
                 <strong>{lastCelebration.formattedAmount}</strong> to{" "}
                 <strong>{lastCelebration.habitName}</strong>
               </span>
-              <CelebrationRewards
-                rewards={lastCelebration.rewards}
-                className="mt-1 text-xs"
-              />
             </div>
           </div>
 

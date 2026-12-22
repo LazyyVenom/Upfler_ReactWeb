@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import type { MultiHabitAnalyticsData } from "@/features/analytics/store/multiHabitAnalyticsStore";
 import { FaFire, FaCheck } from "react-icons/fa";
 import { formatAmount } from "@/shared/utils/number";
@@ -32,11 +33,7 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
 
   return (
     <div className="flex flex-col gap-3 lg:gap-4 lg:p-5 lg:rounded-2xl lg:border lg:border-ui-border lg:bg-ui-surface-raised lg:shadow-2xs">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm sm:text-base font-bold text-ui-text">
-          Consistency Matrix
-        </h2>
-      </div>
+      <h2 className="text-sm sm:text-base font-bold text-ui-text">Consistency</h2>
 
       <div className="w-full lg:overflow-x-auto lg:pb-2">
         <div className="lg:min-w-[540px] flex flex-col gap-1.5">
@@ -71,9 +68,11 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
 
           {rows.map((row) => {
             return (
-              <div
+              <Link
                 key={row.habit.template_id}
-                className="flex items-center gap-2 py-1 lg:px-1.5 rounded-xl lg:hover:bg-ui-hover/60 transition-colors group"
+                to={`/habits/${row.habit.template_id}`}
+                aria-label={row.habit.name}
+                className="flex items-center gap-2 py-1 max-lg:min-h-11 lg:px-1.5 rounded-xl lg:hover:bg-ui-hover/60 transition-colors group"
               >
                 <div className="w-28 lg:w-56 shrink-0 flex items-center pr-2 min-w-0">
                   <span
@@ -99,7 +98,7 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
                             habitName: row.habit.name,
                             value: day.value,
                             target: day.target,
-                            unit: row.habit.unit_abbreviation || row.habit.unit_name || "",
+                            unit: row.habit.unit,
                             percentage: day.percentage,
                             isCompleted: day.isCompleted,
                             x: rect.left + rect.width / 2,
@@ -130,14 +129,14 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
                     );
                   })}
                 </div>
-              </div>
+              </Link>
             );
           })}
 
           <div className="flex items-center gap-2 pt-2 mt-1 border-t border-ui-border lg:px-1.5">
             <div className="w-28 lg:w-56 shrink-0 flex items-center gap-2 pr-2 min-w-0 text-xs font-semibold text-ui-text">
               <FaFire size={12} className="text-ui-text-muted shrink-0" />
-              <span className="leading-tight line-clamp-2 lg:line-clamp-1">Routine Synergy</span>
+              <span className="leading-tight line-clamp-1">All habits</span>
             </div>
 
             <div className="flex-1 grid grid-cols-7 gap-1.5 lg:grid-cols-10 lg:gap-2">
@@ -173,10 +172,6 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
 
       <div className="flex items-center gap-x-4 gap-y-2 pt-2 border-t border-ui-border/60 text-[11px] text-ui-text-muted flex-wrap lg:gap-4 lg:px-1.5">
         <div className="flex items-center gap-1.5">
-          <div className="w-3 h-3 rounded-sm bg-ui-surface-overlay/60 border border-ui-border" />
-          <span>Empty</span>
-        </div>
-        <div className="flex items-center gap-1.5">
           <div className="w-3 h-3 rounded-sm bg-ui-accent/15 border border-ui-accent/30" />
           <span>Partial</span>
         </div>
@@ -190,7 +185,7 @@ export const MultiHabitConsistencyMatrix: React.FC<MultiHabitConsistencyMatrixPr
           <div className="w-3 h-3 rounded-sm bg-ui-accent flex items-center justify-center text-ui-accent-contrast">
             <FaFire size={7} className="text-ui-accent-contrast" />
           </div>
-          <span>100% Synergy</span>
+          <span>All done</span>
         </div>
       </div>
 

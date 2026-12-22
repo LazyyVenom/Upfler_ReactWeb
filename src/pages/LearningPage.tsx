@@ -175,13 +175,17 @@ function LearningView({ learningId }: { learningId: string }) {
                   {author.name || `@${author.username}`}
                 </Link>
                 <div className="flex items-center gap-1.5 text-xs text-ui-text-muted min-w-0 whitespace-nowrap">
-                  <Link
-                    to={authorPath}
-                    className="hover:text-ui-text transition-colors truncate"
-                  >
-                    @{author.username}
-                  </Link>
-                  <span>&middot;</span>
+                  {author.name && (
+                    <>
+                      <Link
+                        to={authorPath}
+                        className="hover:text-ui-text transition-colors truncate"
+                      >
+                        @{author.username}
+                      </Link>
+                      <span>&middot;</span>
+                    </>
+                  )}
                   <span>{formatLearningDate(learning.created_at)}</span>
                 </div>
               </div>

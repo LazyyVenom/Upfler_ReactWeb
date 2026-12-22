@@ -65,6 +65,7 @@ function PersonItem({
   person: PersonRow;
   onToggleFollow: (username: string, currentlyFollowing: boolean) => void;
 }) {
+  const handle = `@${person.username}`;
   return (
     <CardItem mobileRow as="li" className="flex items-center justify-between">
       <Link to={`/u/${person.username}`} className="flex items-center gap-2.5 min-w-0 group/user">
@@ -78,9 +79,11 @@ function PersonItem({
           <span className="text-sm lg:text-xs font-semibold text-ui-text-heading group-hover/user:text-ui-accent transition-colors truncate">
             {person.name}
           </span>
-          <span className="text-xs lg:text-[11px] text-ui-text-muted truncate">
-            @{person.username}
-          </span>
+          {person.name !== handle && (
+            <span className="text-xs lg:text-[11px] text-ui-text-muted truncate">
+              {handle}
+            </span>
+          )}
         </div>
       </Link>
       <FollowButton
@@ -193,7 +196,7 @@ function UserSearchBox({
   );
 }
 
-const PeopleWithYourInterestsChild: React.FC = () => {
+export const PeopleFinder: React.FC = () => {
   const [users, setUsers] = useState<PersonRow[]>([]);
   const toggleFollow = useFollowToggle(setUsers);
   const [loading, setLoading] = useState(true);
@@ -281,8 +284,8 @@ const PeopleWithYourInterestsChild: React.FC = () => {
 function PeopleWithYourInterests() {
   return (
     <RightSideWrapper
-      children={<PeopleWithYourInterestsChild />}
-      heading="Cool People"
+      children={<PeopleFinder />}
+      heading="People"
     />
   );
 }

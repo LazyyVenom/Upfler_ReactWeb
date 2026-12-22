@@ -2,7 +2,6 @@ import React, { useEffect } from "react";
 import { MIN_RECORD_SECONDS, useStopwatchStore } from "../store/stopwatchStore";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import { AttachHabitPicker } from "./AttachHabitPicker";
-import { CelebrationRewards } from "./CelebrationRewards";
 import { FlipClock } from "./FlipClock";
 import { SecondaryControl, SessionControls, type EndAction } from "./SessionControls";
 import { FocusFullscreen, FullscreenToggle } from "./FocusFullscreen";
@@ -113,7 +112,7 @@ export const StopwatchStage: React.FC = () => {
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl bg-ui-success hover:opacity-90 text-ui-text-inverse text-xs font-bold transition-all cursor-pointer shadow-xs active:scale-95"
           >
             <FaCheck size={11} />
-            <span>Finish &amp; Log {Math.floor(elapsedSeconds / 60)}m</span>
+            <span>Log {Math.floor(elapsedSeconds / 60)}m</span>
           </button>
         )}
 
@@ -125,12 +124,10 @@ export const StopwatchStage: React.FC = () => {
             title="Save session to history"
           >
             <FaCheck size={11} />
-            <span>Save Session</span>
+            <span>Save</span>
           </button>
         )}
       </div>
-
-
 
       {lastCelebration && (
         <div className="w-full max-w-xl mx-auto p-4 rounded-2xl border border-ui-border bg-ui-surface flex items-start justify-between gap-3 relative z-10 shadow-xs">
@@ -146,10 +143,6 @@ export const StopwatchStage: React.FC = () => {
                 <strong>{lastCelebration.formattedAmount}</strong> to{" "}
                 <strong>{lastCelebration.habitName}</strong>
               </span>
-              <CelebrationRewards
-                rewards={lastCelebration.rewards}
-                className="mt-1 text-xs"
-              />
             </div>
           </div>
 

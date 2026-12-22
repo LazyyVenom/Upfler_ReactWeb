@@ -2,29 +2,10 @@ import { create } from "zustand";
 import { fetchHabitsOverview } from "@/features/analytics/services/analyticsApi";
 import { getApiError } from "@/core/api/errors";
 import type { HabitOverviewResponse } from "@/features/analytics/types/analytics";
-import type { UserHabitProgress } from "@/features/habits/types/habits";
-import type { TargetTypeApi } from "@/core/api/types";
-import { localDateKey } from "@/shared/utils/date";
 import { registerUserScopedReset } from "@/core/session/userScope";
-
-interface HabitColorTheme {
-  color: string;
-}
-
-const HABIT_PALETTE: HabitColorTheme[] = [
-  { color: "var(--ui-series-indigo)" },
-  { color: "var(--ui-series-emerald)" },
-  { color: "var(--ui-series-amber)" },
-  { color: "var(--ui-series-cyan)" },
-  { color: "var(--ui-series-rose)" },
-  { color: "var(--ui-series-violet)" },
-  { color: "var(--ui-series-teal)" },
-  { color: "var(--ui-series-coral)" },
-];
 
 interface HabitDayLog {
   date: string;
-  dayLabel: string;
   value: number;
   target: number;
   percentage: number;
@@ -33,9 +14,7 @@ interface HabitDayLog {
 }
 
 interface MultiHabitRow {
-  habit: UserHabitProgress;
-  theme: HabitColorTheme;
-  streak: number;
+  habit: { template_id: string; name: string; unit: string };
   days: HabitDayLog[];
 }
 
@@ -55,7 +34,6 @@ export interface MultiHabitAnalyticsData {
   overallTodayRate: number;
   todayCompletedCount: number;
   totalHabitsCount: number;
-  pendingCount: number;
 }
 
 const OVERVIEW_DAYS = 10;
@@ -66,10 +44,7 @@ interface MultiHabitAnalyticsState {
   error: string | null;
   fetchOverview: () => Promise<void>;
   clearOverview: () => void;
-  computeAnalyticsData: (
-    overview: HabitOverviewResponse | null,
-    userHabits: UserHabitProgress[],
-  ) => MultiHabitAnalyticsData;
+  computeAnalyticsData: (overview: HabitOverviewResponse | null) => MultiHabitAnalyticsData;
 }
 
 const EMPTY_DATA: MultiHabitAnalyticsData = {
@@ -78,18 +53,10 @@ const EMPTY_DATA: MultiHabitAnalyticsData = {
   overallTodayRate: 0,
   todayCompletedCount: 0,
   totalHabitsCount: 0,
-  pendingCount: 0,
 };
 
 function parseKey(key: string): Date {
   return new Date(`${key}T00:00:00`);
-}
-
-function periodStartKey(today: string, targetType: TargetTypeApi): string {
-  const d = parseKey(today);
-  if (targetType === "WEEKLY") d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-  if (targetType === "MONTHLY") d.setDate(1);
-  return localDateKey(d);
 }
 
 let requestSeq = 0;
@@ -115,22 +82,11 @@ export const useMultiHabitAnalyticsStore = create<MultiHabitAnalyticsState>((set
     }
   },
 
-  computeAnalyticsData: (overview, userHabits) => {
+  computeAnalyticsData: (overview) => {
     if (!overview || overview.habits.length === 0) return EMPTY_DATA;
 
-    const rows: MultiHabitRow[] = overview.habits.map((oh, index) => {
-      const theme = HABIT_PALETTE[index % HABIT_PALETTE.length];
+    const rows: MultiHabitRow[] = overview.habits.map((oh) => {
       const target = oh.target_value || 1;
-      const unit = oh.unit_abbreviation ?? "";
-      const periodStart = periodStartKey(overview.end_date, oh.target_type);
-      const windowValue = oh.days
-        .filter((d) => d.date >= periodStart)
-        .reduce((sum, d) => sum + d.value, 0);
-      const progress = userHabits.find((h) => h.template_id === oh.template_id);
-      const periodValue =
-        progress && progress.target_type === oh.target_type
-          ? Math.max(progress.value, windowValue)
-          : windowValue;
 
       const days: HabitDayLog[] = oh.days.map((d) => {
         const isCompleted = d.status === "COMPLETE";
@@ -138,10 +94,6 @@ export const useMultiHabitAnalyticsStore = create<MultiHabitAnalyticsState>((set
 
         return {
           date: d.date,
-          dayLabel: parseKey(d.date).toLocaleDateString("en-US", {
-            weekday: "short",
-            day: "numeric",
-          }),
           value: d.value,
           target,
           percentage: isCompleted
@@ -152,23 +104,12 @@ export const useMultiHabitAnalyticsStore = create<MultiHabitAnalyticsState>((set
         };
       });
 
-      const habit: UserHabitProgress = {
-        template_id: oh.template_id,
-        name: oh.name,
-        value: periodValue,
-        streak: oh.streak,
-        target_value: oh.target_value,
-        unit_name: unit,
-        unit_abbreviation: unit,
-        min_value: 0,
-        target_type: oh.target_type,
-        publishing_type: null,
-      };
-
       return {
-        habit,
-        theme,
-        streak: oh.streak,
+        habit: {
+          template_id: oh.template_id,
+          name: oh.name,
+          unit: oh.unit_abbreviation ?? "",
+        },
         days,
       };
     });
@@ -196,7 +137,6 @@ export const useMultiHabitAnalyticsStore = create<MultiHabitAnalyticsState>((set
       overallTodayRate: Math.round(overview.today.rate * 100),
       todayCompletedCount: overview.today.completed,
       totalHabitsCount: overview.today.total,
-      pendingCount: Math.max(0, overview.today.total - overview.today.completed),
     };
   },
 

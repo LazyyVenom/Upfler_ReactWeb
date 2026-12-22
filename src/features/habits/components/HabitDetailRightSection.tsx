@@ -66,6 +66,7 @@ export const HabitDetailRightSection: React.FC<HabitDetailRightSectionProps> = (
                   template_id={tpl.id}
                   name={tpl.name}
                   category={tpl.category_name}
+                  showCategory={false}
                 />
               ))}
 
@@ -74,7 +75,7 @@ export const HabitDetailRightSection: React.FC<HabitDetailRightSectionProps> = (
             className="flex items-center justify-center gap-1.5 pt-2 text-xs font-semibold text-ui-accent hover:underline text-center"
           >
             <FaCompass size={11} />
-            <span>Browse All Habit Templates</span>
+            <span>All habits</span>
           </Link>
         </div>
       </RightSideWrapper>

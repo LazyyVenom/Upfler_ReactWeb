@@ -105,9 +105,11 @@ function BlockedUsersSection() {
                   <span className="text-xs font-semibold text-ui-text-heading truncate">
                     {item.name || `@${item.username}`}
                   </span>
-                  <span className="text-[11px] text-ui-text-muted truncate">
-                    @{item.username}
-                  </span>
+                  {item.name && (
+                    <span className="text-[11px] text-ui-text-muted truncate">
+                      @{item.username}
+                    </span>
+                  )}
                 </div>
               </div>
               <Button

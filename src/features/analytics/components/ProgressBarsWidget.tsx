@@ -57,7 +57,7 @@ export function ProgressBarsWidget() {
   return (
     <>
       <RightSideWrapper
-        heading="Progress"
+        heading="Trackers"
         actions={
           <button
             type="button"
@@ -84,17 +84,8 @@ export function ProgressBarsWidget() {
                 <FaBullseye size={12} />
               </div>
               <p className="text-xs font-semibold text-ui-text">
-                No progress trackers yet
+                No trackers yet
               </p>
-              <div className="flex items-center gap-2 mt-1">
-                <button
-                  type="button"
-                  onClick={() => setIsCreateOpen(true)}
-                  className="relative px-2.5 py-1 rounded-lg text-xs font-semibold bg-ui-accent text-ui-accent-contrast shadow-xs hover:brightness-110 cursor-pointer pointer-coarse:after:absolute pointer-coarse:after:content-[''] pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2.5"
-                >
-                  Create Tracker
-                </button>
-              </div>
             </div>
           ) : (
             <div className="flex flex-col divide-y divide-ui-border/60 w-full lg:divide-y-0 lg:gap-1.5">

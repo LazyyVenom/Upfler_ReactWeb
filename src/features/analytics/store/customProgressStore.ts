@@ -52,8 +52,6 @@ interface ColorThemeDefinition {
   dotColor: string;
   textColor: string;
   bgTint: string;
-  badgeBg: string;
-  accentBorder: string;
   hex: string;
 }
 
@@ -64,8 +62,6 @@ export const COLOR_THEMES: Record<ColorThemeKey, ColorThemeDefinition> = {
     dotColor: "bg-ui-series-emerald",
     textColor: "text-ui-series-emerald-text",
     bgTint: "bg-ui-series-emerald/12",
-    badgeBg: "bg-ui-series-emerald/10 text-ui-series-emerald-text border border-ui-series-emerald/25",
-    accentBorder: "border-ui-series-emerald/40",
     hex: "var(--ui-series-emerald)",
   },
   amber: {
@@ -74,8 +70,6 @@ export const COLOR_THEMES: Record<ColorThemeKey, ColorThemeDefinition> = {
     dotColor: "bg-ui-series-amber",
     textColor: "text-ui-series-amber-text",
     bgTint: "bg-ui-series-amber/12",
-    badgeBg: "bg-ui-series-amber/10 text-ui-series-amber-text border border-ui-series-amber/25",
-    accentBorder: "border-ui-series-amber/40",
     hex: "var(--ui-series-amber)",
   },
   rose: {
@@ -84,8 +78,6 @@ export const COLOR_THEMES: Record<ColorThemeKey, ColorThemeDefinition> = {
     dotColor: "bg-ui-series-rose",
     textColor: "text-ui-series-rose-text",
     bgTint: "bg-ui-series-rose/12",
-    badgeBg: "bg-ui-series-rose/10 text-ui-series-rose-text border border-ui-series-rose/25",
-    accentBorder: "border-ui-series-rose/40",
     hex: "var(--ui-series-rose)",
   },
   indigo: {
@@ -94,8 +86,6 @@ export const COLOR_THEMES: Record<ColorThemeKey, ColorThemeDefinition> = {
     dotColor: "bg-ui-series-indigo",
     textColor: "text-ui-series-indigo-text",
     bgTint: "bg-ui-series-indigo/12",
-    badgeBg: "bg-ui-series-indigo/10 text-ui-series-indigo-text border border-ui-series-indigo/25",
-    accentBorder: "border-ui-series-indigo/40",
     hex: "var(--ui-series-indigo)",
   },
   cyan: {
@@ -104,8 +94,6 @@ export const COLOR_THEMES: Record<ColorThemeKey, ColorThemeDefinition> = {
     dotColor: "bg-ui-series-cyan",
     textColor: "text-ui-series-cyan-text",
     bgTint: "bg-ui-series-cyan/12",
-    badgeBg: "bg-ui-series-cyan/10 text-ui-series-cyan-text border border-ui-series-cyan/25",
-    accentBorder: "border-ui-series-cyan/40",
     hex: "var(--ui-series-cyan)",
   },
 };

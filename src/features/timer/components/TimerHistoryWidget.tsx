@@ -104,11 +104,6 @@ export const TimerHistoryWidget: React.FC = () => {
                 ? "No saved sessions yet."
                 : `No ${filter.toLowerCase()} runs found.`}
             </span>
-            <span className="text-[11px]">
-              {records.length === 0
-                ? "Completed timer runs and stopwatch sessions will be saved here."
-                : "Try selecting another filter."}
-            </span>
           </div>
         ) : (
           filteredRecords.map((item: FocusSessionResponse) => {

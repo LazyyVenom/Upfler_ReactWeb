@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { FaArrowRight } from "react-icons/fa";
+import { FaArrowRight, FaCheck } from "react-icons/fa";
 import fetchUserInfo from "@/features/profile/services/userProfileApi";
 import type { UserInfo } from "@/features/profile/types/userInfo";
 import type { UserHabitProgress } from "@/features/habits/types/habits";
@@ -18,6 +18,8 @@ import HabitHeatmapCalendar from "@/features/analytics/components/HabitHeatmapCa
 import { UserAvatar } from "@/features/avatar/components/UserAvatar";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { JoinCta } from "@/features/auth/components/AuthLinks";
+import { formatAmount } from "@/shared/utils/number";
+import { unitLabel } from "@/shared/utils/plural";
 import { flattenPublished } from "@/shared/utils/publishTypeHandler";
 import { Badge, StreakBadge } from "@/shared/components/Badge";
 import {
@@ -27,6 +29,7 @@ import {
   type FailureKind,
 } from "@/shared/components/Failure";
 import { SkeletonList } from "@/shared/components/PageSkeleton/Skeleton";
+import { ProgressCapsule } from "@/shared/components/Progress";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
 import { usePageMeta } from "@/shared/seo/usePageMeta";
 import { absoluteUrl } from "@/shared/seo/site";
@@ -186,9 +189,11 @@ function UserHabitView() {
             <span className="text-xs font-semibold text-ui-text-heading group-hover/user:text-ui-accent transition-colors truncate">
               {profile.name || `@${profile.username}`}
             </span>
-            <span className="text-[11px] text-ui-text-muted truncate">
-              @{profile.username}
-            </span>
+            {profile.name && (
+              <span className="text-[11px] text-ui-text-muted truncate">
+                @{profile.username}
+              </span>
+            )}
           </div>
         </Link>
 
@@ -228,13 +233,20 @@ function UserHabitView() {
           )}
         </div>
 
-        <HabitProgressItem
-          name={habit.name}
-          value={habit.value}
-          target_value={habit.target_value}
-          unit_abbreviation={unit}
-          target_type={habit.target_type}
-        />
+        <div className="flex items-center gap-2.5">
+          <div className="flex-1">
+            <ProgressCapsule value={habit.value} max={habit.target_value} size="sm" />
+          </div>
+          <span className="flex items-center gap-1.5 shrink-0 text-xs text-ui-text-muted tabular-nums">
+            <span>
+              <span className="font-semibold text-ui-text">{formatAmount(habit.value)}</span>
+              /{formatAmount(habit.target_value)} {unitLabel(habit.target_value, unit)}
+            </span>
+            {habit.target_value > 0 && habit.value >= habit.target_value && (
+              <FaCheck size={10} className="text-ui-accent shrink-0" title="Goal reached" />
+            )}
+          </span>
+        </div>
 
         {stats && <StatSummaryCards stats={stats} />}
 
@@ -248,15 +260,11 @@ function UserHabitView() {
         {!isLoggedIn && <JoinCta title={`Track ${habit.name} with UpFler`} />}
       </div>
 
-      <div className="w-full lg:w-80 xl:w-88 shrink-0 lg:h-full border-t border-ui-border px-4 pt-5 pb-6 sm:px-6 lg:p-4 lg:rounded-2xl lg:border lg:bg-ui-surface flex flex-col gap-4 lg:shadow-2xs lg:overflow-y-auto">
-        <RightSideWrapper heading={`More from @${profile.username}`} maxHeight="lg:max-h-72">
-          <div className="flex flex-col divide-y divide-ui-border/60 w-full lg:divide-y-0 lg:gap-1.5">
-            {otherHabits.length === 0 ? (
-              <div className="text-xs text-ui-text-muted text-center py-2">
-                No other public habits.
-              </div>
-            ) : (
-              otherHabits.map((h) => (
+      {otherHabits.length > 0 && (
+        <div className="w-full lg:w-80 xl:w-88 shrink-0 lg:h-full border-t border-ui-border px-4 pt-5 pb-6 sm:px-6 lg:p-4 lg:rounded-2xl lg:border lg:bg-ui-surface flex flex-col gap-4 lg:shadow-2xs lg:overflow-y-auto">
+          <RightSideWrapper heading={`More from @${profile.username}`} maxHeight="lg:max-h-72">
+            <div className="flex flex-col divide-y divide-ui-border/60 w-full lg:divide-y-0 lg:gap-1.5">
+              {otherHabits.map((h) => (
                 <HabitProgressItem
                   key={h.template_id}
                   href={`/u/${profile.username}/h/${h.template_id}`}
@@ -267,17 +275,11 @@ function UserHabitView() {
                   streak={h.streak}
                   target_type={h.target_type}
                 />
-              ))
-            )}
-            <Link
-              to={`/u/${profile.username}`}
-              className="pt-2 text-xs font-semibold text-ui-accent hover:underline text-center"
-            >
-              View profile
-            </Link>
-          </div>
-        </RightSideWrapper>
-      </div>
+              ))}
+            </div>
+          </RightSideWrapper>
+        </div>
+      )}
     </>
   );
 }

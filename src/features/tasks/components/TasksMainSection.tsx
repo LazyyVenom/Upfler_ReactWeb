@@ -183,9 +183,6 @@ export const TasksMainSection: React.FC = () => {
 
               {isDueDropdownOpen && (
                 <div className="absolute left-0 lg:left-auto lg:right-0 top-full mt-2 z-50 w-44 rounded-xl border border-ui-border bg-ui-surface-raised shadow-xl p-1.5 flex flex-col gap-1 backdrop-blur-md">
-                  <span className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-ui-text-muted border-b border-ui-border/60">
-                    Quick Due Date
-                  </span>
                   <button
                     type="button"
                     onClick={() => {

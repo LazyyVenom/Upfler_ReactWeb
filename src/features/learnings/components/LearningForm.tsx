@@ -56,7 +56,7 @@ function LearningForm({ initial, onSubmit, onCancel }: LearningFormProps) {
     >
       <span className="text-xs sm:text-sm font-semibold text-ui-text-heading flex items-center gap-1.5">
         <FaLightbulb size={13} className="text-ui-accent" />{" "}
-        {isEditing ? "Edit Learning" : "New Learning Takeaway"}
+        {isEditing ? "Edit learning" : "New learning"}
       </span>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <input
@@ -64,7 +64,7 @@ function LearningForm({ initial, onSubmit, onCancel }: LearningFormProps) {
           required
           maxLength={200}
           aria-label="Title"
-          placeholder="Topic / Title (e.g. Distributed Consensus)"
+          placeholder="Title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           className="px-3.5 py-2 text-xs sm:text-sm bg-ui-surface border border-ui-border rounded-xl text-ui-text focus:outline-hidden focus:border-ui-accent"
@@ -96,7 +96,7 @@ function LearningForm({ initial, onSubmit, onCancel }: LearningFormProps) {
           Cancel
         </Button>
         <Button type="submit" size="sm" isLoading={submitting} disabled={!title.trim()}>
-          Save Learning
+          Save
         </Button>
       </div>
     </form>

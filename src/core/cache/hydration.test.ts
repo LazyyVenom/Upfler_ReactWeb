@@ -39,7 +39,7 @@ beforeAll(async () => {
   localStorage.setItem("access_token", token);
   seed("habits-me", [habit]);
   seed("users-me", user);
-  seed("tasks-me", { tasks: [{ id: "k1", title: "Cached Task" }], completedTotal: 1, openTotal: 2 });
+  seed("tasks-me", { tasks: [{ id: "k1", title: "Cached Task" }], completedTotal: 1 });
   seed("goals-me", [{ id: "g1", title: "Cached Goal" }]);
   seed("xp-me", xp);
   seed("pets-me", { userPets: [pet], treatsCount: 3, quote: null });

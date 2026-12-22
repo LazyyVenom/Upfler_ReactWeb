@@ -51,6 +51,5 @@ export interface FocusStats {
 export interface SessionCelebration {
   habitName: string;
   formattedAmount: string;
-  rewards: RewardSummary | null;
   timestamp: number;
 }

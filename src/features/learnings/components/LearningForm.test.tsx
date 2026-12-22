@@ -37,7 +37,7 @@ function field<T extends HTMLElement>(label: string): T {
 
 function submitButton(): HTMLButtonElement {
   return [...container.querySelectorAll("button")].find(
-    (b) => b.textContent?.trim() === "Save Learning",
+    (b) => b.textContent?.trim() === "Save",
   )!;
 }
 

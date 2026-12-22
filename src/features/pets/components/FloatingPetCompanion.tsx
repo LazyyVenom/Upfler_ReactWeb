@@ -12,19 +12,16 @@ import PixelPetSvg from "./PixelPetSvg";
 import { PetQuoteBubble } from "./PetQuoteBubble";
 import { Badge } from "@/shared/components/Badge";
 import {
-  FaHeart,
   FaDrumstickBite,
-  FaBrain,
   FaPaw,
   FaChevronDown,
   FaArrowUpRightFromSquare,
 } from "react-icons/fa6";
-import { IoSparkles } from "react-icons/io5";
+import { countLabel } from "@/shared/utils/plural";
 
 export const FloatingPetCompanion: React.FC = () => {
   const userPets = usePetStore((s) => s.userPets);
   const treatsCount = usePetStore((s) => s.treatsCount);
-  const species = usePetStore((s) => s.species);
   const quote = usePetStore((s) => s.quote);
   const anim = usePetStore((s) => s.anim);
   const { feed, interact } = usePetActions();
@@ -75,7 +72,6 @@ export const FloatingPetCompanion: React.FC = () => {
 
   if (!primaryPet) return null;
 
-  const speciesTitle = species.find((sp) => sp.id === primaryPet.speciesId)?.title;
   const cooldown = bondCooldownMinutes(primaryPet);
   const stage = getStageFromLevel(primaryPet.level);
   const activeAnim = anim?.petId === primaryPet.id ? anim.kind : undefined;
@@ -149,9 +145,8 @@ export const FloatingPetCompanion: React.FC = () => {
                 to="/pets"
                 onClick={() => setAnchor(null)}
                 className="flex items-center gap-1 text-[11px] font-semibold text-ui-text-muted hover:text-ui-accent cursor-pointer px-2.5 py-1 rounded-lg border border-ui-border bg-ui-surface hover:bg-ui-hover shadow-2xs"
-                title="Open full /pets habitat page"
               >
-                <span>Habitat</span>
+                <span>Pets</span>
                 <FaArrowUpRightFromSquare size={9} />
               </Link>
               <button
@@ -174,7 +169,7 @@ export const FloatingPetCompanion: React.FC = () => {
               {moodStatus.label}
             </span>
             <span className="text-[10px] text-ui-text-muted">
-              {speciesTitle}
+              {countLabel(treatsCount, "treat")}
             </span>
           </div>
 
@@ -205,7 +200,7 @@ export const FloatingPetCompanion: React.FC = () => {
                 Level {primaryPet.level}
               </span>
               <span className="text-ui-text-muted font-medium text-[10px]">
-                {primaryPet.xp} / {requiredXp} XP ({xpPercent}%)
+                {primaryPet.xp} / {requiredXp} XP
               </span>
             </div>
             <div className="w-full h-1.5 rounded-full bg-ui-surface-inset overflow-hidden border border-ui-border">
@@ -213,52 +208,6 @@ export const FloatingPetCompanion: React.FC = () => {
                 className="h-full bg-ui-accent rounded-full"
                 style={{ width: `${Math.max(xpPercent, 4)}%` }}
               />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-4 gap-1 w-full">
-            <div
-              className="p-1.5 rounded-lg border border-ui-border bg-ui-surface flex flex-col items-center gap-0.5"
-              title="Bond: Increases with visits and petting"
-            >
-              <FaHeart size={11} className="text-ui-danger" />
-              <span className="text-[10px] font-bold text-ui-text">
-                {primaryPet.bondPoints}
-              </span>
-              <span className="text-[8px] text-ui-text-muted uppercase">Bond</span>
-            </div>
-
-            <div
-              className="p-1.5 rounded-lg border border-ui-border bg-ui-surface flex flex-col items-center gap-0.5"
-              title="Vitality: Kept high through daily feeding"
-            >
-              <FaDrumstickBite size={11} className="text-ui-warning" />
-              <span className="text-[10px] font-bold text-ui-text">
-                {primaryPet.vitality}%
-              </span>
-              <span className="text-[8px] text-ui-text-muted uppercase">Vitality</span>
-            </div>
-
-            <div
-              className="p-1.5 rounded-lg border border-ui-border bg-ui-surface flex flex-col items-center gap-0.5"
-              title="Wisdom: Increases with completed tasks"
-            >
-              <FaBrain size={11} className="text-ui-info" />
-              <span className="text-[10px] font-bold text-ui-text">
-                {primaryPet.wisdomPoints}
-              </span>
-              <span className="text-[8px] text-ui-text-muted uppercase">Wisdom</span>
-            </div>
-
-            <div
-              className="p-1.5 rounded-lg border border-ui-border bg-ui-surface flex flex-col items-center gap-0.5"
-              title="Spirit: Increases with habits and focus sessions"
-            >
-              <IoSparkles size={11} className="text-ui-accent" />
-              <span className="text-[10px] font-bold text-ui-text">
-                {primaryPet.spiritPoints}
-              </span>
-              <span className="text-[8px] text-ui-text-muted uppercase">Spirit</span>
             </div>
           </div>
 
@@ -277,20 +226,9 @@ export const FloatingPetCompanion: React.FC = () => {
               <span>
                 {primaryPet.vitality >= 100
                   ? "Fully Fed Today (100%)"
-                  : `Feed Treat (${treatsCount} left)`}
+                  : "Feed (1 treat)"}
               </span>
             </button>
-          </div>
-
-          <div className="w-full pt-0.5">
-            <Link
-              to="/pets"
-              onClick={() => setAnchor(null)}
-              className="w-full py-1.5 px-3 rounded-xl text-[11px] font-medium text-ui-text-muted hover:text-ui-text bg-ui-surface border border-ui-border flex items-center justify-center gap-1.5 cursor-pointer hover:bg-ui-hover"
-            >
-              <span>Open Sanctuary &amp; Evolution Page</span>
-              <FaArrowUpRightFromSquare size={9} />
-            </Link>
           </div>
         </div>
       )}

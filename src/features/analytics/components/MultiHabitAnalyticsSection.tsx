@@ -1,9 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { useMultiHabitAnalyticsStore } from "@/features/analytics/store/multiHabitAnalyticsStore";
-import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import MultiHabitKpiBar from "@/features/analytics/components/MultiHabitKpiBar";
 import MultiHabitConsistencyMatrix from "@/features/analytics/components/MultiHabitConsistencyMatrix";
-import MultiHabitRoutineCards from "@/features/analytics/components/MultiHabitRoutineCards";
 import { FaLeaf } from "react-icons/fa";
 import { FailureInline } from "@/shared/components/Failure";
 
@@ -13,22 +11,12 @@ export function MultiHabitAnalyticsSection() {
   const computeAnalyticsData = useMultiHabitAnalyticsStore((s) => s.computeAnalyticsData);
   const loading = useMultiHabitAnalyticsStore((s) => s.loading);
   const error = useMultiHabitAnalyticsStore((s) => s.error);
-  const userHabits = useUserHabitDataStore((s) => s.user_habits);
-  const habitsLoaded = useUserHabitDataStore((s) => s.loaded);
-  const fetchUserHabit = useUserHabitDataStore((s) => s.fetchUserHabit);
 
   useEffect(() => {
     void fetchOverview();
   }, [fetchOverview]);
 
-  useEffect(() => {
-    if (!habitsLoaded) void fetchUserHabit();
-  }, [habitsLoaded, fetchUserHabit]);
-
-  const multiData = useMemo(
-    () => computeAnalyticsData(overview, userHabits),
-    [computeAnalyticsData, overview, userHabits],
-  );
+  const multiData = useMemo(() => computeAnalyticsData(overview), [computeAnalyticsData, overview]);
 
   const isLoading = overview === null && (loading || error === null);
   const isEmpty = overview !== null && overview.habits.length === 0;
@@ -38,7 +26,6 @@ export function MultiHabitAnalyticsSection() {
       <div className="flex flex-col gap-5 animate-pulse">
         <div className="h-[76px] rounded-2xl bg-ui-surface-raised border border-ui-border" />
         <div className="h-[400px] rounded-2xl bg-ui-surface-raised border border-ui-border" />
-        <div className="h-64 rounded-2xl bg-ui-surface-raised border border-ui-border" />
       </div>
     );
   }
@@ -55,14 +42,9 @@ export function MultiHabitAnalyticsSection() {
         <div className="w-12 h-12 rounded-2xl bg-ui-surface border border-ui-border flex items-center justify-center">
           <FaLeaf className="text-ui-accent text-xl" />
         </div>
-        <div className="flex flex-col gap-1 max-w-sm">
-          <h3 className="font-semibold text-sm text-ui-text">
-            No active habits yet.
-          </h3>
-          <p className="text-xs text-ui-text-muted">
-            Adopt habits from the tracker tab to view your multi-habit consistency matrix and comparative trends.
-          </p>
-        </div>
+        <h3 className="font-semibold text-sm text-ui-text">
+          No active habits yet.
+        </h3>
       </div>
     );
   }
@@ -76,8 +58,6 @@ export function MultiHabitAnalyticsSection() {
       <MultiHabitKpiBar data={multiData} />
 
       <MultiHabitConsistencyMatrix data={multiData} />
-
-      <MultiHabitRoutineCards data={multiData} />
     </div>
   );
 }

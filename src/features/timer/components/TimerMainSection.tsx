@@ -35,11 +35,11 @@ export const TimerMainSection: React.FC = () => {
           onChange={setActiveTab}
         />
 
-        <span className="text-xs text-ui-text-muted">
-          {sessionsToday > 0
-            ? `${countLabel(sessionsToday, "Session")} Today`
-            : "Focus & Flow"}
-        </span>
+        {sessionsToday > 0 && (
+          <span className="text-xs text-ui-text-muted">
+            {countLabel(sessionsToday, "session")} today
+          </span>
+        )}
       </div>
 
       {activeTab === "timer" ? <FocusStage /> : <StopwatchStage />}

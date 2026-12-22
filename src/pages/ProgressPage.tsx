@@ -3,7 +3,9 @@ import MultiHabitAnalyticsSection from "@/features/analytics/components/MultiHab
 import PageHeader from "@/shared/components/PageHeader/PageHeader";
 import ProgressBarsWidget from "@/features/analytics/components/ProgressBarsWidget";
 import XpSummaryWidget from "@/features/analytics/components/XpSummaryWidget";
-import RecentRewardsWidget from "@/features/gamification/components/RecentRewardsWidget";
+import YourGoals from "@/features/goals/components/YourGoals";
+import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
+import { DESKTOP_QUERY } from "@/shared/utils/breakpoints";
 
 function ProgressMainSection() {
   return (
@@ -17,11 +19,12 @@ function ProgressMainSection() {
 }
 
 function ProgressRightSection() {
+  const isDesktop = useMediaQuery(DESKTOP_QUERY);
   return (
     <div className="flex flex-col gap-4 w-full">
       <ProgressBarsWidget />
+      {!isDesktop && <YourGoals />}
       <XpSummaryWidget />
-      <RecentRewardsWidget />
     </div>
   );
 }

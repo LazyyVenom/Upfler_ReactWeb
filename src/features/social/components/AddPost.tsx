@@ -30,7 +30,7 @@ function AddPost() {
           onClick={handleOpen}
           className="flex-1 min-w-0 h-11 lg:h-auto text-left px-4 lg:py-2.5 rounded-full lg:rounded-xl bg-ui-surface-raised lg:bg-ui-surface border border-ui-border hover:border-ui-border-bold text-ui-text-muted hover:text-ui-text transition-all text-[15px] lg:text-sm cursor-pointer truncate"
         >
-          Share your progress, learnings, or milestone...
+          Share your progress
         </button>
       </div>
 

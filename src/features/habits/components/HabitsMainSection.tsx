@@ -3,7 +3,6 @@ import { Suspense, useEffect, useState, useMemo } from "react";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import { Outlet, useSearchParams, useLocation } from "react-router-dom";
 import HabitItem from "@/features/habits/components/HabitItem";
-import HabitStoriesTray from "@/features/habits/components/HabitStoriesTray";
 import { UnderlineTabs, SegmentedToggle, type TabItem, type SegmentedToggleOption } from "@/shared/components/Tabs";
 import { FaLeaf, FaChartBar } from "react-icons/fa";
 import { FailureInline } from "@/shared/components/Failure";
@@ -16,8 +15,8 @@ type ViewMode = "TRACKER" | "ANALYTICS";
 type TabFilter = "ALL" | "DAILY" | "WEEKLY" | "MONTHLY";
 
 const VIEW_OPTIONS: SegmentedToggleOption<ViewMode>[] = [
-  { key: "TRACKER", label: "Habit Tracker", icon: <FaLeaf size={11} /> },
-  { key: "ANALYTICS", label: "Analytics & Heatmaps", icon: <FaChartBar size={11} /> },
+  { key: "TRACKER", label: "Habits", icon: <FaLeaf size={11} /> },
+  { key: "ANALYTICS", label: "Analytics", icon: <FaChartBar size={11} /> },
 ];
 
 const TABS: { label: string; key: TabFilter }[] = [
@@ -74,41 +73,16 @@ function HabitTemplateMainSectionChild() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-ui-border">
+      <div className="flex items-center pb-2 border-b border-ui-border">
         <SegmentedToggle<ViewMode>
           options={VIEW_OPTIONS}
           activeKey={viewMode}
           onChange={setViewMode}
         />
-
-        <span className="text-xs text-ui-text-muted">
-          {habits.length} Active {habits.length === 1 ? "Habit" : "Habits"}
-        </span>
       </div>
 
       {viewMode === "TRACKER" && (
         <>
-          {habits.length > 0 && (
-            <div className="pb-1 border-b border-ui-border/60">
-              <HabitStoriesTray
-                habits={habits}
-                onLogHabit={(h) => {
-                  if (activeTab !== "ALL" && h.target_type?.toUpperCase() !== activeTab) {
-                    setActiveTab("ALL");
-                  }
-                  setTimeout(() => {
-                    const el = document.getElementById(`habit-${h.template_id}`);
-                    if (el) {
-                      el.scrollIntoView({ behavior: "smooth", block: "center" });
-                      const logBtn = el.querySelector<HTMLButtonElement>("button");
-                      if (logBtn) logBtn.click();
-                    }
-                  }, 50);
-                }}
-              />
-            </div>
-          )}
-
           <UnderlineTabs<TabFilter>
             tabs={tabsWithCounts}
             activeKey={activeTab}
@@ -128,14 +102,9 @@ function HabitTemplateMainSectionChild() {
               <div className="w-10 h-10 rounded-xl bg-ui-surface-overlay/80 border border-ui-border flex items-center justify-center text-ui-accent">
                 <FaLeaf size={15} />
               </div>
-              <div className="flex flex-col gap-0.5 max-w-xs">
-                <p className="text-xs font-semibold text-ui-text">
-                  No {activeTab === "ALL" ? "" : activeTab.toLowerCase()} habits found
-                </p>
-                <p className="text-[11px] text-ui-text-muted">
-                  Choose a template from the right sidebar to start tracking this routine.
-                </p>
-              </div>
+              <p className="text-xs font-semibold text-ui-text">
+                No {activeTab === "ALL" ? "" : `${activeTab.toLowerCase()} `}habits yet
+              </p>
             </div>
           )}
           {filtered.length > 0 && (
