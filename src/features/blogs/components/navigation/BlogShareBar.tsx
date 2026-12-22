@@ -61,7 +61,8 @@ export const BlogShareBar: React.FC<BlogShareBarProps> = ({ title, url }) => {
             target="_blank"
             rel="noopener noreferrer"
             title={`Share on ${item.name}`}
-            className="w-8 h-8 rounded-lg border border-ui-border bg-ui-surface flex items-center justify-center text-ui-text-secondary hover:text-ui-text hover:bg-ui-hover hover:border-ui-border-bold transition-all active:scale-95"
+            aria-label={`Share on ${item.name}`}
+            className="w-11 h-11 rounded-xl border border-ui-border bg-ui-surface flex items-center justify-center text-ui-text-secondary hover:text-ui-text hover:bg-ui-hover hover:border-ui-border-bold transition-all active:scale-95"
           >
             {item.icon}
           </a>
@@ -71,7 +72,7 @@ export const BlogShareBar: React.FC<BlogShareBarProps> = ({ title, url }) => {
           type="button"
           onClick={handleCopy}
           title="Copy Article Link"
-          className="h-8 px-2.5 rounded-lg border border-ui-border bg-ui-surface flex items-center gap-1.5 text-xs font-medium text-ui-text-secondary hover:text-ui-text hover:bg-ui-hover hover:border-ui-border-bold transition-all active:scale-95 cursor-pointer"
+          className="h-11 px-3.5 rounded-xl border border-ui-border bg-ui-surface flex items-center gap-1.5 text-xs font-medium text-ui-text-secondary hover:text-ui-text hover:bg-ui-hover hover:border-ui-border-bold transition-all active:scale-95 cursor-pointer"
         >
           {copied ? (
             <>

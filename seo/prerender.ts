@@ -15,6 +15,8 @@ import {
   HABITS_TITLE,
   HOME_JSON_LD,
   JSON_LD_ID,
+  NOT_FOUND_DESCRIPTION,
+  NOT_FOUND_TITLE,
   absoluteUrl,
 } from "../src/shared/seo/site";
 import {
@@ -216,4 +218,23 @@ export function renderPage(shell: string, page: PrerenderedPage): string {
     `  <script type="application/ld+json" id="${JSON_LD_ID}">${json}</script>\n  </head>`,
   );
   return replaceOnce(html, /<div id="root"><\/div>/, `<div id="root">${page.body}</div>`);
+}
+
+export function renderNotFound(shell: string): string {
+  const title = esc(NOT_FOUND_TITLE);
+  const description = esc(NOT_FOUND_DESCRIPTION);
+  const meta: [("name" | "property"), string, string][] = [
+    ["name", "description", description],
+    ["property", "og:title", title],
+    ["property", "og:description", description],
+    ["name", "twitter:title", title],
+    ["name", "twitter:description", description],
+  ];
+  let html = replaceOnce(shell, /<title>[^<]*<\/title>/, `<title>${title}</title>`);
+  for (const [key, value, content] of meta) {
+    html = replaceOnce(html, metaPattern(key, value), `<meta ${key}="${value}" content="${content}" />`);
+  }
+  html = replaceOnce(html, /[ \t]*<link rel="canonical" href="[^"]*" \/>\n?/, "");
+  html = replaceOnce(html, /[ \t]*<meta property="og:url" content="[^"]*" \/>\n?/, "");
+  return replaceOnce(html, /<\/head>/, `  <meta name="robots" content="noindex" />\n  </head>`);
 }

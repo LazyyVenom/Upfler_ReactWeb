@@ -48,6 +48,10 @@ export const HOME_JSON_LD = [
   { "@context": "https://schema.org", ...APP_SCHEMA },
 ];
 
+export const NOT_FOUND_TITLE = `Page not found · ${SITE_NAME}`;
+export const NOT_FOUND_DESCRIPTION = "This page doesn't exist on UpFler.";
+export const NOT_FOUND_FILE = "404.html";
+
 export const LOGIN_TITLE = "Sign in · UpFler";
 export const SIGNUP_TITLE = "Sign up · UpFler";
 export const AUTH_DESCRIPTION =

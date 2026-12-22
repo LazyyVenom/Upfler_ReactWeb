@@ -98,13 +98,13 @@ function AuthPageGen() {
       <header className="w-full max-w-md flex items-center justify-between py-2">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-ui-text-secondary hover:text-ui-text transition-colors"
+          className="-ml-2 inline-flex items-center gap-2 h-11 px-2 rounded-xl text-xs sm:text-sm font-medium text-ui-text-secondary hover:text-ui-text transition-colors"
         >
           <FiArrowLeft className="w-4 h-4" />
           <span>Back to home</span>
         </Link>
 
-        <ThemeToggle />
+        <ThemeToggle className="-mr-2 w-11 h-11 inline-flex items-center justify-center" />
       </header>
 
       <main className="w-full max-w-md my-auto">
@@ -118,7 +118,7 @@ function AuthPageGen() {
               />
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-ui-text">
-              Welcome to Upfler
+              Welcome to UpFler
             </h1>
             <p className="text-xs sm:text-sm text-ui-text-secondary">
               Join the community and start building daily habits

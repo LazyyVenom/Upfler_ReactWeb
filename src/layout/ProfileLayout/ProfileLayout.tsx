@@ -1,15 +1,11 @@
 import { useEffect } from "react";
-import { Outlet, Link } from "react-router-dom";
-import upflerIconDark from "@/assets/icons/upfler-icon.svg";
-import upflerIconLight from "@/assets/icons/upfler-icon-light.svg";
-import { useThemeStore } from "@/shared/store/themeStore";
+import { Outlet } from "react-router-dom";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
-import { FaArrowLeft } from "react-icons/fa";
 import { useAuthStore } from "@/features/auth/store/authStore";
-import { AuthLinks } from "@/features/auth/components/AuthLinks";
+import { NavBrand } from "@/layout/MarketingLayout/components/NavBrand";
+import { NavActions } from "@/layout/MarketingLayout/components/NavActions";
 
 function OtherPageLayout() {
-  const theme = useThemeStore((s) => s.theme);
   const ensureUserData = useUserDataStore((s) => s.ensureUserData);
   const isLoggedIn = useAuthStore((s) => Boolean(s.accessToken));
   const home = isLoggedIn ? "/home" : "/";
@@ -21,30 +17,9 @@ function OtherPageLayout() {
   return (
     <div className="bg-ui-base text-ui-text min-h-dvh lg:h-dvh w-full overflow-x-clip lg:overflow-hidden lg:p-5 pb-safe flex justify-center">
       <div className="w-full max-w-[1380px] lg:h-full flex flex-col lg:gap-3 min-w-0">
-        <header className="sticky top-0 z-30 lg:static w-full shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 pt-[calc(0.625rem+env(safe-area-inset-top))] pb-2.5 lg:py-2.5 border-b lg:border border-ui-border bg-ui-base/85 backdrop-blur-xl lg:bg-ui-surface lg:rounded-2xl lg:shadow-2xs">
-          <Link
-            to={home}
-            aria-label="Home"
-            className="flex items-center gap-2 shrink-0 text-xs font-medium text-ui-text-muted hover:text-ui-text p-1.5 rounded-xl hover:bg-ui-hover transition-colors"
-          >
-            <FaArrowLeft size={11} />
-            <span className="hidden min-[380px]:inline">Home</span>
-          </Link>
-
-          <Link to={home} className="flex items-center gap-2 shrink-0 group">
-            <img
-              src={theme === "dark" ? upflerIconLight : upflerIconDark}
-              alt="UpFler Logo"
-              width={22}
-              height={22}
-              className="rounded-md"
-            />
-            <span className="font-extrabold tracking-wide text-sm text-ui-text-heading group-hover:text-ui-accent transition-colors">
-              UpFler
-            </span>
-          </Link>
-
-          {!isLoggedIn && <AuthLinks />}
+        <header className="sticky top-0 z-30 lg:static w-full shrink-0 flex items-center justify-between gap-2 pl-3 pr-1.5 sm:px-4 pt-[calc(0.25rem+env(safe-area-inset-top))] pb-1 lg:py-1.5 border-b lg:border border-ui-border bg-ui-base/85 backdrop-blur-xl lg:bg-ui-surface lg:rounded-2xl lg:shadow-2xs">
+          <NavBrand to={home} />
+          <NavActions returnHere />
         </header>
 
         <div className="flex-1 min-w-0 lg:h-full flex flex-col lg:flex-row lg:gap-4.5 lg:overflow-hidden">

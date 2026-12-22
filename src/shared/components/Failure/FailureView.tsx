@@ -10,6 +10,8 @@ import { FAILURE_COPY } from "./failureCopy";
 import type { FailureKind } from "./failureKind";
 import { useRetryOnReconnect } from "./useOnlineStatus";
 import { useFailureShown } from "./useFailureShown";
+import { useNotFoundHead } from "@/shared/seo/useNotFoundHead";
+import { NOT_FOUND_TITLE } from "@/shared/seo/site";
 
 export type FailureViewVariant = "page" | "panel" | "bare";
 
@@ -40,6 +42,7 @@ export function FailureView({
   const theme = useThemeStore((s) => s.theme);
   useRetryOnReconnect(kind === "offline" || kind === "server" ? onRetry : undefined);
   useFailureShown(kind);
+  useNotFoundHead(kind === "notFound");
   const copy = FAILURE_COPY[kind];
   const page = variant === "page";
   const resolved = actions ?? defaultFailureActions(kind, isLoggedIn, onRetry);
@@ -51,7 +54,7 @@ export function FailureView({
     >
       {kind === "notFound" && (
         <>
-          <title>Page not found · UpFler</title>
+          <title>{NOT_FOUND_TITLE}</title>
           <meta name="robots" content="noindex" />
         </>
       )}

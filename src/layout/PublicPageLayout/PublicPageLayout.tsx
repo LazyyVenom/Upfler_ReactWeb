@@ -1,13 +1,11 @@
 import { useEffect, type ReactNode } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { FaArrowLeft } from "react-icons/fa";
-import upflerIconDark from "@/assets/icons/upfler-icon.svg";
-import upflerIconLight from "@/assets/icons/upfler-icon-light.svg";
-import { useThemeStore } from "@/shared/store/themeStore";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { useUserDataStore } from "@/features/profile/store/userDataStore";
 import { usePublicFallback } from "./usePublicFallback";
-import { AuthLinks } from "@/features/auth/components/AuthLinks";
+import { NavBrand } from "@/layout/MarketingLayout/components/NavBrand";
+import { NavActions } from "@/layout/MarketingLayout/components/NavActions";
 
 function hasHistory(): boolean {
   const state = window.history.state as { idx?: number } | null;
@@ -21,7 +19,6 @@ interface PublicPageLayoutProps {
 
 function PublicPageLayout({ heading, children }: PublicPageLayoutProps) {
   const navigate = useNavigate();
-  const theme = useThemeStore((s) => s.theme);
   const isLoggedIn = useAuthStore((s) => Boolean(s.accessToken));
   const ensureUserData = useUserDataStore((s) => s.ensureUserData);
   const fallback = usePublicFallback();
@@ -38,20 +35,9 @@ function PublicPageLayout({ heading, children }: PublicPageLayoutProps) {
   return (
     <div className="bg-ui-base text-ui-text min-h-dvh w-full sm:p-4 lg:p-5 pb-safe flex justify-center">
       <div className="w-full max-w-2xl flex flex-col sm:gap-4">
-        <header className="sticky top-0 z-30 sm:static w-full flex items-center justify-between gap-2 px-3 sm:px-5 pt-[calc(0.625rem+env(safe-area-inset-top))] pb-2.5 sm:py-2.5 border-b sm:border border-ui-border bg-ui-base/85 backdrop-blur-xl sm:bg-ui-surface sm:rounded-2xl sm:shadow-2xs">
-          <Link to={fallback} className="flex items-center gap-2 shrink-0 group">
-            <img
-              src={theme === "dark" ? upflerIconLight : upflerIconDark}
-              alt="UpFler Logo"
-              width={22}
-              height={22}
-              className="rounded-md"
-            />
-            <span className="font-extrabold tracking-wide text-sm text-ui-text-heading group-hover:text-ui-accent transition-colors">
-              UpFler
-            </span>
-          </Link>
-          {!isLoggedIn && <AuthLinks />}
+        <header className="sticky top-0 z-30 sm:static w-full flex items-center justify-between gap-2 pl-3 pr-1.5 sm:px-4 pt-[calc(0.25rem+env(safe-area-inset-top))] pb-1 sm:py-1.5 border-b sm:border border-ui-border bg-ui-base/85 backdrop-blur-xl sm:bg-ui-surface sm:rounded-2xl sm:shadow-2xs">
+          <NavBrand to={fallback} />
+          <NavActions returnHere />
         </header>
         <main className="w-full sm:rounded-2xl sm:border sm:border-ui-border sm:bg-ui-surface sm:shadow-2xs px-4 pt-3 pb-6 sm:p-5 flex flex-col gap-4">
           <div className="flex items-center gap-2">
@@ -59,7 +45,7 @@ function PublicPageLayout({ heading, children }: PublicPageLayoutProps) {
               type="button"
               onClick={goBack}
               aria-label="Back"
-              className="p-2 rounded-xl text-ui-text-muted hover:text-ui-text hover:bg-ui-hover transition-colors cursor-pointer"
+              className="-ml-2 w-11 h-11 shrink-0 inline-flex items-center justify-center rounded-xl text-ui-text-muted hover:text-ui-text hover:bg-ui-hover transition-colors cursor-pointer"
             >
               <FaArrowLeft size={12} />
             </button>

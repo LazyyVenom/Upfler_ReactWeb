@@ -1,23 +1,54 @@
 import { Link, useLocation } from "react-router-dom";
+import { FiArrowRight } from "react-icons/fi";
 
-export function AuthLinks() {
+export const NAV_LINK_CLASS =
+  "lp-link inline-flex items-center h-11 whitespace-nowrap text-sm font-semibold px-3 sm:font-medium text-ui-text sm:text-ui-text-secondary";
+
+export const NAV_BUTTON_CLASS =
+  "lp-btn inline-flex items-center gap-1.5 h-11 whitespace-nowrap text-sm font-semibold px-4 rounded-xl bg-ui-bold text-ui-text-inverse shadow-sm";
+
+interface AuthLinkProps {
+  returnHere?: boolean;
+  className?: string;
+}
+
+function useReturnState(returnHere: boolean) {
   const location = useLocation();
+  return returnHere ? { from: location } : undefined;
+}
+
+export function LoginLink({ returnHere = false, className = "" }: AuthLinkProps) {
+  const state = useReturnState(returnHere);
   return (
-    <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-      <Link
-        to="/login"
-        state={{ from: location }}
-        className="text-xs font-medium px-2.5 sm:px-3 py-1.5 whitespace-nowrap text-ui-text-secondary hover:text-ui-text transition-colors"
-      >
-        Sign in
-      </Link>
-      <Link
-        to="/signup"
-        state={{ from: location }}
-        className="text-xs font-medium px-3 sm:px-3.5 py-1.5 whitespace-nowrap rounded-xl bg-ui-bold text-ui-text-inverse hover:opacity-90 transition-all active:scale-95"
-      >
-        Join UpFler
-      </Link>
+    <Link to="/login" state={state} className={`${NAV_LINK_CLASS} ${className}`}>
+      Log In
+    </Link>
+  );
+}
+
+export function JoinLink({ returnHere = false, className = "" }: AuthLinkProps) {
+  const state = useReturnState(returnHere);
+  return (
+    <Link to="/signup" state={state} className={`${NAV_BUTTON_CLASS} ${className}`}>
+      <span>Join</span>
+      <FiArrowRight className="lp-arrow w-3.5 h-3.5" />
+    </Link>
+  );
+}
+
+interface AuthLinksProps {
+  returnHere?: boolean;
+  joinOnPhone?: boolean;
+}
+
+export function AuthLinks({ returnHere = true, joinOnPhone = true }: AuthLinksProps) {
+  return (
+    <div className="flex items-center gap-0.5 sm:gap-1.5 shrink-0">
+      <LoginLink returnHere={returnHere} />
+      <JoinLink
+        returnHere={returnHere}
+        className={joinOnPhone ? "" : "max-sm:hidden"}
+      />
     </div>
   );
 }
