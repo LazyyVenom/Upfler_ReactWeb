@@ -20,7 +20,10 @@ import ProfileSetupChecklist, {
   type ProfileSetupStep,
 } from "@/features/profile/components/ProfileSetupChecklist";
 import ProfileEmptyState from "@/features/profile/components/ProfileEmptyState";
-import { FaBullseye, FaLightbulb } from "react-icons/fa";
+import {
+  FaBullseye,
+  FaLightbulb,
+} from "react-icons/fa";
 import { countryName } from "@/shared/utils/countries";
 
 const SECTION_CLASS =
@@ -91,30 +94,10 @@ function UserPageMainSection({
     learnings.length > 0 ||
     hasSideContent;
   const setupSteps: ProfileSetupStep[] = [
-    {
-      key: "bio",
-      label: "Write a short bio",
-      to: "/you",
-      done: Boolean(userInfo.bio),
-    },
-    {
-      key: "interests",
-      label: "Pick your interests",
-      to: "/you",
-      done: hasInterests,
-    },
-    {
-      key: "habit",
-      label: "Add your first habit",
-      to: "/habits",
-      done: hasHabits,
-    },
-    {
-      key: "post",
-      label: "Share your first post",
-      to: "/home",
-      done: hasPosts,
-    },
+    { key: "bio", label: "Write a short bio", to: "/you", done: Boolean(userInfo.bio) },
+    { key: "interests", label: "Pick your interests", to: "/you", done: hasInterests },
+    { key: "habit", label: "Add your first habit", to: "/habits", done: hasHabits },
+    { key: "post", label: "Share your first post", to: "/home", done: hasPosts },
   ];
   const postsEmptyState =
     !is_owner && !hasProfileContent ? <ProfileEmptyState /> : null;
@@ -225,8 +208,7 @@ function UserPageMainSection({
 
       <div className="flex flex-col gap-5 lg:gap-4">
         {is_owner &&
-          (postsKnown ||
-            setupSteps.some((step) => step.key !== "post" && !step.done)) && (
+          (postsKnown || setupSteps.some((step) => step.key !== "post" && !step.done)) && (
             <ProfileSetupChecklist steps={setupSteps} />
           )}
 
@@ -282,10 +264,7 @@ function UserPageMainSection({
           </section>
         )}
 
-        <UserPostsList
-          username={userInfo.username}
-          emptyState={postsEmptyState}
-        />
+        <UserPostsList username={userInfo.username} emptyState={postsEmptyState} />
       </div>
     </div>
   );
