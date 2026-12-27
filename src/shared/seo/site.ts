@@ -1,4 +1,5 @@
 export const SITE_URL = "https://upfler.com";
+export const APP_STORE_URL = "https://apps.apple.com/app/id6840270279";
 export const SITE_NAME = "UpFler";
 export const DEFAULT_TITLE = "UpFler - Free Habit Tracker, Streaks & Progress Sharing";
 export const DEFAULT_DESCRIPTION =
