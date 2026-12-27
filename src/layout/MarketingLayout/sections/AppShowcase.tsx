@@ -11,6 +11,7 @@ import {
   FiZap,
 } from "react-icons/fi";
 import type { IconType } from "react-icons";
+import { APP_STORE_URL } from "@/shared/seo/site";
 import Reveal from "./Reveal";
 
 const HABITS: { name: string; meta: string; pct: number; Icon: IconType }[] = [
@@ -193,10 +194,15 @@ export default function AppShowcase() {
               </li>
             ))}
           </ul>
-          <span className="mt-3 inline-flex items-center gap-2.5 rounded-full border border-ui-border bg-ui-surface px-4 py-2.5 text-sm font-medium text-ui-text cursor-default select-none">
-            <FaApple className="w-4 h-4" />
-            Coming soon to the App Store
-          </span>
+          <a
+            href={APP_STORE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="lp-btn mt-3 inline-flex items-center justify-center gap-2 min-h-12 w-full sm:w-auto rounded-2xl bg-ui-accent px-6 py-3 text-[15px] font-semibold text-ui-accent-contrast"
+          >
+            <FaApple className="w-4 h-4" aria-hidden="true" />
+            <span>Download on the App Store</span>
+          </a>
         </Reveal>
       </div>
     </section>
