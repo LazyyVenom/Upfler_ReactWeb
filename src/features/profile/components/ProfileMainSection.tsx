@@ -1,3 +1,4 @@
+import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
 import SocialProfiles from "@/features/social/components/SocialProfiles";
 import { FollowButton } from "@/shared/components/Button";
 import XpBar from "@/features/gamification/components/XpBar";
@@ -78,6 +79,7 @@ function UserPageMainSection({
   onUnfollow: () => Promise<void>;
 }) {
   const isLoggedIn = useAuthStore((s) => Boolean(s.accessToken));
+  const isPhone = useMediaQuery("(max-width: 639.98px)");
   const hasPosts = useSocialFeedStore(
     (s) => s.userPostsKey === userInfo.username && s.userPostsTotal > 0,
   );
@@ -179,7 +181,13 @@ function UserPageMainSection({
                 followsYou={followsYou}
                 onToggle={youFollow ? onUnfollow : onFollow}
               />
-              {isLoggedIn && <SafetyMenu username={userInfo.username} variant="outline" />}
+              {isLoggedIn && (
+                <SafetyMenu
+                  username={userInfo.username}
+                  variant="outline"
+                  align={isPhone ? "left" : "right"}
+                />
+              )}
             </div>
           ) : (
             <div className="flex items-center gap-2">

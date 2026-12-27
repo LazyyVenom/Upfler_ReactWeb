@@ -18,6 +18,7 @@ interface SafetyMenuProps {
   commentId?: string;
   leadingItems?: ActionMenuItem[];
   variant?: "plain" | "outline";
+  align?: "left" | "right";
 }
 
 function reportTargetFor(
@@ -45,6 +46,7 @@ function SafetyMenu({
   commentId,
   leadingItems = [],
   variant = "plain",
+  align = "right",
 }: SafetyMenuProps) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -97,7 +99,7 @@ function SafetyMenu({
 
   return (
     <>
-      <ActionMenu items={items} variant={variant} align="left" />
+      <ActionMenu items={items} variant={variant} align={align} />
       {reportTarget && (
         <ReportDialog
           target={reportTarget}
