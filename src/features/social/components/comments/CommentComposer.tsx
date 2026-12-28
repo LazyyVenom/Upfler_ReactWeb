@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { FiArrowUp } from "react-icons/fi";
 import { MentionTextarea } from "@/shared/components/MentionTextarea";
 import { track } from "@/lib/analytics";
-import { COMMENT_MAX_LENGTH } from "../../types/comment";
+import { COMMENT_INPUT_ID, COMMENT_MAX_LENGTH } from "../../types/comment";
 
 const FIELD =
   "flex-1 min-w-0 min-h-11 lg:min-h-10 max-h-40 px-4 py-2.5 lg:py-2 text-[15px] lg:text-sm leading-relaxed rounded-3xl border border-ui-border bg-ui-surface-inset text-ui-text placeholder:text-ui-text-faded focus:outline-hidden focus:border-ui-accent transition-colors resize-none field-sizing-content";
@@ -28,7 +28,13 @@ export function CommentComposer({ isLoggedIn, onSubmit }: CommentComposerProps) 
   };
 
   return (
-    <div className="sticky bottom-0 z-20 mt-2 -mx-4 px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] border-t border-ui-border bg-ui-base sm:static sm:mx-0 sm:px-0 sm:pt-1 sm:pb-0 sm:border-0 sm:bg-transparent">
+    <div
+      className={`sticky z-20 mt-2 -mx-4 px-4 pt-2.5 border-t border-ui-border bg-ui-base sm:static sm:mx-0 sm:px-0 sm:pt-1 sm:pb-0 sm:border-0 sm:bg-transparent ${
+        isLoggedIn
+          ? "bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))] pb-2.5"
+          : "bottom-0 pb-[calc(0.625rem+env(safe-area-inset-bottom))]"
+      }`}
+    >
       {isLoggedIn ? (
         <form
           onSubmit={(e) => {
@@ -38,6 +44,7 @@ export function CommentComposer({ isLoggedIn, onSubmit }: CommentComposerProps) 
           className="flex items-end gap-2"
         >
           <MentionTextarea
+            id={COMMENT_INPUT_ID}
             rows={1}
             value={content}
             onChange={setContent}

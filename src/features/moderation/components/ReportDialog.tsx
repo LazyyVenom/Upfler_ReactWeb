@@ -43,6 +43,7 @@ function ReportDialog({ target, onClose }: ReportDialogProps) {
 
   return (
     <Modal
+      focusField={false}
       onClose={onClose}
       title={REPORT_LABELS[target.kind]}
       headerClassName="mb-4"

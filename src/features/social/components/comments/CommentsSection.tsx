@@ -21,6 +21,7 @@ import {
 } from "../../services/commentsApi";
 import {
   COMMENT_ANCHOR_PREFIX,
+  COMMENT_INPUT_ID,
   COMMENTS_ANCHOR,
   commentAnchor,
   type PostComment,
@@ -80,11 +81,18 @@ export function CommentsSection({ postId }: { postId: string }) {
     void load(1);
   }, [load, isLoggedIn, blockVersion]);
 
+  const composing = Boolean((location.state as { compose?: boolean } | null)?.compose);
+
+  useEffect(() => {
+    if (composing) document.getElementById(COMMENT_INPUT_ID)?.focus({ preventScroll: true });
+  }, [composing, location.key]);
+
   useEffect(() => {
     if (loading || !location.hash) return;
     const anchor = decodeURIComponent(location.hash.slice(1));
     if (anchor === COMMENTS_ANCHOR) {
       sectionRef.current?.scrollIntoView({ block: "start" });
+      if (composing) document.getElementById(COMMENT_INPUT_ID)?.scrollIntoView({ block: "nearest" });
       return;
     }
     const target = document.getElementById(anchor);
@@ -93,7 +101,7 @@ export function CommentsSection({ postId }: { postId: string }) {
     } else if (anchor.startsWith(COMMENT_ANCHOR_PREFIX)) {
       sectionRef.current?.scrollIntoView({ block: "start" });
     }
-  }, [loading, location.hash, location.key]);
+  }, [loading, composing, location.hash, location.key]);
 
   const handleCreate = async (content: string): Promise<boolean> => {
     try {

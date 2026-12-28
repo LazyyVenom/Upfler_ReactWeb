@@ -18,6 +18,7 @@ interface HabitTargetFormProps {
   submitIcon?: React.ReactNode;
   onSubmit: (values: HabitTargetValues) => Promise<void>;
   onCancel?: () => void;
+  autoFocus?: boolean;
 }
 
 const fieldClass =
@@ -30,6 +31,7 @@ export const HabitTargetForm: React.FC<HabitTargetFormProps> = ({
   submitIcon,
   onSubmit,
   onCancel,
+  autoFocus = false,
 }) => {
   const [targetValue, setTargetValue] = useState(
     initial ? String(initial.targetValue) : "",
@@ -68,6 +70,7 @@ export const HabitTargetForm: React.FC<HabitTargetFormProps> = ({
           </label>
           <input
             id="habit-target"
+            autoFocus={autoFocus}
             type="number"
             required
             min="0"

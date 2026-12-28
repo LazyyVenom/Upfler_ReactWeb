@@ -37,7 +37,7 @@ function HabitsAnalyticsSection() {
           <FaLeaf className="text-ui-accent text-xl" />
         </div>
         <h3 className="font-semibold text-sm text-ui-text">
-          No active habits yet
+          No habits yet
         </h3>
       </div>
     );

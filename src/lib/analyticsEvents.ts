@@ -5,7 +5,7 @@ export type HabitLogSource = "ring" | "row" | "sheet" | "web";
 export type FocusSessionMode = "timer" | "stopwatch";
 export type LearningSource = "form" | "post";
 export type FollowSource = "profile" | "follow_list" | "suggestions";
-export type HabitAdoptSource = "detail" | "profile";
+export type HabitAdoptSource = "detail" | "profile" | "habits" | "home";
 export type MentionSurface = "post" | "comment";
 export type FailureShownKind =
   | "not_found"

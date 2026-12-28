@@ -143,7 +143,7 @@ function FollowListView({ mode }: FollowListPageProps) {
         <FailureInline kind={failure} onRetry={() => load(1)} />
       ) : items.length === 0 ? (
         <div className="py-10 flex flex-col items-center gap-2 text-center text-xs text-ui-text-muted">
-          <span>No users</span>
+          <span>{mode === "followers" ? "No followers yet" : "Not following anyone yet"}</span>
         </div>
       ) : (
         <ul className="flex flex-col gap-2">

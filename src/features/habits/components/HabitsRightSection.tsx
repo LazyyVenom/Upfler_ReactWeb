@@ -7,6 +7,7 @@ import Dropdown, { type DropdownOption } from "@/shared/components/Dropdown/Drop
 import { fetchCategories } from "@/features/profile/services/categoriesApi";
 import { Link } from "react-router-dom";
 import { FaLeaf, FaPlus, FaCompass } from "react-icons/fa";
+import AddHabitButton from "./AddHabitButton";
 import { HabitIcon } from "./HabitIcon";
 import HabitTemplateOwnerActions from "./HabitTemplateOwnerActions";
 import { FailureInline } from "@/shared/components/Failure";
@@ -48,7 +49,7 @@ export function HabitTemplateSmall({
           )}
         </div>
       </Link>
-      {actions && <div className="shrink-0 -mr-2 lg:-my-1.5">{actions}</div>}
+      {actions && <div className="shrink-0">{actions}</div>}
     </div>
   );
 }
@@ -94,7 +95,11 @@ function YourHabitTemplates() {
               template_id={tpl.id}
               category={tpl.category_name}
               actions={
-                tpl.is_owner && <HabitTemplateOwnerActions template={tpl} />
+                tpl.is_owner && (
+                  <div className="-mr-2 lg:-my-1.5">
+                    <HabitTemplateOwnerActions template={tpl} />
+                  </div>
+                )
               }
             />
           ))}
@@ -182,6 +187,16 @@ function HabitTemplatesYouTaken() {
               name={tpl.name}
               template_id={tpl.id}
               category={tpl.category_name}
+              actions={
+                <AddHabitButton
+                  source="habits"
+                  habit={{
+                    template_id: tpl.id,
+                    name: tpl.name,
+                    unit_abbreviation: tpl.unit_abbreviation,
+                  }}
+                />
+              }
             />
           ))}
         </div>

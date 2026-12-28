@@ -259,6 +259,7 @@ function FeedPostCardView({
         <div className="flex items-center lg:gap-1">
           <Link
             to={`${postPath}#${COMMENTS_ANCHOR}`}
+            state={{ compose: true }}
             title="Comments"
             aria-label={countLabel(post.commentsCount, "comment")}
             className="flex items-center gap-1.5 h-10 lg:h-auto px-2.5 lg:px-2 lg:py-1.5 rounded-full lg:rounded-lg text-ui-text-muted hover:text-ui-text hover:bg-ui-hover transition-colors"

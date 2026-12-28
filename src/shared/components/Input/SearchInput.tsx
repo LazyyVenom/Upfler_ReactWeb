@@ -40,6 +40,7 @@ function SearchInput({
           value={value}
           onChange={onChange}
           placeholder={placeholder}
+          aria-label={placeholder}
         />
       </div>
     </div>

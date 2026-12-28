@@ -123,7 +123,7 @@ export const FocusSettingsPopover: React.FC = () => {
 
       {open &&
         (isPhone ? (
-          <Modal title="Timer settings" onClose={() => setOpen(false)}>
+          <Modal focusField={false} title="Timer settings" onClose={() => setOpen(false)}>
             <SettingsForm
               className="flex flex-col gap-4"
               onDone={() => setOpen(false)}

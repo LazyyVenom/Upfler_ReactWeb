@@ -10,6 +10,7 @@ import {
   Navigate,
 } from "react-router-dom";
 import { PublicOnlyRoute } from "@/core/guards/PublicOnlyRoute";
+import { useAuthStore } from "@/features/auth/store/authStore";
 import { ProtectedRoute } from "@/core/guards/ProtectedRoute";
 import ErrorBoundary from "@/shared/components/ErrorBoundary/ErrorBoundary";
 import { PetLoadingScreen } from "@/features/pets/components/PetLoadingScreen";
@@ -70,6 +71,11 @@ function AliasRedirect({ to, param }: { to: string; param?: string }) {
   const { search, hash } = useLocation();
   const pathname = param ? `${to}/${params[param] ?? ""}` : to;
   return <Navigate to={{ pathname, search, hash }} replace />;
+}
+
+function AppShell() {
+  const isLoggedIn = useAuthStore((s) => Boolean(s.accessToken));
+  return isLoggedIn ? <DashboardLayout /> : <Outlet />;
 }
 
 function BlankPage() {
@@ -134,8 +140,6 @@ const router = createBrowserRouter(
         }
       />
       <Route path="/google-callback" element={<GoogleCallbackPage />} />
-      <Route path="/p/:post_id" element={<PostPage />} />
-      <Route path="/l/:learning_id" element={<LearningPage />} />
       <Route
         path="/posts/:post_id"
         element={<AliasRedirect to="/p" param="post_id" />}
@@ -148,6 +152,21 @@ const router = createBrowserRouter(
         path="/h/:habit_id"
         element={<AliasRedirect to="/habits" param="habit_id" />}
       />
+      <Route element={<PublicOnlyRoute />}>
+        <Route
+          path="/"
+          element={
+            <Suspense fallback={<BlankPage />}>
+              <HomePage />
+            </Suspense>
+          }
+        />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignupRedirect />} />
+      </Route>
+      <Route element={<AppShell />}>
+      <Route path="/p/:post_id" element={<PostPage />} />
+      <Route path="/l/:learning_id" element={<LearningPage />} />
       <Route element={<OtherPageLayout />}>
         <Route path="/u/:username" element={<UserPage />} />
         <Route
@@ -164,18 +183,6 @@ const router = createBrowserRouter(
         />
         <Route path="/habits/:habit_id" element={<HabitDetailPage />} />
       </Route>
-      <Route element={<PublicOnlyRoute />}>
-        <Route
-          path="/"
-          element={
-            <Suspense fallback={<BlankPage />}>
-              <HomePage />
-            </Suspense>
-          }
-        />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/signup" element={<SignupRedirect />} />
-      </Route>
       <Route
         element={
           <ProtectedRoute
@@ -183,7 +190,6 @@ const router = createBrowserRouter(
           />
         }
       >
-        <Route element={<DashboardLayout />}>
           <Route path="/home" element={<DashboardPage />} />
           <Route
             path="/dashboard"
@@ -212,7 +218,7 @@ const router = createBrowserRouter(
           <Route path="/tasks" element={<TasksPage />} />
           <Route path="/pets" element={<PetsPage />} />
           <Route path="/you" element={<YouPage />} />
-        </Route>
+      </Route>
       </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Route>,

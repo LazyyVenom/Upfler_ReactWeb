@@ -3,6 +3,7 @@ import AddPost from "@/features/social/components/AddPost";
 import PeopleWithYourInterests from "@/features/social/components/PeopleWithYourInterests";
 import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
 import TodaysProgress from "@/features/habits/components/TodaysProgress";
+import FirstHabitCard from "@/features/habits/components/FirstHabitCard";
 import YourGoals from "@/features/goals/components/YourGoals";
 import YourTodaysTask from "@/features/tasks/components/YourTodaysTask";
 import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
@@ -12,6 +13,7 @@ function DashboardMainSection() {
   return (
     <>
       <AddPost />
+      <FirstHabitCard />
       <UserFeed />
     </>
   );

@@ -54,6 +54,9 @@ export function initialRouteModules(pathname: string, loggedIn: boolean): RouteM
     return [path === "/habits" ? "HabitCatalogPage" : "LoginPage"];
   }
   const profile = PROFILE_PAGES.find(([pattern]) => pattern.test(path));
-  if (profile) return ["ProfileLayout", profile[1]];
+  if (profile) {
+    const shell: RouteModule[] = loggedIn ? ["DashboardLayout", "ProfileLayout"] : ["ProfileLayout"];
+    return [...shell, profile[1]];
+  }
   return null;
 }
