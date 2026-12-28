@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import RightSideWrapper from "@/shared/components/Wrapper/RightSideWrapper";
+import AddableHabitList from "@/features/habits/components/AddableHabitList";
 import HabitProgressItem from "@/features/habits/components/HabitProgressItem";
 import { HabitTemplateSmall } from "@/features/habits/components/HabitsRightSection";
 import type {
@@ -40,11 +41,9 @@ function OwnerTasks({ tasks }: { tasks: TaskResponse[] }) {
 function HabitProgress({
   username,
   user_habits,
-  is_owner,
 }: {
   username: string;
   user_habits: UserHabitProgress[];
-  is_owner: boolean;
 }) {
   return (
     <div className="flex flex-col gap-1.5 w-full">
@@ -58,7 +57,7 @@ function HabitProgress({
           unit_abbreviation={habit.unit_abbreviation ?? ""}
           streak={habit.streak}
           target_type={habit.target_type}
-          publishing_type={is_owner ? habit.publishing_type : null}
+          publishing_type={habit.publishing_type}
         />
       ))}
     </div>
@@ -122,7 +121,11 @@ function UserPageRightSection({
           is_owner={is_owner}
           edit_redirect="/habits"
         >
-          <HabitProgress username={username} user_habits={user_habits} is_owner={is_owner} />
+          {is_owner ? (
+            <HabitProgress username={username} user_habits={user_habits} />
+          ) : (
+            <AddableHabitList username={username} habits={user_habits} />
+          )}
         </RightSideWrapper>
       )}
 

@@ -9,6 +9,7 @@ import { StreakBadge, Badge } from "@/shared/components/Badge";
 import { ProgressCapsule } from "@/shared/components/Progress";
 import HabitTargetForm, { type HabitTargetValues } from "./HabitTargetForm";
 import HabitLogList from "./HabitLogList";
+import HabitLogModal from "./HabitLogModal";
 import {
   FaCheck,
   FaPlus,
@@ -67,6 +68,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
   const typeLabel = habitTypeLabel(template.habit_type);
 
   const [isEditing, setIsEditing] = useState(false);
+  const [isLogging, setIsLogging] = useState(false);
 
   const [showRemoveModal, setShowRemoveModal] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
@@ -139,6 +141,10 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
 
   return (
     <div className="w-full lg:flex-1 min-w-0 lg:h-full px-4 pt-4 pb-6 sm:px-6 lg:p-8 lg:rounded-2xl lg:border lg:border-ui-border lg:bg-ui-surface lg:overflow-y-auto lg:shadow-2xs flex flex-col gap-6">
+      {activeUserHabit && isLogging && (
+        <HabitLogModal habit={activeUserHabit} onClose={() => setIsLogging(false)} />
+      )}
+
       {showRemoveModal && (
         <Modal
           onClose={() => setShowRemoveModal(false)}
@@ -275,6 +281,13 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
             />
           </div>
 
+          <Button
+            size="md"
+            className="w-full sm:w-auto sm:self-end sm:px-8"
+            onClick={() => setIsLogging(true)}
+          >
+            Log
+          </Button>
         </div>
       )}
 
