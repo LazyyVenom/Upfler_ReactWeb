@@ -1,8 +1,8 @@
 import { CONTRIBUTING_URL, SOURCE_URL, SPONSOR_URL } from "../../../shared/seo/openSource";
 
 export const SUPPORT_EMAIL = "upfler25@gmail.com";
-export const LEGAL_UPDATED = "2026-12-11";
-export const LEGAL_UPDATED_LABEL = "11 December 2026";
+export const LEGAL_UPDATED = "2026-12-29";
+export const LEGAL_UPDATED_LABEL = "29 December 2026";
 
 export type LegalBlock =
   | { kind: "p"; text: string }
@@ -57,6 +57,7 @@ export const PRIVACY: LegalDoc = {
           "If you sign in with Apple and choose to hide your email, we only get Apple's private relay address.",
           "If your account uses a password, we store only a one-way hash of it, never the password itself.",
           "The username, bio, interests, country and social links you choose to add to your profile.",
+          "If you turn on Near you: the city you pick, and that you confirmed you are 18 or over. We check your birth date and do not keep it. If you are under 18, we keep only the date you turn 18, so the feature stays off until then.",
           "Your timezone, so days and streaks line up with your local time, and your theme and accent colour preferences.",
         ),
         h3("Things you create in UpFler"),
@@ -74,7 +75,7 @@ export const PRIVACY: LegalDoc = {
           "Crash and error reports, including the device type, operating system and app version.",
           "Basic server logs, such as IP address and the request made, which we use to keep the service secure, stop abuse and fix problems.",
         ),
-        p("We do not collect your contacts, photos, location, health data or advertising identifiers. UpFler does not use your camera or microphone."),
+        p("We do not collect your contacts, photos, device location, health data or advertising identifiers. UpFler does not use your camera or microphone."),
       ],
     },
     {
@@ -103,6 +104,7 @@ export const PRIVACY: LegalDoc = {
           "Friends-only items are visible only to you and people who follow you and whom you follow back.",
           "Private items are visible only to you. They are never shown on your profile and are not indexed by search engines.",
         ),
+        p("Near you is off until you turn it on. While it is on, other people who have turned it on in your country can see your name, username, avatar, streak, public habits and whether you logged one today, and people in your city can tell you are in the same city. You can turn it off at any time. City names come from [GeoNames](https://www.geonames.org), used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)."),
         p("Your email address is never shown on your profile or to other members."),
       ],
     },
@@ -206,7 +208,7 @@ export const TERMS: LegalDoc = {
       heading: "Who can use UpFler",
       blocks: [
         list(
-          "You must be at least 13 years old.",
+          "You must be at least 13 years old, and at least 18 to use Near you.",
           "If you are under the age of majority where you live, you need permission from a parent or guardian.",
           "You can't use UpFler if we have previously banned you, or if the law where you live doesn't allow it.",
         ),

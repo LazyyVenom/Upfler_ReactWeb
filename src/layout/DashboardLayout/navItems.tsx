@@ -10,6 +10,7 @@ import {
   FaClock,
   FaLightbulb,
   FaPaw,
+  FaMapMarkerAlt,
 } from "react-icons/fa";
 
 export interface NavItem {
@@ -26,6 +27,7 @@ export const NAV_ITEMS: NavItem[] = [
   { title: "Habits", link: "/habits", icon: <FaLeaf />, primary: true },
   { title: "Tasks", link: "/tasks", icon: <FaTasks />, primary: true },
   { title: "Notifications", link: "/notifications", icon: <FaBell />, showUnread: true, inTopBar: true },
+  { title: "Near you", link: "/near", icon: <FaMapMarkerAlt /> },
   { title: "Saved", link: "/saved", icon: <FaBookmark /> },
   { title: "Progress", link: "/progress", icon: <FaChartLine /> },
   { title: "Timer", link: "/timer", icon: <FaClock />, primary: true },

@@ -27,6 +27,7 @@ import HabitHeatmapCalendar from "@/features/analytics/components/HabitHeatmapCa
 import { formatAmount } from "@/shared/utils/number";
 import TemplateBookmarkButton from "@/features/social/components/TemplateBookmarkButton";
 import { HabitIcon } from "./HabitIcon";
+import NearHabitLink from "@/features/near/components/NearHabitLink";
 import HabitTemplateOwnerActions from "./HabitTemplateOwnerActions";
 import ActionMenu, { type ActionMenuItem } from "@/shared/components/ActionMenu/ActionMenu";
 import type { TargetTypeApi } from "@/core/api/types";
@@ -296,6 +297,10 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
             Log
           </Button>
         </div>
+      )}
+
+      {activeUserHabit?.publishing_type === PublishingType.PUBLIC && (
+        <NearHabitLink templateId={template.id} />
       )}
 
       {activeUserHabit && isEditing && (

@@ -48,5 +48,9 @@ export const endpoints = {
   pets_me: "/pets/me",
   pets_species: "/pets/species",
   pets_daily_visit: "/pets/daily-visit",
+  near_me: "/near/me",
+  near_cities: "/near/cities",
+  near_people: "/near/people",
+  near_habits: "/near/habits",
   blocks_me: "/users/me/blocks",
 };

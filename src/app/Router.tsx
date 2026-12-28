@@ -30,6 +30,7 @@ import {
   LearningsPage,
   PetsPage,
   YouPage,
+  NearPage,
   UserPage,
   FollowListPage,
   HabitDetailPage,
@@ -218,6 +219,7 @@ const router = createBrowserRouter(
           <Route path="/tasks" element={<TasksPage />} />
           <Route path="/pets" element={<PetsPage />} />
           <Route path="/you" element={<YouPage />} />
+          <Route path="/near" element={<NearPage />} />
       </Route>
       </Route>
       <Route path="*" element={<NotFoundPage />} />
