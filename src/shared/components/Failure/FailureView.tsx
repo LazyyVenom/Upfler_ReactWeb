@@ -1,8 +1,6 @@
+import { Brand } from "@/shared/components/Brand";
 import { Link } from "react-router-dom";
-import upflerIconDark from "@/assets/icons/upfler-icon.svg";
-import upflerIconLight from "@/assets/icons/upfler-icon-light.svg";
 import { useAuthStore } from "@/features/auth/store/authStore";
-import { useThemeStore } from "@/shared/store/themeStore";
 import { FailureActions, type FailureAction } from "./FailureActions";
 import { defaultFailureActions } from "./defaultFailureActions";
 import { FailurePet } from "./FailurePet";
@@ -37,7 +35,6 @@ export function FailureView({
   variant = "page",
 }: FailureViewProps) {
   const isLoggedIn = useAuthStore((s) => Boolean(s.accessToken));
-  const theme = useThemeStore((s) => s.theme);
   useRetryOnReconnect(kind === "offline" || kind === "server" ? onRetry : undefined);
   useFailureShown(kind);
   useNotFoundHead(kind === "notFound");
@@ -58,17 +55,8 @@ export function FailureView({
       )}
       {page && (
         <header className="relative z-10 w-full flex items-center px-5 sm:px-8 py-5">
-          <Link to={isLoggedIn ? "/home" : "/"} className="flex items-center gap-2 group">
-            <img
-              src={theme === "dark" ? upflerIconLight : upflerIconDark}
-              alt="UpFler Logo"
-              width={22}
-              height={22}
-              className="rounded-md"
-            />
-            <span className="font-extrabold tracking-wide text-sm text-ui-text-heading">
-              UpFler
-            </span>
+          <Link to={isLoggedIn ? "/home" : "/"} className="shrink-0">
+            <Brand />
           </Link>
         </header>
       )}
