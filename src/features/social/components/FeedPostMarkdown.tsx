@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import remarkBreaks from "remark-breaks";
 import { withoutNode } from "@/shared/utils/markdown";
 import { remarkMentions } from "../utils/mentions";
 import { MentionLink } from "./MentionText";
@@ -10,8 +11,14 @@ interface FeedPostMarkdownProps {
   mentions: string[];
 }
 
-export default function FeedPostMarkdown({ content, mentions }: FeedPostMarkdownProps) {
-  const remarkPlugins = useMemo(() => [remarkGfm, remarkMentions(mentions)], [mentions]);
+export default function FeedPostMarkdown({
+  content,
+  mentions,
+}: FeedPostMarkdownProps) {
+  const remarkPlugins = useMemo(
+    () => [remarkGfm, remarkBreaks, remarkMentions(mentions)],
+    [mentions],
+  );
 
   return (
     <ReactMarkdown
