@@ -49,6 +49,7 @@ import { FailureInline } from "@/shared/components/Failure";
 import SocialAlertsSwitch from "@/features/notifications/components/SocialAlertsSwitch";
 import BlockedUsersSection from "@/features/moderation/components/BlockedUsersSection";
 import { canonicalCountryCode, countryOptions } from "@/shared/utils/countries";
+import { useSyncedField } from "@/shared/hooks/useSyncedField";
 import { useUnsavedChangesGuard } from "@/shared/hooks/useUnsavedChangesGuard";
 
 const sectionClass =
@@ -125,20 +126,9 @@ function YouMainSection() {
   const setSocialProfiles = useUserDataStore((s) => s.setSocialProfiles);
   const logout = useAuthStore((s) => s.logout);
 
-  const [formFirstName, setFormFirstName] = useState(firstName);
-  const [formLastName, setFormLastName] = useState(lastName ?? "");
-  const [formUsername, setFormUsername] = useState(username);
-  const [formEmail, setFormEmail] = useState(email);
   const savedCountry = canonicalCountryCode(countryCode) ?? "";
-  const [formCountry, setFormCountry] = useState(savedCountry);
-  const [formTimezone, setFormTimezone] = useState(timezone);
-  const [formBio, setFormBio] = useState(bio ?? "");
   const [categories, setCategories] = useState<CategoryResponse[]>([]);
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
-  const [githubHandle, setGithubHandle] = useState("");
-  const [twitterHandle, setTwitterHandle] = useState("");
-  const [linkedinUrl, setLinkedinUrl] = useState("");
-  const [personalSite, setPersonalSite] = useState("");
 
   const pendingInterests = useRef(new Set<string>());
   const [saving, setSaving] = useState(false);
@@ -152,26 +142,6 @@ function YouMainSection() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [deleteReauth, setDeleteReauth] = useState(false);
 
-  useEffect(() => {
-    setFormFirstName(firstName);
-    setFormLastName(lastName ?? "");
-    setFormUsername(username);
-    setFormEmail(email);
-    setFormCountry(savedCountry);
-    setFormTimezone(timezone);
-    setFormBio(bio ?? "");
-  }, [firstName, lastName, username, email, savedCountry, timezone, bio]);
-
-  const usernameChanged =
-    formUsername.trim().toLowerCase() !== username.toLowerCase();
-  const usernameError = usernameChanged ? validateUsername(formUsername) : null;
-  const availability = useUsernameAvailability(
-    formUsername,
-    usernameChanged && usernameError === null,
-  );
-  const timezones = timezoneOptions(timezone);
-  const emailChanged = formEmail.trim().toLowerCase() !== email.toLowerCase();
-
   const savedSocial = useMemo(() => {
     const find = (platform: string) =>
       socialProfiles.find((p) => p.platform === platform)?.url ?? "";
@@ -183,25 +153,42 @@ function YouMainSection() {
     };
   }, [socialProfiles]);
 
-  useEffect(() => {
-    setGithubHandle(savedSocial.github);
-    setTwitterHandle(savedSocial.twitter);
-    setLinkedinUrl(savedSocial.linkedin);
-    setPersonalSite(savedSocial.website);
-  }, [savedSocial]);
+  const firstNameField = useSyncedField(firstName);
+  const lastNameField = useSyncedField(lastName ?? "");
+  const usernameField = useSyncedField(username);
+  const emailField = useSyncedField(email);
+  const countryField = useSyncedField(savedCountry);
+  const timezoneField = useSyncedField(timezone);
+  const bioField = useSyncedField(bio ?? "");
+  const githubField = useSyncedField(savedSocial.github);
+  const twitterField = useSyncedField(savedSocial.twitter);
+  const linkedinField = useSyncedField(savedSocial.linkedin);
+  const websiteField = useSyncedField(savedSocial.website);
+  const fields = [
+    firstNameField,
+    lastNameField,
+    usernameField,
+    emailField,
+    countryField,
+    timezoneField,
+    bioField,
+    githubField,
+    twitterField,
+    linkedinField,
+    websiteField,
+  ];
 
-  const dirty =
-    formFirstName !== firstName ||
-    formLastName !== (lastName ?? "") ||
-    formUsername !== username ||
-    formEmail !== email ||
-    formCountry !== savedCountry ||
-    formTimezone !== timezone ||
-    formBio !== (bio ?? "") ||
-    githubHandle !== savedSocial.github ||
-    twitterHandle !== savedSocial.twitter ||
-    linkedinUrl !== savedSocial.linkedin ||
-    personalSite !== savedSocial.website;
+  const usernameChanged =
+    usernameField.value.trim().toLowerCase() !== username.toLowerCase();
+  const usernameError = usernameChanged ? validateUsername(usernameField.value) : null;
+  const availability = useUsernameAvailability(
+    usernameField.value,
+    usernameChanged && usernameError === null,
+  );
+  const timezones = timezoneOptions(timezone);
+  const emailChanged = emailField.value.trim().toLowerCase() !== email.toLowerCase();
+
+  const dirty = fields.some((field) => field.dirty);
   const leaveGuard = useUnsavedChangesGuard(dirty && !deleting);
 
   useEffect(() => {
@@ -240,17 +227,7 @@ function YouMainSection() {
   };
 
   const handleDiscard = () => {
-    setFormFirstName(firstName);
-    setFormLastName(lastName ?? "");
-    setFormUsername(username);
-    setFormEmail(email);
-    setFormCountry(savedCountry);
-    setFormTimezone(timezone);
-    setFormBio(bio ?? "");
-    setGithubHandle(savedSocial.github);
-    setTwitterHandle(savedSocial.twitter);
-    setLinkedinUrl(savedSocial.linkedin);
-    setPersonalSite(savedSocial.website);
+    fields.forEach((field) => field.reset());
     setEmailPassword("");
     setSaveError(null);
     setSaveReauth(false);
@@ -262,19 +239,19 @@ function YouMainSection() {
     setSaveReauth(false);
     setSavedSuccess(false);
     const { items, error } = buildSocialItems({
-      github: githubHandle,
-      twitter: twitterHandle,
-      linkedin: linkedinUrl,
-      website: personalSite,
+      github: githubField.value,
+      twitter: twitterField.value,
+      linkedin: linkedinField.value,
+      website: websiteField.value,
     });
     if (error) {
       setSaveError(error);
       return;
     }
     const nameError =
-      validateSignupField("firstName", formFirstName) ??
-      validateSignupField("lastName", formLastName) ??
-      validateSignupField("email", formEmail) ??
+      validateSignupField("firstName", firstNameField.value) ??
+      validateSignupField("lastName", lastNameField.value) ??
+      validateSignupField("email", emailField.value) ??
       usernameError;
     if (nameError) {
       setSaveError(nameError);
@@ -289,23 +266,24 @@ function YouMainSection() {
       return;
     }
     setSaving(true);
+    fields.forEach((field) => field.submit());
     try {
       await updateProfile({
-        first_name: formFirstName.trim(),
-        last_name: formLastName.trim() || null,
-        bio: formBio.trim() || null,
+        first_name: firstNameField.value.trim(),
+        last_name: lastNameField.value.trim() || null,
+        bio: bioField.value.trim() || null,
         ...(usernameChanged && {
-          username: formUsername.trim().toLowerCase(),
+          username: usernameField.value.trim().toLowerCase(),
         }),
         ...(emailChanged && {
-          email: formEmail.trim(),
+          email: emailField.value.trim(),
           current_password: hasPassword ? emailPassword : null,
         }),
-        ...(formCountry !== savedCountry && {
-          country_code: formCountry || null,
+        ...(countryField.value !== savedCountry && {
+          country_code: countryField.value || null,
         }),
-        ...(formTimezone && formTimezone !== timezone && {
-          timezone: formTimezone,
+        ...(timezoneField.value && timezoneField.value !== timezone && {
+          timezone: timezoneField.value,
         }),
       });
       const saved = await putSocialProfiles(items);
@@ -379,8 +357,8 @@ function YouMainSection() {
             <input
               aria-label="First Name"
               type="text"
-              value={formFirstName}
-              onChange={(e) => setFormFirstName(e.target.value)}
+              value={firstNameField.value}
+              onChange={(e) => firstNameField.set(e.target.value)}
               maxLength={50}
               className={inputClass}
             />
@@ -393,8 +371,8 @@ function YouMainSection() {
             <input
               aria-label="Last Name"
               type="text"
-              value={formLastName}
-              onChange={(e) => setFormLastName(e.target.value)}
+              value={lastNameField.value}
+              onChange={(e) => lastNameField.set(e.target.value)}
               maxLength={50}
               className={inputClass}
             />
@@ -411,8 +389,8 @@ function YouMainSection() {
               <input
                 aria-label="Username"
                 type="text"
-                value={formUsername}
-                onChange={(e) => setFormUsername(e.target.value)}
+                value={usernameField.value}
+                onChange={(e) => usernameField.set(e.target.value)}
                 maxLength={25}
                 className={`w-full pl-7 pr-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors`}
               />
@@ -434,8 +412,8 @@ function YouMainSection() {
             <input
               aria-label="Email"
               type="email"
-              value={formEmail}
-              onChange={(e) => setFormEmail(e.target.value)}
+              value={emailField.value}
+              onChange={(e) => emailField.set(e.target.value)}
               className={inputClass}
             />
             {emailChanged && (
@@ -462,8 +440,8 @@ function YouMainSection() {
             </label>
             <select
               id="you-country"
-              value={formCountry}
-              onChange={(e) => setFormCountry(e.target.value)}
+              value={countryField.value}
+              onChange={(e) => countryField.set(e.target.value)}
               className={inputClass}
             >
               <option value="">Not set</option>
@@ -481,8 +459,8 @@ function YouMainSection() {
             </label>
             <select
               id="you-timezone"
-              value={formTimezone}
-              onChange={(e) => setFormTimezone(e.target.value)}
+              value={timezoneField.value}
+              onChange={(e) => timezoneField.set(e.target.value)}
               className={inputClass}
             >
               {timezones.map((tz) => (
@@ -501,8 +479,8 @@ function YouMainSection() {
           <textarea
             aria-label="Bio"
             rows={3}
-            value={formBio}
-            onChange={(e) => setFormBio(e.target.value)}
+            value={bioField.value}
+            onChange={(e) => bioField.set(e.target.value)}
             maxLength={500}
             placeholder="What are you working on?"
             className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors resize-none leading-relaxed"
@@ -555,8 +533,8 @@ function YouMainSection() {
             <input
               type="text"
               placeholder="e.g. username"
-              value={githubHandle}
-              onChange={(e) => setGithubHandle(e.target.value)}
+              value={githubField.value}
+              onChange={(e) => githubField.set(e.target.value)}
               className={inputClass}
             />
           </div>
@@ -568,8 +546,8 @@ function YouMainSection() {
             <input
               type="text"
               placeholder="e.g. @username"
-              value={twitterHandle}
-              onChange={(e) => setTwitterHandle(e.target.value)}
+              value={twitterField.value}
+              onChange={(e) => twitterField.set(e.target.value)}
               className={inputClass}
             />
           </div>
@@ -581,8 +559,8 @@ function YouMainSection() {
             <input
               type="text"
               placeholder="https://linkedin.com/in/..."
-              value={linkedinUrl}
-              onChange={(e) => setLinkedinUrl(e.target.value)}
+              value={linkedinField.value}
+              onChange={(e) => linkedinField.set(e.target.value)}
               className={inputClass}
             />
           </div>
@@ -594,8 +572,8 @@ function YouMainSection() {
             <input
               type="text"
               placeholder="https://yourwebsite.com"
-              value={personalSite}
-              onChange={(e) => setPersonalSite(e.target.value)}
+              value={websiteField.value}
+              onChange={(e) => websiteField.set(e.target.value)}
               className={inputClass}
             />
           </div>
