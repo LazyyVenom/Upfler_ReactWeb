@@ -16,6 +16,7 @@ export const TimerPage = lazyPage(() => import("@/pages/TimerPage"));
 export const LearningsPage = lazyPage(() => import("@/pages/LearningsPage"));
 export const PetsPage = lazyPage(() => import("@/pages/PetsPage"));
 export const YouPage = lazyPage(() => import("@/pages/YouPage"));
+export const NearPage = lazyPage(() => import("@/pages/NearPage"));
 export const UserPage = lazyPage(() => import("@/pages/UserPage"));
 export const FollowListPage = lazyPage(() => import("@/pages/FollowListPage"));
 export const HabitDetailPage = lazyPage(() => import("@/pages/HabitDetailPage"));
@@ -51,6 +52,7 @@ const ROUTE_MODULES: Record<RouteModule, Preloadable> = {
   TasksPage,
   PetsPage,
   YouPage,
+  NearPage,
   FollowListPage,
   UserHabitPage,
   UserPage,

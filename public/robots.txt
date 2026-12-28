@@ -11,6 +11,7 @@ Disallow: /pomodoro
 Disallow: /focus
 Disallow: /tasks
 Disallow: /pets
+Disallow: /near
 Disallow: /learnings
 Disallow: /leaderboards
 Disallow: /habits/create

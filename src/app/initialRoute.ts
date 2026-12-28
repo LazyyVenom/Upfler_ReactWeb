@@ -15,6 +15,7 @@ export type RouteModule =
   | "TasksPage"
   | "PetsPage"
   | "YouPage"
+  | "NearPage"
   | "FollowListPage"
   | "UserHabitPage"
   | "UserPage"
@@ -32,6 +33,7 @@ const DASHBOARD_PAGES: Record<string, RouteModule> = {
   "/tasks": "TasksPage",
   "/pets": "PetsPage",
   "/you": "YouPage",
+  "/near": "NearPage",
 };
 
 const PROFILE_PAGES: [RegExp, RouteModule][] = [
