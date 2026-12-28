@@ -12,6 +12,7 @@ interface ModalProps {
   icon?: React.ReactNode;
   headerAction?: React.ReactNode;
   headerClassName?: string;
+  focusField?: boolean;
 }
 
 const SHEET_EXIT_MS = 200;
@@ -26,6 +27,16 @@ function animatesAsSheet() {
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 
+const FIELD =
+  'input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([disabled]), textarea:not([disabled])';
+
+function focusInitial(dialog: HTMLElement | null, focusField: boolean) {
+  if (!dialog || dialog.contains(document.activeElement)) return;
+  const field = focusField ? dialog.querySelector<HTMLInputElement>(FIELD) : null;
+  (field ?? dialog).focus({ preventScroll: true });
+  if (field?.type === "number") field.select();
+}
+
 function Modal({
   onClose,
   children,
@@ -35,9 +46,11 @@ function Modal({
   icon,
   headerAction,
   headerClassName = "mb-5",
+  focusField = true,
 }: ModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
+  const focusFieldRef = useRef(focusField);
   const titleId = useId();
   const descriptionId = useId();
   const [closing, setClosing] = useState(false);
@@ -80,7 +93,7 @@ function Modal({
 
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
+      if (event.shiftKey && [first, dialogRef.current].includes(document.activeElement as HTMLElement)) {
         event.preventDefault();
         last.focus();
       } else if (!event.shiftKey && document.activeElement === last) {
@@ -90,9 +103,7 @@ function Modal({
     };
 
     window.addEventListener("keydown", handleKeyDown);
-    dialogRef.current
-      ?.querySelector<HTMLElement>(FOCUSABLE)
-      ?.focus({ preventScroll: true });
+    focusInitial(dialogRef.current, focusFieldRef.current);
 
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
@@ -114,10 +125,11 @@ function Modal({
         <div
           ref={dialogRef}
           role="dialog"
+          tabIndex={-1}
           aria-modal="true"
           aria-labelledby={titleId}
           aria-describedby={description ? descriptionId : undefined}
-          className={`bg-ui-surface max-sm:w-full px-5 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:p-7 rounded-t-3xl sm:rounded-2xl border border-b-0 sm:border-b border-ui-border shadow-2xl relative max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto overscroll-contain ${closing ? "animate-[sheetDown_200ms_cubic-bezier(0.4,0,1,1)_forwards]" : "animate-[sheetUp_240ms_cubic-bezier(0.22,1,0.36,1)]"} sm:animate-none ${className}`}
+          className={`outline-hidden bg-ui-surface max-sm:w-full px-5 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:p-7 rounded-t-3xl sm:rounded-2xl border border-b-0 sm:border-b border-ui-border shadow-2xl relative max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto overscroll-contain ${closing ? "animate-[sheetDown_200ms_cubic-bezier(0.4,0,1,1)_forwards]" : "animate-[sheetUp_240ms_cubic-bezier(0.22,1,0.36,1)]"} sm:animate-none ${className}`}
         >
           <div
             aria-hidden="true"

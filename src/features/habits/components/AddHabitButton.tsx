@@ -10,11 +10,16 @@ import Modal from "@/shared/components/Modal/Modal";
 import { PublishingType } from "@/shared/types/publishing_types";
 import HabitTargetForm, { type HabitTargetValues } from "./HabitTargetForm";
 
+type AddableHabit = Pick<UserHabitProgress, "template_id" | "name" | "unit_abbreviation"> &
+  Partial<Pick<UserHabitProgress, "target_value" | "target_type">>;
+
 interface AddHabitButtonProps {
-  habit: UserHabitProgress;
+  habit: AddableHabit;
+  source?: "profile" | "habits" | "home";
+  onAdded?: () => void;
 }
 
-function AddHabitButton({ habit }: AddHabitButtonProps) {
+function AddHabitButton({ habit, source = "profile", onAdded }: AddHabitButtonProps) {
   const isLoggedIn = useAuthStore((s) => Boolean(s.accessToken));
   const requireLogin = useLoginRedirect();
   const ready = useUserHabitDataStore((s) => s.loaded && !s.error);
@@ -36,8 +41,9 @@ function AddHabitButton({ habit }: AddHabitButtonProps) {
       target_type: values.targetType,
       publishing_type: values.publishingType,
     });
-    track("habit_adopted", { template_id: habit.template_id, source: "profile" });
+    track("habit_adopted", { template_id: habit.template_id, source });
     setOpen(false);
+    onAdded?.();
   };
 
   if (isLoggedIn && tracked && !open) {
@@ -69,11 +75,15 @@ function AddHabitButton({ habit }: AddHabitButtonProps) {
           className="max-w-lg w-full text-left"
         >
           <HabitTargetForm
-            initial={{
-              targetValue: habit.target_value,
-              targetType: habit.target_type,
-              publishingType: PublishingType.PUBLIC,
-            }}
+            initial={
+              habit.target_value === undefined
+                ? undefined
+                : {
+                    targetValue: habit.target_value,
+                    targetType: habit.target_type ?? "DAILY",
+                    publishingType: PublishingType.PUBLIC,
+                  }
+            }
             unitSuffix={habit.unit_abbreviation ? ` (${habit.unit_abbreviation})` : ""}
             submitLabel="Add"
             onSubmit={handleAdd}

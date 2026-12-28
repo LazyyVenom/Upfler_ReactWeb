@@ -144,6 +144,7 @@ export const TasksMainSection: React.FC = () => {
           <div className="flex items-center gap-2 basis-full lg:basis-auto flex-1 min-w-0 px-3 py-2.5 lg:py-2 rounded-xl bg-ui-surface border border-ui-border focus-within:border-ui-accent transition-colors">
             <input
               type="text"
+              aria-label="New task"
               placeholder="What needs to be done?"
               value={quickTitle}
               onChange={(e) => setQuickTitle(e.target.value)}

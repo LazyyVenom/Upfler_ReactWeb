@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useEffect, useMemo } from "react";
 import { useMultiHabitAnalyticsStore } from "@/features/analytics/store/multiHabitAnalyticsStore";
 import MultiHabitKpiBar from "@/features/analytics/components/MultiHabitKpiBar";
@@ -43,8 +44,14 @@ export function MultiHabitAnalyticsSection() {
           <FaLeaf className="text-ui-accent text-xl" />
         </div>
         <h3 className="font-semibold text-sm text-ui-text">
-          No active habits yet.
+          No habits yet
         </h3>
+        <Link
+          to="/habits"
+          className="inline-flex items-center justify-center h-10 px-5 rounded-xl bg-ui-bold text-ui-text-inverse text-sm font-semibold hover:opacity-90 transition-opacity"
+        >
+          Add a habit
+        </Link>
       </div>
     );
   }

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import * as v from "valibot";
 import DashboardBase from "@/layout/DashboardLayout/DashboardBase";
@@ -44,6 +44,7 @@ import {
 } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import { canonicalizeTimeZone } from "@/shared/utils/date";
+import { useToastStore } from "@/shared/store/toastStore";
 import { FailureInline } from "@/shared/components/Failure";
 import SocialAlertsSwitch from "@/features/notifications/components/SocialAlertsSwitch";
 import BlockedUsersSection from "@/features/moderation/components/BlockedUsersSection";
@@ -133,13 +134,13 @@ function YouMainSection() {
   const [formTimezone, setFormTimezone] = useState(timezone);
   const [formBio, setFormBio] = useState(bio ?? "");
   const [categories, setCategories] = useState<CategoryResponse[]>([]);
-  const [initialInterests, setInitialInterests] = useState<string[]>([]);
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
   const [githubHandle, setGithubHandle] = useState("");
   const [twitterHandle, setTwitterHandle] = useState("");
   const [linkedinUrl, setLinkedinUrl] = useState("");
   const [personalSite, setPersonalSite] = useState("");
 
+  const pendingInterests = useRef(new Set<string>());
   const [saving, setSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -189,9 +190,6 @@ function YouMainSection() {
     setPersonalSite(savedSocial.website);
   }, [savedSocial]);
 
-  const interestsChanged =
-    selectedInterests.length !== initialInterests.length ||
-    selectedInterests.some((id) => !initialInterests.includes(id));
   const dirty =
     formFirstName !== firstName ||
     formLastName !== (lastName ?? "") ||
@@ -203,8 +201,7 @@ function YouMainSection() {
     githubHandle !== savedSocial.github ||
     twitterHandle !== savedSocial.twitter ||
     linkedinUrl !== savedSocial.linkedin ||
-    personalSite !== savedSocial.website ||
-    interestsChanged;
+    personalSite !== savedSocial.website;
   const leaveGuard = useUnsavedChangesGuard(dirty && !deleting);
 
   useEffect(() => {
@@ -214,7 +211,6 @@ function YouMainSection() {
         if (!active) return;
         const ids = mine.map((c) => c.id);
         setCategories(all);
-        setInitialInterests(ids);
         setSelectedInterests(ids);
       })
       .catch(() => undefined);
@@ -223,10 +219,41 @@ function YouMainSection() {
     };
   }, []);
 
-  const toggleInterest = (id: string) => {
+  const setInterest = (id: string, selected: boolean) =>
     setSelectedInterests((prev) =>
-      prev.includes(id) ? prev.filter((t) => t !== id) : [...prev, id],
+      selected ? [...prev.filter((t) => t !== id), id] : prev.filter((t) => t !== id),
     );
+
+  const toggleInterest = async (id: string) => {
+    if (pendingInterests.current.has(id)) return;
+    pendingInterests.current.add(id);
+    const selected = !selectedInterests.includes(id);
+    setInterest(id, selected);
+    try {
+      await (selected ? addInterest(id) : removeInterest(id));
+    } catch (err) {
+      setInterest(id, !selected);
+      useToastStore.getState().push({ text: apiDetail(err, "Could not update interests") });
+    } finally {
+      pendingInterests.current.delete(id);
+    }
+  };
+
+  const handleDiscard = () => {
+    setFormFirstName(firstName);
+    setFormLastName(lastName ?? "");
+    setFormUsername(username);
+    setFormEmail(email);
+    setFormCountry(savedCountry);
+    setFormTimezone(timezone);
+    setFormBio(bio ?? "");
+    setGithubHandle(savedSocial.github);
+    setTwitterHandle(savedSocial.twitter);
+    setLinkedinUrl(savedSocial.linkedin);
+    setPersonalSite(savedSocial.website);
+    setEmailPassword("");
+    setSaveError(null);
+    setSaveReauth(false);
   };
 
   const handleSave = async () => {
@@ -283,22 +310,6 @@ function YouMainSection() {
       });
       const saved = await putSocialProfiles(items);
       setSocialProfiles(saved);
-      const added = selectedInterests.filter((id) => !initialInterests.includes(id));
-      const removed = initialInterests.filter((id) => !selectedInterests.includes(id));
-      const [addResults, removeResults] = await Promise.all([
-        Promise.allSettled(added.map(addInterest)),
-        Promise.allSettled(removed.map(removeInterest)),
-      ]);
-      const addedOk = added.filter((_, i) => addResults[i].status === "fulfilled");
-      const removedOk = removed.filter((_, i) => removeResults[i].status === "fulfilled");
-      setInitialInterests([
-        ...initialInterests.filter((id) => !removedOk.includes(id)),
-        ...addedOk,
-      ]);
-      const failed = [...addResults, ...removeResults].find(
-        (r): r is PromiseRejectedResult => r.status === "rejected",
-      );
-      if (failed) throw failed.reason;
       setEmailPassword("");
       setSavedSuccess(true);
       setTimeout(() => setSavedSuccess(false), 3000);
@@ -331,30 +342,21 @@ function YouMainSection() {
     }
   };
 
-  const renderSaveButton = (mobile: boolean) => (
-    <Button
-      size={mobile ? "md" : "sm"}
-      fullWidth={mobile}
-      icon={savedSuccess ? <FaCheck className="text-ui-success" /> : undefined}
-      isLoading={saving}
-      disabled={!dirty && !savedSuccess}
-      onClick={handleSave}
-      className={mobile ? "min-h-12 shadow-xl" : ""}
-    >
-      {savedSuccess ? "Saved" : "Save Changes"}
-    </Button>
-  );
+  const saveOnEnter = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement;
+    if (event.key !== "Enter" || event.nativeEvent.isComposing || !dirty) return;
+    if (target.tagName !== "INPUT" || !event.currentTarget.contains(target)) return;
+    event.preventDefault();
+    void handleSave();
+  };
 
   return (
-    <div className="w-full flex flex-col gap-6 max-lg:[&_input]:scroll-mb-24 max-lg:[&_textarea]:scroll-mb-24">
+    <div
+      onKeyDown={saveOnEnter}
+      className="w-full flex flex-col gap-6 [&_input]:scroll-mb-24 [&_textarea]:scroll-mb-24"
+    >
       {leaveGuard}
-      <PageHeader
-        title="You"
-        actions={<div className="hidden lg:block">{renderSaveButton(false)}</div>}
-      />
-
-      {saveError && <div className="text-ui-danger text-sm">{saveError}</div>}
-      {saveReauth && <ReauthNotice />}
+      <PageHeader title="You" />
 
       <div className={sectionClass}>
         <div className={sectionHeadClass}>
@@ -375,6 +377,7 @@ function YouMainSection() {
               First Name
             </label>
             <input
+              aria-label="First Name"
               type="text"
               value={formFirstName}
               onChange={(e) => setFormFirstName(e.target.value)}
@@ -388,6 +391,7 @@ function YouMainSection() {
               Last Name
             </label>
             <input
+              aria-label="Last Name"
               type="text"
               value={formLastName}
               onChange={(e) => setFormLastName(e.target.value)}
@@ -405,6 +409,7 @@ function YouMainSection() {
                 @
               </span>
               <input
+                aria-label="Username"
                 type="text"
                 value={formUsername}
                 onChange={(e) => setFormUsername(e.target.value)}
@@ -427,6 +432,7 @@ function YouMainSection() {
               Email
             </label>
             <input
+              aria-label="Email"
               type="email"
               value={formEmail}
               onChange={(e) => setFormEmail(e.target.value)}
@@ -442,6 +448,7 @@ function YouMainSection() {
                 type="password"
                 value={emailPassword}
                 onChange={(e) => setEmailPassword(e.target.value)}
+                aria-label="Current password"
                 placeholder="Current password"
                 autoComplete="current-password"
                 className={inputClass}
@@ -492,6 +499,7 @@ function YouMainSection() {
             Bio
           </label>
           <textarea
+            aria-label="Bio"
             rows={3}
             value={formBio}
             onChange={(e) => setFormBio(e.target.value)}
@@ -516,7 +524,7 @@ function YouMainSection() {
                 key={category.id}
                 type="button"
                 aria-pressed={isSelected}
-                onClick={() => toggleInterest(category.id)}
+                onClick={() => void toggleInterest(category.id)}
                 className={`min-h-9 lg:min-h-0 px-3.5 py-1.5 rounded-xl text-sm lg:text-xs font-medium border transition-all cursor-pointer flex items-center gap-1.5 ${
                   isSelected
                     ? "bg-ui-accent text-ui-accent-contrast border-ui-accent shadow-2xs font-semibold"
@@ -652,8 +660,38 @@ function YouMainSection() {
       </div>
 
       {(dirty || saving || savedSuccess) && (
-        <div className="lg:hidden sticky bottom-above-tabbar z-20">
-          {renderSaveButton(true)}
+        <div className="sticky bottom-above-tabbar lg:bottom-0 z-20 flex flex-col gap-2 p-2.5 pl-4 rounded-2xl border border-ui-border bg-ui-surface shadow-xl">
+          <div className="flex items-center justify-between gap-3 min-h-9">
+            <span
+              role="status"
+              className="flex items-center gap-2 min-w-0 text-sm font-medium text-ui-text-muted"
+            >
+              {dirty || saving ? (
+                "Unsaved changes"
+              ) : (
+                <>
+                  <FaCheck size={11} className="text-ui-success" />
+                  Saved
+                </>
+              )}
+            </span>
+            {(dirty || saving) && (
+              <div className="flex items-center gap-2 shrink-0">
+                <Button type="button" variant="ghost" size="sm" disabled={saving} onClick={handleDiscard}>
+                  Discard
+                </Button>
+                <Button type="button" size="sm" isLoading={saving} onClick={() => void handleSave()}>
+                  Save
+                </Button>
+              </div>
+            )}
+          </div>
+          {saveError && (
+            <p role="alert" className="text-ui-danger text-sm">
+              {saveError}
+            </p>
+          )}
+          {saveReauth && <ReauthNotice />}
         </div>
       )}
 

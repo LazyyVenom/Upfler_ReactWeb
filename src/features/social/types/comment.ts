@@ -23,6 +23,7 @@ export interface CommentList {
 
 export const COMMENT_MAX_LENGTH = 2000;
 
+export const COMMENT_INPUT_ID = "comment-input";
 export const COMMENTS_ANCHOR = "comments";
 
 export const COMMENT_ANCHOR_PREFIX = "comment-";

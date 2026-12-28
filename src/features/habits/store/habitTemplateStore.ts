@@ -36,7 +36,7 @@ interface TemplateDataState {
   fetchTemplates: (categoryId?: string, search_query?: string) => Promise<void>;
   fetchYourTemplates: () => Promise<void>;
   ensureYourTemplates: () => Promise<void>;
-  createTemplate: (payload: CreateTemplatePayload) => Promise<void>;
+  createTemplate: (payload: CreateTemplatePayload) => Promise<string>;
   updateTemplate: (
     templateId: string,
     payload: UpdateTemplatePayload,
@@ -109,16 +109,19 @@ export const useTemplateDataStore = create<TemplateDataState>((set, get) => ({
   createTemplate: async (payload) => {
     const startEpoch = epoch;
     set({ creating: true });
+    let id: string;
     try {
-      await api.post(endpoints.habits_templates, payload);
+      const { data } = await api.post<{ id: string }>(endpoints.habits_templates, payload);
+      id = data.id;
     } catch (err) {
       if (startEpoch === epoch) set({ creating: false });
       throw new Error(getApiError(err, "Failed to create template"));
     }
-    if (startEpoch !== epoch) return;
+    if (startEpoch !== epoch) return id;
     set({ creating: false });
     void get().fetchYourTemplates();
     void get().fetchTemplates();
+    return id;
   },
 
   updateTemplate: async (templateId, payload) => {

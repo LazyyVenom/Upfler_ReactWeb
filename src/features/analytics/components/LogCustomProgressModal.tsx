@@ -121,6 +121,7 @@ export const LogCustomProgressModal: React.FC<LogCustomProgressModalProps> = ({
 
   return (
     <Modal
+      focusField={false}
       onClose={onClose}
       title={
         <>

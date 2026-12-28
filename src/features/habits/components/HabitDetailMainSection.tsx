@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { track } from "@/lib/analytics";
 import type { HabitTemplateDetails } from "../services/habitsApi";
 import { useUserHabitDataStore } from "../store/userHabitProgressStore";
@@ -67,6 +68,8 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
   const unitText = unitDisplay(template.unit_name, template.unit_abbreviation);
   const typeLabel = habitTypeLabel(template.habit_type);
 
+  const location = useLocation();
+  const adding = Boolean((location.state as { add?: boolean } | null)?.add);
   const [isEditing, setIsEditing] = useState(false);
   const [isLogging, setIsLogging] = useState(false);
 
@@ -188,7 +191,11 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
         </Modal>
       )}
 
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 pb-6 border-b border-ui-border">
+      <div
+        className={`flex sm:items-center justify-between pb-6 border-b border-ui-border ${
+          activeUserHabit || template.is_owner ? "flex-col sm:flex-row items-start gap-5" : "items-start gap-2"
+        }`}
+      >
         <div className="flex items-center gap-4 min-w-0 w-full sm:w-auto sm:flex-1">
           <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl border-2 border-ui-border bg-ui-surface-raised flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
             <HabitIcon
@@ -210,7 +217,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
               )}
             </div>
 
-            <h1 className="text-xl sm:text-2xl font-bold text-ui-text truncate">
+            <h1 className="text-xl sm:text-2xl font-bold text-ui-text break-words">
               {template.name}
             </h1>
 
@@ -307,6 +314,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
             submitLabel="Save"
             onSubmit={handleEdit}
             onCancel={() => setIsEditing(false)}
+            autoFocus
           />
         </div>
       )}
@@ -366,6 +374,7 @@ export const HabitDetailMainSection: React.FC<HabitDetailMainSectionProps> = ({
             submitLabel="Add"
             submitIcon={<FaArrowRight size={12} />}
             onSubmit={handleAdopt}
+            autoFocus={adding}
           />
         </div>
       )}

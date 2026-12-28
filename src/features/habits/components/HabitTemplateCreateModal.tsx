@@ -77,13 +77,13 @@ function HabitTemplateCreateModal() {
       return;
     }
     try {
-      await createTemplate({
+      const id = await createTemplate({
         name: name.trim(),
         category_id: categoryId,
         habit_type: habitType,
         unit_id: unitId,
       });
-      close();
+      navigate(`/habits/${id}`, { replace: true, state: { add: true } });
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Failed to create template");
     }
@@ -99,6 +99,7 @@ function HabitTemplateCreateModal() {
         <div>
           <label className="block mb-1">Name</label>
           <input
+            aria-label="Name"
             className="w-full border border-ui-border rounded-xl px-3.5 py-2.5 bg-ui-surface lg:border-current lg:rounded lg:px-2 lg:py-1 lg:bg-transparent"
             value={name}
             onChange={(e) => setName(e.target.value)}
