@@ -7,7 +7,6 @@ import {
   type HabitLogListItem,
 } from "../services/habitLogsApi";
 import { useUserHabitDataStore } from "../store/userHabitProgressStore";
-import { CardItem } from "@/shared/components/Card";
 import { getApiError } from "@/core/api/errors";
 import { shiftDateKey } from "@/shared/utils/date";
 import { profileDateKey, useProfileTimeZone } from "@/features/profile/utils/profileDate";
@@ -25,7 +24,9 @@ interface HabitLogListProps {
   days: number;
 }
 
-function formatLogDate(key: string): string {
+function formatLogDate(key: string, today: string): string {
+  if (key === today) return "Today";
+  if (key === shiftDateKey(today, -1)) return "Yesterday";
   const [y, m, d] = key.split("-").map(Number);
   return new Date(y, m - 1, d).toLocaleDateString(undefined, {
     month: "short",
@@ -42,6 +43,8 @@ export const HabitLogList: React.FC<HabitLogListProps> = ({
   const fetchUserHabit = useUserHabitDataStore((s) => s.fetchUserHabit);
   const timeZone = useProfileTimeZone();
 
+  const today = profileDateKey(new Date(), timeZone);
+
   const [logs, setLogs] = useState<HabitLogListItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loadFailure, setLoadFailure] = useState<FailureKind | null>(null);
@@ -50,7 +53,6 @@ export const HabitLogList: React.FC<HabitLogListProps> = ({
 
   useEffect(() => {
     let cancelled = false;
-    const today = profileDateKey(new Date(), timeZone);
     listHabitLogs({
       template_id: templateId,
       from_date: shiftDateKey(today, 1 - days),
@@ -67,7 +69,7 @@ export const HabitLogList: React.FC<HabitLogListProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [templateId, days, userHabits, timeZone, attempt]);
+  }, [templateId, days, userHabits, today, attempt]);
 
   const handleDelete = async (logId: string) => {
     if (deletingId) return;
@@ -98,39 +100,30 @@ export const HabitLogList: React.FC<HabitLogListProps> = ({
   if (!logs || logs.length === 0) return null;
 
   return (
-    <ul className="flex flex-col divide-y divide-ui-border/60 lg:divide-y-0 lg:gap-1.5">
-      {error && <li className="text-xs text-ui-danger">{error}</li>}
+    <ul className="flex flex-col divide-y divide-ui-border/60">
+      {error && <li className="py-2 text-xs text-ui-danger">{error}</li>}
       {logs.map((log) => (
-        <CardItem
-          key={log.id}
-          as="li"
-          size="sm"
-          className="flex items-center justify-between gap-3 max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:shadow-none max-lg:px-0 max-lg:py-0.5"
-        >
-          <div className="flex items-center gap-3 min-w-0 text-xs">
-            <span className="text-ui-text-muted tabular-nums shrink-0 w-14">
-              {formatLogDate(log.date)}
-            </span>
-            <span className="font-semibold text-ui-text tabular-nums shrink-0">
-              {formatAmount(log.value)} {unitLabel(log.value, unitAbbreviation)}
-            </span>
-            {log.log_note && (
-              <span className="text-ui-text-muted truncate" title={log.log_note}>
-                {log.log_note}
-              </span>
-            )}
-          </div>
+        <li key={log.id} className="flex items-center gap-4 min-h-11 text-sm">
+          <span className="w-20 shrink-0 text-ui-text-muted">
+            {formatLogDate(log.date, today)}
+          </span>
+          <span className="shrink-0 font-semibold text-ui-text">
+            {formatAmount(log.value)} {unitLabel(log.value, unitAbbreviation)}
+          </span>
+          <span className="flex-1 min-w-0 truncate text-ui-text-muted" title={log.log_note ?? undefined}>
+            {log.log_note}
+          </span>
           <button
             type="button"
             onClick={() => void handleDelete(log.id)}
             disabled={deletingId !== null}
             title="Delete log"
             aria-label="Delete log"
-            className="w-10 h-10 -mr-3 flex items-center justify-center lg:w-auto lg:h-auto lg:mr-0 lg:p-1 text-ui-text-muted hover:text-ui-danger transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+            className="size-11 lg:size-8 -mr-3.5 lg:-mr-2 flex items-center justify-center rounded-lg text-ui-text-muted/70 hover:text-ui-danger hover:bg-ui-danger/10 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
           >
-            <FaTrash size={10} />
+            <FaTrash size={11} />
           </button>
-        </CardItem>
+        </li>
       ))}
     </ul>
   );

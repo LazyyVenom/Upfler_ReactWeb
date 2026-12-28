@@ -1,14 +1,12 @@
+import { BrandIcon } from "@/shared/components/Brand";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { FaGoogle } from "react-icons/fa";
 import { FiArrowLeft } from "react-icons/fi";
 import { getAuthRedirectUrl, endpoints } from "@/core/api/client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuthStore } from "@/features/auth/store/authStore";
-import { useThemeStore } from "@/shared/store/themeStore";
 import ThemeToggle from "@/shared/components/ThemeToggle/ThemeToggle";
 import { Button } from "@/shared/components/Button";
-import upflerIconDark from "@/assets/icons/upfler-icon.svg";
-import upflerIconLight from "@/assets/icons/upfler-icon-light.svg";
 import { cleanClaimUsername } from "@/features/auth/utils/googleReturn";
 import { track } from "@/lib/analytics";
 import { createGoogleChallenge } from "@/features/auth/utils/googlePkce";
@@ -23,7 +21,6 @@ import { useUsernameAvailability } from "@/features/auth/hooks/useUsernameAvaila
 const START_RESET_MS = 15000;
 
 function AuthPageGen() {
-  const theme = useThemeStore((s) => s.theme);
   const notice = useAuthStore((state) => state.notice);
   const signInFailure = useAuthStore((state) => state.signInFailure);
   const location = useLocation();
@@ -110,13 +107,7 @@ function AuthPageGen() {
       <main className="w-full max-w-md my-auto">
         <div className="p-6 sm:p-8 rounded-2xl bg-ui-surface border border-ui-border transition-colors">
           <div className="flex flex-col items-center text-center gap-2 mb-6">
-            <div className="w-10 h-10 rounded-xl overflow-hidden mb-1 flex items-center justify-center">
-              <img
-                src={theme === "dark" ? upflerIconLight : upflerIconDark}
-                alt="UpFler Logo"
-                className="w-10 h-10 object-contain"
-              />
-            </div>
+            <BrandIcon alt="UpFler" />
             <h1 className="text-2xl font-bold tracking-tight text-ui-text">
               Welcome to UpFler
             </h1>
