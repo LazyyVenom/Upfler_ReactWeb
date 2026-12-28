@@ -1,23 +1,19 @@
-import { useState, useEffect, useId, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import StreakBadge from "@/shared/components/Badge/StreakBadge";
 import { FaMinusCircle, FaLink, FaCheck, FaEdit } from "react-icons/fa";
 import { IoEllipsisVertical } from "react-icons/io5";
 import type { UserHabitProgress } from "@/features/habits/types/habits";
-import { postHabitLog } from "@/features/habits/services/habitLogsApi";
 import { useUserHabitDataStore } from "@/features/habits/store/userHabitProgressStore";
 import { Button } from "@/shared/components/Button";
 import Modal from "@/shared/components/Modal/Modal";
 import { ProgressCapsule } from "@/shared/components/Progress";
 import { StoryProgressRing } from "./StoryProgressRing";
 import { getHabitIconComponent } from "../utils/habitIconHelper";
-import { getApiError } from "@/core/api/errors";
-import { profileDateKey } from "@/features/profile/utils/profileDate";
-import { announceRewardsAndSyncXp } from "@/features/gamification/store/rewardStore";
 import { formatAmount } from "@/shared/utils/number";
 import { PublishingType } from "@/shared/types/publishing_types";
 import HabitTargetForm, { type HabitTargetValues } from "./HabitTargetForm";
-import HabitLogList from "./HabitLogList";
+import HabitLogModal from "./HabitLogModal";
 import { unitLabel } from "@/shared/utils/plural";
 
 interface HabitItemProps {
@@ -32,20 +28,13 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
       ? Math.min(Math.round((habit.value / habit.target_value) * 100), 100)
       : 0;
   const isComplete = percent >= 100;
-  const isDaily = habit.target_type === "DAILY";
 
-  const fieldId = useId();
   const [showModal, setShowModal] = useState(false);
-  const [logValue, setLogValue] = useState("");
-  const [logNote, setLogNote] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const [showRemoveModal, setShowRemoveModal] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
   const [removeError, setRemoveError] = useState<string | null>(null);
   const removeHabit = useUserHabitDataStore((s) => s.removeHabit);
-  const fetchUserHabit = useUserHabitDataStore((s) => s.fetchUserHabit);
   const saveHabit = useUserHabitDataStore((s) => s.saveHabit);
   const [showEditModal, setShowEditModal] = useState(false);
 
@@ -71,40 +60,6 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
       return () => document.removeEventListener("mousedown", handleClickOutside);
     }
   }, [menuOpen]);
-
-  function openLogModal() {
-    setLogValue(isDaily && habit.value > 0 ? String(habit.value) : "");
-    setShowModal(true);
-  }
-
-  async function handleLogHabit() {
-    const numValue = parseFloat(logValue);
-    if (isNaN(numValue)) {
-      setError("Please enter a valid number.");
-      return;
-    }
-    setError(null);
-    setSubmitting(true);
-    try {
-      const res = await postHabitLog({
-        template_id: habit.template_id,
-        value: numValue,
-        date: profileDateKey(),
-        log_note: logNote || null,
-        mode: isDaily ? "SET" : "INCREMENT",
-      });
-      announceRewardsAndSyncXp(res.rewards);
-      void fetchUserHabit();
-
-      setShowModal(false);
-      setLogValue("");
-      setLogNote("");
-    } catch (err) {
-      setError(getApiError(err, "Failed to log habit."));
-    } finally {
-      setSubmitting(false);
-    }
-  }
 
   async function handleRemove() {
     try {
@@ -204,55 +159,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
         </Modal>
       )}
 
-      {showModal && (
-        <Modal
-          onClose={() => setShowModal(false)}
-          title={habit.name}
-          className="max-w-md w-full"
-        >
-          <div className="flex flex-col gap-3 text-left mb-2">
-            <div>
-              <label htmlFor={`${fieldId}-value`} className="text-sm font-medium text-ui-text-muted mb-1 block">
-                {isDaily ? "Value" : "Add"} ({habit.unit_abbreviation})
-              </label>
-              <input
-                id={`${fieldId}-value`}
-                type="number"
-                value={logValue}
-                onChange={(e) => setLogValue(e.target.value)}
-                placeholder={`e.g. ${habit.target_value}`}
-                className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
-              />
-            </div>
-            <div>
-              <label htmlFor={`${fieldId}-note`} className="text-sm font-medium text-ui-text-muted mb-1 block">
-                Note (optional)
-              </label>
-              <input
-                id={`${fieldId}-note`}
-                type="text"
-                value={logNote}
-                onChange={(e) => setLogNote(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-ui-border bg-ui-surface text-ui-text focus:outline-hidden focus:border-ui-accent transition-colors"
-              />
-            </div>
-            {error && <p className="text-xs text-ui-danger">{error}</p>}
-            <HabitLogList
-              templateId={habit.template_id}
-              unitAbbreviation={habit.unit_abbreviation}
-              days={1}
-            />
-          </div>
-          <Button
-            onClick={handleLogHabit}
-            isLoading={submitting}
-            fullWidth
-            className="mt-2"
-          >
-            Log
-          </Button>
-        </Modal>
-      )}
+      {showModal && <HabitLogModal habit={habit} onClose={() => setShowModal(false)} />}
       <li
         ref={itemRef}
         id={`habit-${habit.template_id}`}
@@ -268,7 +175,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
           <StoryProgressRing
             percent={percent}
             isComplete={isComplete}
-            onClick={openLogModal}
+            onClick={() => setShowModal(true)}
             title="Click to log habit progress"
             icon={
               <HabitIcon
@@ -326,7 +233,7 @@ function HabitItem({ habit, isHighlighted = false }: HabitItemProps) {
           <Button
             size="xs"
             variant="secondary"
-            onClick={openLogModal}
+            onClick={() => setShowModal(true)}
             className="font-medium text-xs h-10 px-4 lg:h-auto lg:px-3 lg:py-1.5"
           >
             Log

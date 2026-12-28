@@ -9,6 +9,8 @@ import {
   type HabitTemplateDetails,
 } from "@/features/habits/services/habitsApi";
 import { HabitIcon } from "@/features/habits/components/HabitIcon";
+import AddableHabitList from "@/features/habits/components/AddableHabitList";
+import AddHabitButton from "@/features/habits/components/AddHabitButton";
 import HabitProgressItem from "@/features/habits/components/HabitProgressItem";
 import { fetchUserHabitStats } from "@/features/analytics/services/analyticsApi";
 import type { HabitStatsResponse } from "@/features/analytics/types/analytics";
@@ -222,15 +224,18 @@ function UserHabitView() {
               </div>
             </div>
           </div>
-          {template && (
-            <Link
-              to={`/habits/${habit.template_id}`}
-              className="flex items-center gap-1.5 text-xs font-semibold text-ui-accent hover:underline shrink-0"
-            >
-              <span>{profile.mine ? "Manage habit" : "About this habit"}</span>
-              <FaArrowRight size={10} />
-            </Link>
-          )}
+          <div className="flex items-center gap-4 shrink-0">
+            {template && (
+              <Link
+                to={`/habits/${habit.template_id}`}
+                className="flex items-center gap-1.5 text-xs font-semibold text-ui-accent hover:underline shrink-0"
+              >
+                <span>{profile.mine ? "Manage habit" : "About this habit"}</span>
+                <FaArrowRight size={10} />
+              </Link>
+            )}
+            {isLoggedIn && !profile.mine && <AddHabitButton habit={habit} />}
+          </div>
         </div>
 
         <div className="flex items-center gap-2.5">
@@ -263,20 +268,24 @@ function UserHabitView() {
       {otherHabits.length > 0 && (
         <div className="w-full lg:w-80 xl:w-88 shrink-0 lg:h-full border-t border-ui-border px-4 pt-5 pb-6 sm:px-6 lg:p-4 lg:rounded-2xl lg:border lg:bg-ui-surface flex flex-col gap-4 lg:shadow-2xs lg:overflow-y-auto">
           <RightSideWrapper heading={`More from @${profile.username}`} maxHeight="lg:max-h-72">
-            <div className="flex flex-col divide-y divide-ui-border/60 w-full lg:divide-y-0 lg:gap-1.5">
-              {otherHabits.map((h) => (
-                <HabitProgressItem
-                  key={h.template_id}
-                  href={`/u/${profile.username}/h/${h.template_id}`}
-                  name={h.name}
-                  value={h.value}
-                  target_value={h.target_value}
-                  unit_abbreviation={h.unit_abbreviation ?? ""}
-                  streak={h.streak}
-                  target_type={h.target_type}
-                />
-              ))}
-            </div>
+            {profile.mine ? (
+              <div className="flex flex-col divide-y divide-ui-border/60 w-full lg:divide-y-0 lg:gap-1.5">
+                {otherHabits.map((h) => (
+                  <HabitProgressItem
+                    key={h.template_id}
+                    href={`/u/${profile.username}/h/${h.template_id}`}
+                    name={h.name}
+                    value={h.value}
+                    target_value={h.target_value}
+                    unit_abbreviation={h.unit_abbreviation ?? ""}
+                    streak={h.streak}
+                    target_type={h.target_type}
+                  />
+                ))}
+              </div>
+            ) : (
+              <AddableHabitList username={profile.username} habits={otherHabits} />
+            )}
           </RightSideWrapper>
         </div>
       )}
