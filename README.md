@@ -1,5 +1,7 @@
 # UpFler Website
 
+> **This repo has moved.** UpFler now lives in one repo: [LazyyVenom/Upfler](https://github.com/LazyyVenom/Upfler), in the [`website`](https://github.com/LazyyVenom/Upfler/tree/main/website) folder. Please open issues and pull requests there.
+
 The web app for [UpFler](https://upfler.com), a social habit tracker. It includes the public landing and blog pages, public profiles and posts, and the signed-in app: habits, tasks, the focus timer, learnings, the social feed, pets and progress analytics.
 
 For the big picture (what UpFler is, how the repos fit together, and a quickstart for the whole stack) see the project index: [LazyyVenom/Upfler](https://github.com/LazyyVenom/Upfler).
